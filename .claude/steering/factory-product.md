@@ -1,12 +1,12 @@
 ---
 inclusion: always
 type: Steering
-title: 'NooblyJS Software Factory: the product'
-description: NooblyJS is a software factory that takes work from a business intent to running, observed software, and then feeds what it learns in production back into the next intent.
+title: 'Kraal Software Factory: the product'
+description: Kraal is a software factory that takes work from a business intent to running, observed software, and then feeds what it learns in production back into the next intent.
 tags: [nooblyjs-ai, steering]
 ---
 
-# NooblyJS Software Factory: the product
+# Kraal Software Factory: the product
 
 > **Status:** Draft v1 · 2026-10-19, revised 2026-11-17 against the code and the tracker in `roadmap.md`. A fresh look at
 > the whole factory, written after reviewing every project in this monorepo. **What this file is:** the product view across the whole software development lifecycle (SDLC),
@@ -32,12 +32,17 @@ tags: [nooblyjs-ai, steering]
 >
 > Numbers quoted from the seed story (Acme Retail, PRD-031 "Same-day delivery slots") are **sample data**.
 > `[PLACEHOLDER]` marks a company fact we don't have. `[CONFIRM]` marks a decision to check.
+>
+> **Kraal target design (2026-12-05).** The product is now named **Kraal**. Its target design lives in `kraal-architecture.md`, `kraal-application-architecture.md`, `kraal-teammates.md`, `kraal-product-studio.md`, `kraal-product-studio-ux.md`, `kraal-design-studio.md`, `kraal-build-studio.md`, `kraal-ops-studio.md`, `kraal-security-and-gaps.md` and `kraal-ui-brief.md`
+> in this folder (loaded on demand). `kraal-architecture.md` supersedes the shape of the factory given here. Where they differ from this file, they win for the target and Phase 35 in
+> `roadmap.md` closes the gap. Code identifiers and on-screen strings in quotes keep their `nooblyjs` / NooblyJS names
+> until Phase 35 renames them.
 
 ---
 
 ## 1. The idea in one paragraph
 
-NooblyJS is a **software factory** that takes work from a **business intent** to **running, observed software**,
+Kraal is a **software factory** that takes work from a **business intent** to **running, observed software**,
 and then feeds what it learns in production back into the next intent. **AI agents do most of the drafting,
 building, testing and checking. People make every decision that matters.** Each step leaves evidence, so for any
 line of code in production you can answer: *which business goal asked for it, which requirement it meets, which

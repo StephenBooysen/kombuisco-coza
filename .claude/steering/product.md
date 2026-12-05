@@ -1,26 +1,31 @@
 ---
 inclusion: always
 type: Steering
-title: NooblyJS — Product
-description: Source of truth for what NooblyJS is and does.
+title: Kraal — Product
+description: Source of truth for what Kraal is and does.
 tags: [nooblyjs-ai-host, steering]
 ---
 
-# NooblyJS — Product
+# Kraal — Product
 
-> Source of truth for what NooblyJS is and does. Derived from the design team's brief in
+> Source of truth for what Kraal is and does. Derived from the design team's brief in
 > the design brief, not in this repo (`noobly-build-brief.md` plus 22 screen mockups; last synced with
 > the brief on 2026-10-08 15:00, and the `noobly-platform-*` screens re-checked in detail on 2026-10-08). Delivery order lives in `roadmap.md`. The child
 > projects listed in [§10](#10-child-projects) build against this document.
 > All numbers quoted from mockups are **sample data** that tells one story
 > (PRD-031 "Same-day delivery slots"); they are not targets unless stated.
 > Anything in `[BRACKETS]` is an open decision; see [§12](#12-open-questions).
+>
+> **Kraal target design (2026-12-05).** The product is now named **Kraal**. Its target design lives in `kraal-architecture.md`, `kraal-application-architecture.md`, `kraal-teammates.md`, `kraal-product-studio.md`, `kraal-product-studio-ux.md`, `kraal-design-studio.md`, `kraal-build-studio.md`, `kraal-ops-studio.md`, `kraal-security-and-gaps.md` and `kraal-ui-brief.md`
+> in this folder (loaded on demand). This file stays the record of what is **built**. Where they differ from this file, they win for the target and Phase 35 in
+> `roadmap.md` closes the gap. Code identifiers and on-screen strings in quotes keep their `nooblyjs` / NooblyJS names
+> until Phase 35 renames them.
 
 ---
 
-## 1. What NooblyJS is
+## 1. What Kraal is
 
-**NooblyJS** is an engineering-lifecycle platform. It takes an idea from customer
+**Kraal** is an engineering-lifecycle platform. It takes an idea from customer
 signal to merged, deployed code. **AI agents do most of the drafting and building;
 people make the decisions.**
 
@@ -48,7 +53,7 @@ Each person picks a **work role** at first login (pre-selected from their Entra 
 The work role shapes their "For you" home, default filters and suggested tasks. It **does
 not grant permissions**; permissions come only from the access roles in §6.
 
-| Work role | What they do in NooblyJS | Their home leads with | Agent who helps (seed) |
+| Work role | What they do in Kraal | Their home leads with | Agent who helps (seed) |
 | --- | --- | --- | --- |
 | Product manager | Turns signals into specs, gets them approved, follows items to production | Specs waiting on you, top customer signals, your items by stage | Ada Quill (research, spec drafting) |
 | Architect | Reviews generated designs, accepts or challenges decisions, keeps standards current | Decisions awaiting sign-off, items entering Architect, standards breaking on PRs | Rhea Voss (architecture drafting) |
@@ -71,7 +76,7 @@ These are company governance rules, so they are not optional:
    or **Google Vertex AI** (or Azure where available). Never call a public consumer API
    directly. The provider is configurable per model route.
 4. **Developer AI tools:** Kiro is approved. GitHub Copilot is not, so don't add Copilot integrations.
-5. **Work tracking:** sync with **Jira Cloud**. NooblyJS does not replace it. (Targetprocess was dropped from scope on
+5. **Work tracking:** sync with **Jira Cloud**. Kraal does not replace it. (Targetprocess was dropped from scope on
    2026-10-11.)
 6. **Collaboration:** Microsoft 365. Notifications and approvals reach people in **Teams
    and Outlook**, including approve-from-Teams cards.
@@ -237,7 +242,7 @@ Nav: For you, Overview, Lifecycle, Approvals (badge), Activity, Metrics, Teams &
    - an optional comment, and **Approve & send to <next stage> / Request changes / Reassign**
    
    The **Who approves what** rules table (§4) sits below, with an **Edit in Teams & roles** link.
-4. **Activity** (`noobly-platform-activity`): "Everything people and agents did across NooblyJS,
+4. **Activity** (`noobly-platform-activity`): "Everything people and agents did across Kraal,
    newest first", grouped by day (Today, Yesterday, …). Filters: Everything / People / Agents /
    Product / Factory / Teammates / Knowledge / Platform. Each row shows the actor (person,
    agent or system, with an avatar or initials), the action and item, an optional detail line
@@ -368,7 +373,7 @@ item's page for it, with tabs for the five parts. Root `product.md` §3.2a says 
 - Agents draft every part (each a teammate task); people accept, edit, merge, split and hand off. Agents are refused
   every acceptance and handoff, and the refusal is audited. A Viewer reads everything and changes nothing.
 
-### 5.4 Software Factory (`factory`): existing, restyle to NooblyJS
+### 5.4 Software Factory (`factory`): existing, restyle to Kraal
 
 Nav: Line, Runs, Inbox, Campaigns, Metrics. Status card: accepting work, slots running and
 queued, spend today against the daily cap, and **Stop all runs**.
@@ -416,7 +421,7 @@ and stories → work items → runs → pull requests, with decisions, quality a
 links named ("AC-031-2-1 has no test") and coverage in words. The item page shows a story's pull requests and an item's features (each in Release on
 its own once all its stories passed Test).
 
-### 5.5 Digital Teammates (`teammates`): existing, restyle to NooblyJS
+### 5.5 Digital Teammates (`teammates`): existing, restyle to Kraal
 
 Nav: Team roster, Profiles, Work timeline, Billing & timesheets, Hire a teammate, Team
 memory, Settings, Admin. Status card: monthly budget used, including pending.
@@ -439,7 +444,7 @@ Contributions, Access. Status card: index up to date, document and source counts
     Services, People, Acme Retail), **model types/collections** with counts (business process
     models, architecture models, standards, infrastructure models, decisions & specs,
     customer insights, …), **Sources** with sync status (GitHub, Confluence, Jira, Zendesk
-    with PII redacted, Google Drive/SharePoint, NooblyJS itself, which is live), with **Add
+    with PII redacted, Google Drive/SharePoint, Kraal itself, which is live), with **Add
     source** and re-auth prompts. **Needs review**: stale but heavily cited, contradicts
     merged code, superseded but still cited by agents, mentions outdated platform versions.
     Each has a Review or Archive action.
@@ -450,7 +455,7 @@ Contributions, Access. Status card: index up to date, document and source counts
     Tabs: Model / Folders / Attributes / Linked documents / Notes. The **L0 Enterprise
     Process Model** shows the purpose statement and three **bands of chevrons**: Enterprise,
     Value chain (Plan PL, Procure PR, Supply SU, Sell SE) and Support. Each chevron has a
-    code, its L1/L2 counts or active specs, and drill-down. **Used across NooblyJS** backlinks
+    code, its L1/L2 counts or active specs, and drill-down. **Used across Kraal** backlinks
     show the specs, ADRs and teammate work mapped to the model. **Ask about this model**
     offers suggested questions.
 
@@ -482,7 +487,7 @@ On Containers, the status card also carries **Stop all containers**.
     version, how many repos use it, when it was rolled, and CVE status by severity ("0 CVEs",
     "2 medium").
 16. **Settings** (`noobly-platform-settings`): "Models, budgets and guardrails that apply across
-    every NooblyJS system." Tabs Models / Budgets / Guardrails / Integrations / Organisation, with
+    every Kraal system." Tabs Models / Budgets / Guardrails / Integrations / Organisation, with
     **Save changes**.
     - **Model routing** ("Which model does which kind of work"): work type, which systems use
       the route ("Product Factory · Factory review station"), model with its cost tier
@@ -499,7 +504,7 @@ On Containers, the status card also carries **Stop all containers**.
       Architecture stage and on PRs); redact personal data on ingest (Knowledge sources and
       agent logs); allow outbound internet from sandboxes (off; package registries are always allowed).
     - **Integrations**: Bitbucket, Jira and Microsoft Teams/Outlook, each with its state. Bitbucket and Jira also
-      show whether NooblyJS writes to them (**Record only** or **Sending**), the rule for each kind of write, and the
+      show whether Kraal writes to them (**Record only** or **Sending**), the rule for each kind of write, and the
       outbox (Phase 13). The mockup's Google Drive/SharePoint and Datadog rows were dropped on 2026-10-11: nothing is
       built for them.
 
@@ -512,7 +517,7 @@ Built in Phase 9 (decisions in `.claude/specs/phase-09-platform-governance/requi
 read-only summary that links there; Platform keeps Secrets (references only). Containers run on a **simulated**
 runtime until §12 Q3 is decided. "Agents open PRs, people merge" is locked on, and an agent may never merge
 whatever a repository's toggles say. A guardrail change needs an Owner and a reason; policy history is the audit
-log's `guardrail.changed` records. Integrations show Connected or Not connected from NooblyJS's environment; Slack is
+log's `guardrail.changed` records. Integrations show Connected or Not connected from Kraal's environment; Slack is
 dropped (§11).
 
 ### 5.7a Infrastructure (`infrastructure`, rail label Infra)
@@ -524,7 +529,7 @@ factory); its screens and rules are specified in that repo's `.claude/steering/p
 `noobly-infrastructure-design-from-architecture`. Nav: Environments, Designs, Provisioning runs, Testing in
 environments · *Govern*: Blueprints, Cost, Policies. Status card: drift, live environments, cloud spend.
 
-How it sits in NooblyJS:
+How it sits in Kraal:
 - **An infrastructure design is an artefact on the item with its own approval**, not a lifecycle stage. A version
   waiting for Test or Staging shows on Home · Approvals ("INF-031 v2 · Approve & provision Test"); deciding it there
   or on the Design screen is the same decision. The platform owner (`change-repo-access`, Owner) decides `[CONFIRM]`.
@@ -536,7 +541,7 @@ How it sits in NooblyJS:
 
 ### 5.8 Onboarding and "For you" homes
 
-19. **First-login onboarding** (`noobly-platform-onboarding-first-login`): "Set up NooblyJS around the work
+19. **First-login onboarding** (`noobly-platform-onboarding-first-login`): "Set up Kraal around the work
     you actually do. Four short steps. You can change any of this later from your profile."
     It has a step list on the left, each step with a hint (Your role: "So we show the right
     work"; What you'll do: "Your part of the lifecycle"; Teams & tools: "Filter to your teams";
@@ -629,42 +634,42 @@ How it sits in NooblyJS:
 
 ### 5.10 Microsoft Teams bot ("NooblyJS")
 
-22. **NooblyJS in a Teams chat or meeting** (`noobly-teams-bot-asks-who-to-add`,
+22. **Kraal in a Teams chat or meeting** (`noobly-teams-bot-asks-who-to-add`,
     `-joins`, `-answers-in-the-chat-html`). The host chrome in the mockups is a neutral
-    stand-in; only the bot and teammate cards are NooblyJS design.
+    stand-in; only the bot and teammate cards are Kraal design.
     1. **Asks who to add:** when @mentioned or added, the bot posts an Adaptive Card:
        "Which teammate would you like to add to this meeting?" It lists the available agent
        teammates (name, role, status, rate), each with **Add**. The footnote says "The teammate
        sees messages from the moment they join, not before. Time is billed to <team>."
     2. **Teammate joins:** a system line ("Ada Quill joined the chat") and a confirmation that
        says who added them, how to ask ("Mention @Ada"), and **Choose someone else**. The
-       teammate posts under its own name and avatar, labelled **NooblyJS teammate**, and introduces
+       teammate posts under its own name and avatar, labelled **Kraal teammate**, and introduces
        itself with what it has loaded (e.g. "I've loaded PRD-031 and the Delivery squad's
        latest activity… I'll post a summary to the spec when the meeting ends").
     3. **Answers in the chat:** when @mentioned, the teammate replies with text plus an
        **Adaptive Card** (key facts as label/value rows, a primary action such as **Open in
-       NooblyJS / Open ADR-014 / Review PR #485 / Add to PRD-031**, a secondary action such as
+       Kraal / Open ADR-014 / Review PR #485 / Add to PRD-031**, a secondary action such as
        **Ask Thabo to decide / Compare in detail / Download CSV**), **sources**, and **the
        cost of that answer**. A "listening" indicator shows while it waits.
     - **Rules:** the teammate reads only messages posted after it joins. Its time is billed
       to the team the meeting belongs to. It **can't approve anything**: approval actions
-      deep-link into NooblyJS. Every message is logged to the item's Activity and the audit log.
+      deep-link into Kraal. Every message is logged to the item's Activity and the audit log.
       Meeting notes are posted back to the item on request.
 
-### 5.11 NooblyJS in the browser (the Edge extension)
+### 5.11 Kraal in the browser (the Edge extension)
 
-23. **A NooblyJS side panel in Microsoft Edge** (`apps/edge`, no mockup yet). It brings team chat and the
-    agent teammates to the page a person is working on, starting with **Jira Cloud**, so NooblyJS meets people in the
+23. **A Kraal side panel in Microsoft Edge** (`apps/edge`, no mockup yet). It brings team chat and the
+    agent teammates to the page a person is working on, starting with **Jira Cloud**, so Kraal meets people in the
     tools they already use instead of asking them to copy things across.
-    1. **Signed in already.** The panel uses the person's NooblyJS session (nooblyjs-core's authservice: Entra SSO in
+    1. **Signed in already.** The panel uses the person's Kraal session (nooblyjs-core's authservice: Entra SSO in
        production). There is no separate sign-in, password or token to paste. Someone who isn't signed in gets
-       **Sign in to NooblyJS**, which opens NooblyJS in a tab; with Entra SSO in an Edge work profile it finishes by itself.
+       **Sign in to Kraal**, which opens Kraal in a tab; with Entra SSO in an Edge work profile it finishes by itself.
        The panel shows who they are and their access role. A browser profile's email is never taken as proof of who
        someone is.
     2. **Knows the page.** On a Jira issue the panel shows the issue (key, summary, type, status), read from the page
-       the person has open, and the NooblyJS item it belongs to, if any (Phase 11's issue links: "DTE-412 · part of
+       the person has open, and the Kraal item it belongs to, if any (Phase 11's issue links: "DTE-412 · part of
        PRD-031"). It reads only when the panel is open, and only that tab. Nothing is read in the background.
-    3. **Agent chat about the issue.** The same thread and teammates as NooblyJS team chat (§5.9), scoped to the linked
+    3. **Agent chat about the issue.** The same thread and teammates as Kraal team chat (§5.9), scoped to the linked
        item, or to the issue on its own if it has no item. "@Ada what is blocking this?" answers with sources and
        cost, like a chat reply. The panel says what the teammate was given ("the issue as you see it, PRD-031's spec
        and ADRs").
@@ -673,15 +678,15 @@ How it sits in NooblyJS:
        update from the Factory's runs and PRs), or a **bug report** from what the person describes. The teammate
        drafts in the panel. The person edits it and presses **Put in the field**, which places the text in Jira's
        own editor on the page. **The person presses Jira's Save.** The issue is changed in their name, in Jira's own
-       history, under their own Jira permissions. NooblyJS never saves, creates or transitions anything in Jira from the
+       history, under their own Jira permissions. Kraal never saves, creates or transitions anything in Jira from the
        extension.
-    5. **Back into NooblyJS.** **Link to item** links the issue to a NooblyJS item (a NooblyJS write, audited). **Save to
+    5. **Back into Kraal.** **Link to item** links the issue to a Kraal item (a Kraal write, audited). **Save to
        Knowledge** sends a selected passage to Knowledge as a source to review (redacted on the way in).
     6. **Later pages** `[CONFIRM]`: a Bitbucket pull request (explain the change against the item's architecture
        and gates; draft a review comment for the person to post), a Confluence or SharePoint page (Ask Knowledge
        about it), and any page (ask with the selected text as context).
     - **Rules:** agents propose, people decide: the extension fills a field only when the person asks, and never
-      presses Save, Create, Transition or Merge. It talks only to NooblyJS, holds no Jira or Bitbucket credentials, and
+      presses Save, Create, Transition or Merge. It talks only to Kraal, holds no Jira or Bitbucket credentials, and
       calls no Jira API. Each draft is a teammate task: checked by Platform, billed to the person's team, and in
       Activity and the audit log with what was put in which issue's field (`extension.draft_inserted`). Page text
       sent to a model is redacted for personal data first. It is installed for Acme Retail people through Edge
@@ -783,18 +788,18 @@ recomputes them from the raw files and reports any difference (Phase 10).
 1. **Bitbucket Cloud** (workspace `acme`; it replaced GitHub in this list on 2026-10-10): repositories,
    branches, commits, pull requests, pipelines and default reviewers. Read first (Phase 11). Since Phase 13 the
    Software Factory pushes `factory/…` branches and opens pull requests with the default reviewers, where Platform
-   lets agents open them; NooblyJS shows their checks and reviewers, **never merges**, and moves an item to Ship when
+   lets agents open them; Kraal shows their checks and reviewers, **never merges**, and moves an item to Ship when
    people have merged its pull requests in Bitbucket.
 2. **Microsoft Entra ID** (SSO, with the job title used to pre-select the work role), then
-   **Teams / Outlook** notifications and approve-from-Teams cards, then the **NooblyJS Teams
+   **Teams / Outlook** notifications and approve-from-Teams cards, then the **Kraal Teams
    bot** (Entra-registered Teams app) that brings agent teammates into chats and meetings (§5.10).
 3. **Jira Cloud**: read first (Phase 11: issues linked to ideas, specs and work items), then work items ↔
-   issues (Phase 13). NooblyJS owns the lifecycle; Jira owns each issue once it exists. An approved handoff creates one
-   issue per work item; NooblyJS reads its status back, and moves it forward only for a run started or a pull request
+   issues (Phase 13). Kraal owns the lifecycle; Jira owns each issue once it exists. An approved handoff creates one
+   issue per work item; Kraal reads its status back, and moves it forward only for a run started or a pull request
    merged. Writing is **Record only** until an Owner switches it to **Send** (Platform · Settings · Integrations),
    and each kind of write has a rule: automatic, needs approval, or off.
 4. **Knowledge sources**: the Enterprise Knowledge Repository wiki, SharePoint, Confluence
-   `[if used]`, Zendesk, Bitbucket, and NooblyJS itself.
+   `[if used]`, Zendesk, Bitbucket, and Kraal itself.
 5. **Model providers**: Bedrock / Vertex / Azure through one internal model gateway that
    records cost per call against item, teammate and system.
 
@@ -805,7 +810,7 @@ through events and APIs. Don't copy code from another slice.
 
 | Project | Owns | Screens / capabilities |
 | --- | --- | --- |
-| **the host** (the solution root) | The NooblyJS shell and the new UI modules: suite rail, module sidebar, design system, routing, SSO, role checks, onboarding and profiles, team chat, the Teams bot endpoint | Onboarding, Home (For you, Overview, Lifecycle, Approvals, Activity, Metrics, Teams & roles), Product Factory screens, Platform screens, chat panel; hosts the restyled Factory, Teammates and Knowledge UIs |
+| **the host** (the solution root) | The Kraal shell and the new UI modules: suite rail, module sidebar, design system, routing, SSO, role checks, onboarding and profiles, team chat, the Teams bot endpoint | Onboarding, Home (For you, Overview, Lifecycle, Approvals, Activity, Metrics, Teams & roles), Product Factory screens, Platform screens, chat panel; hosts the restyled Factory, Teammates and Knowledge UIs |
 | **`nooblyjs-core`** | Shared backend services: auth, logging, caching, queueing, data, notifying, scheduling, measuring, searching, workflow | Event bus for lifecycle events, **AuditEvent** store, notifications to Teams/Outlook, metrics aggregation, service dashboards |
 | **`nooblyjs-core/ai`** | Shared AI building blocks: provider adapters, model catalogue, tokens, **cost**, retry, SSE | The **model gateway** behind Model routing: work type → model → fallback → provider (Bedrock / Vertex / Azure); cost per call tagged with item, teammate and system |
 | **`nooblyjs-ai-harness`** | The agent runtime: agent loop, tools, permissions, sandboxing, hooks, MCP, skills, memory | What every agent runs in: factory stations, teammate tasks, Product Factory drafting agents. Enforces guardrails, no outbound internet, staging-only secrets |
@@ -813,9 +818,9 @@ through events and APIs. Don't copy code from another slice.
 | **`src/apps/design`** (`/design`; Phase 16c, a section of the Software Factory until CHG-009) | **Design**: business requirements, solution architecture, functional analysis and stories (§5.3a), and Design's readiness checks | Owns the five Design screens; keeps each story a lifecycle item through `host.service('workflows')` (`syncStories`, `handoffStory`); answers `host.service('design')` |
 | **`src/apps/infrastructure`** (`/infrastructure`; a section of the Software Factory from 2026-10-19 to 2026-10-20) | **Infrastructure**: designs, environments, provisioning runs, drift, cloud cost | Environments, Design, Designs, Provisioning runs (and a run's page), Environment, Testing in environments, Blueprints, Cost, Policies. Asks the lifecycle engine for design approvals and Platform for the cloud budget; tells Platform its environments and previews |
 | **`src/apps/factory`** · the line | **Software Factory**: queue, scheduler, line of stations, gates, PR delivery; one app at `/factory` with its Test section (`/factory/quality`, `host.service('quality')`) | Line, Runs, Inbox, Campaigns, **Metrics**. Accepts handoff work items; applies quality attributes as gates; reports runs, PRs and gate results back to the Item |
-| **`src/apps/teammate`** | **Digital Teammates**: hire, configure, budget and bill named agents | **Team roster**, Profiles, Work timeline, Billing & timesheets, Hire, Team memory. The source of agents across NooblyJS, including agents answering in chat and Teams meetings; every agent action bills to a timesheet and to the right team |
+| **`src/apps/teammate`** | **Digital Teammates**: hire, configure, budget and bill named agents | **Team roster**, Profiles, Work timeline, Billing & timesheets, Hire, Team memory. The source of agents across Kraal, including agents answering in chat and Teams meetings; every agent action bills to a timesheet and to the right team |
 | **`src/apps/knowledge`** | **Knowledge Repository** (new): spaces, collections, source connectors, ingest with PII redaction, embeddings, cited answers, freshness, process models | **Ask & search**, **Spaces / process model** (L0 → L1 → L2), Sources, Needs review, Graph, backlinks into Items. Context provider for every agent |
-| **the host** (`src/lifecycle/`) | The **lifecycle engine**, part of NooblyJS itself since 2026-10-10 (it was the hosted app `nooblyjs-ai-workflows`): Items, stages, readiness checks, approvals with target times and escalation, handoffs, send-back, and stage orchestration (which tells the Product app when an item enters a stage) | Backs Lifecycle, Approvals, the stage and approval parts of every Product Factory screen, and the UI → Factory handoff (generating Jira work items) |
+| **the host** (`src/lifecycle/`) | The **lifecycle engine**, part of Kraal itself since 2026-10-10 (it was the hosted app `nooblyjs-ai-workflows`): Items, stages, readiness checks, approvals with target times and escalation, handoffs, send-back, and stage orchestration (which tells the Product app when an item enters a stage) | Backs Lifecycle, Approvals, the stage and approval parts of every Product Factory screen, and the UI → Factory handoff (generating Jira work items) |
 
 > The `nooblyjs-ai-knowledge` responsibilities above are proposed. The lifecycle engine (Phase 2) and
 > the Product app are built as described.
@@ -835,12 +840,12 @@ Resolve these before building the affected slice:
   standard is Microsoft 365, so use Teams/Outlook and drop Slack `[CONFIRM]`.
 - **Stack (decided):** Node.js + Express with plain HTML/CSS/JS, and Markdown/YAML
   files for storage. This replaces the brief's TypeScript + React + Postgres defaults
-  (see `tech.md`). The Factory and Teammates UIs are restyled into the NooblyJS shell.
+  (see `tech.md`). The Factory and Teammates UIs are restyled into the Kraal shell.
   The factory's event log is files too (daily YAML streams, since Phase 7).
 - **Screen count:** the brief now lists 22 screens. **Product board** exists only in
   `brief/noobly-platform.html`. The **team chat panel** is described in the brief but none
   of the exported Spec, Architecture or Repositories mockups shows it. Ask design for that export.
-- **Real-time transport:** the brief's Phase 2 says WebSockets. NooblyJS uses **Server-Sent
+- **Real-time transport:** the brief's Phase 2 says WebSockets. Kraal uses **Server-Sent
   Events plus `POST`** for chat and live updates, which needs no extra dependency
   (`tech.md` §4.2). Decided and built in Phase 2.
 - **Seed data drift:** in the Teams bot mockups Rhea Voss is billed at $52/hr, and
@@ -854,15 +859,15 @@ Resolve these before building the affected slice:
 
 1. ~~Monorepo or separate deployables~~: decided. They are modules mounted in one host process (see `tech.md` §2). Since
    2026-11-18 they are also one solution: the apps are folders under `src/apps/`, with one `package.json` at the root.
-2. ~~Restyle or embed~~: decided. Restyle into the NooblyJS shell.
+2. ~~Restyle or embed~~: decided. Restyle into the Kraal shell.
 3. Hosting target (AKS / EKS / GKE) and data region. (Phase 9 built Containers over a simulated runtime behind an
    interface, so this can be decided later.)
 4. Which provider hosts the Claude models (Bedrock, Vertex, Azure)? All three adapters are built (Phase 9) and
    each model route names its provider; the seed routes name Bedrock. Until credentials are set, development
    and test use the Anthropic API directly (decided 2026-10-10; refused in production).
 5. How to get the Enterprise Knowledge Repository's data: export, API or database?
-6. ~~Sync direction and source of truth for status with Jira~~: decided for Phase 13 and confirmed by Stevie on 2026-10-11. NooblyJS
-   owns the lifecycle; Jira owns each issue once it exists (status, assignee, sprint). NooblyJS creates the issue and
+6. ~~Sync direction and source of truth for status with Jira~~: decided for Phase 13 and confirmed by Stevie on 2026-10-11. Kraal
+   owns the lifecycle; Jira owns each issue once it exists (status, assignee, sprint). Kraal creates the issue and
    follows it, and moves it forward only for a run started or a pull request merged. Targetprocess is out of scope.
 7. Diagram-as-code format (C4/Structurizr, Mermaid, …).
 8. Real process-model values: the third Support process and the codes for Support and
@@ -875,10 +880,10 @@ Resolve these before building the affected slice:
 11. Is Figma an approved tool (it's offered as a Designer connection in onboarding)?
 12. "For you" layouts for Designer, Engineering lead and Platform engineer. Until they are
     designed, they land on Overview or Platform · Repositories, as the onboarding mockup does.
-13. ~~One page per app, or one shell~~: decided. NooblyJS owns one frame (rail, sidebar, chat dock),
+13. ~~One page per app, or one shell~~: decided. Kraal owns one frame (rail, sidebar, chat dock),
     and each app supplies a UI module that loads into it (`.claude/adr/ADR-001-host-owned-shell.md`).
 14. The Edge extension (§5.11): is filling a Jira field for the person to save a "write to Jira" under the
-    production rule (NooblyJS only reads Jira until Phase 13), or the person's own write? Proposed: the person's, because
+    production rule (Kraal only reads Jira until Phase 13), or the person's own write? Proposed: the person's, because
     they press Save in Jira, under their own Jira permissions. Which pages after Jira (Bitbucket, Confluence,
     SharePoint)? Is it installed for everyone by Edge policy, or opt-in?
 

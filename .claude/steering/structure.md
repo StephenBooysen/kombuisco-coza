@@ -1,12 +1,12 @@
 ---
 inclusion: always
 type: Steering
-title: NooblyJS — Structure
+title: Kraal — Structure
 description: Where things live.
 tags: [nooblyjs-ai-host, steering]
 ---
 
-# NooblyJS — Structure
+# Kraal — Structure
 
 > Where things live. `product.md` says what to build, `tech.md` says how, and `roadmap.md`
 > says in what order. Follow these layouts in the host (the solution root) and in every app under `src/apps/`.
@@ -15,7 +15,7 @@ tags: [nooblyjs-ai-host, steering]
 
 ## 1. Workspace: one solution, and nooblyjs-core
 
-NooblyJS is **one solution**: `nooblyjs-apps-ai-factory/`, a folder of the `nooblyjs-apps` git repo, with **one
+Kraal is **one solution**: `nooblyjs-apps-ai-factory/`, a folder of the `nooblyjs-apps` git repo, with **one
 `package.json` and one `node_modules` at its root**. The host is the solution root; the apps it hosts are folders under
 `src/apps/`, with no `package.json` of their own. The host finds an app through `LOCAL_APPS` in `src/hosted-apps.js`,
 which maps the package name `hosted-apps.yaml` lists (`nooblyjs-ai-product`) to `src/apps/product/index.js`. The harness,
@@ -30,7 +30,7 @@ nooblyjs-apps/                 the git repo
   nooblyjs-apps-ai-harness/    agent runtime                                   (library + CLI; beside the solution)
   nooblyjs-apps-ai-desktop/    projects, documents and chat for any LLM         (not hosted; beside the solution)
   nooblyjs-apps-blog/, nooblyjs-apps-cms/, nooblyjs-apps-wiki/   other apps
-  nooblyjs-apps-ai-factory/    NooblyJS, one solution
+  nooblyjs-apps-ai-factory/    Kraal, one solution
     package.json               the only one: every dependency of the host and its apps
     app.js                     the composition root (npm start)
     src/                       the host: shell, Home, lifecycle engine, Platform, chat, Teams bot, hosted-app loader
@@ -80,6 +80,7 @@ rule is written once, where it is owned; others link to it and never copy it, be
 | The cross-app services (`host.service(name)`: who provides what, who calls it) | the root | `tech.md` §8b |
 | The roadmap: every phase for every app, the hosted-app checklist, the hosted apps' open work | the root | `.claude/steering/roadmap.md` |
 | The whole factory across the SDLC: stages, systems, trace, checks, target stack | the root | `.claude/steering/{factory-product,design,stack}.md` |
+| The Kraal target design: architecture, application architecture, teammates, the four studios, security, UI brief (master copies, moved from claude.ai on 2026-12-05) | the root | `.claude/steering/kraal-*.md` (`inclusion: manual`) |
 | The shared rules in brief, loaded in every app | the root | `.claude/steering/nooblyjs-ai-shared-rules.md`, copied as `.claude/steering/nooblyjs-ai.md` |
 | What an app does: its screens, capabilities, data and open points | that app | its `product.md` |
 | Where its code and data live, the `services` it returns and the events it emits | that app | its `structure.md` |
@@ -105,7 +106,7 @@ How it works:
 ```
 noobly/
   app.js                    the composition root: createApp({ config }) builds the Express app, its middleware
-                            (helmet, rate limits, session, Passport), nooblyjs-core and sign-in, then mounts NooblyJS;
+                            (helmet, rate limits, session, Passport), nooblyjs-core and sign-in, then mounts Kraal;
                             `node app.js` also creates the HTTP/HTTPS server, listens and shuts down gracefully
   package.json              "type": "module"; deps: express, js-yaml, helmet, compression, express-rate-limit,
                             express-session, passport, nooblyjs-core (file:), nooblyjs-core/ai (file:), child modules (file:)
@@ -165,10 +166,10 @@ noobly/
     seed/                   index.js (writes seed on first start) · data/ (seed files mirroring data/)
     util/                   ids.js · dates.js · errors.js · md-table.js
   public/                   the host's own UI modules (Home, Product Factory, Platform) and the login and onboarding pages (§3)
-  apps/msteams/noobly-bot/    the NooblyJS Teams app: manifest + package builder (npm run package), Agents Toolkit setup, and a forwarder to /api/teams/messages
-  apps/msteams/noobly-app/    a Teams tab project from the Agents Toolkit template (React + Vite; not built into NooblyJS)
-  apps/edge/                the NooblyJS Edge extension (Manifest V3, plain JS): side panel, sign-in from the NooblyJS session, Jira page reader (product.md §5.11)
-  apps/electron/            the desktop window (npm run electron): main.js starts or opens NooblyJS; no NooblyJS code lives here
+  apps/msteams/noobly-bot/    the Kraal Teams app: manifest + package builder (npm run package), Agents Toolkit setup, and a forwarder to /api/teams/messages
+  apps/msteams/noobly-app/    a Teams tab project from the Agents Toolkit template (React + Vite; not built into Kraal)
+  apps/edge/                the Kraal Edge extension (Manifest V3, plain JS): side panel, sign-in from the Kraal session, Jira page reader (product.md §5.11)
+  apps/electron/            the desktop window (npm run electron): main.js starts or opens Kraal; no Kraal code lives here
   test/                     mirrors src/: test/services/*.test.js, test/routes/*.test.js, test/teams/*.test.js
     fixtures/               temp DATA_DIR builders, recorded Bot Framework activities
     e2e/                    Playwright + axe, one spec per screen (dev only)
@@ -178,9 +179,9 @@ noobly/
                             brief/ (design input, read-only)
     specs/                  per-phase Kiro specs (requirements, design, tasks) · bugs-and-changes/ (BUG-NNN, CHG-NNN)
     phases/                 phase-NN-summary.md written at the end of each roadmap phase
-    adr/                    ADR-NNN-<slug>.md (decisions about NooblyJS itself, e.g. ADR-001-host-owned-shell.md)
-    guides/                 how-tos for people building on NooblyJS (porting-an-app.md)
-    runbooks/               operating NooblyJS: start-stop, backup-restore, budget, sync, tokens, writes
+    adr/                    ADR-NNN-<slug>.md (decisions about Kraal itself, e.g. ADR-001-host-owned-shell.md)
+    guides/                 how-tos for people building on Kraal (porting-an-app.md)
+    runbooks/               operating Kraal: start-stop, backup-restore, budget, sync, tokens, writes
     audits/                 dated audits and reviews (security, production readiness, mocking-audit.md)
     learning/ · skills/     tutorials (the learning skill) and project skills
     style/                  brand assets
@@ -278,17 +279,17 @@ export async function register(app, serverManager, options = {}) { … }
 //                   events.on(type, fn) to react to other apps
 //   store,          FsStore rooted at options.dataDir (atomic writes, locks, path safety)
 //   people,         read-only: people, teams, access roles
-//   clock,          { now() } like Date: business time (approval targets, reminders, "today"). NooblyJS's dev clock
+//   clock,          { now() } like Date: business time (approval targets, reminders, "today"). Kraal's dev clock
 //                   (/dev/clock) can move it, so read it instead of Date.now()
 //   service,        (name) => the `services` object another app returned, or undefined; resolve it when
 //                   you need it, not inside register(), because apps register in order
 //   frame,          the frame page handler (fallback for UI routes)
 //   publicBaseUrl,  for deep links in notifications and Teams cards
-//   logLevel,       the host's LOG_LEVEL, so an app's own log lines are as loud as NooblyJS's
-//   development,    true only when NooblyJS runs with the dev sign-in. An app may relax a safety default for a
+//   logLevel,       the host's LOG_LEVEL, so an app's own log lines are as loud as Kraal's
+//   development,    true only when Kraal runs with the dev sign-in. An app may relax a safety default for a
 //                   developer's machine on it (the Factory runs a demo repository's gates unsandboxed), and must
 //                   still refuse when NODE_ENV is production
-//   service(name),  another app's `services`; also 'teams' (the NooblyJS teams: list(), get(id)), from the host
+//   service(name),  another app's `services`; also 'teams' (the Kraal teams: list(), get(id)), from the host
 //   sampleData,     false in a data folder made by `npm run seed:blank`: write your system files only (rules, settings,
 //                   libraries), and no sample content. seed({ content }) defaults to it. Undefined or true: the seed story
 //   checksCsrf,     true: the host checks the CSRF token on every change before the app sees it, so the app
@@ -313,7 +314,7 @@ export async function register(app, serverManager, options = {}) { … }
  * @property {string[]} [provides]           other names the same services answer to: the wiki returns ['knowledge'], so
  *                                           host.service('knowledge') finds it whatever the app is called
  * @property {(opts: { reset: boolean, content?: boolean }) => Promise<void>} [seed]   writes this app's seed files into dataDir;
- *                                           `content: false` (a blank NooblyJS) means its system files only, no sample story
+ *                                           `content: false` (a blank Kraal) means its system files only, no sample story
  *                                           (first start, and `npm run seed -- --reset`)
  * @property {() => Promise<void>} close     stops timers, workers and queues
  */
@@ -366,7 +367,7 @@ What `register()` must do:
    `close()` for graceful shutdown. The host builds the rail and sidebar from this data
    without loading the app's browser code.
 7. Be **idempotent and isolated**: a failure in `register()` is logged and the host starts
-   without that app (its rail item shows "Unavailable"). It doesn't crash NooblyJS. A `status()`
+   without that app (its rail item shows "Unavailable"). It doesn't crash Kraal. A `status()`
    that throws or takes longer than 1 s is left out of that response. It never blocks the shell.
 
 How the host loads them (`src/hosted-apps.js`, which maps each package name to `src/apps/<app>/` through `LOCAL_APPS`), listed in `data/config/hosted-apps.yaml`:
@@ -425,7 +426,7 @@ It checks the session first and sends a signed-out person to `/login`:
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NooblyJS</title>
+  <title>Kraal</title>
   <link rel="stylesheet" href="/ui/css/tokens.css">
   <link rel="stylesheet" href="/ui/css/base.css">
   <link rel="stylesheet" href="/ui/css/shell.css">
@@ -533,7 +534,7 @@ serves its own page. It doesn't pass the hosted-app checklist in this mode, and 
 
 ### No standalone mode
 
-The apps run only inside the host (2026-11-18, when NooblyJS became one solution): there is no `server.js` and no
+The apps run only inside the host (2026-11-18, when Kraal became one solution): there is no `server.js` and no
 `npm start` per app. An app's tests mount `register()` on a stand-in host (`test/fixtures/host.js` in the app) and run
 from the solution root (`npm run test:apps`). The one other way in is the Software Factory's `factory` CLI
 (`npm run factory`), which hosted runs also start as an MCP server for the stations' tools.
@@ -644,7 +645,7 @@ data/
     cards/<card-id>.md                       cards that can be acted on, and what was decided or applied
     scripts.yaml                             scripted agent replies, played when no model is configured
   teams/sessions/<conversation-id>.md        Teams MeetingSession; <conversation-id>/YYYY-MM-DD.yaml is what was said since the join
-  teams/links.yaml                           which NooblyJS team and item a Teams conversation belongs to
+  teams/links.yaml                           which Kraal team and item a Teams conversation belongs to
   teams/scripts.yaml                         teammates' introductions and scripted answers in a meeting
   teams/sim/                                 the Teams simulator: meetings.yaml and each meeting's transcript (development)
   factory/                (owned by nooblyjs-ai-factory)
@@ -730,5 +731,5 @@ Each module writes only under its own folder. Shared folders (`events/`, `audit/
   `src/seed/data/`, and the event names it emits.
 - **A new rule or policy:** a service function plus a "refuses" test. If people should change
   it at runtime, it is configured in `data/**/*.yaml`.
-- **A decision about NooblyJS itself:** `.claude/adr/ADR-NNN-<slug>.md`.
+- **A decision about Kraal itself:** `.claude/adr/ADR-NNN-<slug>.md`.
 - **Design input:** The design brief (not in this repo) is read-only. Never edit the mockups.

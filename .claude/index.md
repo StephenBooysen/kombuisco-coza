@@ -223,11 +223,21 @@ okf_version: "0.2"
 
 ## Steering
 
-* [NooblyJS Software Factory: design](steering/design.md) - The engine in `src/lifecycle/` keeps its model.
-* [NooblyJS Software Factory: the product](steering/factory-product.md) - NooblyJS is a software factory that takes work from a business intent to running, observed software, and then feeds what it learns in production back into the next intent.
+* [Kraal Software Factory: design](steering/design.md) - The engine in `src/lifecycle/` keeps its model.
+* [Kraal Software Factory: the product](steering/factory-product.md) - Kraal is a software factory that takes work from a business intent to running, observed software, and then feeds what it learns in production back into the next intent.
+* [Kraal: application architecture](steering/kraal-application-architecture.md) - Target application design: API first, files only (no database), Chrome and VS Code clients, Google or Entra sign-in, separate integration services.
+* [Kraal: high-level component architecture](steering/kraal-architecture.md) - Target architecture: four studios over one agent platform, decisions A1 to A8, services, agents and handover approvals.
+* [Kraal: Build Studio](steering/kraal-build-studio.md) - Build: technical design documents, test documents and code from the design package; decisions BD-D1 to BD-D12, requirements and teammates.
+* [Kraal: Design Studio (architecture and design)](steering/kraal-design-studio.md) - Architecture and Design: business requirements, solution architecture and system design from the Product Studio package; decisions AD-D1 to AD-D11.
+* [Kraal: Ops Studio (infrastructure and DevOps)](steering/kraal-ops-studio.md) - Ops: platform, release and operate, with the feedback loop into Build; decisions OPS-D1 to OPS-D13, requirements and teammates.
+* [Kraal: Product Studio UI/UX component](steering/kraal-product-studio-ux.md) - UI/UX inside Product Studio: journeys, flows, HTML prototypes from design-system web components, UX decisions UX-D1 to UX-D10 and UX teammates.
+* [Kraal: Product Studio requirements](steering/kraal-product-studio.md) - Product management requirements modelled on Aha! and Productboard: strategy, feedback, ideas, prioritisation, roadmaps, releases and the handover package.
+* [Kraal: features we lack and the Security capability](steering/kraal-security-and-gaps.md) - Comparison with other software factories, the ranked missing features, and the independent Security capability with ethical hacking.
+* [Kraal: AI teammates and the Commons](steering/kraal-teammates.md) - Named AI teammates with their own model, memory, skills and owner, and the Commons message board where teammates and people work together.
+* [Kraal: UI design brief](steering/kraal-ui-brief.md) - Brief for designing the Kraal user interface: visual language, screens per studio, extension surfaces and key flows.
 * [NooblyJS: the shared rules (read this first)](steering/nooblyjs-ai-shared-rules.md) - This project is part of NooblyJS AI, an engineering-lifecycle platform (idea → spec → architecture → design → build → ship, where AI agents draft and people decide).
-* [NooblyJS — Product](steering/product.md) - Source of truth for what NooblyJS is and does.
-* [NooblyJS Software Factory: roadmap](steering/roadmap.md) - The one roadmap for every app in this solution (decided 2026-10-19): every phase, the tracker, the hosted-app checklist and the hosted apps' open work.
-* [NooblyJS Software Factory: stack](steering/stack.md) - No build step.
-* [NooblyJS — Structure](steering/structure.md) - Where things live.
-* [NooblyJS — Technology and architecture](steering/tech.md) - How NooblyJS is built.
+* [Kraal — Product](steering/product.md) - Source of truth for what Kraal is and does.
+* [Kraal Software Factory: roadmap](steering/roadmap.md) - The one roadmap for every app in this solution (decided 2026-10-19): every phase, the tracker, the hosted-app checklist and the hosted apps' open work.
+* [Kraal Software Factory: stack](steering/stack.md) - No build step.
+* [Kraal — Structure](steering/structure.md) - Where things live.
+* [Kraal — Technology and architecture](steering/tech.md) - How Kraal is built.

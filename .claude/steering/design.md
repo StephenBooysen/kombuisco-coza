@@ -1,12 +1,12 @@
 ---
 inclusion: always
 type: Steering
-title: 'NooblyJS Software Factory: design'
+title: 'Kraal Software Factory: design'
 description: The engine in `src/lifecycle/` keeps its model.
 tags: [nooblyjs-ai, steering]
 ---
 
-# NooblyJS Software Factory: design
+# Kraal Software Factory: design
 
 > **Status:** Draft v1 · 2026-10-19, revised 2026-11-17 against the code. How the factory in `product.md` fits together:
 > the layers, the item and its trace, events, checks and gates, how an agent's work happens, environments, data
@@ -14,6 +14,11 @@ tags: [nooblyjs-ai, steering]
 > exist stay where they are (`.claude/steering/structure.md` §2a for the hosted-app contract, `tech.md`
 > §8b for cross-app services). Decisions taken on 2026-10-19 and 2026-10-20 are written as decided. Where a proposal
 > below was built differently, the built name is given and marked **as built**. Anything still open is marked `[CONFIRM]`.
+>
+> **Kraal target design (2026-12-05).** The product is now named **Kraal**. Its target design lives in `kraal-architecture.md`, `kraal-application-architecture.md`, `kraal-teammates.md`, `kraal-product-studio.md`, `kraal-product-studio-ux.md`, `kraal-design-studio.md`, `kraal-build-studio.md`, `kraal-ops-studio.md`, `kraal-security-and-gaps.md` and `kraal-ui-brief.md`
+> in this folder (loaded on demand). `kraal-architecture.md` and `kraal-application-architecture.md` supersede the layers, storage and clients given here. Where they differ from this file, they win for the target and Phase 35 in
+> `roadmap.md` closes the gap. Code identifiers and on-screen strings in quotes keep their `nooblyjs` / NooblyJS names
+> until Phase 35 renames them.
 
 ---
 
@@ -132,7 +137,7 @@ Today there are five similar things in four places: readiness checks (lifecycle)
 Security and Quality would add two more. They share one shape:
 
 ```yaml
-id: chk_…                                                    # given by NooblyJS
+id: chk_…                                                    # given by Kraal
 key: threat-model-accepted                                   # the app's stable name for it, within the item
 kind: readiness | gate | standard | policy | test | scan | review | approval  # where it came from
 subject: { item: PRD-031, ref: slots-api#482 }               # what it is about
@@ -146,7 +151,7 @@ at: …
 ```
 
 - Each system keeps producing checks in its own data, in this shape (decided 2026-10-19), and reports them with the event
-  `check.recorded`. **As built (Phase 16f):** each app maps its checks to the shape in a `checksFor` service; NooblyJS
+  `check.recorded`. **As built (Phase 16f):** each app maps its checks to the shape in a `checksFor` service; Kraal
   gathers them per item, gives each its id and emits `check.recorded` when one is new or changed. The kinds in use
   today are `readiness`, `gate`, `standard`, `policy`, `scan`, `test`, `review` (Security's threat-model acceptance) and
   `approval` (a Build or Test approval, a person's). A person may override one readiness check with a reason; other

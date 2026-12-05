@@ -1,17 +1,17 @@
 ---
 inclusion: always
 type: Steering
-title: NooblyJS — Technology and architecture
-description: How NooblyJS is built.
+title: Kraal — Technology and architecture
+description: How Kraal is built.
 tags: [nooblyjs-ai-host, steering]
 ---
 
-# NooblyJS — Technology and architecture
+# Kraal — Technology and architecture
 
-> How NooblyJS is built. `product.md` says **what** to build; this says **how**. The rules
+> How Kraal is built. `product.md` says **what** to build; this says **how**. The rules
 > here apply to the host (the solution root) and to every app in `src/apps/` (product, design, factory with its Test
 > section, infrastructure, security, operations, teammate, knowledge), and to the libraries it uses (`nooblyjs-core`,
-> `nooblyjs-core/ai`, `nooblyjs-ai-harness`). NooblyJS is one solution with one `package.json` at its root. The lifecycle
+> `nooblyjs-core/ai`, `nooblyjs-ai-harness`). Kraal is one solution with one `package.json` at its root. The lifecycle
 > engine is part of the host (`src/lifecycle/`). Each app restates the rules it must follow
 > in its own `.claude/steering/tech.md`; this document wins if they disagree. Where the build brief (`brief/noobly-build-brief.md` §4) suggests
 > TypeScript, React, Postgres or pgvector, **this document overrides it**.
@@ -34,16 +34,16 @@ tags: [nooblyjs-ai-host, steering]
 
 **Dependencies stay minimal.** The baseline is `express`, `js-yaml` and `nooblyjs-core`
 (an app that calls models imports the AI module inside core as `nooblyjs-core/ai`);
-the NooblyJS packages are linked as `file:../<project>` dependencies, the way `nooblyjs-ai-teammate` does it. The host (`noobly/app.js`) also uses `helmet` (security headers),
+the Kraal packages are linked as `file:../<project>` dependencies, the way `nooblyjs-ai-teammate` does it. The host (`noobly/app.js`) also uses `helmet` (security headers),
 `compression`, `express-rate-limit` (API and sign-in limits), and `express-session` + `passport`
 (sessions and sign-in through nooblyjs-core's authservice, including Microsoft Entra ID). Adding any
 other runtime dependency needs a reason in the PR.
 
-**Desktop window (optional).** `npm run electron` opens NooblyJS in an Electron window (`apps/electron/main.js`, CommonJS
+**Desktop window (optional).** `npm run electron` opens Kraal in an Electron window (`apps/electron/main.js`, CommonJS
 because Electron loads it before an ESM loader exists). It is a window, not a second build: it starts `app.js` as a
 child process under the installed Node with the same `.env`, on the same address (`PORT`, `HTTPS_ENABLED`), or opens
-the NooblyJS already running there; `NOOBLY_URL` points it at a NooblyJS elsewhere. Pages get no Node access, links that leave
-NooblyJS open in the browser, sign-in redirects stay in the window, and only the local development certificate is
+the Kraal already running there; `NOOBLY_URL` points it at a Kraal elsewhere. Pages get no Node access, links that leave
+Kraal open in the browser, sign-in redirects stay in the window, and only the local development certificate is
 accepted unsigned. `electron` is a devDependency and nothing in `src/` or `public/` may depend on it.
 
 ## 2. Architecture
@@ -76,7 +76,7 @@ flowchart TB
 
 ### 2.1 Principles
 
-1. **One web process owns `data/`.** Only the NooblyJS server process writes to the data
+1. **One web process owns `data/`.** Only the Kraal server process writes to the data
    folder. Workers (agents in sandboxes, factory stations, indexers) never touch `data/`
    directly. They report back through the internal API. This keeps file locking simple
    and makes every write pass through the audit middleware.
@@ -97,7 +97,7 @@ flowchart TB
 5. **Every agent action carries its context:** `{ actor, teammateId, itemId, system,
    modelRoute, costUsd, at }`. Cost comes from the AI module (`nooblyjs-core/ai/cost`) and is written to
    the event, the audit log and the teammate's timesheet.
-6. **The host owns the frame.** The browser loads one page: the NooblyJS frame (rail, sidebar,
+6. **The host owns the frame.** The browser loads one page: the Kraal frame (rail, sidebar,
    content area, chat dock). Apps, both built-in and hosted, provide UI modules that the frame
    loads into the content area. They describe their rail entry and nav as data from
    `register()`. Switching apps never reloads the page, so chat and SSE survive it
@@ -261,7 +261,7 @@ Priya S. as Contributor / Developer). With `NOOBLY_DEV_LOGIN=true`, `/login` sho
 `NOOBLY_DEV_LOGIN` when `NODE_ENV=production`.
 
 The same flag turns on the **dev clock** (`/dev/clock`, `GET/POST /api/v1/dev/clock`): it moves
-NooblyJS's "now" forward by hours or working days. Events, the audit log and every hosted app read
+Kraal's "now" forward by hours or working days. Events, the audit log and every hosted app read
 that clock (`host.clock`), never `Date.now()`, for business time. Its offset is kept in
 `data/dev/clock.yaml`. In production the clock can't be moved.
 
@@ -288,7 +288,7 @@ that clock (`host.clock`), never `Date.now()`, for business time. Its offset is 
 - **Shared page, scoped code:** apps share one document. Each app's CSS selectors start
   with `[data-module="<name>"]`, pages touch only their `view`, and the kit is imported by
   absolute URL so every app uses the same copy. A module that fails to load shows an error
-  card in the content area, and the rest of NooblyJS keeps working.
+  card in the content area, and the rest of Kraal keeps working.
 - **Components** are plain functions in `/ui/js/components/index.js` (`button`, `statusPill`,
   `statCard`, `listRow`, `dataTable`, `kanbanColumn`, `timelineRow`, `meter`, `processChevrons`,
   `stageStrip`, `swimlane`, `checklist`, `chips`, `pageHead`, `card`, `notice`) that return `SafeHtml`
@@ -297,7 +297,7 @@ that clock (`host.clock`), never `Date.now()`, for business time. Its offset is 
   Markdown will be rendered by `/ui/js/markdown.js` with sanitising, built when the first screen
   needs it (no Phase 2 screen did). `/dev/styleguide`
   shows every component in every state.
-- **CSS:** `tokens.css` holds the NooblyJS tokens as custom properties (colours, type, radii,
+- **CSS:** `tokens.css` holds the Kraal tokens as custom properties (colours, type, radii,
   spacing from brief §7), `base.css` the reset and typography, `components.css` the
   components, and one file per module only when needed. There are no inline styles: the
   mockups' inline values are turned into classes and tokens. The layout uses Grid and Flexbox
@@ -338,7 +338,7 @@ that clock (`host.clock`), never `Date.now()`, for business time. Its offset is 
 - **Every agent action is a teammate task** (Phase 6). Chat replies, Product Factory drafts and Teams
   answers call `host.service('teammates').runTask({ slug, workType, itemId, system, input, billTo,
   caller, scripted })`. Teammates checks the teammate can take work (not retired, paused, off shift or
-  at the monthly cap), runs the task without tools, writes the timesheet entry (billed to the NooblyJS
+  at the monthly cap), runs the task without tools, writes the timesheet entry (billed to the Kraal
   team in `billTo`) and the work item, and emits `teammate.task_started` / `task_finished` /
   `task_refused` with the §2.1 context. `costUsd` is the model cost; hours × rate is on the timesheet.
   In offline mode (`AI_PROVIDER=mock`, development and tests only) the mock plays the caller's `scripted` answer, so
@@ -413,8 +413,8 @@ that clock (`host.clock`), never `Date.now()`, for business time. Its offset is 
   `noobly-card` block and rebuilt field by field (`src/services/chat-reply.js`); anything else is
   dropped. With none, the task plays the first matching reply in `data/chat/scripts.yaml` after a
   pause of `CHAT_MOCK_REPLY_MS`. A teammate who can't take work, or Teammates switched off, gets a
-  line from NooblyJS saying why, and nothing is billed. A reply can only append messages. The task runs
-  in the NooblyJS process (workers come later).
+  line from Kraal saying why, and nothing is billed. A reply can only append messages. The task runs
+  in the Kraal process (workers come later).
 - **Cards** are typed YAML objects (`plan`, `comparison`, `pr-link`, `facts`, `approval`)
   rendered by one client component (`/ui/js/components/chat-card.js`). A card that can be acted
   on keeps its state in `data/chat/cards/<card-id>.md`; messages are never edited. An
@@ -432,7 +432,7 @@ that clock (`host.clock`), never `Date.now()`, for business time. Its offset is 
 ### 7.3 Microsoft Teams bot
 
 > **Built (Phases 6 and 12):** the bot's flows, cards, sessions and endpoint (`src/teams/`, `src/routes/teams.js`).
-> The endpoint accepts a **Bot Framework token** for NooblyJS's bot (`src/teams/auth.js`: RS256 with `node:crypto`,
+> The endpoint accepts a **Bot Framework token** for Kraal's bot (`src/teams/auth.js`: RS256 with `node:crypto`,
 > signing keys from the Bot Framework OpenID metadata cached a day, issuer, audience = `TEAMS_BOT_APP_ID`, expiry
 > with five minutes' skew, the token's serviceUrl = the activity's), the simulator's dev key, or, in development
 > only (`TEAMS_BOT_DEV_UNSIGNED=true`), an unsigned Agents Playground activity from this machine, acting as
@@ -459,14 +459,14 @@ that clock (`host.clock`), never `Date.now()`, for business time. Its offset is 
 - **Adaptive Cards** are YAML templates in `src/teams/cards/` (`pick-teammate`,
   `teammate-joined`, `teammate-says`, `answer`). They are filled from data and sent as JSON
   (`src/teams/cards.js`). `Action.Submit` only ever carries `{ noobly: 'add' | 'choose-someone-else' }`,
-  which choose who is in the chat. Anything that decides is an `Action.OpenUrl` deep link into NooblyJS,
+  which choose who is in the chat. Anything that decides is an `Action.OpenUrl` deep link into Kraal,
   never a decision taken in Teams. A test checks every template.
 - **MeetingSession** (`data/teams/sessions/<conversation-id>.md`): teammate, added by,
   billed team, `joinedAt`, linked item. Messages with a timestamp before `joinedAt` are ignored,
   and the bot never fetches chat history. What was said since the join is kept in
   `data/teams/sessions/<conversation-id>/`, and is all the teammate is given. Every in and out
   message is appended to the item's thread stream and to the audit log, and its cost is billed to the
-  session's team. Only a person NooblyJS knows, with the `draft` permission, may add a teammate or ask
+  session's team. Only a person Kraal knows, with the `draft` permission, may add a teammate or ask
   one a question. The billed team is the conversation's linked team (`data/teams/links.yaml`), else
   the first team of the person who added the teammate; with neither, the bot refuses.
 - **Teammate identity.** A single bot can't post under several display names in Teams. The
@@ -484,25 +484,25 @@ that clock (`host.clock`), never `Date.now()`, for business time. Its offset is 
 
 A Manifest V3 extension in plain JavaScript (ES modules, no build), loaded unpacked in development and installed by
 Edge management policy for Acme Retail people `[CONFIRM]`. A service worker opens a **side panel**; a content script on
-`https://*.atlassian.net/browse/*` reads the open Jira issue when the panel asks; an options page holds the NooblyJS
-address. Permissions are only `sidePanel` and `storage`, localhost, and any other NooblyJS address the person grants
+`https://*.atlassian.net/browse/*` reads the open Jira issue when the panel asks; an options page holds the Kraal
+address. Permissions are only `sidePanel` and `storage`, localhost, and any other Kraal address the person grants
 (`optional_host_permissions`). No `cookies`, `webRequest` or `scripting`.
 
-- **Sign-in is the NooblyJS session.** The extension has host permission for NooblyJS, so the panel's
+- **Sign-in is the Kraal session.** The extension has host permission for Kraal, so the panel's
   `fetch(…, { credentials: 'include' })` carries the session nooblyjs-core's authservice made (`noobly.sid`;
   `SameSite=None` on https). `GET /api/v1/shell` says who it is. Measured 2026-10-11: 401 before signing in to
-  NooblyJS in a tab, the person after. For changes (chat, drafts) the CSRF cookie isn't readable from the extension, so
+  Kraal in a tab, the person after. For changes (chat, drafts) the CSRF cookie isn't readable from the extension, so
   Phase 14 adds `POST /api/v1/extension/token`: with a session and an `Origin` of an allowed extension id, it returns a
   short-lived token (an hour `[CONFIRM]`) for the extension's own routes only, never an approval or a Platform change.
-  An Entra sign-in in the extension (`chrome.identity.launchWebAuthFlow`, an id token NooblyJS verifies against Entra's
+  An Entra sign-in in the extension (`chrome.identity.launchWebAuthFlow`, an id token Kraal verifies against Entra's
   keys like the Teams token check) is the fallback if the session route isn't enough. **Never** a browser profile's
   email sent to the server as proof of identity (the old wiki's `/api/auth/identity` did this, unverified).
-- **Talks only to NooblyJS.** Chat and drafts go through NooblyJS's API as teammate tasks (`runTask`, checked by Platform).
-  The extension holds no Jira or Bitbucket credentials and calls no Jira API; NooblyJS reads Jira itself through
+- **Talks only to Kraal.** Chat and drafts go through Kraal's API as teammate tasks (`runTask`, checked by Platform).
+  The extension holds no Jira or Bitbucket credentials and calls no Jira API; Kraal reads Jira itself through
   `host.service('devtools')` (read only).
 - **"Put in the field"** places a draft into Jira's editor on the page in the content script, only on the person's
   click. It never submits a form or clicks Jira's buttons. `test/edge-extension.test.js` holds the reader to that.
-- Checks: `npm run test:edge` (the extension in Playwright's Chromium against a stand-in NooblyJS and a fake Jira page),
+- Checks: `npm run test:edge` (the extension in Playwright's Chromium against a stand-in Kraal and a fake Jira page),
   `test/edge-extension.test.js` (manifest, icons, permissions).
 
 ## 8. Child projects: technical responsibilities
@@ -513,22 +513,22 @@ address. Permissions are only `sidePanel` and `storage`, localhost, and any othe
 | `nooblyjs-core` | Library | Shared UI kit (`public/ui/`: frame, shell, router, components), `createShell()`, service registry (the `serverManager`), logging, caching, queueing, scheduling, notifying (Teams/Outlook), measuring, searching, auth, **FsStore**, event bus |
 | `nooblyjs-core/ai` | Library, inside nooblyjs-core (`src/aiservice/common`) | Provider adapters (Anthropic, OpenAI-compatible, mock, Bedrock, Vertex AI, Azure), model discovery, model catalogue, tokens, cost, retry, SSE, front matter |
 | `nooblyjs-ai-harness` | Library + CLI | Agent loop, tools, permissions, sandboxing, hooks, MCP, skills, memory |
-| `src/apps/infrastructure` | Hosted app at `/infrastructure` (Phase 9a; a section of the Software Factory from 2026-10-19 to 2026-10-20); its provisioning runs work one at a time in the NooblyJS process | Designs and their versions, apply rules by environment kind, policy checks, the provisioner interface (only `mock` today), runs with a log, drift and its sweep, the cloud cost ledger. Opens `infra-design` approvals in the lifecycle engine and carries their decisions out; asks Platform's cloud budget before a run |
-| `src/apps/factory` | Hosted app at `/factory`; its scheduler runs in the NooblyJS process (separate workers later); it mounts its Test section first (`src/services/sections.js`) and provides `quality` | Line, stations, scheduler, gates (the repository's, matched to quality attributes by name), PR delivery, handoff intake, factory events |
+| `src/apps/infrastructure` | Hosted app at `/infrastructure` (Phase 9a; a section of the Software Factory from 2026-10-19 to 2026-10-20); its provisioning runs work one at a time in the Kraal process | Designs and their versions, apply rules by environment kind, policy checks, the provisioner interface (only `mock` today), runs with a log, drift and its sweep, the cloud cost ledger. Opens `infra-design` approvals in the lifecycle engine and carries their decisions out; asks Platform's cloud budget before a run |
+| `src/apps/factory` | Hosted app at `/factory`; its scheduler runs in the Kraal process (separate workers later); it mounts its Test section first (`src/services/sections.js`) and provides `quality` | Line, stations, scheduler, gates (the repository's, matched to quality attributes by name), PR delivery, handoff intake, factory events |
 | `src/apps/teammate` | Hosted app at `/teammates` | The source of agents (`services`: `roster`, `get`, `availability`, `provider`, `runTask`). Teammates, skills, memory, timesheets, billing (incl. per-team billing for meetings), hiring, `chat.reply` tasks |
 | `src/apps/knowledge` | Hosted app at `/wiki` (the Wiki Platform: CommonJS modules behind an adapter, its UI generated into the frame) | Spaces, pages, search, AI chat with cited answers; from Phase 8: import with PII redaction, sources, answer actions, needs-review, the process model, `services` for other apps (`provides: ['knowledge']`) |
-| the lifecycle engine (`noobly/src/lifecycle/`, part of NooblyJS since 2026-10-10; before that the hosted app `nooblyjs-ai-workflows`) | Mounted by `src/noobly.js` before any hosted app: API at `/workflows/api/v1`, `host.service('workflows')`, files in `data/workflows/` | Items, stages, readiness checks, approvals + escalation (an in-process sweep on the host's clock), handoffs, send-back, stage orchestration (emits `item.stage_changed`) |
+| the lifecycle engine (`noobly/src/lifecycle/`, part of Kraal since 2026-10-10; before that the hosted app `nooblyjs-ai-workflows`) | Mounted by `src/noobly.js` before any hosted app: API at `/workflows/api/v1`, `host.service('workflows')`, files in `data/workflows/` | Items, stages, readiness checks, approvals + escalation (an in-process sweep on the host's clock), handoffs, send-back, stage orchestration (emits `item.stage_changed`) |
 | `nooblyjs-ai-product` (a section of the Software Factory from 2026-10-19 to CHG-009) | Hosted app at `/product` + drafting workers; listed before Design and the Factory | Product Factory engine: signals, ideas (RICE), specs and versions, architecture (diagram as code, ADRs, standards check, quality attributes), UX (journeys, flows, research), UI (screens, design-system reuse, accessibility checks, handoff preview), roadmap; drafting agents per stage. Owns its screens (UI module in the frame, like Teammates) |
 
 `nooblyjs-ai-factory` keeps its event log as daily YAML streams under `data/factory/events/YYYY/MM/<day>.yaml`
 (one event a line, a `HEAD` file, a lock folder for writers in other processes). Its projections are rebuilt in
 memory at start. It used SQLite before Phase 7; an old `factory.db` is ignored.
 
-**Software Factory in NooblyJS (Phase 7).** `handoff.created` → the Factory's intake turns each work item into an
+**Software Factory in Kraal (Phase 7).** `handoff.created` → the Factory's intake turns each work item into an
 issue and a queued run (since Phase 16b the lifecycle emits it on the Engineering sign-off, with the work items the
 Design handoff planned, so nothing is built before Engineering signs off), once (idempotency key `handoff:<handoffId>:<workItemId>`). A work item whose repository
 is not in `data/factory/repos.yaml`, or that has neither a script nor a model, waits with the reason. The Factory
-tells NooblyJS what happens through `host.events` (`run.started`, `run.finished`, `pr.opened`, `gate.failed`,
+tells Kraal what happens through `host.events` (`run.started`, `run.finished`, `pr.opened`, `gate.failed`,
 `run.asked`, `run.answered`, `run.waiting`, `merge.refused`), each with the lifecycle `itemId`. Other apps read it
 through `host.service('factory')`: `runsForItem`, `runsFor`, `questionsFor(person)`, `waitingWork`, `status`.
 A stuck run's question or escalation takes the `draft` permission to answer (`POST /factory/api/v1/inbox/:id`);
@@ -538,7 +538,7 @@ host says this is development (`host.development`), never in production, and nev
 
 ## 8a. Development tools: Bitbucket and Jira (Phases 11 and 13)
 
-NooblyJS **reads** Bitbucket Cloud and Jira Cloud (Phase 11), and writes to them only through the write gate (Phase 13,
+Kraal **reads** Bitbucket Cloud and Jira Cloud (Phase 11), and writes to them only through the write gate (Phase 13,
 below). Reading is kept read-only by construction:
 `src/services/devtools/transport.js` is the only code that calls them, a reader is bound to one https origin and
 sends `GET` with no body, and a test reads the folder's source to prove nothing else reaches the network. A scoped
@@ -551,10 +551,10 @@ makes real GET requests.
   `links` (Jira issues linked to an item, idea or work item, kept in `data/devtools/links.yaml`) and
   `agentReads()` (what a teammate reads for a chat question: Platform's `checkAgentWork` first, every read audited
   as `agent.devtools_read`). Answers are cached in memory for five minutes; `?fresh=1` asks again.
-- What NooblyJS may see is `data/config/devtools.yaml` (Bitbucket projects and repositories, Jira project keys; Owners
+- What Kraal may see is `data/config/devtools.yaml` (Bitbucket projects and repositories, Jira project keys; Owners
   change it with `PATCH /api/v1/devtools/config`). It starts with `nooblyjs-ai-harness` and `DTE`.
 - Platform's repositories are imported from Bitbucket (at start, and **Refresh from Bitbucket**): what Bitbucket owns
-  (branch, project, last commit) is refreshed; agent access stays NooblyJS's own record and starts read-only; a repository
+  (branch, project, last commit) is refreshed; agent access stays Kraal's own record and starts read-only; a repository
   that leaves Bitbucket is marked gone, never deleted.
 - Knowledge an item is built with (2026-10-10): Architecture's **Knowledge** tab searches the Knowledge Repository for
   files and folders (`host.service('knowledge').find`) and links them with a person's note ("Data relating to the
@@ -570,7 +570,7 @@ makes real GET requests.
 
 - **The gate** (`src/services/devtools/writes.js`): every write is `writes.send({ kind, key, actor, itemId, payload,
   cause })`. It refuses an unknown kind, any asker that is not NooblyJS's own (`lifecycle`, `devtools-sync`, `factory`;
-  an agent always), and a write whose facts do not hold (an approved handoff behind an issue; an issue NooblyJS linked; a
+  an agent always), and a write whose facts do not hold (an approved handoff behind an issue; an issue Kraal linked; a
   `factory/…` branch on a repository where Platform's `pushAgentBranches` / `openPrs` are on, to that repository's
   main branch). Then the kind's **rule**: `automatic`, `off`, or `approval` (a `devtools-write` app approval in the
   lifecycle engine; an Approver decides it, and `decideApproval` sends it). Then the **three locks**:
@@ -584,10 +584,10 @@ makes real GET requests.
   environment. **There is no kind that merges, declines, deletes or changes a setting.** Writing uses its own tokens
   (`JIRA_WRITE_API_TOKEN`, `BITBUCKET_WRITE_API_TOKEN`); a read token is never sent with a write.
   `test/services/devtools.test.js` reads the folder's source to hold all of this.
-- **Who owns what** (`sync.js`): NooblyJS owns the lifecycle; Jira owns each issue once it exists. `handoff.created` →
+- **Who owns what** (`sync.js`): Kraal owns the lifecycle; Jira owns each issue once it exists. `handoff.created` →
   one issue per work item, linked (`links.made`). `run.started` (the Factory now sends `workItemId`) → the issue to
-  In Progress; a merged pull request → Done; never backwards, and when a person moved it back in Jira NooblyJS leaves it
-  (`devtools.sync_conflict`). Every `DEVTOOLS_SYNC_MINUTES` (and **Read Jira and Bitbucket now**) NooblyJS reads the
+  In Progress; a merged pull request → Done; never backwards, and when a person moved it back in Jira Kraal leaves it
+  (`devtools.sync_conflict`). Every `DEVTOOLS_SYNC_MINUTES` (and **Read Jira and Bitbucket now**) Kraal reads the
   linked issues (`workitem.status_changed`) and the open pull requests (state, reviewers, build statuses). What it
   knows is `data/devtools/work.yaml`.
 - **Pull requests:** the Software Factory's Bitbucket forge (`src/apps/factory/src/services/forge/bitbucket.js`) holds
@@ -597,8 +597,8 @@ makes real GET requests.
 - **A person's merge is recorded, not counted early:** when every work item of the item's handoff has a pull request
   merged by a person, `workflows.movedByMerge` is told. Since Phase 16b the Build and Test approvals move the item, so
   a merge made while the item is still in Build or Test, before them, moves nothing: it is flagged on the item
-  (`mergedEarly`) as "merged in Bitbucket by …" (`item.merged`, audit `item.merged_before_approval`). A merge by NooblyJS's own Bitbucket account is ignored and audited
-  (`devtools.merge_ignored`); NooblyJS never merges. **Since Phase 16e** a work item whose pull request is a lifecycle
+  (`mergedEarly`) as "merged in Bitbucket by …" (`item.merged`, audit `item.merged_before_approval`). A merge by Kraal's own Bitbucket account is ignored and audited
+  (`devtools.merge_ignored`); Kraal never merges. **Since Phase 16e** a work item whose pull request is a lifecycle
   pull request (a story's) is told first, per pull request (`workflows.pullRequestMergedOutside`): with its Build and Test
   approvals for its commit the merge counts (`pr.merged`), without them it is flagged on the pull request and its story
   (`pr.merged_early`, audit `pr.merged_before_approval`) and not counted as done.
@@ -615,26 +615,26 @@ makes real GET requests.
   `BACKUP_HOUR` when `BACKUP_DIR` is set, keeping `BACKUP_KEEP`. `npm run restore -- <name> [--into <dir>]` restores
   into an **empty** folder and verifies every hash and the audit log. Left out: logs, Factory workspaces and caches,
   generated secrets, temporary files.
-- `npm run perf`: NooblyJS on ten times the seed volume in a temporary folder, timing the key pages' APIs (target 1 s).
+- `npm run perf`: Kraal on ten times the seed volume in a temporary folder, timing the key pages' APIs (target 1 s).
 - `.claude/audits/phase-13-security-review.md` (what was checked, fixed and remains) and `.claude/runbooks/`.
 - `/healthz` returns `status` and `version` only.
 
 ## 8b. Cross-app services (`host.service(name)`)
 
 **This table is the source of truth for what one app may call on another.** A hosted app returns `services` from
-`register()`; NooblyJS's own services are set in `src/noobly.js`. Resolve a service when you need it (not inside
+`register()`; Kraal's own services are set in `src/noobly.js`. Resolve a service when you need it (not inside
 `register()`), and cope with `undefined` (the app is disabled, or a test runs it on a stand-in host). Adding, renaming or
 changing a function here is a shared change: update this table in the same change, and the callers.
 
 | Name | Provided by | Functions | Main callers |
 | --- | --- | --- | --- |
-| `workflows` | NooblyJS, the lifecycle engine (`src/lifecycle/index.js`) | `item`, `items({ stage })`, `approvals({ type })`, `decide`, `requestApproval`, `requestAppApproval`, `closeAppApproval`, `withdrawAppApprovals`, `sendBack`, `handoff`, `handoffOf`, `syncStories`, `handoffStory`, `storiesOf` (Phase 16c: stories as items, the Design handoff per story), `signOffEngineering`, `readinessOf` (Phase 16d), `decideApproval`, `recordPullRequest`, `canMerge`, `pullRequestMerged`, `pullRequestMergedOutside`, `pullRequest`, `pullRequests`, `featuresOf` (Phase 16e: pull requests as items, `src/lifecycle/services/pull-requests.js`), `checksFor`, `overrideCheck`, `trace`, `familyOf` (Phase 16f, `src/lifecycle/services/checks.js`), `acceptIdea` (Phase 17), `recordDefect`, `decideDefect`, `defects` (Phase 20: defects as items, `src/lifecycle/services/defects.js`), `featureDeployed` (Phase 22: a released feature's stories to Operate), `waitingFor`, `counts`, `overview`, `live`, `snapshot`, `rules`, `sweep` | Product, Design, Factory (Engineering, Pull requests, Test, the pull request bridge), devtools (a Bitbucket merge), Infrastructure, Home |
-| `platform` | NooblyJS (`src/services/platform/index.js`) | `checkAgentWork`, `route(workType)`, `budgetFor`, `spendFor`, `guardrail(key)`, `repository(ref)`, `repositories.list()` (each with its owning `team`, Phase 16c), `environments`, `containers`, `secrets` (references only) | every agent action (Teammates, Product, Factory, Knowledge, Infrastructure) |
-| `devtools` | NooblyJS (`src/services/devtools/`): reads (Phase 11), and writes through the gate only (Phase 13) | `writes` (`status`, `outbox`, `retry`, `discard`, `setMode`, `setRule`), `sync` (`onHandoff`, `onRunStarted`, `poll`, `workFor`), `forge` (`pushBranch`, `openOrUpdatePullRequest`, for the Factory), `decideApproval`, `status`, `repositories`, `repository(slug)`, `file(slug, path, { ref })`, `jira.search` / `issue` / `issues` / `projects`, `links`; `release.record` (Phase 22: a release's Jira fix version and Bitbucket tags, as Operations) | Product (Architecture · Repositories), Factory |
-| `teams` | NooblyJS | `list`, `get(id)` (NooblyJS teams, for billing and homes; each with `capacityDays`, its people-days in Product's Now, Phase 25b) | Teammates, Factory, Product (the roadmap's capacity) |
-| `oncall` | NooblyJS (`src/services/notify.js`, Phase 23) | `alert({ title, text, link, itemId, source })`: the on-call channel in Teams (`TEAMS_ONCALL_CONVERSATION`), the simulator's in development; audited | Operations (SLO alerts) |
-| `notify` | NooblyJS (`src/services/notify.js`, Phase 25a) | `tell({ to, title, text, link, key, system, itemId })`: a notice on each person's For you page (`data/notices/<id>.yaml`, the newest 50) and a message in their personal chat with the NooblyJS app in Teams when they have it; the same `key` reaches a person once; audited (`notify.told`); `notices(personId)` | Product (closing the loop), For you |
-| `teammates` | `nooblyjs-ai-teammate` | `roster`, `get(slug)`, `availability(slug)`, `provider`, **`runTask(request)`**: every agent action in NooblyJS is one | chat, the Teams bot, Product, Infrastructure |
+| `workflows` | Kraal, the lifecycle engine (`src/lifecycle/index.js`) | `item`, `items({ stage })`, `approvals({ type })`, `decide`, `requestApproval`, `requestAppApproval`, `closeAppApproval`, `withdrawAppApprovals`, `sendBack`, `handoff`, `handoffOf`, `syncStories`, `handoffStory`, `storiesOf` (Phase 16c: stories as items, the Design handoff per story), `signOffEngineering`, `readinessOf` (Phase 16d), `decideApproval`, `recordPullRequest`, `canMerge`, `pullRequestMerged`, `pullRequestMergedOutside`, `pullRequest`, `pullRequests`, `featuresOf` (Phase 16e: pull requests as items, `src/lifecycle/services/pull-requests.js`), `checksFor`, `overrideCheck`, `trace`, `familyOf` (Phase 16f, `src/lifecycle/services/checks.js`), `acceptIdea` (Phase 17), `recordDefect`, `decideDefect`, `defects` (Phase 20: defects as items, `src/lifecycle/services/defects.js`), `featureDeployed` (Phase 22: a released feature's stories to Operate), `waitingFor`, `counts`, `overview`, `live`, `snapshot`, `rules`, `sweep` | Product, Design, Factory (Engineering, Pull requests, Test, the pull request bridge), devtools (a Bitbucket merge), Infrastructure, Home |
+| `platform` | Kraal (`src/services/platform/index.js`) | `checkAgentWork`, `route(workType)`, `budgetFor`, `spendFor`, `guardrail(key)`, `repository(ref)`, `repositories.list()` (each with its owning `team`, Phase 16c), `environments`, `containers`, `secrets` (references only) | every agent action (Teammates, Product, Factory, Knowledge, Infrastructure) |
+| `devtools` | Kraal (`src/services/devtools/`): reads (Phase 11), and writes through the gate only (Phase 13) | `writes` (`status`, `outbox`, `retry`, `discard`, `setMode`, `setRule`), `sync` (`onHandoff`, `onRunStarted`, `poll`, `workFor`), `forge` (`pushBranch`, `openOrUpdatePullRequest`, for the Factory), `decideApproval`, `status`, `repositories`, `repository(slug)`, `file(slug, path, { ref })`, `jira.search` / `issue` / `issues` / `projects`, `links`; `release.record` (Phase 22: a release's Jira fix version and Bitbucket tags, as Operations) | Product (Architecture · Repositories), Factory |
+| `teams` | Kraal | `list`, `get(id)` (Kraal teams, for billing and homes; each with `capacityDays`, its people-days in Product's Now, Phase 25b) | Teammates, Factory, Product (the roadmap's capacity) |
+| `oncall` | Kraal (`src/services/notify.js`, Phase 23) | `alert({ title, text, link, itemId, source })`: the on-call channel in Teams (`TEAMS_ONCALL_CONVERSATION`), the simulator's in development; audited | Operations (SLO alerts) |
+| `notify` | Kraal (`src/services/notify.js`, Phase 25a) | `tell({ to, title, text, link, key, system, itemId })`: a notice on each person's For you page (`data/notices/<id>.yaml`, the newest 50) and a message in their personal chat with the Kraal app in Teams when they have it; the same `key` reaches a person once; audited (`notify.told`); `notices(personId)` | Product (closing the loop), For you |
+| `teammates` | `nooblyjs-ai-teammate` | `roster`, `get(slug)`, `availability(slug)`, `provider`, **`runTask(request)`**: every agent action in Kraal is one | chat, the Teams bot, Product, Infrastructure |
 | `product` | `nooblyjs-ai-product` (the Factory's `provides` until CHG-009) | `artefactsFor`, `summary`, `readinessFacts`, `updateSpec` (a person's edit; agents refused), `linkKnowledge`, `adrFor`, `architectureFor`, `gatesFor`, `designInputs` (the spec parsed, its repositories, the container view, quality attributes and ADRs; Phase 16c), `waitingFor`, `metrics`, `checksFor(itemId)`, `trace(itemId)` (Phase 16f), `placeOf(itemId)`, `portfolios()`, `businessCases()`, `hierarchy()` (Phase 17; `readinessFacts` answers an idea's business case too), `elicitationFor(itemId)`, `elicitations()`, `decideCandidate` (a person's; agents refused), `requirementsFor(itemId)` (Phase 18; `readinessFacts` adds a spec's `questions-answered` fact, with its own words, while it has questions); Phase 23: `raiseSignal` (a signal from production, linked to its release and item), `createIdea`; Phase 25a: `evidence()` (the PM's home: notes not linked yet, Ada's suggestions, portal ideas waiting, who will be told), `importance(ids)` (customer importance in words), `peopleToTell(itemId)`; Phase 25b: `reports()` (Metrics' Product card: feedback by month and portfolio, planned days by objective and horizon, key results), `objectives()`; `designInputs` carries `strategy` (the vision, positioning, personas and competitors people wrote) | Home, chat, Knowledge, Factory, Design, Platform, Metrics |
 | `design` | `nooblyjs-ai-design` (Phase 16c; the Factory's `provides` until CHG-009) | `readinessFacts(itemId)` (Design's checks, null with no Design work), `designFor(itemId)`, `items()`, `acceptRequirement` (a person's; agents refused), `trace(itemId)` (Phase 16f), `nfrCatalogue()` (Phase 18: the categories with their prompts) | the lifecycle engine (Design's readiness), Home (the Design homes) |
 | `factory` | `nooblyjs-ai-factory` (`src/services/hosted.js`) | `status`, `runsForItem`, `runsFor`, `questionsFor(person)`, `waitingWork`, `intake`, `cancel(runId)`, `stopAll`, `engineeringReadiness(itemId)` (the Engineering sign-off's checks, null with no Engineering work), `engineeringFor()` (the stories in Engineer; Phase 16d), `checksFor({ itemId, itemIds })` and `trace({ itemId, itemIds })` (gates, quality attributes, required tests; runs; Phase 16f) | Home, Platform · Containers, the lifecycle engine (Engineering readiness) |
@@ -667,11 +667,11 @@ Environment variables (with `--env-file-if-exists=.env`):
 | `NOOBLY_SAMPLE_DATA` | `false`: an empty `DATA_DIR` is seeded with the system files only, no sample story (what `npm run seed:blank` does ahead of time). A blank folder stays blank (`data/config/seed.yaml`: `content: false`), and each hosted app is told through `host.sampleData` |
 | `BACKUP_DIR` / `BACKUP_KEEP` / `BACKUP_HOUR` | Backups of `data/`: where (never inside `DATA_DIR`), how many are kept (14), and the hour of the nightly one (2, local) |
 | `BITBUCKET_*`, `JIRA_*`, `MS_GRAPH_*` | Integrations. Bitbucket and Jira (Phase 11): `JIRA_SITE`, `JIRA_USERNAME` (the Atlassian account email), `JIRA_API_TOKEN`, `BITBUCKET_API_TOKEN`, `BITBUCKET_EMAIL` (else `BITBUCKET_USERNAME` when it is an email, else `JIRA_USERNAME`), `BITBUCKET_WORKSPACE` (default `acme`). Tokens are scoped and read-only |
-| `TEAMS_BOT_APP_ID` / `TEAMS_BOT_APP_SECRET` / `TEAMS_BOT_TENANT_ID` | The NooblyJS Teams bot's Entra app: tokens are checked against its id, replies sent as it. The tenant is empty for a multi-tenant bot |
+| `TEAMS_BOT_APP_ID` / `TEAMS_BOT_APP_SECRET` / `TEAMS_BOT_TENANT_ID` | The Kraal Teams bot's Entra app: tokens are checked against its id, replies sent as it. The tenant is empty for a multi-tenant bot |
 | `TEAMS_BOT_DEV_UNSIGNED` / `TEAMS_BOT_DEV_PERSON` | Development: accept unsigned Agents Playground activities from this machine, acting as that person (default `stevie`). Needs `NOOBLY_DEV_LOGIN`; refused in production |
 | `MS_GRAPH_TENANT_ID` / `MS_GRAPH_CLIENT_ID` / `MS_GRAPH_CLIENT_SECRET` / `MS_GRAPH_SENDER` | Approval emails through Microsoft Graph (app-only, `Mail.Send`), from the sender's mailbox |
 | `NOOBLY_DEV_LOGIN` | `true` enables the person picker on `/login` and the `/dev/teams` simulator. Refused in production |
-| `NOOBLY_OWNERS` | Emails (comma-separated) that start as Owner when NooblyJS creates their record on first sign-in. Everyone else starts as `newPersonRole` in `data/access/roles.yaml` (Viewer). Never upgrades an existing record |
+| `NOOBLY_OWNERS` | Emails (comma-separated) that start as Owner when Kraal creates their record on first sign-in. Everyone else starts as `newPersonRole` in `data/access/roles.yaml` (Viewer). Never upgrades an existing record |
 | `PUBLIC_BASE_URL` | Used for deep links in Teams cards and notifications |
 | `CHAT_MOCK_REPLY_MS` | How long a scripted agent "works" before its chat reply appears, in offline mode (`AI_PROVIDER=mock`; default 1500) |
 | `ANTHROPIC_API_KEY` | Development only, with `AI_PROVIDER=anthropic` (or unset): teammates answer with a real model. Refused when `NODE_ENV=production` |
@@ -686,11 +686,11 @@ Everything else that people change at runtime lives in `data/` YAML and is edite
 npm install          # one install for the host and every app (nooblyjs-core and the harness via file: links)
 npm start            # node --env-file-if-exists=.env app.js
 npm run dev          # the same, restarting on changes (nodemon, a development dependency: not installed with --omit=dev)
-npm run electron     # NooblyJS in a desktop window (apps/electron/main.js); test:electron loads the first page and quits
+npm run electron     # Kraal in a desktop window (apps/electron/main.js); test:electron loads the first page and quits
 npm run seed:blank   # a data folder with the system files and NO sample content (-- --owner you@… --name "…"; --reset moves an existing folder aside)
 npm run seed:clear   # the same, but DELETES everything in DATA_DIR first instead of moving it aside
 npm run backup       # a dated, verified copy of data/ in BACKUP_DIR (--list, --verify <name>); npm run restore -- <name>
-npm run perf         # NooblyJS on 10x the seed volume: how long the key pages' APIs take (target 1 s)
+npm run perf         # Kraal on 10x the seed volume: how long the key pages' APIs take (target 1 s)
 npm run test:edge    # the Edge extension (apps/edge) loaded into Playwright's Chromium (§7.4)
 npm test             # test:host then test:apps (offline, mock provider); reports in .temp/test-results/{unit,apps}.txt
 npm run test:host    # node --test "test/**/*.test.js": the host's own tests

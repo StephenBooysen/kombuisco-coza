@@ -1,12 +1,12 @@
 ---
 inclusion: always
 type: Steering
-title: 'NooblyJS Software Factory: stack'
+title: 'Kraal Software Factory: stack'
 description: No build step.
 tags: [nooblyjs-ai, steering]
 ---
 
-# NooblyJS Software Factory: stack
+# Kraal Software Factory: stack
 
 > **Status:** Draft v1 · 2026-10-19, revised 2026-11-17 against the code. What the factory is built with, what each
 > project actually uses today (checked against every `package.json`, every test folder and every adapter on
@@ -14,6 +14,11 @@ tags: [nooblyjs-ai, steering]
 > `.claude/steering/tech.md`, and the summary every project carries is
 > `.claude/steering/nooblyjs-ai-shared-rules.md`. This file does not repeat them; it adds the
 > whole-factory view and the decisions still to take.
+>
+> **Kraal target design (2026-12-05).** The product is now named **Kraal**. Its target design lives in `kraal-architecture.md`, `kraal-application-architecture.md`, `kraal-teammates.md`, `kraal-product-studio.md`, `kraal-product-studio-ux.md`, `kraal-design-studio.md`, `kraal-build-studio.md`, `kraal-ops-studio.md`, `kraal-security-and-gaps.md` and `kraal-ui-brief.md`
+> in this folder (loaded on demand). `kraal-application-architecture.md` sets the target stack (API first, no database, extension clients). Where they differ from this file, they win for the target and Phase 35 in
+> `roadmap.md` closes the gap. Code identifiers and on-screen strings in quotes keep their `nooblyjs` / NooblyJS names
+> until Phase 35 renames them.
 
 ---
 
@@ -46,7 +51,7 @@ tags: [nooblyjs-ai, steering]
     ├── nooblyjs-apps-ai-harness/   the agent runtime and `noobly` CLI (library; beside the solution)
     ├── nooblyjs-apps-ai-desktop/   projects and chat for any LLM (not hosted; beside the solution)
     ├── nooblyjs-apps-blog/, -cms/, -wiki/   other apps
-    └── nooblyjs-apps-ai-factory/   NooblyJS: ONE solution, one package.json and one node_modules
+    └── nooblyjs-apps-ai-factory/   Kraal: ONE solution, one package.json and one node_modules
         ├── package.json            every dependency of the host and its apps
         ├── app.js, src/, public/, test/, scripts/, workflows/   the host: frame, Home, lifecycle engine, Platform, chat, Teams, devtools
         ├── apps/                   the Electron window, the Edge extension, the Teams app (separate deployables)
@@ -147,7 +152,7 @@ The owner answered these on 2026-11-17 (`.claude/specs/fixes-roadmap.md` Part 0,
 ## 6. Tools the new stages need (proposed)
 
 Every tool below runs **as a command inside a harness sandbox**, from the repository's base image or a tool image,
-behind the adapters in `design.md` §9. None is an npm dependency of a NooblyJS project, so the minimal-dependency
+behind the adapters in `design.md` §9. None is an npm dependency of a Kraal project, so the minimal-dependency
 rule holds. The choices were taken on 2026-11-17 (§5); the **Chosen** column says which. The stage names are
 the eight of lifecycle version 3 (`product.md` §3.2).
 

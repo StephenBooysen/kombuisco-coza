@@ -144,6 +144,7 @@ Read the relevant one before changing anything:
 | `.claude/steering/tech.md` | How it's built: stack, storage, API conventions, agents, Teams bot, config, commands |
 | `.claude/steering/structure.md` | Where things live: the solution layout (`src/apps/`), the hosted-app `register()` contract, `public/`, `data/` |
 | `.claude/steering/roadmap.md` | **The one roadmap**: every phase, each with a manual test script, and a stop for review. `factory-product.md`, `design.md` and `stack.md` give the whole factory across the SDLC |
+| `.claude/steering/kraal-*.md` | **The Kraal target design** (the product's new name, 2026-12-05): architecture, application architecture, AI teammates and the Commons, Product (with UI/UX), Design, Build and Ops studios, security and gaps, UI brief. Master copies; loaded on demand (`inclusion: manual`). Gaps to the code are Phase 35 in the roadmap |
 | `.claude/steering/brief/` | Design input (build brief + mockups). **Not in this repo**: the original brief was company material and stayed out of the migration (the migration plan, since removed). |
 
 When you change scope or architecture, update the steering doc that owns it. Keep the four docs

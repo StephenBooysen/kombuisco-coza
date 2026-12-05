@@ -1,12 +1,12 @@
 ---
 inclusion: always
 type: Roadmap
-title: 'NooblyJS Software Factory: roadmap'
+title: 'Kraal Software Factory: roadmap'
 description: 'The one roadmap for every app in this solution (decided 2026-10-19): every phase, the tracker, the hosted-app checklist and the hosted apps'' open work.'
 tags: [nooblyjs-ai, steering]
 ---
 
-# NooblyJS Software Factory: roadmap
+# Kraal Software Factory: roadmap
 
 > **The one roadmap** for every app in this solution (decided 2026-10-19): every phase, the tracker, the
 > hosted-app checklist and the hosted apps' open work. There is no roadmap in any project. What to build is
@@ -95,12 +95,12 @@ tags: [nooblyjs-ai, steering]
 | 7 | Software Factory integration | ✅ |
 | 8 | Knowledge Repository | ✅ |
 | 9 | Platform and governance | ✅ |
-| 9a | Infrastructure joins NooblyJS | ✅ |
+| 9a | Infrastructure joins Kraal | ✅ |
 | 10 | Metrics | ✅ |
 | 11 | Development tools: Bitbucket and Jira, read-only | ✅ |
 | 12 | Microsoft 365: SSO, notifications, the real Teams bot | ✅ (reviewed 2026-10-20; the tenant run is still to do) |
 | 13 | Writing to Bitbucket and Jira and production readiness | ✅ (reviewed 2026-10-20; the pilot is still to do) |
-| 14 | NooblyJS in the browser: the Edge extension (agent chat beside Jira) | ✅ (reviewed 2026-10-20 as the skeleton in `apps/edge`; its Build list is not built) |
+| 14 | Kraal in the browser: the Edge extension (agent chat beside Jira) | ✅ (reviewed 2026-10-20 as the skeleton in `apps/edge`; its Build list is not built) |
 | 15 | No mocks: everything real | ☐ blocked on the cloud, runtime and model decisions (`stack.md` §5) |
 | 16a | Nine stages: Verify, Release and Operate replace Ship | ✅ (reviewed 2026-10-21) |
 | 16b | Eight stages, and the Factory's five groups | ✅ (reviewed 2026-10-21) |
@@ -156,6 +156,7 @@ ticked**; only the owner ticks an entry, once checked.
     story and trace checks failed in different places on each run; sequential runs passed.
 - **Open:** Phase 15 (No mocks), now split into Phases 27 and 29–32; the Phase 12 tenant run and the Phase 13 pilot
   (Phase 32); the bug and change entries listed above.
+- **Proposed (2026-12-05):** Phase 35, aligning the build with the Kraal target design (`kraal-*.md` in this folder).
 - **Next:** Phases 27 and 28 (no decision needed), then 29–34 as their decisions are taken
   (`.claude/specs/fixes-roadmap.md`, part 0); the pilot of the whole loop ("After Phase 23").
 
@@ -169,13 +170,13 @@ environments, 22 Release and 23 Operate & Learn.
 
 ### Hosted-app checklist (used by Phases 2, 5, 6, 7 and 8)
 
-Every app that joins NooblyJS (`src/apps/<app>/`, `structure.md` §2a) passes these steps before its phase can close:
+Every app that joins Kraal (`src/apps/<app>/`, `structure.md` §2a) passes these steps before its phase can close:
 
 1. `index.js` exports `register(app, serverManager, options)` and nothing starts listening on import. The app has no
    `package.json` of its own: its dependencies go in the root `package.json`, and `LOCAL_APPS` in `src/hosted-apps.js` names it.
 2. Listed in `data/config/hosted-apps.yaml`. `npm start` (from the solution root) logs `mounted <name> at <mountPath>`,
    and `GET /api/v1/shell` lists it with its rail entry and nav.
-3. Its UI is a module (`public/js/module.js`) loaded into the NooblyJS frame. The app has no `index.html`
+3. Its UI is a module (`public/js/module.js`) loaded into the Kraal frame. The app has no `index.html`
    of its own. Open a thread in the chat panel on a Home page, then click the app on the rail. The
    page doesn't reload (DevTools → Network shows no document request), the rail and sidebar look
    identical, and the chat thread is still open.
@@ -184,8 +185,8 @@ Every app that joins NooblyJS (`src/apps/<app>/`, `structure.md` §2a) passes th
    refused where the permissions matrix says so, and the refusal is in the audit log.
 6. It uses the host's `serverManager` services: its logs appear in the host's log, and `/services/` lists no duplicate service instances.
 7. It writes only under `data/<mountPath>/`. Shared records go through the host (check the folders).
-8. Set `enabled: false` in `hosted-apps.yaml` and restart. NooblyJS starts, and the rail item shows "Unavailable".
-9. Make `register()` throw (test fixture). NooblyJS still starts and logs the error.
+8. Set `enabled: false` in `hosted-apps.yaml` and restart. Kraal starts, and the rail item shows "Unavailable".
+9. Make `register()` throw (test fixture). Kraal still starts and logs the error.
 10. Make its `module.js` throw on import (test fixture). Its content area shows an error card with
     **Retry**, and the rail, sidebar, chat and other apps keep working.
 11. It shares the page cleanly: every selector in its CSS starts with `[data-module="<name>"]`
@@ -201,7 +202,7 @@ Every app that joins NooblyJS (`src/apps/<app>/`, `structure.md` §2a) passes th
 
 ## Phase 0 — Foundations
 
-**Goal:** an empty NooblyJS app that boots, signs you in, writes and reads Markdown files safely, and runs its tests.
+**Goal:** an empty Kraal app that boots, signs you in, writes and reads Markdown files safely, and runs its tests.
 **Repos:** `nooblyjs-ai-host`, `nooblyjs-core` (FsStore moves here from `nooblyjs-ai-teammate`).
 
 **Before you start**
@@ -238,7 +239,7 @@ Every app that joins NooblyJS (`src/apps/<app>/`, `structure.md` §2a) passes th
 9. Enable the stub `hello-app` in `hosted-apps.yaml` and restart. The log says `mounted hello-app at /hello`.
    `/hello/` and `/hello/anything` return the frame placeholder, `/hello/js/module.js` is served,
    `GET /api/v1/shell` lists `hello-app` with its nav, and `/hello/api/v1/ping` answers only when signed in.
-10. Make the stub's `register()` throw. NooblyJS still starts and logs which app failed.
+10. Make the stub's `register()` throw. Kraal still starts and logs which app failed.
 
 **Automated checks:** store (atomic write, lock, path escape refused), seed idempotency, dev-login refusal in production, the hosted-app contract (mount, frame fallback, `/api/v1/shell`, auth, failure isolation).
 **Done when:** steps 1–10 pass on a clean clone.
@@ -250,7 +251,7 @@ This is the cheapest moment to change `structure.md` §4 and the
 
 ## Phase 1 — Shell and design system
 
-**Goal:** the NooblyJS shell matches the mockups, every link goes somewhere, and hosted apps load into it.
+**Goal:** the Kraal shell matches the mockups, every link goes somewhere, and hosted apps load into it.
 **Repos:** `nooblyjs-ai-host`, `nooblyjs-core` (the shared UI kit lives in `nooblyjs-core/public/ui/`).
 
 **Before you start:** font hosting and licence (Lexend, JetBrains Mono).
@@ -471,7 +472,7 @@ Decide whether to commission the missing three "For you" designs.
 
 > **Started early (2026-10-09):** Teammates is already hosted in the frame, as the pattern for Factory
 > and Knowledge (`.claude/guides/porting-an-app.md`). Its rail item, nav, status card, UI module (old pages through
-> a bridge), scoped CSS, NooblyJS permissions, CSRF and audit pass checklist steps 1–5, 7 and 10–11 (tests in
+> a bridge), scoped CSS, Kraal permissions, CSRF and audit pass checklist steps 1–5, 7 and 10–11 (tests in
 > `test/teammates.test.js` and `test/e2e/shell.spec.js`). Still open for this phase: moving its own EventSource to
 > `ctx.sse`, checklist steps 6, 8 and 9 (step 12 doesn't apply: Teammates is a library with no `server.js`),
 > porting pages to kit components, and everything else below.
@@ -486,7 +487,7 @@ runs arrive with Phase 7 `[CONFIRM]`.
 **Before you start** (answered 2026-10-10)
 - Model provider for dev and test (`product.md` §12 Q4): **the Anthropic API, in development only**. The mock
   stays the default. Bedrock, Vertex and Azure are still open.
-- Teammate identity in Teams (`tech.md` §7.3): **one NooblyJS bot** with teammate-branded cards.
+- Teammate identity in Teams (`tech.md` §7.3): **one Kraal bot** with teammate-branded cards.
 - Rhea Voss joins the Teammates seed as a **ninth** teammate, so the roster says nine where the mockup says eight.
 - Meetings (`product.md` §12 Q10): anyone with `draft` may add a teammate. The meeting's team is billed, else
   the first team of the person who added them.
@@ -513,8 +514,8 @@ runs arrive with Phase 7 `[CONFIRM]`.
    card lists available teammates with role, status and rate.
 5. Click **Add** on Ada. You see the "joined" line, her intro, and the "billed to Delivery squad" note.
 6. As Lerato in the simulator, ask `@Ada what's still blocking the slot pilot?`. You get an
-   answer card (stage, readiness, waiting on, pilot stores), **Open in NooblyJS**, sources and the
-   cost. **Ask Thabo to decide** opens NooblyJS and doesn't decide in chat.
+   answer card (stage, readiness, waiting on, pilot stores), **Open in Kraal**, sources and the
+   cost. **Ask Thabo to decide** opens Kraal and doesn't decide in chat.
 7. A message sent in the simulator *before* Ada joined is not in her context (check her answer
    and the session file).
 8. **Choose someone else** swaps Ada for Rhea.
@@ -539,13 +540,13 @@ answers, and `nooblyjs-ai-teammate` passes the **hosted-app checklist**.
 **Before you start** (answered 2026-10-10)
 - Runs work on **a local demo repo** under `data/factory/repos/`, made by a Node script. Real Bitbucket repositories are read in Phase 11; opening PRs on one waits for Phase 13.
 - The event log moves to daily YAML streams **first**, before the integration work.
-- Runs execute **inside the NooblyJS process** for now. Separate workers come later.
+- Runs execute **inside the Kraal process** for now. Separate workers come later.
 - Unsandboxed commands are allowed **in development only**, and refused in production.
 
 **Build**
 - Give `nooblyjs-ai-factory` an `index.js` → `register()` that attaches it at **`/factory`**, with
-  its UI as a module (`public/js/module.js`) loaded into the NooblyJS frame. Its event log is daily YAML streams under
-  `data/factory/events/` (SQLite is gone), and its scheduler runs in the NooblyJS process. Line, Runs, Inbox, Campaigns
+  its UI as a module (`public/js/module.js`) loaded into the Kraal frame. Its event log is daily YAML streams under
+  `data/factory/events/` (SQLite is gone), and its scheduler runs in the Kraal process. Line, Runs, Inbox, Campaigns
   and **Metrics** use the UI kit's page head, status pills, stat cards and notices.
 - Work items from the handoff become factory issues, for the repositories named in `data/factory/repos.yaml`.
   A quality attribute is a gate's when its "verified by" names a gate the repository declares; the rest are
@@ -584,13 +585,13 @@ answers, and `nooblyjs-ai-teammate` passes the **hosted-app checklist**.
 
 **Build**
 - `nooblyjs-ai-knowledge` (the Wiki Platform) hosted at **`/wiki`** through its `register()` (`index.mjs`), its UI
-  generated into the NooblyJS frame. New in this phase: **Sources** and **Needs review** screens beside Spaces, and
+  generated into the Kraal frame. New in this phase: **Sources** and **Needs review** screens beside Spaces, and
   asking in its AI panel. Collections, Graph, Contributions and Access from the mockup are not built.
 - Spaces and sources (a wiki export folder; connectors come later). Import with **PII redaction** (email
   addresses, phone numbers, ID numbers), **cited answers** that work with no model configured (Add to item,
   Save as page, This is wrong), and **Needs review** fed by "This is wrong". Freshness rules are not built.
 - The **L0 Enterprise Process Model**, drawn from a `process-model` block in each model page (bands, chevrons,
-  drill-down to L1/L2) with **Used across NooblyJS**. Ask about this model and Rebuild context are not built; Pin,
+  drill-down to L1/L2) with **Used across Kraal**. Ask about this model and Rebuild context are not built; Pin,
   Share and Subscribe are the wiki's own.
 - A Product Factory draft gets relevant knowledge as context (`host.service('knowledge').contextFor()`), keeps
   it as its sources and links it to the spec. Chat and Teams answers do not use Knowledge yet.
@@ -624,7 +625,7 @@ answers, and `nooblyjs-ai-teammate` passes the **hosted-app checklist**.
 
 > **Done 2026-10-10** (signed off as built). Spec: `.claude/specs/phase-09-platform-governance/`. Summary:
 > `.claude/phases/phase-09-summary.md`. Infrastructure (`nooblyjs-ai-infrastructure`) owns environments and previews and
-> joins NooblyJS next; Platform · Environments is a read-only summary.
+> joins Kraal next; Platform · Environments is a read-only summary.
 
 **Build**
 - **Repositories** (agent access, build/test/image, permission toggles, mapped secrets as
@@ -647,9 +648,9 @@ answers, and `nooblyjs-ai-teammate` passes the **hosted-app checklist**.
 
 ---
 
-## Phase 9a — Infrastructure joins NooblyJS
+## Phase 9a — Infrastructure joins Kraal
 
-**Goal:** NooblyJS Infrastructure (designs → environments → provisioning runs → drift → cloud cost) is on the rail,
+**Goal:** Kraal Infrastructure (designs → environments → provisioning runs → drift → cloud cost) is on the rail,
 passes the hosted-app checklist, and works with Home, Platform and the lifecycle engine.
 **Repos:** `nooblyjs-ai-infrastructure`, `nooblyjs-ai-host` (with its lifecycle engine).
 
@@ -716,13 +717,13 @@ sent-back rate. Daily roll-ups are regenerable.
 
 ## Phase 11 — Development tools: Bitbucket and Jira, read-only
 
-**Goal:** NooblyJS reads the tools teams already work in. Platform's repositories are real Bitbucket repositories, a
+**Goal:** Kraal reads the tools teams already work in. Platform's repositories are real Bitbucket repositories, a
 product and an initiative say which repositories and which Jira project they use, and people and agents see Jira
 issues, branches, commits and pull requests next to the item. **Nothing is written to Bitbucket or Jira.**
 **Repos:** `nooblyjs-ai-host`, `nooblyjs-ai-product`, `nooblyjs-ai-factory`, `nooblyjs-ai-harness` (the first repository connected).
 
 > Added 2026-10-10 at Stevie's request, ahead of the Teams bot (which moves to Phase 12). Bitbucket replaces GitHub
-> everywhere in NooblyJS: the company's source control is Bitbucket Cloud (workspace `acme`). Jira and Bitbucket
+> everywhere in Kraal: the company's source control is Bitbucket Cloud (workspace `acme`). Jira and Bitbucket
 > are production systems, so this phase is read-only by construction; writing is Phase 13. **Done 2026-10-10**
 > (signed off as built): summary in `.claude/phases/phase-11-summary.md`. Spec:
 > `.claude/specs/phase-11-development-tools/`.
@@ -734,7 +735,7 @@ the first slice: the repository `nooblyjs-ai-harness`, then Digital Commerce.
 - One connector for each tool in `nooblyjs-ai-host` (`host.service('devtools')`), which can only send GET requests. Tokens stay
   in `.env`; Platform · Settings · Integrations shows what each one can read.
 - **Platform · Repositories** lists real Bitbucket repositories (imported by workspace project, starting with
-  `nooblyjs-ai-harness`), with branch, last commit and open pull requests. Agent access stays NooblyJS's own record.
+  `nooblyjs-ai-harness`), with branch, last commit and open pull requests. Agent access stays Kraal's own record.
 - **Where an initiative's repositories are set:** a product has default repositories and a Jira project; an item's
   Architecture confirms or narrows them; the handoff and the Software Factory use exactly that list.
 - **Jira, read:** search and link issues to an idea, a spec or a work item; an item shows its linked issues
@@ -749,10 +750,10 @@ the first slice: the repository `nooblyjs-ai-harness`, then Digital Commerce.
 4. In Architecture, narrow the item's repositories; the handoff shows exactly those.
 5. Link a Jira issue to an item; its status and assignee show on the item and change when it changes in Jira.
 6. Ask a teammate in chat "what is open in Jira for this item?"; the answer cites the issues, and the read is in the audit log.
-7. Try to make the connector send anything but a GET (a test does this): it is refused before any request leaves NooblyJS.
+7. Try to make the connector send anything but a GET (a test does this): it is refused before any request leaves Kraal.
 
-**Done when:** steps 1–7 pass, and the Jira and Bitbucket audit logs show no write by NooblyJS.
-**Guide points:** Is the linking the right way round (NooblyJS points at Jira)? Which writes do you want first in Phase 13?
+**Done when:** steps 1–7 pass, and the Jira and Bitbucket audit logs show no write by Kraal.
+**Guide points:** Is the linking the right way round (Kraal points at Jira)? Which writes do you want first in Phase 13?
 
 ---
 
@@ -770,14 +771,14 @@ who may add teammates to meetings (`product.md` §12 Q10).
 
 **Build**
 - Entra ID OIDC sign-in, with the job title from Graph feeding onboarding. Dev login stays dev-only.
-- Teams and Outlook notifications for approvals, with deep links. Approve-from-Teams cards open NooblyJS.
+- Teams and Outlook notifications for approvals, with deep links. Approve-from-Teams cards open Kraal.
 - The real Teams bot on `/api/teams/messages` with JWT verification, the same flows as the
   simulator, and meeting notes posted back to the item on request.
 
 **How you test it**
 1. Sign in with your Microsoft account. Onboarding pre-selects the role from your real job title.
 2. Request an approval from you. A Teams message and an Outlook email arrive, and the link opens the right approval.
-3. Sideload the NooblyJS app into a test meeting chat and @mention it. You get the same pick-a-teammate card as the simulator.
+3. Sideload the Kraal app into a test meeting chat and @mention it. You get the same pick-a-teammate card as the simulator.
 4. Add Ada, ask her a question, and get an answer card with sources and cost. The message is in the item's Activity and the audit log.
 5. Ask "post meeting notes to PRD-031". A notes entry appears on the item.
 6. Send a request with a forged token to `/api/teams/messages`. You get **401**, and it's logged.
@@ -789,12 +790,12 @@ who may add teammates to meetings (`product.md` §12 Q10).
 
 ## Phase 13 — Writing to Bitbucket and Jira and production readiness
 
-**Goal:** NooblyJS syncs with the systems teams already use and is ready for a pilot squad.
+**Goal:** Kraal syncs with the systems teams already use and is ready for a pilot squad.
 **Repos:** all.
 
 > **Built 2026-10-11, reviewed 2026-10-20.** Spec: `.claude/specs/phase-13-writing-and-readiness/`; summary:
 > `.claude/phases/phase-13-summary.md`. Steps 1 and 2 pass offline against a fake Jira and Bitbucket; steps 3 and 4 pass
-> for real on this machine. **Nothing has been written to the real Jira or Bitbucket**: NooblyJS records writes until a
+> for real on this machine. **Nothing has been written to the real Jira or Bitbucket**: Kraal records writes until a
 > deployment, an Owner and a write token allow them. The run against real systems and the pilot's sign-off are open.
 > Targetprocess was removed from scope on 2026-10-11.
 
@@ -807,7 +808,7 @@ who may add teammates to meetings (`product.md` §12 Q10).
   realistic file counts, and runbooks.
 
 **How you test it**
-1. A handoff creates Jira issues, and moving one in Jira updates the item in NooblyJS (and the reverse).
+1. A handoff creates Jira issues, and moving one in Jira updates the item in Kraal (and the reverse).
 2. A PR opened by the factory on a real repo shows its checks and reviewers, and merging it in Bitbucket moves the item to Ship.
 3. Restore `data/` from last night's backup into a fresh install. Everything is back, and the audit log is intact.
 4. Load 10× the seed volume. The key pages load in under 1 s `[CONFIRM target]`.
@@ -817,24 +818,24 @@ who may add teammates to meetings (`product.md` §12 Q10).
 
 ---
 
-## Phase 14 — NooblyJS in the browser: the Edge extension
+## Phase 14 — Kraal in the browser: the Edge extension
 
-**Goal:** a person on a Jira issue asks a NooblyJS teammate about it in Edge's side panel, and gets drafts (description,
+**Goal:** a person on a Jira issue asks a Kraal teammate about it in Edge's side panel, and gets drafts (description,
 acceptance criteria, sub-tasks, comments) that they put into Jira themselves and save. `product.md` §5.11, `tech.md` §7.4.
 **Repos:** `nooblyjs-ai-host` (`apps/edge` and the extension's API). **Depends on:** Phase 4 (team chat), 6
 (teammates), 11 (reading Jira, issue links) and 12 (Entra sign-in). It does not need Phase 13: the extension never
 writes to Jira itself, so it can come before it `[CONFIRM order]`.
 
-**Reviewed 2026-10-20 as the skeleton below; the Build list is not built yet.** **Already there (skeleton, 2026-10-11):** the side panel, signing in from the NooblyJS session (`/api/v1/shell`), the
-NooblyJS status check, the Jira issue reader, settings, icons, `npm run test:edge`.
+**Reviewed 2026-10-20 as the skeleton below; the Build list is not built yet.** **Already there (skeleton, 2026-10-11):** the side panel, signing in from the Kraal session (`/api/v1/shell`), the
+Kraal status check, the Jira issue reader, settings, icons, `npm run test:edge`.
 
 **Before you start:** `product.md` §12 Q14 (is "Put in the field" the person's write?), which draft kinds come
-first, and how it is installed (Edge policy or opt-in). Register the extension id that NooblyJS accepts.
+first, and how it is installed (Edge policy or opt-in). Register the extension id that Kraal accepts.
 
 **Build**
-- `POST /api/v1/extension/token`: a short-lived token from the NooblyJS session, for allowed extension ids only, scoped to
+- `POST /api/v1/extension/token`: a short-lived token from the Kraal session, for allowed extension ids only, scoped to
   the extension's routes. Audited (`extension.signed_in`).
-- `GET /api/v1/extension/context?jira=DTE-412`: the linked NooblyJS item, its thread, and what a teammate would be given
+- `GET /api/v1/extension/context?jira=DTE-412`: the linked Kraal item, its thread, and what a teammate would be given
   (through `devtools`, read only).
 - The chat in the panel on the item's thread (or the issue's own), with the same teammates, answers, sources and
   cost as team chat. Page text is redacted before it reaches a model.
@@ -846,12 +847,12 @@ first, and how it is installed (Edge policy or opt-in). Register the extension i
 - Edge Add-ons packaging, or an internal policy install `[CONFIRM]`.
 
 **How you test it**
-1. Signed in to NooblyJS in Edge, open the panel: it says who you are with no sign-in of its own. Signed out, **Sign in
-   to NooblyJS** opens NooblyJS; back in the panel, it shows your name.
+1. Signed in to Kraal in Edge, open the panel: it says who you are with no sign-in of its own. Signed out, **Sign in
+   to Kraal** opens Kraal; back in the panel, it shows your name.
 2. On DTE-412 (linked to PRD-031), the panel shows the issue and "part of PRD-031". Ask "@Ada what is blocking
    this?": an answer with sources and cost, also in PRD-031's thread and Activity.
 3. Ask for acceptance criteria, edit them, press **Put in the field**: the text is in Jira's editor, not saved.
-   Press Jira's Save: Jira's history shows you as the author. NooblyJS's audit log has `extension.draft_inserted`.
+   Press Jira's Save: Jira's history shows you as the author. Kraal's audit log has `extension.draft_inserted`.
 4. As a Viewer: the chat answers, but drafting is refused (`draft` permission), and the refusal is audited.
 5. A request with no session, or from another extension id, to the extension's API gets **401**, and it is logged.
 6. Nothing in the extension calls a Jira API or presses a Jira button (`test/edge-extension.test.js`, and a check of
@@ -864,13 +865,13 @@ first, and how it is installed (Edge policy or opt-in). Register the extension i
 
 ## Phase 15 — No mocks: everything real
 
-**Goal:** nothing in NooblyJS pretends. Every number is measured, every agent answer comes from a model, every
+**Goal:** nothing in Kraal pretends. Every number is measured, every agent answer comes from a model, every
 environment and container exists, and a new installation starts empty and is filled by people using it.
 **Repos:** all. **The list:** `.claude/audits/mocking-audit.md` (2026-10-11), items A1–A11 (mock or simulated behaviour) and
 B1–B12 (static data shown as real).
 
 **Already there (2026-10-11):** `npm run seed:blank` makes a data folder with the system files and no sample
-content, and NooblyJS and every app start on it (`test/blank.test.js`). The sample story stays for demos and tests.
+content, and Kraal and every app start on it (`test/blank.test.js`). The sample story stays for demos and tests.
 
 **Before you start:** these decide what "real" is, and most of the phase waits on them: which cloud hosts the
 models (`product.md` §12 Q4); the hosting target and container runtime (Q3); the cloud, region and
@@ -897,7 +898,7 @@ architecture standards, budgets and teammate rates.
   "simulated"; and a check that the development tools (`/dev/…`, the person picker) are refused in production.
 
 **How you test it**
-1. `npm run seed:blank -- --owner you@…`, start NooblyJS with `NODE_ENV=production` and real providers. Sign in; every
+1. `npm run seed:blank -- --owner you@…`, start Kraal with `NODE_ENV=production` and real providers. Sign in; every
    page is empty and says what to do first. Nothing says "simulated", "sample" or "[PLACEHOLDER]".
 2. Create a team, connect a repository, hire a teammate, and take one item from a signal to a merged pull request.
    Every agent step is a real model call with a real cost; the run is a real container; the preview environment
@@ -945,7 +946,7 @@ Release: an item entered Ship when people merged its pull requests, which in nin
 
 **How you test it** (steps 1–5 need the PRD-031 sample story, which BUG-006 left unbuilt; until it is back,
 `node --test test/lifecycle/nine-stages.test.js` in `nooblyjs-ai-host` runs each of them on its own items)
-1. Start NooblyJS. Home · Overview shows nine stages, each saying what waits there in words.
+1. Start Kraal. Home · Overview shows nine stages, each saying what waits there in words.
 2. On an item in Build, **Approve the merge** as Lerato: it moves to Verify. As Priya you are refused, and so is an
    agent; both refusals are in the audit log.
 3. **Accept the release candidate**: it moves to Release. Add a Verify check to `data/workflows/readiness.yaml` and
@@ -1177,7 +1178,7 @@ approvals), `nooblyjs-ai-host` (lifecycle, Home · Approvals, the devtools write
 >
 > **Built 2026-10-21, waiting for review** (started at your word). Spec: `.claude/specs/phase-16f-checks-and-trace/`.
 > Summary: `.claude/phases/phase-16f-summary.md`. Decided at the start: Build and Test approvals are
-> checks of a kind of their own (`approval`); NooblyJS emits `check.recorded` when it gathers a check that is new or
+> checks of a kind of their own (`approval`); Kraal emits `check.recorded` when it gathers a check that is new or
 > changed; one readiness check can be overridden by a person (other kinds are their app's); a goal is `GOAL-031-1`, a
 > story's criterion `AC-031-1-1`, a quality attribute `QA-031-1`. The script's missing link is "AC-031-2-1 has no test"
 > (there are no `REQ-…` until Phase 18).
@@ -1500,7 +1501,7 @@ home), `nooblyjs-ai-operations` (a release tells Product), `nooblyjs-ai-design` 
 - **The customer is the portfolio.** There are no customer or company records and no CRM: the people who ask are
   colleagues, and who they ask for is a portfolio, value stream and product from the catalogue. That is the segment
   the board and the evidence filter by. No revenue is held.
-- **The portal is for colleagues only, always**: everyone signed in to NooblyJS, and nobody outside Acme. (The
+- **The portal is for colleagues only, always**: everyone signed in to Kraal, and nobody outside Acme. (The
   feedback form is not the portal: it only takes a note in.)
 - **Viewers submit, vote and comment too**: a new `suggest` permission that every access role has; agents never.
 - **Scoring stays RICE**, as today. Customer importance (25a) and the objective an item serves show beside the score;
@@ -1528,20 +1529,20 @@ ideas forward and vote; and everyone who asked hears when it ships and whether i
   since the host's general limit covers `/api/…` only; 2,000 characters a message, a hidden spam field, no
   uploads) and shows only the product's name, one text box and an optional name. Each submission is a note with the source
   "Feedback form", tagged from its link, redacted on the way in, audited as from an anonymous sender; the sender sees
-  "Thanks, we've got it" and nothing of NooblyJS. A form note can be linked into an insight like any other, but
+  "Thanks, we've got it" and nothing of Kraal. A form note can be linked into an insight like any other, but
   it counts as "form feedback", not as a colleague who asked, and closing the loop never tells its sender. Ada treats
   its text as untrusted data, never as instructions (a red-team case).
 - **Customer importance** on every idea, feature and spec: how many colleagues asked, for which portfolios, weighted
   by importance, said in words ("12 colleagues across 2 portfolios; 4 say critical"). The board and the evidence
   filter by portfolio, value stream and product.
-- **The `suggest` permission** in NooblyJS's matrix: every access role has it, Viewer included; an agent is refused it
+- **The `suggest` permission** in Kraal's matrix: every access role has it, Viewer included; an agent is refused it
   (audited), like every rule that keeps agents from deciding.
 - **The ideas portal** (Product · Ideas portal), for colleagues only: submit an idea for a portfolio and product, see
   the others with their status in words, vote (within the limit), comment, follow, and vote **on behalf of a
   colleague** who asked them (a store manager on the phone to support). A person with `draft` merges duplicates
   (votes and followers carried over) and promotes an idea to the board.
 - **Closing the loop**: when a feature's release reaches production (Operations), everyone linked to its ideas and
-  insights (voters, followers, the colleagues whose notes were linked) is told in NooblyJS and Teams, with the release
+  insights (voters, followers, the colleagues whose notes were linked) is told in Kraal and Teams, with the release
   notes; the outcome review tells them again whether the goals were met.
 - The PM's home: new feedback, insights to link, portal ideas waiting, and who is to be told.
 
@@ -1628,7 +1629,7 @@ and whether the teams can do what is in Now, and a roadmap is something people e
 - **Teammates:** prompt-injection cases for the outside task endpoint and a teammate's memory; an OpenAPI description
   of `POST /teammates/api/v1/teammates/:slug/tasks`; an admin guide; how to write skills (`.claude/guides/`).
 - **Product:** opt-in live tests, one draft per stage (spec, architecture, UX, UI), skipped unless a model key is set
-  (`npm run test:live:product` in NooblyJS: Product's drafts reach a model only through Teammates).
+  (`npm run test:live:product` in Kraal: Product's drafts reach a model only through Teammates).
 
 **Not in this phase, and why:** which stages draft automatically (D3) is your decision; an agent's spec edit from a
 chat thread waits on `[CONFIRM]`; CI needs a choice (the code is on GitHub here, the roadmap said Bitbucket
@@ -1649,6 +1650,39 @@ Pipelines); the accessibility audit needs a browser this codespace doesn't have;
 
 ---
 
+## Phase 35 — Align the build with the Kraal target design
+
+**Status:** proposed 2026-12-05, not started. Needs a spec in `.claude/specs/phase-35-kraal-alignment/` and Stevie's
+answers to the `[CONFIRM]` items before any build work.
+**Where it came from:** the Kraal target design moved into this folder on 2026-12-05 (`kraal-architecture.md`,
+`kraal-application-architecture.md` and the studio docs). These are the places where the code differs from it.
+
+**Decided for the target (Stevie, 2026-12-05)**
+- The product is named **Kraal**. Rename prose, on-screen strings and, when chosen, package names and folders
+  (`nooblyjs-ai-*`) `[CONFIRM: rename identifiers now or later]`.
+- **Sync is two-way** with Target Process, Jira and Bitbucket, with intelligent merge and a person asked only when the
+  merge teammate is unsure. Today sync is mostly read-only with forward-only gated writes (`tech.md` §8a).
+- **Target Process is back in scope** (dropped from the code on 2026-10-11).
+- **Sync runs in separate integration services** that work only through the files, not inside the host process.
+- **Approvers are assigned per work item** for every handover and production go-live. Today approvers come from roles.
+- **People merge.** Teammates never merge; today's autonomy level L3 auto-merges.
+- **API first:** an OpenAPI 3.1 contract for every route, and clients that use only it.
+- **Clients are a Chrome extension and a VS Code extension.** Today: a web portal, an Electron window, an Edge
+  extension and a Teams app `[CONFIRM: retire or keep the portal, Electron and Teams app]`.
+- **Sign-in is Google, or Entra ID in the corporate edition.** Local sign-in only for development `[CONFIRM]`.
+- **The Commons**, a message board where teammates announce work and ask and answer each other and people join in,
+  does not exist yet.
+- **Security is an independent capability** with its own teammates, memory and human lead, and an ethical hacking team
+  (white, gray and black box under scope files). Critical findings block merge and go-live.
+- **Code forge is Bitbucket.** Today the forge adapter is built for GitHub.
+- **UI/UX is part of Product Studio**, with one combined package handed to Architecture and Design.
+- **No database** (already true) and **no version history** for the markdown store.
+
+**Not in this phase, and why:** the open questions in `kraal-architecture.md` (models and data residency, sandbox
+infrastructure, target stacks, semantic search, compliance) and in each studio doc wait for Stevie's answers.
+
+---
+
 ## Hosted apps: open work
 
 This file is the only roadmap. The hosted apps used to keep their own; those are history now
@@ -1661,12 +1695,12 @@ cite `knowledge.contextFor()`, and model routes are Platform's (Phases 6, 8 and 
 - [ ] Decide which stages draft automatically, now that real costs are known (D3).
 - [ ] An agent's edit of a spec from a chat thread, kept as a new spec version. A person's "Apply to spec" exists
       (`product.updateSpec`) `[CONFIRM]`.
-- [x] Opt-in live tests for one draft per stage (built in Phase 26, 2026-10-22: `npm run test:live:product` in NooblyJS).
+- [x] Opt-in live tests for one draft per stage (built in Phase 26, 2026-10-22: `npm run test:live:product` in Kraal).
 
 **Digital Teammates (`nooblyjs-ai-teammate`, its Phase 7 and backlog).** Backups, a security review and a performance
-check are in Phase 13 for all of NooblyJS.
+check are in Phase 13 for all of Kraal.
 - [ ] CI: the tests on every push (Bitbucket Pipelines).
-- [ ] An accessibility audit of the Teammates screens (WCAG 2.2 AA; axe already runs in NooblyJS's e2e suite): needs a
+- [ ] An accessibility audit of the Teammates screens (WCAG 2.2 AA; axe already runs in Kraal's e2e suite): needs a
       browser. The prompt-injection cases are built (Phase 26, `test/controllers/red-team.test.js`).
 - [x] Docs (built in Phase 26, 2026-10-22, in `src/apps/teammate/.claude/guides/`): an OpenAPI description of the
       outside task endpoint (`task-api.openapi.yaml`, checked by a test), an admin guide, and how to write skills.
