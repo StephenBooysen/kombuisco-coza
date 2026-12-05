@@ -155,3 +155,13 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- Software factory (moved from nooblyjs-apps-ai-factory) ---
+# Runtime data and secrets never go in the repo (the seed writes data/ on first start).
+/data/
+/certs/
+.application/
+.temp/
+package-lock.json
+# The seed folders under src/ are source, not runtime data.
+!**/src/**/seed/data/
