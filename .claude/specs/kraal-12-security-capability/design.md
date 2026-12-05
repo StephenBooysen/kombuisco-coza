@@ -25,7 +25,7 @@ flowchart TD
   BB --> F
   F --> G{Severity gate}
   G -- Critical --> BLK[Blocks merge and go-live]
-  G -- High --> AR[Approver accepts risk with expiry]
+  G -- High --> AR[Approver accepts risk, permanent]
   G -- Medium or Low --> BK[Build backlog item]
   BLK --> FIX[Fix generated, rescanned, given to a person]
   FIX --> RT[Retest by Security]
@@ -53,12 +53,12 @@ that ignores it still cannot reach an out-of-scope host.
 ## Attack sandbox
 
 A Sandbox Runner (K10) with egress allow-listed to the scope file's hosts only. It is created for one engagement and destroyed at its end.
-The kill switch removes the egress rule and stops the container.
+The kill switch removes the egress rule and stops the micro-VM.
 
 ## Findings
 
 A finding is a record under `security/findings/SF-014.md` with severity, state, reproduction, evidence (the sandbox log excerpt),
-the owner (the item's approver) and, for High, the accepted-risk record with its expiry. Its thread is the restricted Commons channel.
+the owner (the item's approver) and, for High, the permanent accepted-risk record. Its thread is the restricted Commons channel.
 
 ## Independence in practice
 

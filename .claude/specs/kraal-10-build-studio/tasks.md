@@ -9,12 +9,12 @@ tags: [kraal, specs, kraal-10-build-studio]
 
 > **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Decide D9 for sandbox technology and network policy. _Part 0_
+- [x] 1. D9 decided for sandboxes: micro-VM via `nooblyjs-accl-infrastructure`; Node.js only. _Part 0_
 - [ ] 2. Technical design from the design package; application architecture from code (Phase 16d, kept). _R1.1_
 - [ ] 3. The line with tasks and folding empty columns. _R1.2_
 - [ ] 4. Run detail with the stepper and cost. _R2.1_
 - [ ] 5. Stuck runs ask a person. _R2.2_
-- [ ] 6. Sandbox Runner: one container per run, removed at the end. _R3.1_
+- [ ] 6. Sandbox Runner: one micro-VM per run, removed at the end. _R3.1_
 - [ ] 7. Network off by default; egress granted per run and logged (test). _R3.2_
 - [ ] 8. Pull request page: evidence pack, diff viewer, AI review, security review, preview link. _R4.1_
 - [ ] 9. Merge refused for teammates (test); person merge only. _R4.2_

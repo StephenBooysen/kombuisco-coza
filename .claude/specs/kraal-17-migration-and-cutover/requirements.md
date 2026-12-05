@@ -17,7 +17,7 @@ and the file store is proven at realistic volume.
 ## R1 — Names
 
 1. EVERY user-visible string, tab title and document heading SHALL say Kraal, per D2.
-2. PACKAGE folders and identifiers SHALL be renamed only as D2 decides, in one change, with tests and steering docs updated in the same change.
+2. PACKAGE folders and identifiers SHALL be renamed to Kraal (D2), in one change, with tests and steering docs updated in the same change.
 
 ## R2 — Data migration
 
@@ -27,7 +27,7 @@ and the file store is proven at realistic volume.
 
 ## R3 — Retired clients
 
-1. EACH client that D3 retires SHALL be removed from the build, its routes and its documentation, in the same change.
+1. THE Electron window and the Microsoft Teams app and bot SHALL be removed from the build, their routes and their documentation, in the same change. The web portal SHALL stay for Admin only (D3).
 2. THE steering docs (`CLAUDE.md`, `tech.md`, `structure.md`, `product.md`) SHALL be updated in that change.
 
 ## R4 — Scale

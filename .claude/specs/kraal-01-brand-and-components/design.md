@@ -61,5 +61,5 @@ and contrast in both themes. Status words are checked against their icons.
 
 ## Decisions taken in this phase
 
-- Element prefix: `kr-` if D2 says so; the names in the brief are otherwise kept.
+- Element prefix: `kr-` (D2).
 - Icon set: one of Bootstrap Icons 1.11 or the reference stroke set, not both.

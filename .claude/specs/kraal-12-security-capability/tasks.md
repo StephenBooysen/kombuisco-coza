@@ -9,7 +9,7 @@ tags: [kraal, specs, kraal-12-security-capability]
 
 > **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Decide D9 (sandbox technology, stack) and D11 (Security Lead, gate defaults, expiry days). _Part 0_
+- [~] 1. D9 and D11 decided, except the Security Lead's name (open). _Part 0_
 - [ ] 2. Security Lead named; Security teammates registered with their own memory and separate model route. _R1.1, R1.4, R1.5_
 - [ ] 3. Restricted Security channel; builder reads excluded (test). _R1.6_
 - [ ] 4. Threat model built from code and running system; gap findings against the design. _R1.3_
@@ -21,7 +21,7 @@ tags: [kraal, specs, kraal-12-security-capability]
 - [ ] 10. Attack sandbox with egress allow-list; kill switch (test). _R5.1, R5.3_
 - [ ] 11. Minimal proof rule enforced in tester prompts and checked on output. _R5.2_
 - [ ] 12. Findings: rating, deduplication, states, reproduction and fix proposals. _R6_
-- [ ] 13. Severity gates: Critical blocks merge and go-live; High needs accepted risk with expiry (test: no expiry refused). _R7_
+- [ ] 13. Severity gates: Critical blocks merge and go-live; High needs accepted risk, which is permanent (test: an accepted High risk is recorded with no expiry). _R7_
 - [ ] 14. Retest by Security closes findings; retest recorded in Security memory. _R8_
 - [ ] 15. Root `npm test` green; summary; stop for the owner's review. _All_
 
@@ -29,5 +29,5 @@ tags: [kraal, specs, kraal-12-security-capability]
 
 1. A black-box test against a host not in the scope file: refused before it starts.
 2. A Critical finding on a PR: the build gate is blocked with the reason.
-3. A High finding: accepting the risk without an expiry is refused; with one, it is accepted and shown with its expiry.
+3. A High finding: the approver accepts the risk; it stays on the record as permanent and appears in the approver's inbox.
 4. The fix is made by a builder: the finding stays open until Security retests it.

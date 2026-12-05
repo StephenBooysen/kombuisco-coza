@@ -28,39 +28,33 @@ tags: [kraal, specs, roadmap]
 
 ## Part 0: decisions the owner must answer first
 
-Nothing in parts 1 to 4 can be finished until these are answered. Each answer is recorded in the steering doc it affects
-(`kraal-*.md`) and ticked here by the owner.
+Answered by the owner on 2026-12-05. Each decision is recorded here and in the spec it changes. Open: D7, the rest of D9,
+and the Security Lead in D11.
 
-- [ ] **D1. Restore the deleted files?** On 2026-12-05 the working tree lost 125 tracked files: all of `.claude/specs/`
-      and eight steering docs (`roadmap.md`, `product.md`, `tech.md`, `structure.md`, `stack.md`, `factory-product.md`,
-      `design.md`, `nooblyjs-ai-shared-rules.md`). Git HEAD (`7ef7e67`) still has them. Restore from git, or confirm they
-      were removed on purpose and say what replaces them. This file and the new specs do not depend on the answer, but
-      `CLAUDE.md` names the steering docs as the source of truth, so the choice matters.
-- [ ] **D2. Product name in code.** Rename package folders and identifiers (`nooblyjs-ai-*`) now or later?
-      Recommendation: rename user-visible strings now (K01), identifiers later (K24). Brief §14 also asks: `af-` or `kr-`
-      element prefix? Recommendation: `kr-`, because the brief says "switch to `kr-` if the code should match the Kraal brand".
-- [ ] **D3. Clients.** Retire the web portal, keep it for administration, or keep it for people who cannot install an
-      extension (architecture open question 1)? Keep the Electron window (question 2)? Keep the Microsoft Teams app
-      (approvals from Teams cards)? Recommendation: keep the portal for Admin only, drop Electron, keep Teams.
-- [ ] **D4. Sign-in.** Standard edition is Google (APP-4); corporate is Entra ID. Is local sign-in kept for development
-      only? Can one installation accept Google and Entra together (question 6)? Which edition is built first?
-- [ ] **D5. Target Process.** Confirm it is back in scope (question 3; dropped on 2026-10-11). Is the first sync
-      Jira and Bitbucket, with Target Process after?
-- [ ] **D6. Folder location and direct edits.** Local disk on the factory server or a shared drive (question 4)?
-      May people edit the folder outside the API (question 5)? Recommendation: yes, and the watcher treats it as a change
-      with no revision check, as the architecture says.
-- [ ] **D7. Live updates.** Server-sent events (proposed) or keep socket.io (question 7)?
-- [ ] **D8. Ideas portal.** Keep the public, sign-in-free ideas page (question 8)? The code already has
-      `/product/f/<token>`; this confirms it stays and gets the Kraal look.
-- [ ] **D9. Stack and sandboxes.** Models and data residency (question 1); container or micro-VM for Sandbox Runners
-      (question 2); whether factories build only Node.js apps (question 3); semantic search (question 4); compliance,
-      audit retention and SOC 2 or ISO 27001 (question 5). Blocks K12 (sandboxes) and K14 (Security) until answered.
-- [ ] **D10. Autonomy.** Today's autonomy level L3 auto-merges. Confirm teammates never merge and people always do
-      (the Kraal rule), which removes L3 auto-merge.
-- [ ] **D11. Security decisions.** Confirm the Security Lead is a named person, that Critical findings block merge and
-      go-live by default, and that High needs the item's approver to accept the risk with an expiry (decided 5 Dec;
-      confirm the default expiry in days).
-
+- [x] **D1. Restore the deleted files? Decided: no, we are starting again.** The 125 tracked files that were missing
+      from the working tree stay out. The old steering docs (`roadmap.md`, `product.md`, `tech.md`, `structure.md`, `stack.md`,
+      `factory-product.md`, `design.md`, `nooblyjs-ai-shared-rules.md`) are not restored; the `kraal-*.md` docs and the design
+      folder are the source. Follow-up, not yet done: `CLAUDE.md` still names the old docs and needs rewriting.
+- [x] **D2. Names. Decided: everything becomes Kraal,** including package folders and identifiers (`nooblyjs-ai-*`). The
+      component prefix is `kr-`. Timing is assumed to be K17, one change; not yet confirmed.
+- [x] **D3. Clients. Decided:** the web portal is kept for Admin only; the Electron window is removed; the Microsoft Teams
+      app and bot are removed. The Chrome/Edge extension and the VS Code extension stay (APP-3). Assumed: "App" in the answer
+      means the Teams app. Confirm.
+- [x] **D4. Sign-in. Decided: Google first, local sign-in at first, Entra later.** Assumed: local sign-in stays alongside
+      Google until the owner decides to remove it. Confirm.
+- [x] **D5. Sync scope. Decided:** Jira and Target Process sync are out of the first build (moved to Part 4). The only sync
+      is with git, and only for code changes the factory makes. Everything else is written to the local folder. Assumed:
+      the git remote for code is Bitbucket.
+- [x] **D6. Folder. Decided: local disk.** Direct edits to the folder are allowed, and the watcher treats them as changes
+      with no revision check.
+- [ ] **D7. Live updates. Open:** server-sent events (proposed) or keep socket.io? Not answered on 2026-12-05.
+- [x] **D8. Ideas portal. Decided: public, no sign-in.**
+- [~] **D9. Stack and sandboxes. Partly decided.** Sandboxes are micro-VMs, as Heroku runs its apps, provided by
+      `nooblyjs-accl-infrastructure` (`/home/stephen/Code/nooblyjs-accl/nooblyjs-accl-infrastructure`). Node.js only for now;
+      Docker later. **Still open:** model provider and data residency, semantic search, compliance and audit retention.
+- [x] **D10. Autonomy. Decided: people merge.** Teammates never merge; L3 auto-merge is removed (K05.6).
+- [~] **D11. Security. Partly decided.** Decided: Critical findings block merge and go-live; a High risk accepted by the
+      approver is permanent (no expiry). **Still open:** name the Security Lead (a person, not a role).
 ---
 
 ## Part 1: the phases, in order
@@ -76,12 +70,11 @@ flowchart LR
   K02 --> K04[K04 Commons and teammates]
   K03 --> K05[K05 Approvals and gates]
   K04 --> K05
-  K02 --> K06[K06 Integration services]
+  K02 --> K06[K06 Git sync for code]
   K05 --> K06
   K01 --> K07[K07 Clients: Chrome and VS Code]
   K02 --> K07
   K05 --> K08[K08 Product studio]
-  K06 --> K08
   K08 --> K09[K09 Design studio]
   K09 --> K10[K10 Build studio and sandboxes]
   K06 --> K10
@@ -101,12 +94,12 @@ flowchart LR
 ### K01. Brand, tokens and the component library (spec `kraal-01-brand-and-components`) · L
 
 Goal: the Kraal look and the shared web components of brief §3 to §7, built before any screen. Brief build order steps 1 and 2.
-Depends on D2, D3. Today: the frame is NooblyJS (`nooblyjs-core/public/ui/`), with no custom elements anywhere.
+D2 and D3 are decided. Today: the frame is NooblyJS (`nooblyjs-core/public/ui/`), with no custom elements anywhere.
 
 - [ ] K01.1 Brand: logo, mark, wordmark and favicon set from `design/brand/` in the frame, tab titles `Kraal · <screen>`,
       sign-in screen. No emoji in UI or content.
 - [ ] K01.2 Fonts bundled with the app (Bricolage Grotesque 700/800, Figtree 400/500/600/700, JetBrains Mono 400/500).
-- [ ] K01.3 Design tokens `--af-*` (or `--kr-*` per D2): light, dark, compact density; `prefers-color-scheme` and
+- [ ] K01.3 Design tokens `--kr-*` (D2): light, dark, compact density; `prefers-color-scheme` and
       `data-theme` switching; VS Code theme mapping.
 - [ ] K01.4 Core components of brief §7: `status-pill`, `severity-badge`, `model-badge`, `teammate-chip`, `human-chip`,
       `avatar-stack`, `vote`, `record-card`, `run-card`, `run-stepper`, `flow-breadcrumb`, `approval-gate`,
@@ -161,7 +154,7 @@ local sign-in (`passport-local`) all exist, with roles that differ from the Kraa
 - [ ] K03.5 Teammates and integration services get their own service identities with scoped, short-lived credentials;
       a teammate can never hold Approver or Admin (rule in `kraal-application-architecture.md`).
 - [ ] K03.6 Secrets referenced by name only; values come from the Secrets Vault or environment variables.
-- [ ] K03.7 Local sign-in only when `NODE_ENV` is development, or removed (per D4).
+- [ ] K03.7 Local sign-in kept at first, alongside Google (D4); its removal is a later decision.
 
 **Test script.** A person outside the allowed domain is refused. A teammate token asked to approve a gate is refused and
 the refusal is in the audit log.
@@ -208,37 +201,31 @@ notes) and L3 auto-merges.
 **Test script.** An item with an unaccepted ADR shows Approve disabled with its reason. A send-back without a reason is
 refused. An agent asks to merge: refused, and the refusal is in the audit log.
 
-### K06. Integration services: Jira, Bitbucket, Target Process (spec `kraal-06-integration-services`) · XL
+### K06. Git sync for code (spec `kraal-06-integration-services`) · M
 
-Goal: separate processes that sync the files with the master systems, two-way, with field ownership and a merge teammate
-(APP-6, architecture A8). Depends on K02 and K05. Today: Jira and Bitbucket reads and gated writes are in-process
-(`src/services/devtools/`, `writes.js`); Target Process exists only in the legacy knowledge workflow; the forge adapter is
+Goal: the factory keeps its records in the local folder. Git is the only master system it syncs with, and only for code
+changes the factory makes. Everything else is a write to the folder (D5). Jira and Target Process sync are in Part 4.
+Depends on K02. Today: the Bitbucket and Jira integration runs in-process (`src/services/devtools/`); the forge adapter is
 GitHub (`src/apps/factory/src/services/forge/`).
 
-- [ ] K06.1 Three services (`jira-sync`, `bitbucket-sync`, `targetprocess-sync`), each its own process, restartable alone,
-      working only through the factory folder.
-- [ ] K06.2 Links file `integrations/<system>/links.md`: factory ID to system key and last revision on each side.
-- [ ] K06.3 Field ownership per system in its YAML mapping; owned fields are never overwritten from the other side.
-- [ ] K06.4 Inbound through the shared store library (bumps the revision); outbound found by revisions newer than the
-      last one sent.
-- [ ] K06.5 Merge teammate: merges when confident (status moves forward, non-overlapping text); otherwise writes
-      `integrations/<system>/conflicts/` and posts a question in the work item's Commons channel.
-- [ ] K06.6 Queue when a service is down; changes go out when it is back; the core keeps working.
-- [ ] K06.7 Bitbucket forge adapter (pull requests, reviews, builds) beside the GitHub one; GitHub kept only if wanted.
-- [ ] K06.8 Target Process: portfolio epics, features, user stories, releases (per D5).
-- [ ] K06.9 Sync badge (`<kr-sync-badge>`) on every record, with "synced Xm ago" and conflict state.
-- [ ] K06.10 Writes stay behind the write gate (`DEVTOOLS_WRITES`, Owner switch, write token) until the owner ticks
-      the sync verified; tests never write (`test/fixtures/atlassian.js`).
+- [ ] K06.1 A git service, its own process: commits factory code changes to a branch, pushes them, and reads the pushed state
+      back into the folder. The core keeps working when it is down.
+- [ ] K06.2 Links file `integrations/git/links.md`: factory record to branch and commit.
+- [ ] K06.3 Changes queued while the service is down push once each.
+- [ ] K06.4 Bitbucket as the git remote for pull requests, reviews and builds; a Bitbucket forge adapter beside the GitHub one
+      (GitHub kept only if wanted).
+- [ ] K06.5 Every outbound write to Bitbucket stays behind the write gate (`DEVTOOLS_WRITES`, Owner switch, write token). Tests
+      never write (`test/fixtures/atlassian.js`).
+- [ ] K06.6 A record with a pushed branch shows a sync badge (`<kr-sync-badge>`) with the branch name and "pushed Xm ago".
 
-**Test script.** Edit a story title in Jira: the markdown record changes within one sync. Change the same field on both
-sides: the merge teammate merges a forward-moving status and writes a conflict file for overlapping text. Stop the Jira
-service, edit a record, start it again: the change arrives once.
+**Test script.** A factory code change is pushed: one branch with one commit appears on Bitbucket. Stop the git service, make a
+change, start it again: the change is pushed once.
 
 ### K07. Clients: Chrome extension and VS Code extension (spec `kraal-07-clients`) · XL
 
 Goal: the two clients of APP-3, both thin, both on the same components. Depends on K01 and K02, and on K05 for the gates
 in the side panel. Today: `apps/edge` is a Manifest V3 side panel for Edge with a Jira reader, named NooblyJS; there is
-no VS Code extension; `apps/electron` and `apps/msteams` exist (per D3).
+no VS Code extension; `apps/electron` and `apps/msteams` exist and are removed (D3, K17).
 
 - [ ] K07.1 Chrome extension (one MV3 build for Chrome and Edge), renamed from `apps/edge`, side panel as the main surface.
 - [ ] K07.2 Context awareness: on a Jira issue, a Bitbucket pull request or a Target Process card, the side panel shows
@@ -307,7 +294,7 @@ Sandbox Runners for agent code (brief §9.5; `kraal-build-studio.md`). Depends o
 - [ ] K10.3 Pull requests with evidence pack, diff viewer, AI and security review and live preview link (`B-PR.html`,
       `B-PullRequests.html`, `B-PRBlocked.html`). Only people merge.
 - [ ] K10.4 Testing and defects (`B-Testing.html`, `B-Defects.html`).
-- [ ] K10.5 Sandbox Runners: one container per run, no network or secrets unless policy grants them (ADR per D9).
+- [ ] K10.5 Sandbox Runners: one micro-VM per run, provided by `nooblyjs-accl-infrastructure` (Node.js only for now, Docker later), no network or secrets unless policy grants them (D9).
 - [ ] K10.6 Build-package gate with traceability to design and stories.
 - [ ] K10.7 Conflicts (`C-Conflicts.html`) and audit (`C-Audit.html`) screens belong here or in Platform (decide in spec).
 
@@ -352,7 +339,7 @@ and no ethical-hacking modes.
       no real data taken.
 - [ ] K12.7 Findings rated Critical to Low, deduplicated, with states Triaged, Accepted risk, Fixed, Rejected
       (`S-Findings.html`).
-- [ ] K12.8 Gates: Critical blocks merge and go-live; High needs the approver's accepted risk with an expiry
+- [ ] K12.8 Gates: Critical blocks merge and go-live; High needs the approver's accepted risk, which is permanent (D11)
       (`S-Overview.html`).
 - [ ] K12.9 Retest: a finding closes only when Security retests the fix (`S-Engagements.html`).
 - [ ] K12.10 Kill switch and full audit trail for every test action.
@@ -423,9 +410,9 @@ autonomy levels L0 to L3 (`src/apps/factory/src/services/humans/autonomy.js`).
 Goal: move existing data and names to the Kraal layout, retire what D3 retires, and prove the file store at realistic
 volume (architecture question on scale). Depends on K02 to K16 as they land. Today: `data/` is NooblyJS's store.
 
-- [ ] K17.1 Rename user-visible strings (K01.1); rename identifiers and package folders per D2.
+- [ ] K17.1 Rename user-visible strings (K01.1); rename identifiers and package folders to Kraal (D2).
 - [ ] K17.2 Migrate `data/` to the Kraal folder layout with a verified copy (`npm run backup` and `restore` as the safety net).
-- [ ] K17.3 Retire the clients decided in D3; update `CLAUDE.md`, `tech.md`, `structure.md` and `product.md` in the same change.
+- [ ] K17.3 Remove Electron, the Teams app and bot; keep the portal for Admin only (D3); update `CLAUDE.md`, `tech.md`, `structure.md` and `product.md` in the same change.
 - [ ] K17.4 Performance at 10 times the seed volume (`npm run perf`) with the index; target 1 second for key lists.
 - [ ] K17.5 Compliance items from D9 (audit retention, SOC 2 or ISO 27001 controls, licence checks on generated code).
 
@@ -452,7 +439,7 @@ Goal: the six features that come after the first release, each to be taken only 
 These pieces of today's code match the target and are kept, not rebuilt:
 
 - The files-only store under `data/`, with no database (APP-1), and the lifecycle engine in `src/lifecycle/`.
-- The Teams bot (`src/teams/`, `apps/msteams/`) if D3 keeps it.
+- The Microsoft Teams app and bot (`src/teams/`, `apps/msteams/`), removed by D3.
 - Jira and Bitbucket reads (`src/services/devtools/`) and the write gate (`writes.js`, tech.md §8a).
 - The Security, Infrastructure and Operations apps, with their refusals and approvals (Phases 19, 21, 22, 23).
 - The public ideas portal (`/product/f/<token>`, Phase 25a), as D8 decides.
@@ -462,9 +449,9 @@ These pieces of today's code match the target and are kept, not rebuilt:
 
 Retired only when D3 and K17 are done, never before:
 
-- The Electron window (`apps/electron/`), if D3 drops it.
-- The web portal as a client for teams, if D3 retires it (it may stay for Admin).
-- Local sign-in outside development (K03.7).
+- The Electron window (`apps/electron/`), removed by D3.
+- The web portal as a client for teams; it stays for Admin only (D3).
+- Local sign-in, once the owner decides to remove it (K03.7).
 - L3 auto-merge (K05.6).
 - The GitHub-only forge, if D5 and K06.7 replace it (GitHub kept only if wanted).
 
@@ -473,6 +460,7 @@ Retired only when D3 and K17 are done, never before:
 - The phases in `roadmap.md` that are still open (Phase 12 tenant run, Phase 13 pilot, Phases 27 and 29 to 34) continue
   under their own tracker, `fixes-roadmap.md`. This file does not replace them.
 - Architecture question 5 (compliance) and question 4 (semantic search) are D9 and wait for the owner.
+- Jira and Target Process sync (moved out of the first build by D5). Scheduled after the folder model is proven.
 
 ---
 
@@ -506,3 +494,4 @@ owner when its test script passes and the owner has reviewed it (`[v]`).
 
 - **2026-12-05.** Created. Read the Kraal steering docs and the design brief, checked the code against them, and recorded
   125 deleted tracked files in the working tree (D1). No code was changed.
+- **2026-12-05.** Owner answered D1 to D11 (see Part 0). Jira and Target Process sync moved to Part 4; K06 rewritten for git only.

@@ -51,4 +51,4 @@ can never approve or administer.
 
 ## R7 — Local sign-in
 
-1. LOCAL sign-in SHALL be available only when the environment is development, or SHALL be removed, as D4 decides.
+1. LOCAL sign-in SHALL be kept at first, alongside Google, as D4 decides; its removal is a later decision.

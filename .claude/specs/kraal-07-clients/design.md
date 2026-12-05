@@ -49,4 +49,4 @@ panel is closed. Notifications name the record and the person, never the content
 ## Retirement
 
 `apps/edge` is renamed rather than replaced, so its manifest, icons and tests move with it. `apps/electron` and `apps/msteams` are
-handled under D3 in K17.
+removed under D3 in K17.

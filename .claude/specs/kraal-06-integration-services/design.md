@@ -1,63 +1,43 @@
 ---
 type: Design
-title: 'Kraal K06 — Integration services: design'
-description: How each sync service works through the folder, the links and conflict files, the merge teammate and the queue.
+title: 'Kraal K06 — Git sync for code: design'
+description: How the git service works through the folder, the links file, the queue and the Bitbucket write gate.
 tags: [kraal, specs, kraal-06-integration-services]
 ---
 
-# Kraal K06 — Integration services: design
+# Kraal K06 — Git sync for code: design
 
-> **Status: spec written 2026-12-05.** Requirements in `requirements.md`; tasks in `tasks.md`.
+> **Status: spec rewritten 2026-12-05 (D5).** Requirements in `requirements.md`; tasks in `tasks.md`.
 
 ## Shape
 
-Three processes, one shared store library (K02). The core never calls a master system; the services never call the core's
-routes. They meet only in the folder, which is why one can stop without stopping the factory.
+The factory writes every record to the local folder (K02). Only code changes leave the folder, and only through one git service.
+The core never calls Bitbucket, and the service works only through the folder and the repository.
 
 ```mermaid
 flowchart LR
-  J[Jira] <-->|webhook, poll fallback| JS[jira-sync]
-  B[Bitbucket] <-->|webhook| BS[bitbucket-sync]
-  T[Target Process] <-->|webhook or poll| TS[targetprocess-sync]
-  JS <--> F[(factory folder)]
-  BS <--> F
-  TS <--> F
-  F --> CORE[Factory core: index and events]
-  JS -.-> M[Merge teammate]
-  M -.-> Q[Question in Commons]
+  CORE[Factory core] -->|writes records and code| F[(Local factory folder)]
+  F --> GS[git service]
+  GS -->|commit and push branch| BB[Bitbucket]
+  BB -->|pull request state| GS
+  GS -->|pushed state| F
+  GS -.->|offline| Q[Queue]
 ```
 
-## Mapping file
+## Links
 
-```yaml
-# settings/integrations/jira.yaml
-system: jira
-endpoint: { secret: JIRA_BASE_URL }
-project: WOS
-fields:
-  title:         { record: title,        owner: factory, direction: both }
-  status:        { record: status,       owner: jira,    direction: inbound }
-  acceptance:    { record: acceptance,   owner: factory, direction: outbound }
-  sprint:        { record: sprint,       owner: jira,    direction: inbound }
-  approvals:     { record: approvals,    owner: factory, direction: outbound }
-```
-
-## Links and conflicts
-
-`integrations/jira/links.md` maps `EP-042` to `WOS-311`, with the last revision seen on each side. A conflict is a file:
+`integrations/git/links.md` maps a factory record to its branch and commit:
 
 ```text
-integrations/jira/conflicts/EP-042-title-2026-12-05.md
+EP-042 -> branch factory/EP-042-wave-picking, last pushed commit 3f9c2a1
 ```
-
-It holds both values, the merge teammate's reason for not merging, and the Commons question id.
 
 ## Queue
 
-A change made while a service is down has no link entry yet, so it is found on the next run by comparing revisions. Nothing is
-sent twice, because the last-sent revision is recorded per record.
+A change made while the service is down has no pushed commit yet, so it is found on the next run by comparing the folder's
+revision with the last one pushed. Each push is recorded, so nothing goes out twice.
 
 ## Writes
 
-Outbound writes go through the existing write gate (`src/services/devtools/writes.js`), so nothing is sent unless `DEVTOOLS_WRITES=true`,
-an Owner has switched that system to Send, and a write token is set. Tests never write; they use `test/fixtures/atlassian.js`.
+Every outbound call to Bitbucket goes through the existing write gate (`src/services/devtools/writes.js`): nothing is sent unless
+`DEVTOOLS_WRITES=true`, an Owner has switched Bitbucket to Send, and a write token is set. Tests never write.

@@ -9,7 +9,7 @@ tags: [kraal, specs, kraal-01-brand-and-components]
 
 > **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Decide D2 (prefix, names) and D3 (clients) with the owner; record in an ADR under `.claude/adr/`. _Part 0_
+- [x] 1. D2 and D3 decided: prefix `kr-`, all names Kraal. Record in an ADR under `.claude/adr/`. _Part 0_
 - [ ] 2. Copy the brand assets and favicon set into `public/kraal/brand/`; wire the lockup and mark into the frame. _R1_
 - [ ] 3. Bundle the fonts; add `@font-face` rules; confirm no request leaves the host for fonts. _R2.1_
 - [ ] 4. Write `tokens.css` (light, dark, compact) from the reference CSS; test the theme switch. _R2.2 to R2.5_

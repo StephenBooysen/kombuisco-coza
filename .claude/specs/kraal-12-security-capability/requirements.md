@@ -62,7 +62,7 @@ blocks what is Critical.
 ## R7 — Gates
 
 1. A CRITICAL finding SHALL block a merge and a go-live by default (D11).
-2. A HIGH finding SHALL need the item's approver to accept the risk, with an expiry date. An accepted risk with no expiry SHALL be refused.
+2. A HIGH finding SHALL need the item's approver to accept the risk. An accepted High risk is permanent (D11): it stays on the record and is visible in the approver's inbox.
 
 ## R8 — Retest
 

@@ -28,7 +28,7 @@ The run file (K02) holds every station's result. Each station's cost is written 
 
 ## Sandbox Runner
 
-- One container per run, created when the run starts and removed when it ends, so nothing persists between runs.
+- One micro-VM per run, provided by `nooblyjs-accl-infrastructure`, created when the run starts and removed when it ends, so nothing persists between runs.
 - Network: none by default. A run asks for egress to named hosts; the policy grants or refuses and the decision is in the audit log.
 - Secrets are injected at the moment a tool call needs them (K03) and never written to the workspace.
 - The workspace is a git worktree of the repository; the diff is the only thing that leaves the sandbox.

@@ -35,5 +35,5 @@ lists the records. A record with no revision in the old store gets revision 1 an
 
 ## Retirement
 
-The clients named in D3 are removed in one change: their folder, their routes, their tests and their lines in the steering docs.
+The clients named in D3 (Electron, the Teams app and bot) are removed in one change: their folder, their routes, their tests and their lines in the steering docs.
 A check fails the build if a retired route is still registered.

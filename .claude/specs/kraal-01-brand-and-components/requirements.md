@@ -23,7 +23,7 @@ Goal: every screen in later phases is built from one token set and one component
 ## R2 — Fonts and tokens
 
 1. THE fonts SHALL be bundled with the app: Bricolage Grotesque 700 and 800, Figtree 400, 500, 600 and 700, JetBrains Mono 400 and 500. No CDN.
-2. THE tokens SHALL use the `--af-*` names of brief §5 (or `--kr-*` if D2 says so), one set for light and dark.
+2. THE tokens SHALL use the `--kr-*` names (brief §5 with the Kraal prefix, D2), one set for light and dark.
 3. DARK mode SHALL switch on `[data-theme="dark"]`, on `prefers-color-scheme`, or on the VS Code theme.
 4. COMPACT density SHALL switch on `[data-density="compact"]` and change only the four values in brief §5.
 5. PAGES SHALL never use pure white for the page ground.

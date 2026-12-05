@@ -9,7 +9,7 @@ tags: [kraal, specs, kraal-07-clients]
 
 > **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Decide D3 (portal, Electron, Teams) so the clients' scope is fixed. _Part 0_
+- [x] 1. D3 decided: portal for Admin only; Electron and the Teams app removed. _Part 0_
 - [ ] 2. Rename `apps/edge` to the Kraal extension; one MV3 build for Chrome and Edge; tests moved with it. _R1.1_
 - [ ] 3. Side panel shell: 44 px header, 360 to 420 px, Needs you count. _R1.2_
 - [ ] 4. Full-tab extension pages: roadmap, approvals, Commons, teammates. _R1.3_

@@ -9,7 +9,7 @@ tags: [kraal, specs, kraal-03-identity-and-access]
 
 > **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Decide D4 (which edition first, local sign-in, both at once). _Part 0_
+- [x] 1. D4 decided: Google first; local sign-in at first; Entra later. _Part 0_
 - [ ] 2. `settings/auth.yaml` and `settings/access.yaml` schemas, with tests. _R4.1_
 - [ ] 3. Google OIDC with PKCE and the `hd` domain check. _R1_
 - [ ] 4. Entra OIDC for one tenant; groups mapped to roles. _R2_
@@ -19,7 +19,7 @@ tags: [kraal, specs, kraal-03-identity-and-access]
 - [ ] 8. Service identities for teammates and integration services, with a fixed non-approver role set. _R5.1, R5.2_
 - [ ] 9. Audit log shows the acting identity on every write. _R5.3_
 - [ ] 10. Secret references only in settings; secret values never in responses or logs (test). _R6_
-- [ ] 11. Local sign-in gated to development, or removed. _R7_
+- [ ] 11. Local sign-in kept at first alongside Google; removal is a later decision. _R7_
 - [ ] 12. Root `npm test` green; summary; stop for the owner's review. _All_
 
 ## Test script

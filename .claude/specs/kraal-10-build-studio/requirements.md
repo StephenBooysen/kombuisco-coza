@@ -26,9 +26,9 @@ Goal: a design becomes merged code, built by teammates in sandboxes, reviewed wi
 
 ## R3 — Sandboxes
 
-1. AGENT CODE AND TESTS SHALL run in a Sandbox Runner, one container per run.
+1. AGENT CODE AND TESTS SHALL run in a Sandbox Runner, one micro-VM per run.
 2. A SANDBOX SHALL have no network and no secrets unless its policy grants them. Egress SHALL be granted per run.
-3. THE sandbox technology (container or micro-VM) SHALL follow D9.
+3. THE sandbox SHALL be a micro-VM provided by `nooblyjs-accl-infrastructure`, as Heroku's runtime model does. Node.js only for now; Docker support is a later decision (D9).
 
 ## R4 — Pull requests
 

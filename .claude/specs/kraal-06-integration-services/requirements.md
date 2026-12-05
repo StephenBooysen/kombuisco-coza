@@ -1,59 +1,41 @@
 ---
 type: Requirements
-title: 'Kraal K06 — Integration services: requirements'
-description: The requirements for the separate Jira, Bitbucket and Target Process sync services, two-way sync, field ownership and the merge teammate.
+title: 'Kraal K06 — Git sync for code: requirements'
+description: The requirements for the git sync service: factory code changes pushed to Bitbucket, everything else written to the local folder.
 tags: [kraal, specs, kraal-06-integration-services]
 ---
 
-# Kraal K06 — Integration services: requirements
+# Kraal K06 — Git sync for code: requirements
 
-> **Status: spec written 2026-12-05, not started.** Roadmap item K06 in `../kraal-roadmap.md`. Depends on D5 and D6. Sources:
-> `../../steering/kraal-application-architecture.md` ("Integration services", conflicts 2 to 4 and 7);
-> `../../steering/kraal-architecture.md` (A3, A8, "Integration services").
+> **Status: spec rewritten 2026-12-05 (D5), not started.** Roadmap item K06 in `../kraal-roadmap.md`. Sources: the owner's
+> decision D5 (2026-12-05); `../../steering/kraal-application-architecture.md` (APP-5, APP-6). D5 replaces the Jira and
+> Target Process sync in that doc: those are out of this build and are in roadmap Part 4.
 
-Goal: the factory's files and the master systems (Jira, Bitbucket, Target Process) agree, both ways, without the core calling any
-of them. Today the Jira and Bitbucket sync runs inside the host, mostly read-only, and Target Process is out of scope.
+Goal: git is the only master system the factory syncs with, and only for code changes it makes. Everything else is a write to
+the local folder.
 
-## R1 — Separate processes
+## R1 — Scope
 
-1. EACH system SHALL have its own service process (`jira-sync`, `bitbucket-sync`, `targetprocess-sync`), restartable on its own.
-2. EACH service SHALL work only through the factory folder, never through the core's routes.
-3. THE core SHALL keep working when a service is down.
+1. THE only sync SHALL be with git, for code changes the factory makes.
+2. JIRA AND TARGET PROCESS SHALL NOT be synced in this build.
+3. EVERY other record SHALL be written to the local folder only.
 
-## R2 — Links
+## R2 — Git service
 
-1. EACH service SHALL keep `integrations/<system>/links.md`, mapping factory IDs to the system's keys, with the last revision synced on each side.
+1. A GIT SERVICE SHALL run as its own process. It SHALL commit factory code changes to a branch and push them.
+2. THE core SHALL keep working when the service is down.
+3. CHANGES queued while the service is down SHALL push once each, with no duplicates.
+4. LINKS SHALL map each factory record to its branch and commit in `integrations/git/links.md`.
 
-## R3 — Field ownership
+## R3 — Forge
 
-1. EACH system's YAML mapping SHALL say which side owns each field.
-2. AN OWNED field SHALL never be overwritten from the other side. The factory owns acceptance criteria and approvals; Jira may own sprint and assignee.
+1. THE code forge for pull requests, reviews and builds SHALL be Bitbucket. The GitHub adapter stays only if the owner wants it.
 
-## R4 — Two-way sync
+## R4 — Write gate
 
-1. INBOUND changes SHALL be written through the store library, which bumps the revision.
-2. OUTBOUND changes SHALL be records whose revision is newer than the last one sent.
-3. WRITES to Jira and Bitbucket SHALL stay behind the write gate (`DEVTOOLS_WRITES`, an Owner's switch, a write token) until the owner ticks the sync verified.
+1. ANY outbound write to Bitbucket SHALL pass the write gate (`DEVTOOLS_WRITES`, an Owner's switch, a write token).
+2. TESTS SHALL NOT write; they use `test/fixtures/atlassian.js`.
 
-## R5 — Merge
+## R5 — Visibility
 
-1. WHEN both sides changed the same field, the merge teammate SHALL merge where it is confident (a status that only moves forward,
-   non-overlapping text).
-2. WHEN it is not confident, it SHALL write a conflict file under `integrations/<system>/conflicts/` and post a question in the
-   item's Commons channel (K04). A person decides.
-
-## R6 — Queue
-
-1. CHANGES made while a service is down SHALL queue as unsynced revisions and go out when it returns, once each.
-
-## R7 — Forge
-
-1. THE code forge SHALL be Bitbucket (pull requests, reviews, builds). The GitHub adapter SHALL stay only if the owner wants it.
-
-## R8 — Target Process
-
-1. THE Target Process service SHALL sync portfolio epics, features, user stories and releases, as D5 confirms.
-
-## R9 — Visibility
-
-1. EVERY synced record SHALL show a sync badge with the external key, "synced Xm ago", and a conflict state when a file is waiting.
+1. A record with a pushed branch SHALL show a sync badge with the branch name and "pushed Xm ago".
