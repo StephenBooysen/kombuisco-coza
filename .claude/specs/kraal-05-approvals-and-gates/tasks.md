@@ -1,0 +1,29 @@
+---
+type: Task List
+title: 'Kraal K05 — Approvals, gates and assigned approvers: tasks'
+description: The task list and test script for Kraal K05, the four gates, named approvers, delegation and people-only merge.
+tags: [kraal, specs, kraal-05-approvals-and-gates]
+---
+
+# Kraal K05 — Approvals, gates and assigned approvers: tasks
+
+> **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
+
+- [ ] 1. Approvers named in work item front matter; each must hold Approver. _R1.1_
+- [ ] 2. Gate record schema and the four gate kinds. _R2.1, R2.2_
+- [ ] 3. Approval decision path with refusals and audit entries (tests for each refusal). _R1.3, R5.1_
+- [ ] 4. Must-pass checks and upstream acceptance block approval, with a reason. _R3.1_
+- [ ] 5. Send-back requires a reason; reason posted to the thread (K04). _R3.2_
+- [ ] 6. Delegation records and delegate role check. _R4_
+- [ ] 7. Remove L3 auto-merge; test that a teammate cannot merge. _R5.2_
+- [ ] 8. Go-live needs two approvers, one assigned. _R6_
+- [ ] 9. Approvals inbox with studio filters, saved views, List and Board. _R7_
+- [ ] 10. `<kr-approval-gate>` wired to the record (states from K01). _R2.3_
+- [ ] 11. Root `npm test` green; summary; stop for the owner's review. _All_
+
+## Test script
+
+1. A design item with an unaccepted ADR: Approve is disabled and says "Can't approve until ADR-020 is accepted".
+2. A send-back with no reason: refused.
+3. An agent asks to merge: refused, and the refusal is in the audit log.
+4. A go-live with one approver: refused until the second approver votes.
