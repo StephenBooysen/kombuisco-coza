@@ -1,18 +1,40 @@
 {
   "name": "kraal-vscode",
   "displayName": "Kraal",
-  "description": "Kraal factory records as markdown in the editor (K07.8). Tree views and webviews come in a later slice.",
+  "description": "Kraal factory records as markdown in the editor (K07.8), and a read-only Kraal view in the Explorer (K07.6).",
   "version": "0.1.0",
   "publisher": "kraal",
   "private": true,
   "type": "commonjs",
   "main": "./extension.js",
-  "engines": { "vscode": "^1.85.0" },
-  "activationEvents": ["onFileSystem:kraal", "onCommand:kraal.open", "onCommand:kraal.setToken"],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "activationEvents": [
+    "onFileSystem:kraal",
+    "onView:kraal.tree",
+    "onCommand:kraal.open",
+    "onCommand:kraal.setToken"
+  ],
   "contributes": {
     "commands": [
-      { "command": "kraal.open", "title": "Kraal: Open a record" },
-      { "command": "kraal.setToken", "title": "Kraal: Set factory token" }
+      {
+        "command": "kraal.open",
+        "title": "Kraal: Open a record"
+      },
+      {
+        "command": "kraal.setToken",
+        "title": "Kraal: Set factory token"
+      },
+      {
+        "command": "kraal.refresh",
+        "title": "Kraal: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "kraal.openChannel",
+        "title": "Kraal: Open a Commons channel"
+      }
     ],
     "configuration": {
       "title": "Kraal",
@@ -23,6 +45,29 @@
           "description": "The factory's address, for example https://kraal.example.com. The token is kept in SecretStorage, not here."
         }
       }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "kraal.tree",
+          "name": "Kraal"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "kraal.refresh",
+          "when": "view == kraal.tree",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "kraal.openChannel",
+          "when": "false"
+        }
+      ]
     }
   }
 }

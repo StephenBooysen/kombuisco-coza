@@ -69,3 +69,16 @@ change is refused as a problem; every mapped type is in the contract.
   are not built.
 - **Tested:** `npm run test:chrome` loads the extension in Playwright's Chromium against a stand-in Kraal (10 checks). Not
   yet loaded in Edge, and not yet run against a live Kraal.
+
+## The VS Code tree views (the fourth slice, 2026-12-06)
+
+- **The view** is one Kraal view in the Explorer. Its sections: Waiting for me (the gates in the inbox), My work, Work items
+  by type, Products, Teammates and Commons. A record opens through the `kraal:` file system, so it saves with the same
+  revision check as before. A Commons channel opens its posts as an untitled, read-only document, never saved to the factory.
+- **My work** is filtered in the extension, because the work-items list has no "mine" filter. It reads every work item
+  and keeps those whose owner or assignee is the signed-in person.
+- **A section that fails** shows one line in its own place, so the rest still show.
+- **Not built:** pull requests waiting (the Factory API has no route for them yet), the task and teammate commands, and
+  the webviews (K07.6). The status bar item and the activity-bar icon (K07.7) are not built either.
+- **Tested:** `test/kraal/client-tree.test.js` (the reads, against a live Kraal) and `test/kraal/vscode-tree.test.js`
+  (the view itself, with a stub `vscode`). Not yet run in VS Code's Extension Development Host.
