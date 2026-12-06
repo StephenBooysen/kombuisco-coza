@@ -18,6 +18,7 @@ export const PEOPLE = {
   'priya-s': ['read', 'write'],
   'lerato-m': ['read', 'write', 'approve'],
   'thabo-n': ['read', 'write', 'approve'],
+  'jeff-jefferson': ['read', 'write', 'security', 'approve'],
   viewer: ['read'],
 };
 

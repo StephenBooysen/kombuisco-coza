@@ -33,16 +33,20 @@ function settings({ content, admins = [] }) {
       roles: ['Product Owner', 'Architect', 'Engineer', 'Tester', 'DevOps', 'Approver', 'Security Lead', 'Admin'],
       // A teammate can never hold these (kraal-application-architecture.md, Teammates and services).
       never_for_teammates: ['Approver', 'Admin'],
-      people: content ? {
-        'lerato-m': ['Product Owner', 'Approver'],
-        'naledi-k': ['Product Owner'],
-        'priya-s': ['Engineer'],
-        stevie: ['Admin', 'Approver'],
-        'thabo-n': ['Architect', 'Approver'],
-      } : Object.fromEntries(admins.map((id) => [id, ['Admin']])),
+      people: {
+        ...(content ? {
+          'lerato-m': ['Product Owner', 'Approver'],
+          'naledi-k': ['Product Owner'],
+          'priya-s': ['Engineer'],
+          stevie: ['Admin', 'Approver'],
+          'thabo-n': ['Architect', 'Approver'],
+          // D11: Jeff Jefferson is the Security Lead, and an Approver (K05). A blank folder names no one.
+          'jeff-jefferson': ['Security Lead', 'Approver'],
+        } : Object.fromEntries(admins.map((id) => [id, ['Admin']]))),
+      },
       groups: {},
-      // D11: the Security Lead is a person, not yet named.
-      security_lead: '[PLACEHOLDER]',
+      // D11: the Security Lead is a person: Jeff Jefferson.
+      security_lead: content ? 'jeff-jefferson' : '[PLACEHOLDER]',
     }],
     ['settings/models.yaml', {
       // D9: the provider and data residency are still open.

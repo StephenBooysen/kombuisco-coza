@@ -158,3 +158,22 @@ test('the inbox (R7): mine, oldest first, with the wait, what blocks it, the vot
   assert.ok(overdue.body.items.every((i) => i.wait_hours > i.target_hours));
   assert.equal((await k.request('/v1/approvals?mine=true', { as: 'viewer' })).body.total, 0);
 });
+
+test('D11: Jeff Jefferson is the Security Lead and an Approver from the seed; he sees the security channel and votes; Sable keeps its role and cannot approve', async () => {
+  const access = await k.request('/v1/settings/access');
+  assert.deepEqual(access.body.people['jeff-jefferson'], ['Security Lead', 'Approver']);
+  assert.equal(access.body.security_lead, 'jeff-jefferson');
+  assert.equal((await k.request('/v1/commons/channels/security', { as: 'jeff-jefferson' })).status, 200, 'the Security Lead sees the restricted channel');
+
+  const epic = await k.request('/v1/work-items', { method: 'POST', json: { type: 'epic', title: 'Security review of the slot holds', product: 'delivery', approvers: ['jeff-jefferson'] } });
+  assert.equal(epic.status, 201, JSON.stringify(epic.body));
+  assert.deepEqual(epic.body.approvers, ['jeff-jefferson']);
+  const gate = await gateFor('product-package', epic.body.id);
+  assert.equal(gate.status, 201, JSON.stringify(gate.body));
+  const jeff = await vote(gate.body.id, 'jeff-jefferson', { vote: 'approve' }, await revOf(`/v1/approvals/${gate.body.id}`));
+  assert.equal(jeff.status, 200, JSON.stringify(jeff.body));
+  assert.equal(jeff.body.status, 'approved');
+
+  const sableVote = await vote(gate.body.id, 'teammate:sable', { vote: 'approve' }, await revOf(`/v1/approvals/${gate.body.id}`));
+  assert.equal(sableVote.status, 403, 'a teammate never approves, whatever its role');
+});

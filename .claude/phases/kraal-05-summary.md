@@ -90,7 +90,7 @@ RT7 and `test/services/humans/humans.test.js`), and the bench expectation in `te
 3. **Work items without approvers.** Only items created under an epic inherit approvers. A top-level idea or defect has
    none, so nobody can approve it until one is named. R1.1 ("every work item names its approvers") is not enforced for
    those yet.
-4. **The Security Lead's approvals** (D11) depend on naming the Security Lead. The access file has no Jeff yet.
+4. **The Security Lead** is Jeff Jefferson (D11): Security Lead and Approver in the seed. Covered by a test.
 5. **The delegate's votes are visible,** and the event log shows them. The Approvals inbox does not yet show them
    separately.
 6. **Cost** (K05-7).

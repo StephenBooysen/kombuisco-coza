@@ -13,7 +13,7 @@ test('first seed writes the people, teams, access matrix and config', async () =
   for (const f of ['teams/people/lerato-m/PERSON.md', 'teams/people/lerato-m/profile.md', 'teams/delivery-squad.md',
     'system/access/roles.yaml', 'system/config/hosted-apps.yaml']) assert.ok(written.includes(f), `missing ${f}`);
   const people = await createPeople({ store }).list();
-  assert.deepEqual(people.map((p) => p.id), ['lerato-m', 'naledi-k', 'priya-s', 'stevie', 'thabo-n']);
+  assert.deepEqual(people.map((p) => p.id), ['jeff-jefferson', 'lerato-m', 'naledi-k', 'priya-s', 'stevie', 'thabo-n'], 'Jeff Jefferson is the Security Lead (D11)');
   const lerato = people.find((p) => p.id === 'lerato-m');
   assert.equal(lerato.accessRole, 'Approver');
   assert.equal(lerato.workRole, 'product-manager');
