@@ -1,6 +1,7 @@
 // A record as the API returns it (K02-6, APP-2 "Records as returned"): its front matter fields, plus `body` (the
 // markdown) and `path` (read only). A PATCH is a JSON merge patch (RFC 7396) of the same shape.
 import { invalid } from '../store/errors.js';
+import { parseMarkdown } from '../store/frontmatter.js';
 
 /** The fields no PATCH may change: they name the record or say where it is (moving a record is not in K02). */
 export const READ_ONLY = ['id', 'type', 'revision', 'path', 'product', 'epic', 'created_at', 'created_by'];
@@ -51,6 +52,27 @@ export function applyPatch(current, patch, { locked = {}, stamp = {} } = {}) {
   const fields = Object.fromEntries(Object.entries(patch).filter(([k]) => !READ_ONLY.includes(k) && !RESERVED.includes(k)));
   const data = { ...mergePatch(current.data, fields), ...stamp };
   return { data, body: 'body' in patch ? (patch.body ?? '') : current.body };
+}
+
+/**
+ * A markdown file (the whole record, front matter and body) as a merge patch against `current`: every field the file
+ * drops becomes null, every field it has is sent, and the body is sent. The revision line is never sent (K07.8).
+ */
+export function markdownPatch(text, current) {
+  let parsed;
+  try {
+    parsed = parseMarkdown(text, current.path);
+  } catch (err) {
+    throw invalid(`The markdown could not be read: ${err.message}`, { field: 'body' });
+  }
+  const incoming = parsed.data ?? {};
+  const patch = {};
+  for (const key of Object.keys(current.data)) {
+    if (key !== 'revision' && !READ_ONLY.includes(key) && !RESERVED.includes(key) && !(key in incoming)) patch[key] = null;
+  }
+  for (const [key, value] of Object.entries(incoming)) if (key !== 'revision') patch[key] = value;
+  patch.body = parsed.body ?? '';
+  return patch;
 }
 
 /** Front matter fields from a create request: everything but the names the API sets or reserves. */

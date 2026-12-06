@@ -1100,11 +1100,14 @@ components:
         A JSON merge patch (RFC 7396) of the record: the fields to change, `null` to remove one, `body` for the
         markdown. `id`, `type`, `revision`, `path`, `product`, `epic`, `created_at` and `created_by` cannot change
         (sending their current value is fine).
+        As `text/markdown` the body is the whole file, front matter and body: the fields it drops are removed (K07.8).
       content:
         application/merge-patch+json:
           schema: { type: object }
         application/json:
           schema: { type: object }
+        text/markdown:
+          schema: { type: string }
   responses:
     Record:
       description: The record.

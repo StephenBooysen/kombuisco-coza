@@ -7,8 +7,8 @@
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Problem, PROBLEMS } from './problem.js';
-import { readJson, ifMatchOf, etag, wantsMarkdown } from './http.js';
-import { represent, summarize, applyPatch, fieldsOf } from './records.js';
+import { readJson, readRaw, isMarkdown, ifMatchOf, etag, wantsMarkdown } from './http.js';
+import { represent, summarize, applyPatch, markdownPatch, fieldsOf } from './records.js';
 import { naturalCompare } from '../index/record-index.js';
 import { slug } from '../store/paths.js';
 import { invalid } from '../store/errors.js';
@@ -95,9 +95,13 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
 
   async function patchOne({ req, actor, entry, locked, check, ignore = [], sent: alreadyRead }) {
     const ifMatch = ifMatchOf(req);
-    const sent = alreadyRead !== undefined ? alreadyRead : await readJson(req);
-    const patch = sent && typeof sent === 'object' && !Array.isArray(sent) ? Object.fromEntries(Object.entries(sent).filter(([k]) => !ignore.includes(k))) : sent;
+    // A markdown body is the whole record (K07.8); anything else is a JSON merge patch.
+    const markdown = isMarkdown(req);
+    const text = markdown ? await readRaw(req) : null;
+    const sent = markdown ? null : alreadyRead !== undefined ? alreadyRead : await readJson(req);
     const record = await store.update(entry.path, (current) => {
+      const raw = markdown ? markdownPatch(text, current) : sent;
+      const patch = raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.fromEntries(Object.entries(raw).filter(([k]) => !ignore.includes(k))) : raw;
       const next = applyPatch(current, patch, { locked, stamp: stamp(actor) });
       check?.(next.data, current);
       return next;

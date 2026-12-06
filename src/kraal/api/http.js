@@ -24,6 +24,22 @@ export function sendProblem(res, code, detail, instance, extra = {}) {
   res.end(text);
 }
 
+/** Whether the body is the record as markdown (K07.8): the whole file, front matter and body, replaces the record. */
+export const isMarkdown = (req) => /^text\/markdown\b/i.test(req.headers['content-type'] ?? '');
+
+/** The raw body as text, with the same size limit as JSON. */
+export async function readRaw(req) {
+  if (typeof req.body === 'string') return req.body;
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BODY) throw new Problem('payload-too-large');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 /** The JSON body. The host's Express app may already have parsed application/json; anything else is read here. */
 export async function readJson(req) {
   const type = req.headers['content-type'] ?? '';

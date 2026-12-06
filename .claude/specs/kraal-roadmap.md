@@ -57,7 +57,7 @@ and the Security Lead in D11.
       Docker later. **Still open:** data residency, semantic search, compliance and audit retention.
 - [x] **D10. Autonomy. Decided: people merge.** Teammates never merge; L3 auto-merge is removed (K05.6).
 - [~] **D11. Security. Partly decided.** Decided: Critical findings block merge and go-live; a High risk accepted by the
-      approver is permanent (no expiry). **Decided 2026-12-06: the Security Lead is Jeff** (a person, not a role). **Still open:** none of D11 beyond the Security capability itself.
+      approver is permanent (no expiry). **Decided 2026-12-06: the Security Lead is Jeff Jefferson** (a person, not a role): Security Lead and Approver in `settings/access.yaml` (id `jeff-jefferson`), with his person record in the seed (sign-in by email). **Still open:** none of D11 beyond the Security capability itself.
 ---
 
 ## Part 1: the phases, in order
@@ -217,6 +217,8 @@ refused. An agent asks to merge: refused, and the refusal is in the audit log.
 
 ### K06. Git sync for code (spec `kraal-06-integration-services`) · M
 
+> **Deferred by the owner, 2026-12-06.** The focus is the local folder; the git sync is picked up later. Nothing in K07 to K18 depends on it being done first except K10 (sandboxes and pull requests), which will need it then.
+
 Goal: the factory keeps its records in the local folder. Git is the only master system it syncs with, and only for code
 changes the factory makes. Everything else is a write to the folder (D5). Jira and Target Process sync are in Part 4.
 Depends on K02. Today: the Bitbucket and Jira integration runs in-process (`src/services/devtools/`); the forge adapter is
@@ -252,8 +254,8 @@ no VS Code extension; `apps/electron` and `apps/msteams` exist and are removed (
       commands (pick up a task, hand to a coding teammate, take back, open the technical design, post to the Commons),
       webviews for run detail and approvals (`VS-Code.html`, `VS-Webview.html`, `VS-Markdown.html`).
 - [ ] K07.7 Status bar item (16 px, one colour) and activity-bar icon (`kraal-mark-mono.svg`).
-- [ ] K07.8 Virtual file system: factory records open as markdown in the editor, saved through the API with its revision check.
-- [ ] K07.9 Both clients use only the OpenAPI contract (K02.1); no private routes.
+- [x] K07.8 Virtual file system: factory records open as markdown in the editor, saved through the API with its revision check.
+- [x] K07.9 Both clients use only the OpenAPI contract (K02.1); no private routes. *Built: the records client calls only `/v1`, and a test checks every route against the contract.*
 
 **Test script.** Open a Jira issue with a linked story in Edge: the side panel shows the story's gate. Open a story from the
 VS Code tree, edit its body, save: a stale revision is caught and offered a merge.
@@ -487,8 +489,8 @@ Retired only when D3 and K17 are done, never before:
 | K03 | `.claude/specs/kraal-03-identity-and-access/` | [v] built 2026-12-06, verified 2026-12-06 |
 | K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [v] built 2026-12-06, verified 2026-12-06 |
 | K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [~] built 2026-12-06, waiting for review |
-| K06 | `.claude/specs/kraal-06-integration-services/` | [x] spec written 2026-12-05 |
-| K07 | `.claude/specs/kraal-07-clients/` | [x] spec written 2026-12-05 |
+| K06 | `.claude/specs/kraal-06-integration-services/` | [-] deferred by the owner, 2026-12-06: the local folder first; git sync later |
+| K07 | `.claude/specs/kraal-07-clients/` | [~] first slice built 2026-12-06 (K07.8, K07.9); the extensions not started |
 | K08 | `.claude/specs/kraal-08-product-studio/` | [x] spec written 2026-12-05 |
 | K09 | `.claude/specs/kraal-09-design-studio/` | [x] spec written 2026-12-05 |
 | K10 | `.claude/specs/kraal-10-build-studio/` | [x] spec written 2026-12-05 |
@@ -530,6 +532,8 @@ starts with the ID, and a change updates the document it alters. Only the owner 
   Kraal) and CHG-002 (the documents point at the Kraal documents) done; K01's open point on the frame's brand is closed by
   CHG-001.
 - **2026-12-06.** K01 to K03 verified by the owner. D9 decided: models come from the `nooblyjs-core` AI service, with its credentials set there and selected in the AI teams settings. D11: the Security Lead is Jeff (a person; the seed has no Jeff yet, so the access file must name them when real).
+- **2026-12-06.** K06 deferred by the owner: the focus is the local folder. Git remote for code: GitHub (the owner's choice, not Bitbucket). K07 first slice built: the records client (`apps/kraal-client/records.js`) and the markdown save on PATCH (K07.8, K07.9). The Chrome and VS Code clients are not started.
+- **2026-12-06.** D11: Jeff Jefferson is the Security Lead and an Approver (seeded in access.yaml and the people folder, id jeff-jefferson). Sable keeps its Security Lead role.
 - **2026-12-06.** K05 built: named approvers, the votes (approve, or send back with a reason posted to the thread), the four gates' states, blockers in words (ADRs for a design package), go-live with two approvers, delegation, the inbox, and the L3 auto-merge removed from the factory. Decisions in `.claude/phases/kraal-05-summary.md`. K04 verified by the owner.
 - **2026-12-06.** K04 built: the Commons attention rules (named-only notifications, AI reply budget per thread, a stage check for posting, send-backs), the teammate registry (stages, owner and evaluation for active), the hire flow, memory as one note per file, SKILL.md skills with the core safety rules, and the sixteen starting teammates with the named mapping. Decisions in `.claude/phases/kraal-04-summary.md`.
 - **2026-12-06.** K03 built: Google and Entra ID sign-in with PKCE, the factory token and its refresh, roles from
