@@ -1,7 +1,7 @@
 ---
 type: Requirements
 title: 'Kraal K13 — Factory Improvement loop: requirements'
-description: The requirements for the Factory Improvement loop: rubric scoring of sampled runs, batched failure analysis, and proposals to teammates' skills and settings that a human owner approves.
+description: 'The requirements for the Factory Improvement loop: rubric scoring of sampled runs, batched failure analysis, and proposals to teammates'' skills and settings that a human owner approves.'
 tags: [kraal, specs, kraal-13-improvement-loop]
 ---
 

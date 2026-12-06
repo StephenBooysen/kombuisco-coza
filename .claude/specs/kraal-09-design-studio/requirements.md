@@ -1,7 +1,7 @@
 ---
 type: Requirements
 title: 'Kraal K09 — Design Studio: requirements'
-description: The requirements for Design Studio: design work items, business requirements, solution architecture, system design, contracts, ADRs, quality and threats, and the design package gate.
+description: 'The requirements for Design Studio: design work items, business requirements, solution architecture, system design, contracts, ADRs, quality and threats, and the design package gate.'
 tags: [kraal, specs, kraal-09-design-studio]
 ---
 

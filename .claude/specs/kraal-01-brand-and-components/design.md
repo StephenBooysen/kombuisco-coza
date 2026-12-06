@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-01-brand-and-components]
 
 # Kraal K01 — Brand, tokens and the component library: design
 
-> **Status: spec written 2026-12-05.** Requirements in `requirements.md`; tasks in `tasks.md`.
+> **Status: built 2026-12-05 (ADR-002).** Requirements in `requirements.md`; tasks in `tasks.md`.
 
 ## Approach
 
@@ -20,24 +20,28 @@ renders inside the frame, the side panel and a VS Code webview. The decision is 
 
 ```text
 public/kraal/
-  tokens.css            # --af-* (or --kr-*) for light, dark and compact
-  fonts/                # bundled woff2 files and the @font-face rules
-  brand/                # svg lockups and marks copied from steering/design/brand
+  tokens.css            # --kr-* for light, dark, compact and VS Code, and the @font-face rules
+  fonts/                # bundled woff2 files and their licences
+  brand/                # svg marks and lockup, favicon/ set, copied from steering/design/brand
+  icons.js              # the 74 stroke icons of the reference screens
+  lib/                  # base.js (KrElement), styles.js (shared CSS), avatars.js, format.js, vocab.js
   components/           # one file per element, e.g. status-pill.js
   components/index.js   # registers every element once
+  components/manifest.json
+public/js/pages/dev/kraal.js, kraal-samples.js   # the gallery at /dev/kraal and its sample data
 ```
 
-The frame loads `tokens.css` and `components/index.js`. Later app modules use the elements; they do not redefine them.
+A page loads `tokens.css` and `components/index.js`. Later app modules use the elements; they do not redefine them.
 
 ## Token layers
 
 | Layer | Example | Rule |
 | --- | --- | --- |
-| Primitive | `--af-accent: #C2471F` | Raw value, light and dark sets |
-| Semantic | `--af-status-done-bg: var(--af-teal-soft)` | What a component reads |
-| Density | `--af-pad-card` | Switched by `data-density` |
+| Theme colour | `--kr-accent: #C2471F` | Raw value, light and dark sets |
+| Role | `--kr-tone-ok-bg: var(--kr-teal-soft)` | What a component reads; redeclared wherever a theme is set |
+| Density | `--kr-pad-card` | Switched by `data-density` |
 
-Components read semantic tokens only. A VS Code webview maps `--af-bg`, `--af-surface`, `--af-ink` and `--af-border` to
+Components read role tokens and the theme colours. A VS Code webview maps `--kr-bg`, `--kr-surface`, `--kr-ink` and `--kr-border` to
 `--vscode-*` variables and keeps the accent and status colours.
 
 ## Component contract
@@ -56,10 +60,13 @@ flowchart LR
 
 ## Accessibility checks
 
-Each element ships an axe test in `test/kraal/components.test.js` (or the Playwright suite) covering name, role, focus
-and contrast in both themes. Status words are checked against their icons.
+`test/kraal/components.test.js` runs every element's `model()` and `render()` in Node: status words and icons, escaping,
+icon-only buttons, tokens, fonts, the mark's construction. `test/e2e/kraal.spec.js` runs axe on `/dev/kraal` in light and
+dark, comfortable and compact, full and side-panel width, and checks reduced motion, 380 px and same-origin fonts.
 
 ## Decisions taken in this phase
 
 - Element prefix: `kr-` (D2).
-- Icon set: one of Bootstrap Icons 1.11 or the reference stroke set, not both.
+- Shadow DOM with `::part`, inherited tokens, render as a pure function, actions as `kr-*` events (ADR-002).
+- Icon set: the reference stroke set, not Bootstrap Icons (ADR-002).
+- The gallery is `/dev/kraal`; `/dev/styleguide` keeps the NooblyJS kit until K17.

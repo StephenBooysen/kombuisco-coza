@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-03-identity-and-access]
 
 # Kraal K03 — Identity and access: requirements
 
-> **Status: spec written 2026-12-05, not started.** Roadmap item K03 in `../kraal-roadmap.md`. Depends on D4. Sources:
+> **Status: built 2026-12-06, waiting for the owner's review.** Roadmap item K03 in `../kraal-roadmap.md`. Depends on D4. Sources:
 > `../../steering/kraal-application-architecture.md` ("Authentication and access", APP-4); `../../steering/kraal-architecture.md`
 > ("Identity and Access", "Secrets Vault").
 

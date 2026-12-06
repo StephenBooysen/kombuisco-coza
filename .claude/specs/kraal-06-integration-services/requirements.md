@@ -1,7 +1,7 @@
 ---
 type: Requirements
 title: 'Kraal K06 — Git sync for code: requirements'
-description: The requirements for the git sync service: factory code changes pushed to Bitbucket, everything else written to the local folder.
+description: 'The requirements for the git sync service: factory code changes pushed to Bitbucket, everything else written to the local folder.'
 tags: [kraal, specs, kraal-06-integration-services]
 ---
 

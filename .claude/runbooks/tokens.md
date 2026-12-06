@@ -17,6 +17,9 @@ NooblyJS's credentials are environment variables (`.env`); none is in `data/`, a
 | Bitbucket, write | `BITBUCKET_WRITE_API_TOKEN` | Push branches and open pull requests |
 | Models | the provider's settings (Bedrock, Vertex, Azure) | Spend money |
 | Microsoft | `TEAMS_BOT_APP_SECRET`, `MS_GRAPH_CLIENT_SECRET` | Reply as the bot; send approval emails |
+| Factory token key (K03) | `KRAAL_TOKEN_SECRET` | Sign `/v1` tokens as anyone, with any role |
+| Sign-in clients (K03) | `GOOGLE_AUTH_SECRET`, `AZURE_AD_SECRET` | Exchange sign-in codes for the factory's Google or Entra app |
+| Integration services (K03) | `KRAAL_SERVICE_<NAME>_SECRET` (named by `client_secret_ref` in `data/kraal/settings/integrations/<name>.yaml`) | Get a service token with that integration's scopes (read, write) |
 
 ## A token was exposed (pasted somewhere, committed, shown on a screen)
 
@@ -42,3 +45,13 @@ NooblyJS's credentials are environment variables (`.env`); none is in `data/`, a
 
 One account for NooblyJS, not a person's. Read and write tokens separate. Each limited to the projects and repositories
 NooblyJS works on. No admin scope. Rotate on a schedule `[CONFIRM how often]`.
+
+## The factory token key leaked (`KRAAL_TOKEN_SECRET`)
+
+1. Put a new value in `.env` (at least 32 characters, for example `openssl rand -base64 48`) and restart. Every `/v1`
+   access token signed with the old key stops working at once.
+2. People are not signed out: their refresh tokens are not signed with the key, so their next refresh (within 15 minutes)
+   gives a token signed with the new one. To sign everyone out as well, move `data/kraal/.kraal/sessions/` aside before
+   the restart.
+3. Look for misuse while it was exposed: Platform · Audit log entries with `system: kraal` and `via: token`, and the
+   factory's event log (`data/kraal/events/`), for actors or changes nobody recognises.

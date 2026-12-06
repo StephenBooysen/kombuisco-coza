@@ -7,9 +7,9 @@ tags: [kraal, specs, roadmap]
 
 # Kraal: the build against the target design, trackable roadmap
 
-> **Created 2026-12-05.** This is the tracker for the Kraal target design. It turns `roadmap.md` Phase 35 ("Align the
-> build with the Kraal target design") into numbered work, each with a spec (requirements → design → tasks) in
-> `.claude/specs/kraal-NN-<name>/`. Phase 35 in `roadmap.md` stays the record; this file is where its work is tracked.
+> **Created 2026-12-05.** This is **the one roadmap** for Kraal: it turns the old roadmap's Phase 35 ("Align the build
+> with the Kraal target design") into numbered work, each with a spec (requirements → design → tasks) in
+> `.claude/specs/kraal-NN-<name>/`. The old `roadmap.md` was removed under D1; this file replaces it.
 >
 > **Sources.** Target design: `.claude/steering/kraal-architecture.md` (A1 to A8), `kraal-application-architecture.md`
 > (APP-1 to APP-6 and the conflicts table), the five studio docs, `kraal-teammates.md`, `kraal-security-and-gaps.md`
@@ -28,15 +28,17 @@ tags: [kraal, specs, roadmap]
 
 ## Part 0: decisions the owner must answer first
 
-Answered by the owner on 2026-12-05. Each decision is recorded here and in the spec it changes. Open: D7, the rest of D9,
+Answered by the owner on 2026-12-05. Each decision is recorded here and in the spec it changes. Open: the rest of D9,
 and the Security Lead in D11.
 
 - [x] **D1. Restore the deleted files? Decided: no, we are starting again.** The 125 tracked files that were missing
       from the working tree stay out. The old steering docs (`roadmap.md`, `product.md`, `tech.md`, `structure.md`, `stack.md`,
       `factory-product.md`, `design.md`, `nooblyjs-ai-shared-rules.md`) are not restored; the `kraal-*.md` docs and the design
-      folder are the source. Follow-up, not yet done: `CLAUDE.md` still names the old docs and needs rewriting.
+      folder are the source. Follow-up done 2026-12-05: `CLAUDE.md`, the apps' `CLAUDE.md` files and the doc tooling point at
+      the new documents; the shared rules are `.claude/steering/kraal-shared-rules.md` (copied into each app as `kraal.md`).
 - [x] **D2. Names. Decided: everything becomes Kraal,** including package folders and identifiers (`nooblyjs-ai-*`). The
-      component prefix is `kr-`. Timing is assumed to be K17, one change; not yet confirmed.
+      component prefix is `kr-`. **What people see is renamed now** (CHG-001, 2026-12-05, after the owner asked why the app
+      still said NooblyJS); code identifiers (`nooblyjs-ai-*`, `NOOBLY_*`, cookies, folders) wait for K17, one change.
 - [x] **D3. Clients. Decided:** the web portal is kept for Admin only; the Electron window is removed; the Microsoft Teams
       app and bot are removed. The Chrome/Edge extension and the VS Code extension stay (APP-3). Assumed: "App" in the answer
       means the Teams app. Confirm.
@@ -47,14 +49,15 @@ and the Security Lead in D11.
       the git remote for code is Bitbucket.
 - [x] **D6. Folder. Decided: local disk.** Direct edits to the folder are allowed, and the watcher treats them as changes
       with no revision check.
-- [ ] **D7. Live updates. Open:** server-sent events (proposed) or keep socket.io? Not answered on 2026-12-05.
+- [x] **D7. Live updates. Decided: server-sent events** (owner, 2026-12-05). `GET /v1/events` (K02-2); socket.io is not
+      used by the Kraal API.
 - [x] **D8. Ideas portal. Decided: public, no sign-in.**
-- [~] **D9. Stack and sandboxes. Partly decided.** Sandboxes are micro-VMs, as Heroku runs its apps, provided by
+- [~] **D9. Stack and sandboxes. Partly decided.** **Decided 2026-12-06: the models come from the `nooblyjs-core` AI service; its credentials are configured there and selected in the AI teams settings.**  Sandboxes are micro-VMs, as Heroku runs its apps, provided by
       `nooblyjs-accl-infrastructure` (`/home/stephen/Code/nooblyjs-accl/nooblyjs-accl-infrastructure`). Node.js only for now;
-      Docker later. **Still open:** model provider and data residency, semantic search, compliance and audit retention.
+      Docker later. **Still open:** data residency, semantic search, compliance and audit retention.
 - [x] **D10. Autonomy. Decided: people merge.** Teammates never merge; L3 auto-merge is removed (K05.6).
 - [~] **D11. Security. Partly decided.** Decided: Critical findings block merge and go-live; a High risk accepted by the
-      approver is permanent (no expiry). **Still open:** name the Security Lead (a person, not a role).
+      approver is permanent (no expiry). **Decided 2026-12-06: the Security Lead is Jeff** (a person, not a role). **Still open:** none of D11 beyond the Security capability itself.
 ---
 
 ## Part 1: the phases, in order
@@ -94,47 +97,54 @@ flowchart LR
 ### K01. Brand, tokens and the component library (spec `kraal-01-brand-and-components`) · L
 
 Goal: the Kraal look and the shared web components of brief §3 to §7, built before any screen. Brief build order steps 1 and 2.
-D2 and D3 are decided. Today: the frame is NooblyJS (`nooblyjs-core/public/ui/`), with no custom elements anywhere.
+D2 and D3 are decided. **Built 2026-12-05, verified by the owner 2026-12-06** (`.claude/phases/kraal-01-summary.md`, ADR-002): 29 `kr-`
+elements in `public/kraal/`, the gallery at `/dev/kraal`. The NooblyJS frame itself (`nooblyjs-core/public/ui/`) is not yet branded.
 
-- [ ] K01.1 Brand: logo, mark, wordmark and favicon set from `design/brand/` in the frame, tab titles `Kraal · <screen>`,
-      sign-in screen. No emoji in UI or content.
-- [ ] K01.2 Fonts bundled with the app (Bricolage Grotesque 700/800, Figtree 400/500/600/700, JetBrains Mono 400/500).
-- [ ] K01.3 Design tokens `--kr-*` (D2): light, dark, compact density; `prefers-color-scheme` and
+- [~] K01.1 Brand: logo, mark, wordmark and favicon set from `design/brand/` in the frame, tab titles `Kraal · <screen>`,
+      sign-in screen. No emoji in UI or content. Assets and `<kr-mark>` done; the frame, titles and sign-in screen are
+      drawn by `nooblyjs-core` and wait for the owner's choice (K01 tasks, Open).
+- [x] K01.2 Fonts bundled with the app (Bricolage Grotesque 700/800, Figtree 400/500/600/700, JetBrains Mono 400/500).
+- [x] K01.3 Design tokens `--kr-*` (D2): light, dark, compact density; `prefers-color-scheme` and
       `data-theme` switching; VS Code theme mapping.
-- [ ] K01.4 Core components of brief §7: `status-pill`, `severity-badge`, `model-badge`, `teammate-chip`, `human-chip`,
+- [x] K01.4 Core components of brief §7: `status-pill`, `severity-badge`, `model-badge`, `teammate-chip`, `human-chip`,
       `avatar-stack`, `vote`, `record-card`, `run-card`, `run-stepper`, `flow-breadcrumb`, `approval-gate`,
       `readiness-checks`, `evidence-pack`, `trace-chain`, `commons-post`, `cost-meter`, `sync-badge`, `diff-viewer`,
       `properties`, `markdown-editor`, `list-toolbar`, `data-table`, `kanban`, `state`, `budget-card`, `kill-switch`.
-- [ ] K01.5 Accessibility: WCAG 2.2 AA, 2 px focus ring, 24 px targets (44 px primary), reduced motion stops pulse and
+- [x] K01.5 Accessibility: WCAG 2.2 AA, 2 px focus ring, 24 px targets (44 px primary), reduced motion stops pulse and
       shimmer, status is word plus icon.
-- [ ] K01.6 Responsive: container queries; side panel 360–420 px, full tab 1280 px and up, below 860 px the rail hides.
-- [ ] K01.7 `/dev/styleguide` renders every component in the state list of `design/screens/Components.html`.
-- [ ] K01.8 Remove "Warehouse OS" and other sample-data strings from the frame, or keep them only in the seed.
+- [~] K01.6 Responsive: container queries; side panel 360–420 px, full tab 1280 px and up, below 860 px the rail hides.
+      Container queries and both widths done; the rail belongs to the Kraal app shell, which no phase holds yet.
+- [x] K01.7 `/dev/kraal` renders every component in the state list of `design/screens/Components.html` (`/dev/styleguide`
+      keeps the NooblyJS kit until K17).
+- [x] K01.8 Remove "Warehouse OS" and other sample-data strings from the frame, or keep them only in the seed.
 
-**Test script.** Open `/dev/styleguide` in light and dark, compact and comfortable; every component shows every state in
-`Components.html`. Run axe on the styleguide: no violations. Resize to 380 px and 1280 px: layout holds.
+**Test script.** Open `/dev/kraal` in light and dark, compact and comfortable; every component shows every state in
+`Components.html`. Run axe on the gallery: no violations. Resize to 380 px and 1280 px: layout holds.
 
 ### K02. Factory API contract and the files store (spec `kraal-02-api-and-store`) · XL
 
 Goal: the API is the product (APP-2): OpenAPI 3.1 for every route, revisions on every record, and the files store of
 APP-1 with an in-memory index. Depends on K01 only for the styleguide. Today: Express routes serve the frame; no OpenAPI
 for the platform; `chokidar` is a dependency but no watcher reads `data/`; ETag and If-Match exist in the Product and Infrastructure apps and the devtools client, not as one rule for every record.
+**Built 2026-12-05, verified by the owner 2026-12-06** (`.claude/phases/kraal-02-summary.md`; decisions K02-1 to K02-12 in the spec's
+design): `src/kraal/` (store library, index, watcher, runs, the `/v1` handler and `openapi.yaml`), mounted at `/v1` by the
+host over `data/kraal/`. D7 confirmed as server-sent events; the owner accepted decisions K02-1 to K02-12 (2026-12-05).
 
-- [ ] K02.1 OpenAPI 3.1 contract for `/v1` written first, covering `/products`, `/work-items`, `/artifacts`, `/approvals`,
+- [x] K02.1 OpenAPI 3.1 contract for `/v1` written first, covering `/products`, `/work-items`, `/artifacts`, `/approvals`,
       `/handovers`, `/teammates`, `/runs`, `/commons/channels`, `/posts`, `/settings`.
-- [ ] K02.2 RFC 9457 problem details for every error.
-- [ ] K02.3 Every record returned as front matter plus body, with `ETag` = revision; `PATCH` requires `If-Match`; a stale
+- [x] K02.2 RFC 9457 problem details for every error.
+- [x] K02.3 Every record returned as front matter plus body, with `ETag` = revision; `PATCH` requires `If-Match`; a stale
       revision returns 409 with the current record.
-- [ ] K02.4 Atomic writes (temporary file, then rename) and lock files for multi-file changes; shared store library for
+- [x] K02.4 Atomic writes (temporary file, then rename) and lock files for multi-file changes; shared store library for
       the core and the integration services.
-- [ ] K02.5 In-memory index built at start-up, kept current by a file watcher; the index is never the source of truth.
-- [ ] K02.6 Keyword search (BM25) over the index.
-- [ ] K02.7 Append-only daily event log under `events/`, and `GET /v1/events` as server-sent events filtered by product,
+- [x] K02.5 In-memory index built at start-up, kept current by a file watcher; the index is never the source of truth.
+- [x] K02.6 Keyword search (BM25) over the index.
+- [x] K02.7 Append-only daily event log under `events/`, and `GET /v1/events` as server-sent events filtered by product,
       work item or channel (per D7).
-- [ ] K02.8 Agent runs as one markdown file each, resumable after a crash.
-- [ ] K02.9 Folder layout of `kraal-application-architecture.md` (`settings/`, `products/`, `commons/`, `teammates/`,
+- [x] K02.8 Agent runs as one markdown file each, resumable after a crash.
+- [x] K02.9 Folder layout of `kraal-application-architecture.md` (`settings/`, `products/`, `commons/`, `teammates/`,
       `runs/`, `events/`, `integrations/`), with `.yaml` for settings and `.md` for records.
-- [ ] K02.10 A contract test: every route in the OpenAPI file exists, and every route answers with the documented shape.
+- [x] K02.10 A contract test: every route in the OpenAPI file exists, and every route answers with the documented shape.
 
 **Test script.** `PATCH` a story with a stale `If-Match`: 409 with the current record. Edit a markdown file by hand: the
 index picks it up within a second. Delete the index: it is rebuilt from the files with no loss.
@@ -144,17 +154,21 @@ index picks it up within a second. Delete the index: it is rebuilt from the file
 Goal: Google or Entra sign-in (APP-4), the access roles in `settings/access.yaml`, service identities for teammates and
 integration services. Depends on K02. Today: Entra (`src/services/entra.js`), Google (`passport-google-oauth20`) and
 local sign-in (`passport-local`) all exist, with roles that differ from the Kraal set.
+**Built 2026-12-06, verified by the owner 2026-12-06** (`.claude/phases/kraal-03-summary.md`; decisions K03-1 to K03-13 in the spec's
+design): `src/kraal/identity/` and the `/v1/auth` routes. People sign in with Google, Entra ID or (while allowed) a local
+account for a 15-minute factory token and a rotating refresh token; roles come from `access.yaml` for tokens and for the
+web portal's session alike; teammates and services have their own identities and can never approve or administer.
 
-- [ ] K03.1 Standard edition: Google OAuth 2.0 with OpenID Connect, allowed Workspace domains from `settings/auth.yaml`
+- [x] K03.1 Standard edition: Google OAuth 2.0 with OpenID Connect, allowed Workspace domains from `settings/auth.yaml`
       (the `hd` claim).
-- [ ] K03.2 Corporate edition: Entra ID OpenID Connect, one tenant, access through Entra groups or app roles.
-- [ ] K03.3 Authorisation code flow with PKCE; `POST /v1/auth/session` validates the ID token and issues a short-lived
+- [x] K03.2 Corporate edition: Entra ID OpenID Connect, one tenant, access through Entra groups or app roles.
+- [x] K03.3 Authorisation code flow with PKCE; `POST /v1/auth/session` validates the ID token and issues a short-lived
       factory token carrying the person's roles.
-- [ ] K03.4 Roles from `access.yaml`: Product Owner, Architect, Engineer, Tester, DevOps, Approver, Security Lead, Admin.
-- [ ] K03.5 Teammates and integration services get their own service identities with scoped, short-lived credentials;
+- [x] K03.4 Roles from `access.yaml`: Product Owner, Architect, Engineer, Tester, DevOps, Approver, Security Lead, Admin.
+- [x] K03.5 Teammates and integration services get their own service identities with scoped, short-lived credentials;
       a teammate can never hold Approver or Admin (rule in `kraal-application-architecture.md`).
-- [ ] K03.6 Secrets referenced by name only; values come from the Secrets Vault or environment variables.
-- [ ] K03.7 Local sign-in kept at first, alongside Google (D4); its removal is a later decision.
+- [x] K03.6 Secrets referenced by name only; values come from the Secrets Vault or environment variables.
+- [x] K03.7 Local sign-in kept at first, alongside Google (D4); its removal is a later decision.
 
 **Test script.** A person outside the allowed domain is refused. A teammate token asked to approve a gate is refused and
 the refusal is in the audit log.
@@ -412,7 +426,7 @@ volume (architecture question on scale). Depends on K02 to K16 as they land. Tod
 
 - [ ] K17.1 Rename user-visible strings (K01.1); rename identifiers and package folders to Kraal (D2).
 - [ ] K17.2 Migrate `data/` to the Kraal folder layout with a verified copy (`npm run backup` and `restore` as the safety net).
-- [ ] K17.3 Remove Electron, the Teams app and bot; keep the portal for Admin only (D3); update `CLAUDE.md`, `tech.md`, `structure.md` and `product.md` in the same change.
+- [ ] K17.3 Remove Electron, the Teams app and bot; keep the portal for Admin only (D3); update `CLAUDE.md`, `kraal-shared-rules.md` and the `kraal-*.md` steering docs in the same change.
 - [ ] K17.4 Performance at 10 times the seed volume (`npm run perf`) with the index; target 1 second for key lists.
 - [ ] K17.5 Compliance items from D9 (audit retention, SOC 2 or ISO 27001 controls, licence checks on generated code).
 
@@ -440,7 +454,7 @@ These pieces of today's code match the target and are kept, not rebuilt:
 
 - The files-only store under `data/`, with no database (APP-1), and the lifecycle engine in `src/lifecycle/`.
 - The Microsoft Teams app and bot (`src/teams/`, `apps/msteams/`), removed by D3.
-- Jira and Bitbucket reads (`src/services/devtools/`) and the write gate (`writes.js`, tech.md §8a).
+- Jira and Bitbucket reads (`src/services/devtools/`) and the write gate (`src/services/devtools/writes.js`).
 - The Security, Infrastructure and Operations apps, with their refusals and approvals (Phases 19, 21, 22, 23).
 - The public ideas portal (`/product/f/<token>`, Phase 25a), as D8 decides.
 - The model boundary: models only through the AI module (`nooblyjs-core/ai`) and Platform's `checkAgentWork()`.
@@ -457,8 +471,8 @@ Retired only when D3 and K17 are done, never before:
 
 ## Part 4: the open work the owner has not yet scheduled
 
-- The phases in `roadmap.md` that are still open (Phase 12 tenant run, Phase 13 pilot, Phases 27 and 29 to 34) continue
-  under their own tracker, `fixes-roadmap.md`. This file does not replace them.
+- The phases of the old roadmap that were still open (Phase 12 tenant run, Phase 13 pilot, Phases 27 and 29 to 34) went
+  with it under D1. Any of them the owner still wants comes back as a K phase or an entry here.
 - Architecture question 5 (compliance) and question 4 (semantic search) are D9 and wait for the owner.
 - Jira and Target Process sync (moved out of the first build by D5). Scheduled after the folder model is proven.
 
@@ -468,9 +482,9 @@ Retired only when D3 and K17 are done, never before:
 
 | Phase | Spec folder | Status |
 | --- | --- | --- |
-| K01 | `.claude/specs/kraal-01-brand-and-components/` | [x] spec written 2026-12-05 |
-| K02 | `.claude/specs/kraal-02-api-and-store/` | [x] spec written 2026-12-05 |
-| K03 | `.claude/specs/kraal-03-identity-and-access/` | [x] spec written 2026-12-05 |
+| K01 | `.claude/specs/kraal-01-brand-and-components/` | [v] built 2026-12-05, verified 2026-12-06 |
+| K02 | `.claude/specs/kraal-02-api-and-store/` | [v] built 2026-12-05, verified 2026-12-06 |
+| K03 | `.claude/specs/kraal-03-identity-and-access/` | [v] built 2026-12-06, verified 2026-12-06 |
 | K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [x] spec written 2026-12-05 |
 | K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [x] spec written 2026-12-05 |
 | K06 | `.claude/specs/kraal-06-integration-services/` | [x] spec written 2026-12-05 |
@@ -490,8 +504,31 @@ Retired only when D3 and K17 are done, never before:
 Each spec folder holds `requirements.md`, `design.md` and `tasks.md`, as the other phases do. Status is ticked here by the
 owner when its test script passes and the owner has reviewed it (`[v]`).
 
+## Bugs and changes
+
+Bugs and small changes outside a phase (`BUG-NNN`, `CHG-NNN`): a bug fix starts with a failing test, a commit message
+starts with the ID, and a change updates the document it alters. Only the owner ticks `[v]`.
+
+- [x] **CHG-001. What people see says Kraal** (D2, ahead of K17). The frame takes a brand (`createShell({ brand })` in
+      `nooblyjs-core`; the host's is `src/brand.js`): tab titles, the rail's mark and the favicon are Kraal's. Every
+      page, message, email and Jira or Bitbucket comment the host and its apps write says Kraal, and so does the Edge
+      extension (name and icons). Left as they are: code identifiers until K17, code comments, and the Microsoft Teams
+      bot's copy, because its registered app is still NooblyJS until D3 removes it.
+- [x] **CHG-002. The documents point at the Kraal documents** (D1 follow-up). `CLAUDE.md`, `README.md`, the apps'
+      `CLAUDE.md` files, ADR-001, the porting guide and the doc tooling. The shared rules are
+      `.claude/steering/kraal-shared-rules.md`, copied into each app as `.claude/steering/kraal.md` (the `nooblyjs-ai.md`
+      copies are gone); `npm run docs:okf` and `npm run steering:sync` work again.
+
 ## Change log
 
 - **2026-12-05.** Created. Read the Kraal steering docs and the design brief, checked the code against them, and recorded
   125 deleted tracked files in the working tree (D1). No code was changed.
 - **2026-12-05.** Owner answered D1 to D11 (see Part 0). Jira and Target Process sync moved to Part 4; K06 rewritten for git only.
+- **2026-12-05.** K01 built: tokens, fonts, brand assets, 74 icons and 29 `kr-` elements in `public/kraal/`, the gallery at
+  `/dev/kraal`, ADR-002. The frame's own brand is open (K01 tasks, Open).
+- **2026-12-05.** The owner confirmed D7 (server-sent events) and accepted K02-1 to K02-12. CHG-001 (what people see says
+  Kraal) and CHG-002 (the documents point at the Kraal documents) done; K01's open point on the frame's brand is closed by
+  CHG-001.
+- **2026-12-06.** K03 built: Google and Entra ID sign-in with PKCE, the factory token and its refresh, roles from
+  `access.yaml` (for the portal's session too), service identities for teammates and integration services, secrets by
+  name, local sign-in kept (D4). Decisions K03-1 to K03-13 in the spec's design, for the owner's review.

@@ -1,3 +1,10 @@
+---
+type: Steering
+title: 'Kraal Software Factory: UI design brief for implementation'
+description: 'The UI design brief for building Kraal''s screens: the brand, tokens, type, components, the frame and the reference screens to follow.'
+tags: [kraal, steering, design]
+---
+
 # Kraal Software Factory: UI design brief for implementation
 
 5 Dec 2026 · Stephen Booysen · for Claude Code
@@ -6,7 +13,7 @@ This brief describes every screen of the Kraal Software Factory UI so it can be 
 
 | Path | What it is |
 |---|---|
-| `screens/*.html` | 65 static reference screens. Open `screens/index.html` to browse. Treat them as the visual spec: layout, copy, spacing, states. |
+| `screens/*.html` | 79 static reference screens. Open `screens/index.html` to browse. Treat them as the visual spec: layout, copy, spacing, states. |
 | `styles/kraal-reference.css` | The stylesheet every reference screen uses. Rebuild it as design tokens and component styles (§5, §7); don't ship it as is. |
 | `brand/` | Logo SVGs (colour, dark, one-colour, lockup) and the full favicon set with its own README. |
 
@@ -44,7 +51,7 @@ Alongside the studios sit Security, the Commons (a message board), Teammates and
 | Approver (any role) | Approve or send back packages, go-live | Chrome side panel |
 | Admin | Settings, models, budgets, integrations | Chrome extension page |
 
-The factory is an API with two clients: a Chrome extension (also Edge) and a VS Code extension. The existing web portal stays during the move and renders the same components.
+The factory is an API with two kinds of client. The Chrome extensions (also Edge) are a main extension with the full app plus five studio side-panel extensions: Kraal Product, Design, Build, Ops and Security (§9.14). The other client is a VS Code extension. The existing web portal stays during the move and renders the same components.
 
 ## 3. Hard constraints
 
@@ -85,7 +92,7 @@ centre: circle cx=24 cy=24 r=7.2, teal, opacity .85
 
 **Favicon.** A simplified 8-point grid with 7 stakes, for 16 to 32 px. Files and the `<head>` snippet are in `brand/favicon/README.md`. For the Chrome extension manifest, use `fav-16/32/48.png` and `icon-128.png`. The VS Code activity-bar icon must be one colour; use `kraal-mark-mono.svg`.
 
-**Where the brand appears:** the top bar, side-panel header, sign-in screen, Chrome toolbar badge, VS Code activity bar, VS Code status bar (16 px, white on persimmon) and tab titles (`Kraal · <screen>`). Brand board: `screens/Brand.html`.
+**Where the brand appears:** the top of the studio rail, the studio menu header, side-panel header, sign-in screen, Chrome toolbar badge, VS Code activity bar, VS Code status bar (16 px, white on persimmon) and tab titles (`Kraal · <screen>`). Brand board: `screens/Brand.html`.
 
 ## 5. Design tokens
 
@@ -97,7 +104,7 @@ The tokens extend the NooblyJS design system and use the prefix `--af-`. The ref
 |---|---|---|---|
 | `--af-bg` | #F5F1EE | #1A1412 | Page ground (never pure white) |
 | `--af-surface` | #FFFFFF | #241C1A | Cards, panels, inputs |
-| `--af-sunken` | #FBF8F6 | #1F1816 | Rail, board columns, search field |
+| `--af-sunken` | #FBF8F6 | #1F1816 | Board columns, search field |
 | `--af-chip` | #F5F1EE | #2E2522 | Chips, placeholders |
 | `--af-hover` | #F0E9E4 | #2E2522 | Hover fills, meter tracks |
 | `--af-border` | #E6DED8 | #3A2F2B | Card borders |
@@ -168,38 +175,61 @@ Money and counts always use tabular figures.
 
 ## 6. App shell
 
-### Full tab (≥ 1280 px)
+### Full tab (≥ 1280 px): two-level navigation
 
-- **Top bar** (64 px, sticky, surface background). In order:
-  1. Logo and wordmark (links to For you).
-  2. Product switcher button ("Product: Warehouse OS ▾").
-  3. Global search, max 560 px: "Search records, people, teammates", with a `Ctrl K` hint.
-  4. **Needs you** button: accent outline, hand icon and a count. Links to the Approvals inbox.
-  5. Notifications bell with an unread dot.
-  6. User menu (initials avatar).
-- **Left rail** (248 px, sunken, sticky, scrolls). Groups appear in this order everywhere. Each group header links to its first screen and expands. Only Home and the current studio are expanded by default.
-  1. **Home:** For you, Approvals inbox (count), Activity, Metrics
-  2. **Product Studio:** Strategy, Feedback, Ideas, Prioritisation, Roadmap, Releases, Epics and specs, UX
-  3. **Design Studio:** Design work items, Business requirements, Solution architecture, System design, Contracts, Decisions (ADRs), Quality and threats
-  4. **Build Studio:** Technical designs, The line, Tasks, Pull requests (count), Testing, Defects (count)
-  5. **Ops Studio:** Platform, Releases and go-live, Operations, Incidents (count), Feedback
-  6. **Security:** Overview, Findings (count), Engagements, Threat models, Scope files
-  7. **Commons**
-  8. **Teammates**
-  9. **Factory Console** (admins only)
+Three columns: `72px | 236px | 1fr`. Both nav columns are sticky, full height, and scroll on their own.
 
-  The active item has an ink fill with on-ink text. At the bottom is the **budget card**: an "Accepting work" status pill, a cost meter ("Factory spend today $0.29 of $20") and the **Stop all runs** kill switch (danger outline button).
+**1. Studio rail** (72 px, far left, always dark: `#2A201E`, and `#120E0D` in dark theme)
+- **Top:** the Kraal mark (links to For you).
+- **Studio items:** a 20 px icon over an 11 px label, each 60 × 52 px with 12 px radius:
+  1. Home
+  2. Product
+  3. Design
+  4. Build
+  5. Ops
+  6. Security
+  7. *(divider)*
+  8. Commons
+  9. Teammates
+  10. Console (admins only)
+- **Colours:** labels are `#CDBFB7`; hover adds an 8% light fill; the current studio has a 14% light fill and white text.
+- **Badges:** a persimmon count badge sits top-right of a studio when something there needs you. The reference uses Home 6, Build 4, Ops 1 and Security 2.
+- Each item links to the first screen of its studio.
+
+**2. Studio menu** (236 px, surface background, right border)
+- **Header:** "Kraal" (Bricolage 800, 22 px) with an outlined chip naming the current studio ("Product Studio").
+- **Product switcher:** a full-width button, "Product · Warehouse OS ▾".
+- **Menu items** for the current studio: 17 px icon and label, 40 px tall, 12 px radius. The current item has an ink fill with on-ink text. Counts sit at the right as accent pills. Items per studio:
+  - **Home:** For you, Approvals inbox, Activity, Metrics
+  - **Product:** Strategy, Feedback, Ideas, Prioritisation, Roadmap, Releases, Epics and specs, UX
+  - **Design:** Design work items, Business requirements, Solution architecture, System design, Contracts, Decisions (ADRs), Quality and threats
+  - **Build:** Technical designs, The line, Tasks, Pull requests, Testing, Defects
+  - **Ops:** Platform, Releases and go-live, Operations, Incidents, Feedback
+  - **Security:** Overview, Findings, Engagements, Threat models, Scope files
+  - **Commons:** Channels, Daily digest, Mentions
+  - **Teammates:** Roster, Hire a teammate, Improvement proposals
+  - **Console:** Settings, Sync conflicts, Audit log
+- **Bottom:**
+  - the **budget card**: an "Accepting work" status pill, a cost meter ("Factory spend today $0.29 of $20") and the **Stop all runs** kill switch;
+  - the user row: avatar, name, role, and a sign-out icon button.
+
+**3. Content** (max 1320 px, padding 32 px top, 40 px sides)
+- **Utility row** first, right-aligned, with no full-width bar:
+  - global search, max 420 px: "Search records, people, teammates", with a `Ctrl K` hint;
+  - the **Needs you** button: accent outline, hand icon, count; it links to the Approvals inbox;
+  - notifications bell with an unread dot.
 - **Delivery-flow breadcrumb** (`<af-flow-breadcrumb>`) on every work item: Product › [gate] › Design › [gate] › Build › [gate] › Ops › [go-live gate] › Production. Each stage shows one of three states:
   - Done: teal-soft fill with a check.
   - Current stage: accent outline, "· in progress".
   - At a gate: accent outline, gate icon and the gate name.
 
   Passed gates show a teal gate icon.
-- **Below 860 px:** the rail hides, search keeps its field, and the product switcher hides.
+
+**Below 860 px:** the studio menu hides, leaving the 64 px studio rail, and the search field hides; keep a search icon.
 
 ### Side panel (360 to 420 px)
 
-The header is 44 px: mark and "Kraal", then icon buttons for search-and-jump, Needs you (count), open full tab and the user avatar. Content is a single column with 14 px padding. The rail collapses to icons plus search. In the reference set, the side panel is shown through its four main screens.
+The header is 44 px: mark and "Kraal", then icon buttons for search-and-jump, Needs you (count), open full tab and the user avatar. Content is a single column with 14 px padding. In the reference set, the side panel is shown through its four main screens.
 
 ### VS Code
 
@@ -442,7 +472,7 @@ All screens of a design work item share the breadcrumb, delivery flow (Design ·
 - **Folding:** empty stations fold to a 42 px dashed vertical strip with a count and rotated label.
 - **Run cards:** `<af-run-card>` with model, cost so far and a Needs you marker.
 - **Finished today table:** run, task, outcome, model, cost.
-- **Actions:** open run (card), Stop a run, New task. Stop all is in the rail budget card.
+- **Actions:** open run (card), Stop a run, New task. Stop all is in the budget card at the bottom of the studio menu.
 
 **Run detail**: `RunDetail.html` (keep)
 - **Header:** breadcrumb and delivery flow; title is the task; chips for run ID, status, story, task and budget.
@@ -706,6 +736,61 @@ The reference frames are generic editor layouts in a dark theme, to show placeme
 - **Stale banner:** "Someone changed this; review their changes. Ada saved r4 on the server 2 minutes ago", with Compare and Take theirs and reapply mine.
 - **Sign-in:** through VS Code's Accounts menu.
 
+### 9.14 Chrome studio side-panel extensions
+
+There are five separate side-panel extensions, one per studio: **Kraal Product**, **Kraal Design**, **Kraal Build**, **Kraal Ops** and **Kraal Security**. Each detects where the user is (Jira, Target Process, Bitbucket or Figma) and shows that page's Kraal context, or lets them work in the panel without leaving the tab. Start with the overview, `XP-Overview.html`: it holds the site-by-extension table, the detection states, the switcher and the rules.
+
+**Shared shell** (400 px)
+- **Header:**
+  - the mark;
+  - "Kraal" over "{STUDIO} STUDIO";
+  - icon buttons: search (scoped to the studio), Needs you with a count for that studio only, the **extension switcher** (grid icon) and the account.
+- **Two full-width tabs** under the header: **This page** and **{Studio} Studio**.
+- **Detection bar** at the top of This page: host chip (Jira, Target Process, Bitbucket or Figma), what was found ("Epic WOS-311"), and a Linked or Not linked pill.
+
+**Two modes**
+- **This page:** Kraal reads only page identifiers: issue key, PR number, file path, Figma file key. It shows the linked factory record and actions that don't need leaving the tab.
+- **Studio:** the studio's own queue: what needs you, work in progress and quick capture. It works on any page, and is where the panel opens when the page has nothing to show.
+
+**Detection states** (the same in every extension)
+
+| State | What the panel shows |
+|---|---|
+| Linked | The record's context |
+| Detected, not linked | Link to a factory record / Create a record from this page / search |
+| Not a page Kraal knows | The This page tab is greyed and the panel opens on Studio |
+| Restricted record | Lock note plus "Ask {owner} for access" |
+| Another studio owns this page | "This PR has more in Kraal Build" plus Open in Kraal Build |
+| Signed out | One sign-in button, then back to the page |
+
+**Switcher:** a menu of every installed Kraal extension with its Needs-you count, plus "Open the full factory". Switching keeps the page context.
+
+**Rules**
+- Never scrape page content unless the user selects text and chooses Capture.
+- Write back (Push to Jira, comment sync, merge) only on a click, and say what will change.
+- Use the shared components at side-panel size.
+- Never redraw the host page. The reference screens show host pages as labelled grey wireframes beside the panel; they are not part of the design.
+
+**Panels designed**
+
+| File | Extension and site | Content |
+|---|---|---|
+| `XP-Product-Jira.html` | Product on a Jira epic (Target Process feature: same) | Linked EP-042 with compact flow, owner, teammates (live), cost; **stories in sync** (Push to Jira / Pull in for differences); product gate mini card with Review and approve; **capture from this page** (selected text → feedback or idea); Commons thread with quick post |
+| `XP-Product-Figma.html` | Product on a Figma design file (UX) | Linked prototype UX-17; selected frame → stories (link or unlink); accessibility check for this frame with issues; design-system mismatches; comments synced both ways |
+| `XP-Product.html` | Product, Studio mode | Needs you (gate, design-system proposal, question); feedback triage one card at a time with the teammate's suggested link; ideas to score or merge; my epics; quick capture |
+| `XP-Design-Bitbucket.html` | Design on a Bitbucket `openapi.yaml` | Contract CT-23: changes against the previous version (added, changed, removed · breaking); consumers and acknowledgements with Notify; ADRs behind the file; Architecture Reviewer advice |
+| `XP-Design-Figma.html` | Design on an unlinked FigJam board | Not-linked card (Link, Create, search); "Kraal can read this board": boxes matched to the system model as C4, unknown items to add, Import as C4 context |
+| `XP-Design.html` | Design, Studio mode | Blocked design gate with reason; questions waiting on Design (Answer / Make it a decision); ADRs to accept; reviewer findings; my design work |
+| `XP-Build-Bitbucket.html` | Build on a Bitbucket pull request | PR-218 with the opening teammate; evidence (tests, coverage, cost; AI review, security review, gates); traces to story, task and technical design; **Merge as Stevie** (people only); live preview |
+| `XP-Build-Jira.html` | Build on a Jira story | ST-311 with compact flow; tasks with Hand to Bo / Take over / Run; acceptance-criteria coverage; sync conflict with Resolve |
+| `XP-Build.html` | Build, Studio mode | Needs you (PR review, approve spec, flaky tests, technical design); runs on the line; my tasks with Hand to Bo / Pick up; Stop all runs |
+| `XP-Ops-Jira.html` | Ops on a Jira change request | Release REL-2.3 with compact flow at go-live; rollout step bar, health tiles with limits, release teammate watching, Stop rollout; go-live gate votes; change details from the factory |
+| `XP-Ops.html` | Ops, Studio mode | Live incident with commander and the runbook step waiting for approval (Approve step); rollout; alerts; infrastructure changes to review |
+| `XP-Security-Bitbucket.html` | Security on a Bitbucket pull request (restricted) | Restricted note; the Critical finding blocking the merge with the teammate who found it; where it is in the diff; retest progress per payload with Retest again / Tell Bo; the gate it also blocks |
+| `XP-Security.html` | Security, Studio mode | Severity counts; Needs you (scope file, risk acceptance); running engagement with live log and **Halt**; open findings |
+
+**Chrome manifest:** each extension is its own package with a `side_panel` entry and host permissions limited to the sites it reads. Use the favicon set for icons, with the toolbar badge showing that studio's Needs-you count.
+
 ---
 
 ## 10. Key flows (build these end to end)
@@ -788,12 +873,13 @@ skills: [typescript-services, contract-first-apis, tests-from-ac, small-prs, mig
 
 1. Tokens (`--af-*`, light, dark, compact), fonts bundled, icon set.
 2. Core components: status pill, model badge, teammate and human chips, cost meter, record card, list toolbar, data table, `af-state`.
-3. App shell: top bar, rail, budget card; side-panel shell.
+3. App shell: studio rail, studio menu, utility row, budget card; side-panel shell.
 4. Home: For you and Approvals inbox, with `<af-approval-gate>` (full and compact) and the four gates.
 5. Epic page (record page, properties, markdown editor, traceability, flow breadcrumb).
 6. Build Studio (line, run detail, PR with diff viewer and evidence pack), then the other studios.
 7. Commons, Teammates, Console.
-8. Chrome extension surfaces, then VS Code (tree views, status bar, webviews, markdown properties).
+8. Chrome extension surfaces: first the main extension, then the five studio side-panel extensions on a shared shell and page detector (§9.14).
+9. VS Code: tree views, status bar, webviews, markdown properties.
 
 ## 14. Notes and open items
 

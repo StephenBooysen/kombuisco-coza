@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-02-api-and-store]
 
 # Kraal K02 — Factory API contract and the files store: requirements
 
-> **Status: spec written 2026-12-05, not started.** Roadmap item K02 in `../kraal-roadmap.md`. Sources:
+> **Status: spec written 2026-12-05; built 2026-12-05, waiting for the owner's review.** Roadmap item K02 in `../kraal-roadmap.md`. Sources:
 > `../../steering/kraal-application-architecture.md` (APP-1, APP-2, "Storage without a database", "The Factory API");
 > `../../steering/kraal-architecture.md` (A3, A8, "Index and Run State", "Event Bus").
 

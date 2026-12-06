@@ -1,18 +1,18 @@
 ---
 type: Guide
 title: Porting an existing app into the NooblyJS frame
-description: How a child app that had its own page, sidebar and sign-in becomes a hosted app in the NooblyJS frame (`structure.md` §2a, ADR-001).
+description: How a child app that had its own page, sidebar and sign-in becomes a hosted app in the frame (the hosted-app contract in `kraal-shared-rules.md`, ADR-001).
 tags: [nooblyjs-ai-host, guides]
 ---
 
 # Porting an existing app into the NooblyJS frame
 
 How a child app that had its own page, sidebar and sign-in becomes a **hosted app** in the NooblyJS frame
-(`structure.md` §2a, ADR-001). `nooblyjs-ai-teammate` was the first one. Every step below points at the file in
+(the hosted-app contract in `.claude/steering/kraal-shared-rules.md`, ADR-001). `nooblyjs-ai-teammate` was the first one. Every step below points at the file in
 Teammates that does it, so Factory and Knowledge can follow the same path. New apps skip the "bridge" steps and
 write pages to the frame's contract from the start.
 
-The end state passes the hosted-app checklist in `roadmap.md`. In short:
+The end state meets the hosted-app contract in `.claude/steering/kraal-shared-rules.md`. In short:
 
 - The rail and sidebar come from `register()`.
 - The pages come from `public/js/module.js`.
@@ -37,7 +37,7 @@ The end state passes the hosted-app checklist in `roadmap.md`. In short:
 
 - **Icons** use kit names (`team`, `person`, `clock`, `doc`, `plus`, `book`, `settings`, `key`, …). An unknown
   name shows a dot.
-- **Permissions** are rows of the NooblyJS matrix (`product.md` §6, `data/access/roles.yaml`), never the app's own
+- **Permissions** are rows of the access matrix (`data/access/roles.yaml`), never the app's own
   ids, because the host refuses a permission it doesn't know. Map the app's old roles onto them in one table and
   use that table on the server and in the browser. Teammates: `PERMISSION_FOR_ROLE = { viewer: 'read',
   manager: 'approve', owner: 'set-budgets', hire: 'hire-teammates' }` in `src/services/auth.js` and

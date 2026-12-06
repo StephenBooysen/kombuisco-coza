@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-01-brand-and-components]
 
 # Kraal K01 — Brand, tokens and the component library: requirements
 
-> **Status: spec written 2026-12-05, not started.** Roadmap item K01 in `../kraal-roadmap.md`. Depends on decisions D2 (prefix, names)
+> **Status: built 2026-12-05, waiting for review (R1.1 and R1.3 open).** Roadmap item K01 in `../kraal-roadmap.md`. Depends on decisions D2 (prefix, names)
 > and D3 (clients). Sources: `../../steering/design/KRAAL-DESIGN-BRIEF.md` §3 to §8 and §12; `../../steering/design/screens/`;
 > `../../steering/design/styles/kraal-reference.css`; `../../steering/design/brand/`.
 
@@ -32,7 +32,9 @@ Goal: every screen in later phases is built from one token set and one component
 
 1. EVERY component in brief §7 SHALL exist as one custom element, with its attributes, slots and states as listed.
 2. Status SHALL always be a word plus an icon; colour alone SHALL never carry meaning.
-3. ICON-ONLY buttons SHALL have an `aria-label`. One icon set SHALL be used throughout (Bootstrap Icons 1.11, or the stroke set of the reference screens; D2 decides which).
+3. ICON-ONLY buttons SHALL have an `aria-label`. One icon set SHALL be used throughout: the stroke set of the reference
+   screens (ADR-002).
+5. NO element SHALL take an attribute name that HTML or ARIA owns; the brief's `role` on `<kr-human-chip>` is `job` (ADR-002).
 4. `<kr-state>` SHALL render empty, loading (skeleton, no spinner) and error (what failed, that work is safe, Try again) as brief §12 writes them.
 
 ## R4 — Accessibility and motion
@@ -48,5 +50,6 @@ Goal: every screen in later phases is built from one token set and one component
 
 ## R6 — Styleguide
 
-1. `/dev/styleguide` SHALL show every component in every state of `screens/Components.html`, light and dark, compact and comfortable.
+1. `/dev/kraal` SHALL show every component in every state of `screens/Components.html`, light and dark, compact and comfortable.
+   (Changed 2026-12-05: `/dev/styleguide` stays the NooblyJS kit's page while the hosted apps use that kit, until K17.)
 2. THE sample-data strings of the reference set ("Warehouse OS", "EP-042") SHALL NOT appear in the frame outside the seed.

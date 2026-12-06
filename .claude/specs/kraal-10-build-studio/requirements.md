@@ -1,7 +1,7 @@
 ---
 type: Requirements
 title: 'Kraal K10 — Build Studio, the line and the sandboxes: requirements'
-description: The requirements for Build Studio: technical designs, the line, tasks, runs, pull requests with evidence, testing, defects, the build package gate and Sandbox Runners.
+description: 'The requirements for Build Studio: technical designs, the line, tasks, runs, pull requests with evidence, testing, defects, the build package gate and Sandbox Runners.'
 tags: [kraal, specs, kraal-10-build-studio]
 ---
 

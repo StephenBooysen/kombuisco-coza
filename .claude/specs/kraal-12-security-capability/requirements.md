@@ -1,7 +1,7 @@
 ---
 type: Requirements
 title: 'Kraal K12 — Security capability: requirements'
-description: The requirements for the independent Security capability: its own threat model, scope files, code auditing, the three ethical hacking modes, findings, gates and retests.
+description: 'The requirements for the independent Security capability: its own threat model, scope files, code auditing, the three ethical hacking modes, findings, gates and retests.'
 tags: [kraal, specs, kraal-12-security-capability]
 ---
 

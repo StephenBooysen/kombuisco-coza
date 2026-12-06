@@ -7,25 +7,31 @@ tags: [kraal, specs, kraal-02-api-and-store]
 
 # Kraal K02 — Factory API contract and the files store: tasks
 
-> **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
+> **Status: built 2026-12-05, waiting for the owner's review** (`.claude/phases/kraal-02-summary.md`). Decisions K02-1 to
+> K02-12 are in `design.md`. `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Write the OpenAPI 3.1 file for `/v1` (every resource in R1.4); review it with the owner. _R1.1, R1.4_
-- [ ] 2. RFC 9457 error helper used by every `/v1` route. _R1.3_
-- [ ] 3. Store library: read, write with tmp and rename, revision bump. _R3.2, R2.1_
-- [ ] 4. `If-Match` handling: 428 when missing, 409 with the current record when stale. _R2.2, R2.3_
-- [ ] 5. Lock files for multi-file changes, with timeout and stale-lock recovery. _R3.3_
-- [ ] 6. Folder layout created by the seed (`settings/`, `products/`, `commons/`, `teammates/`, `runs/`, `events/`,
-      `integrations/`). _R3.1_
-- [ ] 7. In-memory index built at start-up. _R4.1_
-- [ ] 8. File watcher with `chokidar`; hand edits counted as changes with no revision check. _R4.3_
-- [ ] 9. Index rebuild on delete; test that nothing is lost. _R4.2_
-- [ ] 10. BM25 keyword search over the index. _R4.4_
-- [ ] 11. Daily event log; every write appends one event. _R5.1_
-- [ ] 12. Server-sent events with `Last-Event-ID` replay, filtered. _R5.2_
-- [ ] 13. Agent runs as one resumable markdown file. _R5.3_
-- [ ] 14. Contract test: every route in the OpenAPI file exists and answers with the documented shape. _R1.2_
-- [ ] 15. `npm run perf` at 10 times the seed volume. _R6.1_
-- [ ] 16. Root `npm test` green; summary; stop for the owner's review. _All_
+- [x] 1. Write the OpenAPI 3.1 file for `/v1` (every resource in R1.4): `src/kraal/api/openapi.yaml`, served at
+      `/v1/openapi.yaml`. The owner's review of it is part of this phase's review. _R1.1, R1.4_
+- [x] 2. RFC 9457 error helper used by every `/v1` route (`src/kraal/api/problem.js`; types served at `/v1/problems`). _R1.3_
+- [x] 3. Store library: read, write with tmp and rename, revision bump (`src/kraal/store/`). _R3.2, R2.1_
+- [x] 4. `If-Match` handling: 428 when missing (or `*`), 409 with the current record when stale. _R2.2, R2.3_
+- [x] 5. Lock files for every change and multi-file changes, 10 s timeout (503), stale after 30 s or a gone process (K02-5). _R3.3_
+- [x] 6. Folder layout created by the seed (`settings/`, `products/`, `commons/`, `teammates/`, `runs/`, `events/`,
+      `integrations/`): `src/kraal/seed.js`, settings always, the Acme sample unless the data folder is blank. _R3.1_
+- [x] 7. In-memory index built at start-up (`src/kraal/index/record-index.js`). _R4.1_
+- [x] 8. File watcher with `chokidar`; hand edits counted as changes with no revision check, the revision moved by one
+      line (K02-4); a change counts once the file has held still for 120 ms. _R4.3_
+- [x] 9. Index rebuild (`POST /v1/index/rebuild`, and every start); test that nothing is lost. _R4.2_
+- [x] 10. BM25 keyword search over the index, kept up to date record by record (`src/kraal/index/search.js`). _R4.4_
+- [x] 11. Daily event log (`events/<day>.md`, fenced YAML blocks); every write appends one event. _R5.1_
+- [x] 12. Server-sent events with `Last-Event-ID` replay, filtered (D7 assumed SSE, K02-2). _R5.2_
+- [x] 13. Agent runs as one resumable markdown file (`src/kraal/runs.js`, kind `index-check`). _R5.3_
+- [x] 14. Contract test: every route in the OpenAPI file exists and answers with the documented shape
+      (`test/kraal/contract.test.js`). _R1.2_
+- [x] 15. `npm run perf` at 10 times the seed volume (six `/v1` pages, 6 to 23 ms); `npm run perf:kraal` at 100,000
+      records. _R6.1_
+- [~] 16. Root `npm test`: the Kraal tests are green; the failures from before K01 remain (summary). Summary written;
+      stopped for the owner's review. _All_
 
 ## Test script
 

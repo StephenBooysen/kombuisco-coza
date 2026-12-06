@@ -28,7 +28,7 @@ and the file store is proven at realistic volume.
 ## R3 — Retired clients
 
 1. THE Electron window and the Microsoft Teams app and bot SHALL be removed from the build, their routes and their documentation, in the same change. The web portal SHALL stay for Admin only (D3).
-2. THE steering docs (`CLAUDE.md`, `tech.md`, `structure.md`, `product.md`) SHALL be updated in that change.
+2. THE steering docs (`CLAUDE.md`, `kraal-shared-rules.md` and the `kraal-*.md` documents) SHALL be updated in that change.
 
 ## R4 — Scale
 

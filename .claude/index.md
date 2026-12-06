@@ -9,6 +9,7 @@ okf_version: "0.2"
 ## Adr
 
 * [ADR-001: The host owns the shell; apps provide UI modules](adr/ADR-001-host-owned-shell.md) - NooblyJS is one host process that mounts child apps (`/factory`, `/teammates`, `/knowledge`) next to its own areas (Home, Product Factory, Platform).
+* [ADR-002: Kraal elements are kr- custom elements with Shadow DOM and inherited tokens](adr/ADR-002-kraal-web-components.md) - How the Kraal component library is built (K01) - the kr- prefix, Shadow DOM with ::part, --kr-* tokens that inherit, the reference stroke icon set, and elements that announce actions instead of calling the API.
 
 ## Audits
 
@@ -20,7 +21,7 @@ okf_version: "0.2"
 
 ## Guides
 
-* [Porting an existing app into the NooblyJS frame](guides/porting-an-app.md) - How a child app that had its own page, sidebar and sign-in becomes a hosted app in the NooblyJS frame (`structure.md` §2a, ADR-001).
+* [Porting an existing app into the NooblyJS frame](guides/porting-an-app.md) - How a child app that had its own page, sidebar and sign-in becomes a hosted app in the frame (the hosted-app contract in `kraal-shared-rules.md`, ADR-001).
 
 ## Learning
 
@@ -49,6 +50,9 @@ okf_version: "0.2"
 
 ## Phases
 
+* [Kraal K01 — Brand, tokens and the component library: summary](phases/kraal-01-summary.md) - The summary of Kraal K01: the --kr-* tokens, bundled fonts, brand assets, icon set and 29 kr- custom elements, the /dev/kraal gallery, its tests, and what is open.
+* [Kraal K02 — Factory API contract and the files store: summary](phases/kraal-02-summary.md) - The summary of Kraal K02: the OpenAPI 3.1 contract for /v1, revisions with If-Match on every record, the files store library with lock files and a daily event log, the in-memory index with BM25 and a file watcher, resumable agent runs, server-sent events, the tests and the scale numbers.
+* [Kraal K03 — Identity and access: summary](phases/kraal-03-summary.md) - The summary of Kraal K03: Google and Entra ID sign-in with PKCE, the factory token and its rotating refresh token, roles from access.yaml, service identities for teammates and integration services that can never approve or administer, secrets by name, local sign-in kept, the tests and the open points.
 * [Phase 0 — Foundations: summary](phases/phase-00-summary.md) - The summary of Phase 0 — Foundations: what was built, its test script and what is open.
 * [Phase 1 — Shell and design system: summary](phases/phase-01-summary.md) - The summary of Phase 1 — Shell and design system: what was built, its test script and what is open.
 * [Phase 2 — Lifecycle core: items, approvals, activity: summary](phases/phase-02-summary.md) - The summary of Phase 2 — Lifecycle core: items, approvals, activity: what was built, its test script and what is open.
@@ -103,128 +107,67 @@ okf_version: "0.2"
 
 ## Specs
 
-* [Bugs and changes: design](specs/bugs-and-changes/design.md) - The design for Bugs and changes.
-* [Bugs and changes: requirements](specs/bugs-and-changes/requirements.md) - The requirements for Bugs and changes.
-* [Bugs and changes: tasks](specs/bugs-and-changes/tasks.md) - The task list for Bugs and changes.
-* [NooblyJS: fixes and mock removal, trackable roadmap](specs/fixes-roadmap.md) - Every item below belongs to one phase, and each phase has a spec (requirements → design → tasks) in `.claude/specs/`.
-* [Phase 0 — Foundations: design](specs/phase-00-foundations/design.md) - The design for Phase 0 — Foundations.
-* [Phase 0 — Foundations: requirements](specs/phase-00-foundations/requirements.md) - The requirements for Phase 0 — Foundations.
-* [Phase 0 — Foundations: tasks](specs/phase-00-foundations/tasks.md) - The task list for Phase 0 — Foundations.
-* [Phase 1 — Shell and design system: design](specs/phase-01-shell/design.md) - The design for Phase 1 — Shell and design system.
-* [Phase 1 — Shell and design system: requirements](specs/phase-01-shell/requirements.md) - The requirements for Phase 1 — Shell and design system.
-* [Phase 1 — Shell and design system: tasks](specs/phase-01-shell/tasks.md) - The task list for Phase 1 — Shell and design system.
-* [Phase 2 — Lifecycle core: design](specs/phase-02-lifecycle-core/design.md) - The design for Phase 2 — Lifecycle core.
-* [Phase 2 — Lifecycle core: items, approvals, activity: requirements](specs/phase-02-lifecycle-core/requirements.md) - The requirements for Phase 2 — Lifecycle core: items, approvals, activity.
-* [Phase 2 — Lifecycle core: tasks](specs/phase-02-lifecycle-core/tasks.md) - The task list for Phase 2 — Lifecycle core.
-* [Phase 3 — People, onboarding and "For you" homes: design](specs/phase-03-people-onboarding/design.md) - The design for Phase 3 — People, onboarding and "For you" homes.
-* [Phase 3 — People, onboarding and "For you" homes: requirements](specs/phase-03-people-onboarding/requirements.md) - The requirements for Phase 3 — People, onboarding and "For you" homes.
-* [Phase 3 — People, onboarding and "For you" homes: tasks](specs/phase-03-people-onboarding/tasks.md) - The task list for Phase 3 — People, onboarding and "For you" homes.
-* [Phase 4 — Team chat: design](specs/phase-04-team-chat/design.md) - The design for Phase 4 — Team chat.
-* [Phase 4 — Team chat: requirements](specs/phase-04-team-chat/requirements.md) - The requirements for Phase 4 — Team chat.
-* [Phase 4 — Team chat: tasks](specs/phase-04-team-chat/tasks.md) - The task list for Phase 4 — Team chat.
-* [Phase 5 — Product Factory: requirements](specs/phase-05-product-factory/requirements.md) - The requirements for Phase 5 — Product Factory.
-* [Phase 5 — Product Factory: tasks](specs/phase-05-product-factory/tasks.md) - The task list for Phase 5 — Product Factory.
-* [Phase 6 — Digital Teammates everywhere: design](specs/phase-06-digital-teammates/design.md) - The design for Phase 6 — Digital Teammates everywhere.
-* [Phase 6 — Digital Teammates everywhere (and the Teams simulator): requirements](specs/phase-06-digital-teammates/requirements.md) - The requirements for Phase 6 — Digital Teammates everywhere (and the Teams simulator).
-* [Phase 6 — Digital Teammates everywhere: tasks](specs/phase-06-digital-teammates/tasks.md) - The task list for Phase 6 — Digital Teammates everywhere.
-* [Phase 7 — Software Factory integration: design](specs/phase-07-software-factory/design.md) - The design for Phase 7 — Software Factory integration.
-* [Phase 7 — Software Factory integration: requirements](specs/phase-07-software-factory/requirements.md) - The requirements for Phase 7 — Software Factory integration.
-* [Phase 7 — Software Factory integration: tasks](specs/phase-07-software-factory/tasks.md) - The task list for Phase 7 — Software Factory integration.
-* [Phase 8 — Knowledge Repository: design](specs/phase-08-knowledge-repository/design.md) - The design for Phase 8 — Knowledge Repository.
-* [Phase 8 — Knowledge Repository: requirements](specs/phase-08-knowledge-repository/requirements.md) - The requirements for Phase 8 — Knowledge Repository.
-* [Phase 8 — Knowledge Repository: tasks](specs/phase-08-knowledge-repository/tasks.md) - The task list for Phase 8 — Knowledge Repository.
-* [Phase 9 — Platform and governance: design](specs/phase-09-platform-governance/design.md) - The design for Phase 9 — Platform and governance.
-* [Phase 9 — Platform and governance: requirements](specs/phase-09-platform-governance/requirements.md) - The requirements for Phase 9 — Platform and governance.
-* [Phase 9 — Platform and governance: tasks](specs/phase-09-platform-governance/tasks.md) - The task list for Phase 9 — Platform and governance.
-* [Phase 9a — Infrastructure joins NooblyJS: design](specs/phase-09a-infrastructure/design.md) - The design for Phase 9a — Infrastructure joins NooblyJS.
-* [Phase 9a — Infrastructure joins NooblyJS: requirements](specs/phase-09a-infrastructure/requirements.md) - The requirements for Phase 9a — Infrastructure joins NooblyJS.
-* [Phase 9a — Infrastructure joins NooblyJS: tasks](specs/phase-09a-infrastructure/tasks.md) - The task list for Phase 9a — Infrastructure joins NooblyJS.
-* [Phase 10 — Metrics: design](specs/phase-10-metrics/design.md) - The design for Phase 10 — Metrics.
-* [Phase 10 — Metrics: requirements](specs/phase-10-metrics/requirements.md) - The requirements for Phase 10 — Metrics.
-* [Phase 10 — Metrics: tasks](specs/phase-10-metrics/tasks.md) - The task list for Phase 10 — Metrics.
-* [Phase 11 — Development tools: design](specs/phase-11-development-tools/design.md) - The design for Phase 11 — Development tools.
-* [Phase 11 — Development tools: Bitbucket and Jira, read-only: requirements](specs/phase-11-development-tools/requirements.md) - The requirements for Phase 11 — Development tools: Bitbucket and Jira, read-only.
-* [Phase 11 — Development tools: tasks](specs/phase-11-development-tools/tasks.md) - The task list for Phase 11 — Development tools.
-* [Phase 12 — Microsoft 365: SSO, notifications, the real Teams bot: requirements](specs/phase-12-microsoft-365/requirements.md) - The requirements for Phase 12 — Microsoft 365: SSO, notifications, the real Teams bot.
-* [Phase 12 — Microsoft 365: tasks](specs/phase-12-microsoft-365/tasks.md) - The task list for Phase 12 — Microsoft 365.
-* [Phase 13 — Writing to Bitbucket and Jira, and production readiness: requirements](specs/phase-13-writing-and-readiness/requirements.md) - The requirements for Phase 13 — Writing to Bitbucket and Jira, and production readiness.
-* [Phase 13 — Writing to Bitbucket and Jira, and production readiness: tasks](specs/phase-13-writing-and-readiness/tasks.md) - The task list for Phase 13 — Writing to Bitbucket and Jira, and production readiness.
-* [Phase 16a — Nine stages: design](specs/phase-16a-nine-stages/design.md) - The design for Phase 16a — Nine stages.
-* [Phase 16a — Nine stages: requirements](specs/phase-16a-nine-stages/requirements.md) - The requirements for Phase 16a — Nine stages.
-* [Phase 16a — Nine stages: tasks](specs/phase-16a-nine-stages/tasks.md) - The task list for Phase 16a — Nine stages.
-* [Phase 16b — Eight stages, and the Factory's five groups: requirements](specs/phase-16b-product-design-build/requirements.md) - The requirements for Phase 16b — Eight stages, and the Factory's five groups.
-* [Phase 16c — The Design section: design](specs/phase-16c-design-section/design.md) - The design for Phase 16c — The Design section.
-* [Phase 16c — The Design section: requirements](specs/phase-16c-design-section/requirements.md) - The requirements for Phase 16c — The Design section.
-* [Phase 16c — The Design section: tasks](specs/phase-16c-design-section/tasks.md) - The task list for Phase 16c — The Design section.
-* [Phase 16d — Engineering: design](specs/phase-16d-engineering/design.md) - The design for Phase 16d — Engineering.
-* [Phase 16d — Engineering: application architecture from the code, and test analysis: requirements](specs/phase-16d-engineering/requirements.md) - The requirements for Phase 16d — Engineering: application architecture from the code, and test analysis.
-* [Phase 16d — Engineering: tasks](specs/phase-16d-engineering/tasks.md) - The task list for Phase 16d — Engineering.
-* [Phase 16e — Build and Test: design](specs/phase-16e-build-and-test/design.md) - The design for Phase 16e — Build and Test.
-* [Phase 16e — Build and Test: the AI builds and tests, engineers and testers approve: requirements](specs/phase-16e-build-and-test/requirements.md) - The requirements for Phase 16e — Build and Test: the AI builds and tests, engineers and testers approve.
-* [Phase 16e — Build and Test: tasks](specs/phase-16e-build-and-test/tasks.md) - The task list for Phase 16e — Build and Test.
-* [Phase 16f — One shape for checks, and the trace: design](specs/phase-16f-checks-and-trace/design.md) - The design for Phase 16f — One shape for checks, and the trace.
-* [Phase 16f — One shape for checks, and the trace: requirements](specs/phase-16f-checks-and-trace/requirements.md) - The requirements for Phase 16f — One shape for checks, and the trace.
-* [Phase 16f — One shape for checks, and the trace: tasks](specs/phase-16f-checks-and-trace/tasks.md) - The task list for Phase 16f — One shape for checks, and the trace.
-* [Phase 17 — Strategy and the business case: design](specs/phase-17-strategy-business-case/design.md) - The design for Phase 17 — Strategy and the business case.
-* [Phase 17 — Strategy and the business case: requirements](specs/phase-17-strategy-business-case/requirements.md) - The requirements for Phase 17 — Strategy and the business case.
-* [Phase 17 — Strategy and the business case: tasks](specs/phase-17-strategy-business-case/tasks.md) - The task list for Phase 17 — Strategy and the business case.
-* [Phase 18 — Requirements elicitation: design](specs/phase-18-requirements-elicitation/design.md) - The design for Phase 18 — Requirements elicitation.
-* [Phase 18 — Requirements elicitation: requirements](specs/phase-18-requirements-elicitation/requirements.md) - The requirements for Phase 18 — Requirements elicitation.
-* [Phase 18 — Requirements elicitation: tasks](specs/phase-18-requirements-elicitation/tasks.md) - The task list for Phase 18 — Requirements elicitation.
-* [Phase 19 — Security by design: requirements](specs/phase-19-security-by-design/requirements.md) - The requirements for Phase 19 — Security by design.
-* [Phase 19 — Security by design: tasks](specs/phase-19-security-by-design/tasks.md) - The task list for Phase 19 — Security by design.
-* [Phase 20 — Quality (the Factory's Test section): design](specs/phase-20-quality/design.md) - The design for Phase 20 — Quality (the Factory's Test section).
-* [Phase 20 — Quality (the Factory's Test section): requirements](specs/phase-20-quality/requirements.md) - The requirements for Phase 20 — Quality (the Factory's Test section).
-* [Phase 20 — Quality (the Factory's Test section): tasks](specs/phase-20-quality/tasks.md) - The task list for Phase 20 — Quality (the Factory's Test section).
-* [Phase 21 — Testing in environments: design](specs/phase-21-testing-in-environments/design.md) - The design for Phase 21 — Testing in environments.
-* [Phase 21 — Testing in environments: requirements](specs/phase-21-testing-in-environments/requirements.md) - The requirements for Phase 21 — Testing in environments.
-* [Phase 21 — Testing in environments: tasks](specs/phase-21-testing-in-environments/tasks.md) - The task list for Phase 21 — Testing in environments.
-* [Phase 22 — Release (new app: Operations, part 1): design](specs/phase-22-release/design.md) - The design for Phase 22 — Release (new app: Operations, part 1).
-* [Phase 22 — Release (new app: Operations, part 1): requirements](specs/phase-22-release/requirements.md) - The requirements for Phase 22 — Release (new app: Operations, part 1).
-* [Phase 22 — Release (new app: Operations, part 1): tasks](specs/phase-22-release/tasks.md) - The task list for Phase 22 — Release (new app: Operations, part 1).
-* [Phase 23 — Operate and learn (Operations, part 2): design](specs/phase-23-operate-and-learn/design.md) - The design for Phase 23 — Operate and learn (Operations, part 2).
-* [Phase 23 — Operate and learn (Operations, part 2): requirements](specs/phase-23-operate-and-learn/requirements.md) - The requirements for Phase 23 — Operate and learn (Operations, part 2).
-* [Phase 23 — Operate and learn (Operations, part 2): tasks](specs/phase-23-operate-and-learn/tasks.md) - The task list for Phase 23 — Operate and learn (Operations, part 2).
-* [Phase 24 — Housekeeping: design](specs/phase-24-housekeeping/design.md) - The design for Phase 24 — Housekeeping.
-* [Phase 24 — Housekeeping: requirements](specs/phase-24-housekeeping/requirements.md) - The requirements for Phase 24 — Housekeeping.
-* [Phase 24 — Housekeeping: tasks](specs/phase-24-housekeeping/tasks.md) - The task list for Phase 24 — Housekeeping.
-* [Phase 25a — Customer evidence, the ideas portal, the feedback form, closing the loop: design](specs/phase-25a-customer-evidence/design.md) - The design for Phase 25a — Customer evidence, the ideas portal, the feedback form, closing the loop.
-* [Phase 25a — Customer evidence, the ideas portal, the feedback form, closing the loop: requirements](specs/phase-25a-customer-evidence/requirements.md) - The requirements for Phase 25a — Customer evidence, the ideas portal, the feedback form, closing the loop.
-* [Phase 25a — Customer evidence, the ideas portal, the feedback form, closing the loop: tasks](specs/phase-25a-customer-evidence/tasks.md) - The task list for Phase 25a — Customer evidence, the ideas portal, the feedback form, closing the loop.
-* [Phase 25b — Objectives, roadmaps and capacity: design](specs/phase-25b-objectives-roadmaps/design.md) - The design for Phase 25b — Objectives, roadmaps and capacity.
-* [Phase 25b — Objectives, roadmaps and capacity: requirements](specs/phase-25b-objectives-roadmaps/requirements.md) - The requirements for Phase 25b — Objectives, roadmaps and capacity.
-* [Phase 25b — Objectives, roadmaps and capacity: tasks](specs/phase-25b-objectives-roadmaps/tasks.md) - The task list for Phase 25b — Objectives, roadmaps and capacity.
-* [Phase 26 — Open work in the apps: requirements](specs/phase-26-open-work/requirements.md) - The requirements for Phase 26 — Open work in the apps.
-* [Phase 26 — Open work in the apps: tasks](specs/phase-26-open-work/tasks.md) - The task list for Phase 26 — Open work in the apps.
-* [Phase 27 — No mocks in production: design](specs/phase-27-no-mocks-in-production/design.md) - The design for Phase 27 — No mocks in production.
-* [Phase 27 — No mocks in production: requirements](specs/phase-27-no-mocks-in-production/requirements.md) - The requirements for Phase 27 — No mocks in production.
-* [Phase 27 — No mocks in production: tasks](specs/phase-27-no-mocks-in-production/tasks.md) - The task list for Phase 27 — No mocks in production.
-* [Phase 28 — Hygiene and the clock: design](specs/phase-28-hygiene-and-clock/design.md) - The design for Phase 28 — Hygiene and the clock.
-* [Phase 28 — Hygiene and the clock: requirements](specs/phase-28-hygiene-and-clock/requirements.md) - The requirements for Phase 28 — Hygiene and the clock.
-* [Phase 28 — Hygiene and the clock: tasks](specs/phase-28-hygiene-and-clock/tasks.md) - The task list for Phase 28 — Hygiene and the clock.
-* [Phase 29 — Scripted answers out: design](specs/phase-29-scripted-answers-out/design.md) - The design for Phase 29 — Scripted answers out.
-* [Phase 29 — Scripted answers out: requirements](specs/phase-29-scripted-answers-out/requirements.md) - The requirements for Phase 29 — Scripted answers out.
-* [Phase 29 — Scripted answers out: tasks](specs/phase-29-scripted-answers-out/tasks.md) - The task list for Phase 29 — Scripted answers out.
-* [Phase 30 — Real platform adapters: design](specs/phase-30-real-platform-adapters/design.md) - The design for Phase 30 — Real platform adapters.
-* [Phase 30 — Real platform adapters: requirements](specs/phase-30-real-platform-adapters/requirements.md) - The requirements for Phase 30 — Real platform adapters.
-* [Phase 30 — Real platform adapters: tasks](specs/phase-30-real-platform-adapters/tasks.md) - The task list for Phase 30 — Real platform adapters.
-* [Phase 31 — Real assurance adapters: design](specs/phase-31-real-assurance-adapters/design.md) - The design for Phase 31 — Real assurance adapters.
-* [Phase 31 — Real assurance adapters: requirements](specs/phase-31-real-assurance-adapters/requirements.md) - The requirements for Phase 31 — Real assurance adapters.
-* [Phase 31 — Real assurance adapters: tasks](specs/phase-31-real-assurance-adapters/tasks.md) - The task list for Phase 31 — Real assurance adapters.
-* [Phase 32 — Microsoft 365 and the write gate for real: design](specs/phase-32-microsoft-365-for-real/design.md) - The design for Phase 32 — Microsoft 365 and the write gate for real.
-* [Phase 32 — Microsoft 365 and the write gate for real: requirements](specs/phase-32-microsoft-365-for-real/requirements.md) - The requirements for Phase 32 — Microsoft 365 and the write gate for real.
-* [Phase 32 — Microsoft 365 and the write gate for real: tasks](specs/phase-32-microsoft-365-for-real/tasks.md) - The task list for Phase 32 — Microsoft 365 and the write gate for real.
-* [Phase 33 — Settings, not sample data: design](specs/phase-33-settings-not-sample-data/design.md) - The design for Phase 33 — Settings, not sample data.
-* [Phase 33 — Settings, not sample data: requirements](specs/phase-33-settings-not-sample-data/requirements.md) - The requirements for Phase 33 — Settings, not sample data.
-* [Phase 33 — Settings, not sample data: tasks](specs/phase-33-settings-not-sample-data/tasks.md) - The task list for Phase 33 — Settings, not sample data.
-* [Phase 34 — Product gaps the steering promises: design](specs/phase-34-product-gaps/design.md) - The design for Phase 34 — Product gaps the steering promises.
-* [Phase 34 — Product gaps the steering promises: requirements](specs/phase-34-product-gaps/requirements.md) - The requirements for Phase 34 — Product gaps the steering promises.
-* [Phase 34 — Product gaps the steering promises: tasks](specs/phase-34-product-gaps/tasks.md) - The task list for Phase 34 — Product gaps the steering promises.
+* [Kraal K01 — Brand, tokens and the component library: design](specs/kraal-01-brand-and-components/design.md) - How the Kraal tokens, fonts, brand assets and custom elements are built as plain web components with no framework.
+* [Kraal K01 — Brand, tokens and the component library: requirements](specs/kraal-01-brand-and-components/requirements.md) - The requirements for the Kraal brand, design tokens, fonts and the shared web components of the UI brief.
+* [Kraal K01 — Brand, tokens and the component library: tasks](specs/kraal-01-brand-and-components/tasks.md) - The task list and test script for Kraal K01, the brand, tokens and shared web components.
+* [Kraal K02 — Factory API contract and the files store: design](specs/kraal-02-api-and-store/design.md) - The OpenAPI-first API, the revision check, the folder layout, the store library, the index and the event log.
+* [Kraal K02 — Factory API contract and the files store: requirements](specs/kraal-02-api-and-store/requirements.md) - The requirements for the OpenAPI 3.1 factory API, revisions on every record, and the files store with an in-memory index.
+* [Kraal K02 — Factory API contract and the files store: tasks](specs/kraal-02-api-and-store/tasks.md) - The task list and test script for Kraal K02, the OpenAPI contract, revisions, the store library and the index.
+* [Kraal K03 — Identity and access: design](specs/kraal-03-identity-and-access/design.md) - How the two identity editions, the factory token, the access file and the service identities fit together.
+* [Kraal K03 — Identity and access: requirements](specs/kraal-03-identity-and-access/requirements.md) - The requirements for Google or Entra sign-in, the access roles in access.yaml, and service identities for teammates and integration services.
+* [Kraal K03 — Identity and access: tasks](specs/kraal-03-identity-and-access/tasks.md) - The task list and test script for Kraal K03, sign-in with Google or Entra, roles and service identities.
+* [Kraal K04 — Commons and the teammate registry: design](specs/kraal-04-commons-and-teammates/design.md) - How the Commons channels, posts and attention rules are stored as files, and how teammates are defined and remembered.
+* [Kraal K04 — Commons and the teammate registry: requirements](specs/kraal-04-commons-and-teammates/requirements.md) - The requirements for the Commons message board, the teammate registry as YAML definitions, teammate memory and skills.
+* [Kraal K04 — Commons and the teammate registry: tasks](specs/kraal-04-commons-and-teammates/tasks.md) - The task list and test script for Kraal K04, the Commons board and the teammate registry.
+* [Kraal K05 — Approvals, gates and assigned approvers: design](specs/kraal-05-approvals-and-gates/design.md) - How a gate record, its checks and votes, and the approval rules are stored and enforced by the API.
+* [Kraal K05 — Approvals, gates and assigned approvers: requirements](specs/kraal-05-approvals-and-gates/requirements.md) - The requirements for the four approval gates, approvers named per work item, delegation, and people-only merge.
+* [Kraal K05 — Approvals, gates and assigned approvers: tasks](specs/kraal-05-approvals-and-gates/tasks.md) - The task list and test script for Kraal K05, the four gates, named approvers, delegation and people-only merge.
+* [Kraal K06 — Git sync for code: design](specs/kraal-06-integration-services/design.md) - How the git service works through the folder, the links file, the queue and the Bitbucket write gate.
+* [Kraal K06 — Git sync for code: requirements](specs/kraal-06-integration-services/requirements.md) - The requirements for the git sync service: factory code changes pushed to Bitbucket, everything else written to the local folder.
+* [Kraal K06 — Git sync for code: tasks](specs/kraal-06-integration-services/tasks.md) - The task list and test script for Kraal K06, the git service for code changes and the Bitbucket write gate.
+* [Kraal K07 — Clients: Chrome extension and VS Code extension: design](specs/kraal-07-clients/design.md) - How the two clients share the components and the API, and how context, notifications and the virtual file system work.
+* [Kraal K07 — Clients: Chrome extension and VS Code extension: requirements](specs/kraal-07-clients/requirements.md) - The requirements for the Chrome extension (also Edge) and the VS Code extension, both thin clients on the factory API.
+* [Kraal K07 — Clients: Chrome extension and VS Code extension: tasks](specs/kraal-07-clients/tasks.md) - The task list and test script for Kraal K07, the Chrome (and Edge) side panel and the VS Code extension.
+* [Kraal K08 — Product Studio: design](specs/kraal-08-product-studio/design.md) - How the product records, the product package and its gate, and the UX artifacts are built on the Kraal store and components.
+* [Kraal K08 — Product Studio: requirements](specs/kraal-08-product-studio/requirements.md) - The requirements for Product Studio: strategy, feedback, ideas, prioritisation, roadmap, releases, epics and specs, UX, and the product package gate.
+* [Kraal K08 — Product Studio: tasks](specs/kraal-08-product-studio/tasks.md) - The task list and test script for Kraal K08, Product Studio on the Kraal store, components and product package gate.
+* [Kraal K09 — Design Studio: design](specs/kraal-09-design-studio/design.md) - How the design work item, its records, the ADR block and the design package gate fit on the store and the approval rules.
+* [Kraal K09 — Design Studio: requirements](specs/kraal-09-design-studio/requirements.md) - The requirements for Design Studio: design work items, business requirements, solution architecture, system design, contracts, ADRs, quality and threats, and the design package gate.
+* [Kraal K09 — Design Studio: tasks](specs/kraal-09-design-studio/tasks.md) - The task list and test script for Kraal K09, Design Studio with its ADR block and the design package gate.
+* [Kraal K10 — Build Studio, the line and the sandboxes: design](specs/kraal-10-build-studio/design.md) - How tasks, runs, Sandbox Runners and pull requests fit together, and where the build gate and the merge rule are enforced.
+* [Kraal K10 — Build Studio, the line and the sandboxes: requirements](specs/kraal-10-build-studio/requirements.md) - The requirements for Build Studio: technical designs, the line, tasks, runs, pull requests with evidence, testing, defects, the build package gate and Sandbox Runners.
+* [Kraal K10 — Build Studio, the line and the sandboxes: tasks](specs/kraal-10-build-studio/tasks.md) - The task list and test script for Kraal K10, Build Studio with the line, runs, Sandbox Runners and pull requests.
+* [Kraal K11 — Ops Studio: design](specs/kraal-11-ops-studio/design.md) - How the release, the go-live gate, canary rollback, incidents and feedback routing are built on the existing Infrastructure and Operations apps.
+* [Kraal K11 — Ops Studio: requirements](specs/kraal-11-ops-studio/requirements.md) - The requirements for Ops Studio: platform as code, pipelines and environments, releases and go-live, operations, incidents and feedback routing.
+* [Kraal K11 — Ops Studio: tasks](specs/kraal-11-ops-studio/tasks.md) - The task list and test script for Kraal K11, Ops Studio with releases, the go-live gate, canary rollback, incidents and feedback routing.
+* [Kraal K12 — Security capability: design](specs/kraal-12-security-capability/design.md) - How the scope file, the three testing modes, the sandboxes, the findings lifecycle and the gates are built on the existing Security app.
+* [Kraal K12 — Security capability: requirements](specs/kraal-12-security-capability/requirements.md) - The requirements for the independent Security capability: its own threat model, scope files, code auditing, the three ethical hacking modes, findings, gates and retests.
+* [Kraal K12 — Security capability: tasks](specs/kraal-12-security-capability/tasks.md) - The task list and test script for Kraal K12, the independent Security capability with scope files, the three hacking modes, findings and gates.
+* [Kraal K13 — Factory Improvement loop: design](specs/kraal-13-improvement-loop/design.md) - How sampling, scoring, batch analysis and proposal files work, and where the approval rule is enforced.
+* [Kraal K13 — Factory Improvement loop: requirements](specs/kraal-13-improvement-loop/requirements.md) - The requirements for the Factory Improvement loop: rubric scoring of sampled runs, batched failure analysis, and proposals to teammates' skills and settings that a human owner approves.
+* [Kraal K13 — Factory Improvement loop: tasks](specs/kraal-13-improvement-loop/tasks.md) - The task list and test script for Kraal K13, the Factory Improvement loop.
+* [Kraal K14 — Verify and repair before human review: design](specs/kraal-14-verify-and-repair/design.md) - How the critic, self-review and CI watch are sequenced in the run, and how the test-weakening refusal is enforced.
+* [Kraal K14 — Verify and repair before human review: requirements](specs/kraal-14-verify-and-repair/requirements.md) - The requirements for the critic, self-review before a person, and the post-PR CI watch that repairs failures and may never weaken tests.
+* [Kraal K14 — Verify and repair before human review: tasks](specs/kraal-14-verify-and-repair/tasks.md) - The task list and test script for Kraal K14, the critic, self-review and CI watch.
+* [Kraal K15 — Live previews and agent-driven app QA: design](specs/kraal-15-previews-and-qa/design.md) - How a preview is created and linked from the build gate, and how the QA agent runs against it within scope and budget.
+* [Kraal K15 — Live previews and agent-driven app QA: requirements](specs/kraal-15-previews-and-qa/requirements.md) - The requirements for a preview per change at the build gate, and agent-driven QA on the running preview.
+* [Kraal K15 — Live previews and agent-driven app QA: tasks](specs/kraal-15-previews-and-qa/tasks.md) - The task list and test script for Kraal K15, previews at the build gate and agent-driven QA on the running app.
+* [Kraal K16 — Autonomy, shadow mode and the risk analyzer: design](specs/kraal-16-autonomy-and-risk/design.md) - How shadow verdicts are compared with people's decisions, and how the tool-call risk rules and confirmation work.
+* [Kraal K16 — Autonomy, shadow mode and the risk analyzer: requirements](specs/kraal-16-autonomy-and-risk/requirements.md) - The requirements for shadow mode with graduated autonomy, and the per-action risk analyzer for tool calls.
+* [Kraal K16 — Autonomy, shadow mode and the risk analyzer: tasks](specs/kraal-16-autonomy-and-risk/tasks.md) - The task list and test script for Kraal K16, shadow mode and the per-action risk analyzer.
+* [Kraal K17 — Migration and cutover: design](specs/kraal-17-migration-and-cutover/design.md) - How the rename, the copy-verify migration, the client retirement and the scale check are sequenced so nothing is lost.
+* [Kraal K17 — Migration and cutover: requirements](specs/kraal-17-migration-and-cutover/requirements.md) - The requirements for renaming to Kraal, migrating data to the Kraal folder layout, retiring the clients decided in D3, and proving the store at realistic volume.
+* [Kraal K17 — Migration and cutover: tasks](specs/kraal-17-migration-and-cutover/tasks.md) - The task list and test script for Kraal K17, the rename, the verified data migration, client retirement, scale and compliance settings.
+* [Kraal K18 — Later features, ranks 7 to 12: design](specs/kraal-18-later-features/design.md) - The shape each later feature takes and the existing services it reuses, to be detailed when scheduled.
+* [Kraal K18 — Later features, ranks 7 to 12: requirements](specs/kraal-18-later-features/requirements.md) - The requirements for the six later features (blueprints, parallel worktrees, benchmarks, codebase wiki, outside agents, readiness score), each to be taken only when scheduled.
+* [Kraal K18 — Later features, ranks 7 to 12: tasks](specs/kraal-18-later-features/tasks.md) - The task list for the six later Kraal features, none scheduled yet.
+* [Kraal: the build against the target design, trackable roadmap](specs/kraal-roadmap.md) - Every piece of work that moves the build from today's NooblyJS code to the Kraal target design in .claude/steering/kraal-*.md and .claude/steering/design/, in order, each with a spec in .claude/specs/.
 
 ## Steering
 
-* [Kraal Software Factory: design](steering/design.md) - The engine in `src/lifecycle/` keeps its model.
-* [Kraal Software Factory: the product](steering/factory-product.md) - Kraal is a software factory that takes work from a business intent to running, observed software, and then feeds what it learns in production back into the next intent.
+* [Kraal Software Factory: UI design brief for implementation](steering/design/KRAAL-DESIGN-BRIEF.md) - The UI design brief for building Kraal's screens: the brand, tokens, type, components, the frame and the reference screens to follow.
+* [Kraal Software Factory: UI design brief for implementation](steering/design/kraal-ui-screens/kraal-design-brief/KRAAL-DESIGN-BRIEF.md) - The copy of the UI design brief that came with the reference screens bundle.
+* [Kraal favicon](steering/design/kraal-ui-screens/kraal-design-brief/brand/favicon/README.md) - How to add the Kraal favicon and app icons to the web portal's head.
 * [Kraal: application architecture](steering/kraal-application-architecture.md) - Target application design: API first, files only (no database), Chrome and VS Code clients, Google or Entra sign-in, separate integration services.
 * [Kraal: high-level component architecture](steering/kraal-architecture.md) - Target architecture: four studios over one agent platform, decisions A1 to A8, services, agents and handover approvals.
 * [Kraal: Build Studio](steering/kraal-build-studio.md) - Build: technical design documents, test documents and code from the design package; decisions BD-D1 to BD-D12, requirements and teammates.
@@ -233,11 +176,6 @@ okf_version: "0.2"
 * [Kraal: Product Studio UI/UX component](steering/kraal-product-studio-ux.md) - UI/UX inside Product Studio: journeys, flows, HTML prototypes from design-system web components, UX decisions UX-D1 to UX-D10 and UX teammates.
 * [Kraal: Product Studio requirements](steering/kraal-product-studio.md) - Product management requirements modelled on Aha! and Productboard: strategy, feedback, ideas, prioritisation, roadmaps, releases and the handover package.
 * [Kraal: features we lack and the Security capability](steering/kraal-security-and-gaps.md) - Comparison with other software factories, the ranked missing features, and the independent Security capability with ethical hacking.
+* [Kraal: the shared rules](steering/kraal-shared-rules.md) - The rules every part of the Kraal solution follows (the host, src/kraal/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kraal.md by npm run steering:sync.
 * [Kraal: AI teammates and the Commons](steering/kraal-teammates.md) - Named AI teammates with their own model, memory, skills and owner, and the Commons message board where teammates and people work together.
 * [Kraal: UI design brief](steering/kraal-ui-brief.md) - Brief for designing the Kraal user interface: visual language, screens per studio, extension surfaces and key flows.
-* [NooblyJS: the shared rules (read this first)](steering/nooblyjs-ai-shared-rules.md) - This project is part of NooblyJS AI, an engineering-lifecycle platform (idea → spec → architecture → design → build → ship, where AI agents draft and people decide).
-* [Kraal — Product](steering/product.md) - Source of truth for what Kraal is and does.
-* [Kraal Software Factory: roadmap](steering/roadmap.md) - The one roadmap for every app in this solution (decided 2026-10-19): every phase, the tracker, the hosted-app checklist and the hosted apps' open work.
-* [Kraal Software Factory: stack](steering/stack.md) - No build step.
-* [Kraal — Structure](steering/structure.md) - Where things live.
-* [Kraal — Technology and architecture](steering/tech.md) - How Kraal is built.

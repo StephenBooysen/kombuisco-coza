@@ -41,7 +41,7 @@ order, one lesson each run, and keep going round:
 Read these first, in this order, and only as much as you need:
 
 1. The repo's `CLAUDE.md` (its rules and its current state).
-2. `README.md`, and the `.claude/steering/` files if the repo has them (`product.md`, `tech.md`, `structure.md`).
+2. `README.md`, and the `.claude/steering/` files if the repo has them (at the solution root: `kraal-shared-rules.md` and the `kraal-*.md` design documents; in an app: its own `product.md`, `tech.md`, `structure.md`).
 3. The entry point (`index.js` or `index.mjs` for an app, `app.js` for the host) and the folder layout (`src/`, `public/`, `test/`).
 4. `PROGRESS.md`, so you know what has already been taught.
 

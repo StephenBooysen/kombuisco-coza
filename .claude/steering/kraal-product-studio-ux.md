@@ -10,8 +10,8 @@ tags: [kraal, steering, target]
 
 > **Status:** Draft v1 · 2026-12-05. **Target design for Kraal, not yet built.** Moved from its claude.ai doc
 > (https://claude.ai/artifact/4Roe31y2sb9hzot8txCYRB) on 2026-12-05; **this file is now the master** and the claude.ai doc is a frozen
-> snapshot. Where this differs from what is built, `product.md`, `tech.md` and `structure.md` describe today and this file
-> describes the target; the gaps are Phase 35 in `roadmap.md`. Code identifiers keep their `nooblyjs` names.
+> snapshot. Where this differs from what is built, the code is today and this file is the target; the gaps are the phases
+> of `.claude/specs/kraal-roadmap.md`. What people see says Kraal; code identifiers keep their `nooblyjs` names until K17.
 > Loaded on demand (`inclusion: manual`): pull it in with `#kraal-product-studio-ux` when the work touches it.
 
 ---

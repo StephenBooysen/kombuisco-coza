@@ -1,7 +1,7 @@
 ---
 type: Requirements
 title: 'Kraal K08 — Product Studio: requirements'
-description: The requirements for Product Studio: strategy, feedback, ideas, prioritisation, roadmap, releases, epics and specs, UX, and the product package gate.
+description: 'The requirements for Product Studio: strategy, feedback, ideas, prioritisation, roadmap, releases, epics and specs, UX, and the product package gate.'
 tags: [kraal, specs, kraal-08-product-studio]
 ---
 

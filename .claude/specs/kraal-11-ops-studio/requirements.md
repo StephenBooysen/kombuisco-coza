@@ -1,7 +1,7 @@
 ---
 type: Requirements
 title: 'Kraal K11 — Ops Studio: requirements'
-description: The requirements for Ops Studio: platform as code, pipelines and environments, releases and go-live, operations, incidents and feedback routing.
+description: 'The requirements for Ops Studio: platform as code, pipelines and environments, releases and go-live, operations, incidents and feedback routing.'
 tags: [kraal, specs, kraal-11-ops-studio]
 ---
 

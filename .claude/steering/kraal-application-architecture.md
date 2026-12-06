@@ -10,8 +10,8 @@ tags: [kraal, steering, target]
 
 > **Status:** Draft v1 · 2026-12-05. **Target design for Kraal, not yet built.** Moved from its claude.ai doc
 > (https://claude.ai/artifact/6CjqvAocYU9oBGXTyB2XgX) on 2026-12-05; **this file is now the master** and the claude.ai doc is a frozen
-> snapshot. Where this differs from what is built, `product.md`, `tech.md` and `structure.md` describe today and this file
-> describes the target; the gaps are Phase 35 in `roadmap.md`. Code identifiers keep their `nooblyjs` names.
+> snapshot. Where this differs from what is built, the code is today and this file is the target; the gaps are the phases
+> of `.claude/specs/kraal-roadmap.md`. What people see says Kraal; code identifiers keep their `nooblyjs` names until K17.
 > Loaded on demand (`inclusion: manual`): pull it in with `#kraal-application-architecture` when the work touches it.
 
 ---
@@ -91,6 +91,13 @@ factory/
 | Agent run state | One markdown file per run, updated as the run progresses; runs restart from their file after a crash |
 | Backup and restore | Copy the folder. No version history is kept, as decided |
 
+> **Built in K02 (2026-12-05, waiting for review).** The store library, index, watcher, runs and the `/v1` API are in
+> `src/kraal/`, over `data/kraal/` (`KRAAL_DIR`). One refinement to the table above (K02-4): a person's direct edit (D6)
+> is never checked, but it moves the record's revision, by rewriting only the `revision:` line, so a client holding the
+> old revision gets 409 instead of overwriting the edit. Measured with `npm run perf:kraal`: at 100,000 records the
+> index takes about 16 s to build at start-up and about 400 MB of memory; lists answer in about 50 ms and a search in
+> about 170 ms.
+
 **Scale.** An in-memory index comfortably holds hundreds of thousands of records on one server. Beyond that, the folder can be split per product with one core instance per split. This is the main trade-off of having no database, and should be tested early with a realistic volume.
 
 ## The Factory API
@@ -149,6 +156,13 @@ Two editions share one code base; `settings/auth.yaml` chooses which identity pr
 **Teammates and services.** AI teammates and integration services do not sign in as people. Each gets its own service identity with scoped, short-lived credentials issued by the factory, so audit logs always show which teammate or service acted. Teammates can never hold Approver or Admin roles.
 
 **Secrets.** Client secrets for Google and Entra, and credentials for Jira, Bitbucket and Target Process, are never stored in the YAML settings. Settings refer to them by name, and the values come from the Secrets Vault (or environment variables in a small installation).
+
+> **Built in K03 (2026-12-06, waiting for review).** In `src/kraal/identity/`, with no new dependency. Besides the ID
+> token, `/v1/auth/session` also takes the code with its PKCE verifier and exchanges it on the server, so an extension never
+> needs the client secret (K03-1). What each role may do is fixed in code, not in `access.yaml` (K03-5). The web portal
+> keeps its own sign-in for now, and its session gets its `/v1` roles from `access.yaml` too (K03-7). Integration
+> services sign in with client credentials at `/v1/auth/token` (K03-9). Decisions K03-1 to K03-13 are in
+> `.claude/specs/kraal-03-identity-and-access/design.md`.
 
 ## Integration services
 
