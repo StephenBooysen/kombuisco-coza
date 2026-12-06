@@ -189,7 +189,7 @@ node --test --test-force-exit test/kraal/*.test.js   # the factory core (K01 to 
 node --test test/services/onboarding.test.js         # a single test file
 node --test --test-name-pattern="refuses" "test/**/*.test.js"   # tests matching a name
 npm run test:e2e                            # Playwright + axe (specs, then the stories; ~15 min); failures in .temp/test-results/e2e*
-npm run test:edge                           # the Edge extension (apps/edge) in Playwright's Chromium
+npm run test:chrome                         # the Chrome side panel (apps/chrome-extension) in Playwright's Chromium
 npm run seed -- --reset                     # wipe data/ and rewrite the seed story
 npm run seed:blank -- --owner you@x.com     # start from scratch: system files only (--reset moves data/ aside, never deletes)
 npm run seed:clear -- --owner you@x.com     # the same, but DELETES everything in data/ first

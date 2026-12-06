@@ -47,11 +47,25 @@ change is refused as a problem; every mapped type is in the contract.
 
 ## Not built yet
 
-1. **The Chrome side panel and extension pages** (K07.1 to K07.5). The Edge extension is not renamed or rebuilt, and its
-   Jira reader is still NooblyJS.
+1. **Extension pages and the other side panel screens** (K07.3, and the screens of K07.5 that are not built). The side
+   panel itself is built (see below).
 2. **Context lookup on Jira, Bitbucket and Target Process pages** (K07.2, R2).
 3. **Notifications** (K07.4, R3).
 4. **The VS Code extension, the rest** (K07.6, K07.7): tree views (my work items, tasks, pull requests, teammates, Commons), the task and teammate commands, webviews, the status bar item and the activity-bar icon. The file system is built.
 5. **Sign-in for the extension** (K03 browser sign-in). It uses a token you set by hand for now.
 6. **The folder listing** does not yet follow pages for the `Compare` view; it reads the first 200 of each list.
 7. **The Compare view** is a diff of the two texts in VS Code; the factory-side screen is not built.
+
+## The Chrome side panel (the third slice, 2026-12-06)
+
+- **The extension** is `apps/chrome-extension/`, renamed from `apps/edge`. It keeps one MV3 build for Chrome and Edge, and uses Kraal's names throughout.
+- **The side panel** shows: whether Kraal answers (`GET /healthz`, no sign-in); who you are (`GET /v1/auth/me` with the
+  portal session; a link to Kraal's sign-in when there is none); the gates waiting for you, oldest first, with a blocker
+  when one applies (`GET /v1/approvals?mine=true`), and the "Needs you" count in the header; and the Jira issue you have
+  open, read from the page.
+- **Nothing is sent to Kraal from the page.** The Jira reader only reads. The chat stays off until Phase 14.
+- **Not built:** the factory record linked to a Jira issue (K07.2). The Factory API has no lookup by an external key, so
+  the panel says no record is linked. The approval gate card, the notifications (K07.4) and the extension pages (K07.3)
+  are not built.
+- **Tested:** `npm run test:chrome` loads the extension in Playwright's Chromium against a stand-in Kraal (10 checks). Not
+  yet loaded in Edge, and not yet run against a live Kraal.

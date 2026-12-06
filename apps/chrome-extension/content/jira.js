@@ -16,7 +16,7 @@
     return document.querySelector(selector)?.textContent?.trim() || null;
   }
 
-  /** What NooblyJS may use about this page: the issue's key, summary, type and status, and the site. */
+  /** What Kraal may use about this page: the issue's key, summary, type and status, and the site. */
   function context() {
     const key = issueKey();
     return {
@@ -31,7 +31,7 @@
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
-    if (message?.type === 'noobly:context') reply(context());
+    if (message?.type === 'kraal:context') reply(context());
   });
 
   // Jira is a single-page app: watch the address and say when it changes.
@@ -39,6 +39,6 @@
   setInterval(() => {
     if (location.href === last) return;
     last = location.href;
-    chrome.runtime.sendMessage({ type: 'noobly:context-changed' }).catch(() => {});
+    chrome.runtime.sendMessage({ type: 'kraal:context-changed' }).catch(() => {});
   }, 1000);
 })();

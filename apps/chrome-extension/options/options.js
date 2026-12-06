@@ -1,12 +1,12 @@
-// Settings: where NooblyJS is. Any address other than the localhost default needs the person's permission
-// for that one origin (optional_host_permissions), asked for when they save.
-import { checkNoobly, nooblyUrl, setNooblyUrl } from '../shared.js';
+// Settings: where Kraal is. Any address other than the localhost default needs the person's permission for that one
+// origin (optional_host_permissions), asked for when they save.
+import { checkKraal, kraalUrl, setKraalUrl } from '../shared.js';
 
 const form = document.getElementById('settings');
-const input = document.getElementById('noobly-url');
+const input = document.getElementById('kraal-url');
 const result = document.getElementById('result');
 
-input.value = await nooblyUrl();
+input.value = await kraalUrl();
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -28,7 +28,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
   }
-  await setNooblyUrl(url.origin);
-  const check = await checkNoobly();
+  await setKraalUrl(url.origin);
+  const check = await checkKraal();
   result.textContent = check.ok ? `Saved. Connected to Kraal at ${check.url}.` : `Saved, but ${check.reason?.toLowerCase() || 'Kraal is not reachable'} at ${check.url}.`;
 });

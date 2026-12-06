@@ -24,7 +24,7 @@
     "run": "npm start",
     "electron": "electron apps/electron/main.js",
     "test:electron": "electron apps/electron/main.js --smoke",
-    "test:edge": "node apps/edge/scripts/smoke.mjs",
+    "test:chrome": "node apps/chrome-extension/scripts/smoke.mjs",
     "test": "npm run test:host && npm run test:apps",
     "pretest:host": "node -e \"process.getBuiltinModule('fs').mkdirSync('.temp/test-results',{recursive:true})\"",
     "test:host": "node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=spec --test-reporter-destination=.temp/test-results/unit.txt --test-force-exit \"test/**/*.test.js\"",

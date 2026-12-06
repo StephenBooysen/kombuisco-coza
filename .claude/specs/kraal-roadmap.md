@@ -243,13 +243,13 @@ Goal: the two clients of APP-3, both thin, both on the same components. Depends 
 in the side panel. Today: `apps/edge` is a Manifest V3 side panel for Edge with a Jira reader, named NooblyJS; there is
 no VS Code extension; `apps/electron` and `apps/msteams` exist and are removed (D3, K17).
 
-- [ ] K07.1 Chrome extension (one MV3 build for Chrome and Edge), renamed from `apps/edge`, side panel as the main surface.
+- [x] K07.1 Chrome extension (one MV3 build for Chrome and Edge), renamed from `apps/edge`, side panel as the main surface. *Built 2026-12-06 in `apps/chrome-extension/` (Kraal names, the factory's `/healthz`, `/v1/auth/me` and `/v1/approvals`). Tested in Playwright's Chromium (`npm run test:chrome`, 10 checks); not yet loaded in Edge.*
 - [ ] K07.2 Context awareness: on a Jira issue, a Bitbucket pull request or a Target Process card, the side panel shows
       the linked factory record, its approvals, its Commons thread and teammate activity.
 - [ ] K07.3 Extension pages for roadmap, approvals inbox, Commons and teammate management.
 - [ ] K07.4 Notifications for approvals waiting, blockers and replies (`chrome.notifications`).
-- [ ] K07.5 Side panel screens: For you, approval gate (compact), record card and Needs you counter (`SidePanelForYou.html`,
-      `SidePanelGate.html`, `SP-Approvals.html`, `X-Notifications.html`, `X-SignIn.html`).
+- [~] K07.5 Side panel screens: For you, approval gate (compact), record card and Needs you counter (`SidePanelForYou.html`,
+      `SidePanelGate.html`, `SP-Approvals.html`, `X-Notifications.html`, `X-SignIn.html`). *Built in part: For you (the gates waiting, oldest first, with the blocker), the Needs you counter, the Jira issue card and the sign-in link. The other screens are not built.*
 - [ ] K07.6 VS Code extension: tree views (my work items, tasks, pull requests waiting, teammates, Commons channels),
       commands (pick up a task, hand to a coding teammate, take back, open the technical design, post to the Commons),
       webviews for run detail and approvals (`VS-Code.html`, `VS-Webview.html`, `VS-Markdown.html`).
@@ -490,7 +490,7 @@ Retired only when D3 and K17 are done, never before:
 | K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [v] built 2026-12-06, verified 2026-12-06 |
 | K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [~] built 2026-12-06, waiting for review |
 | K06 | `.claude/specs/kraal-06-integration-services/` | [-] deferred by the owner, 2026-12-06: the local folder first; git sync later |
-| K07 | `.claude/specs/kraal-07-clients/` | [~] two slices built 2026-12-06: the records client and the VS Code file system (K07.8, K07.9 done; K07.6 in part); Chrome and the rest not started |
+| K07 | `.claude/specs/kraal-07-clients/` | [~] built 2026-12-06: the records client, the VS Code file system (K07.8, K07.9 done; K07.6 in part), and the Chrome side panel (K07.1 done; K07.5 in part); K07.2, K07.3 and K07.4 not started |
 | K08 | `.claude/specs/kraal-08-product-studio/` | [x] spec written 2026-12-05 |
 | K09 | `.claude/specs/kraal-09-design-studio/` | [x] spec written 2026-12-05 |
 | K10 | `.claude/specs/kraal-10-build-studio/` | [x] spec written 2026-12-05 |
@@ -540,3 +540,4 @@ starts with the ID, and a change updates the document it alters. Only the owner 
   `access.yaml` (for the portal's session too), service identities for teammates and integration services, secrets by
   name, local sign-in kept (D4). Decisions K03-1 to K03-13 in the spec's design, for the owner's review.
 - **2026-12-06.** CHG-003: the wiki removed in full (owner's decision). The Knowledge app (`nooblyjs-ai-knowledge`, `src/apps/knowledge/`) is gone, with its mount at `/wiki`, its home tile, its rail entry, its activity filter and budget line, and the `knowledge` host service. Product's architecture Knowledge tab and its search and link routes, and the Design and Product drafts' wiki context, are removed; a draft now keeps the stage's own context. The Software Factory's handoff no longer reads the wiki, and Operations keeps an accepted post-incident review on the incident. Platform's "index into Knowledge" repository toggle, the Knowledge indexer pool and the redaction guardrail are removed; the governance tests use `dependency-adr` instead. Kept on purpose: a spec's own linked-knowledge list (`PUT /specs/:id/knowledge`), readiness evidence and the flagged-answer handling, which are the Product Factory's records. The data folder `system/wiki` on each machine is not deleted, and git keeps the code. Open: the all-systems monthly total stays at $11,600 (the owner's figure, not the sum of the systems). Strategy step 3 (the value-stream budget) was failing before this change and still does.
+- **2026-12-06.** K07.1 and part of K07.5 built: the Chrome side panel in `apps/chrome-extension/` (renamed from `apps/edge`), with the factory's health, sign-in, and the gates waiting for the person; the Jira reader renamed to Kraal's message names. `npm run test:chrome` checks it in Playwright's Chromium. K07.2 (a factory record linked to a Jira issue) waits for the Factory API to look a record up by an external key; K07.3 and K07.4 not started.

@@ -93,3 +93,14 @@ button:disabled, textarea:disabled { opacity: .55; cursor: not-allowed; }
 .options { padding: 16px; display: grid; gap: 12px; max-width: 520px; }
 .options label { font-weight: 600; }
 .options .row { display: flex; gap: 8px; }
+
+/* The side panel (K07.1, K07.5): the status pill, the gates waiting for the person, and the page facts. */
+.pill-warning { background: var(--warn-soft, #fff4d6); color: var(--warn, #8a5a00); }
+.gates { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gate { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 2px; }
+.gate-late { border-color: var(--danger, #b42318); }
+.gate__title { font-weight: 600; overflow-wrap: anywhere; }
+.gate__meta { color: var(--muted); font-size: 12px; }
+.gate__state { font-size: 12px; font-weight: 600; color: var(--ok, #067647); }
+.gate__state-blocked { color: var(--danger, #b42318); }
+.chat .composer[hidden] { display: none; }
