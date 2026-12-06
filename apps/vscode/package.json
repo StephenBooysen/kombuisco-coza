@@ -1,0 +1,28 @@
+{
+  "name": "kraal-vscode",
+  "displayName": "Kraal",
+  "description": "Kraal factory records as markdown in the editor (K07.8). Tree views and webviews come in a later slice.",
+  "version": "0.1.0",
+  "publisher": "kraal",
+  "private": true,
+  "type": "commonjs",
+  "main": "./extension.js",
+  "engines": { "vscode": "^1.85.0" },
+  "activationEvents": ["onFileSystem:kraal", "onCommand:kraal.open", "onCommand:kraal.setToken"],
+  "contributes": {
+    "commands": [
+      { "command": "kraal.open", "title": "Kraal: Open a record" },
+      { "command": "kraal.setToken", "title": "Kraal: Set factory token" }
+    ],
+    "configuration": {
+      "title": "Kraal",
+      "properties": {
+        "kraal.url": {
+          "type": "string",
+          "default": "",
+          "description": "The factory's address, for example https://kraal.example.com. The token is kept in SecretStorage, not here."
+        }
+      }
+    }
+  }
+}

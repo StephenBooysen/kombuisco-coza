@@ -254,7 +254,7 @@ no VS Code extension; `apps/electron` and `apps/msteams` exist and are removed (
       commands (pick up a task, hand to a coding teammate, take back, open the technical design, post to the Commons),
       webviews for run detail and approvals (`VS-Code.html`, `VS-Webview.html`, `VS-Markdown.html`).
 - [ ] K07.7 Status bar item (16 px, one colour) and activity-bar icon (`kraal-mark-mono.svg`).
-- [x] K07.8 Virtual file system: factory records open as markdown in the editor, saved through the API with its revision check.
+- [x] K07.8 Virtual file system: factory records open as markdown in the editor, saved through the API with its revision check. *Built 2026-12-06 in `apps/vscode/` (the `kraal:` file system) over `apps/kraal-client/vfs.js`; not yet run inside VS Code.*
 - [x] K07.9 Both clients use only the OpenAPI contract (K02.1); no private routes. *Built: the records client calls only `/v1`, and a test checks every route against the contract.*
 
 **Test script.** Open a Jira issue with a linked story in Edge: the side panel shows the story's gate. Open a story from the
@@ -490,7 +490,7 @@ Retired only when D3 and K17 are done, never before:
 | K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [v] built 2026-12-06, verified 2026-12-06 |
 | K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [~] built 2026-12-06, waiting for review |
 | K06 | `.claude/specs/kraal-06-integration-services/` | [-] deferred by the owner, 2026-12-06: the local folder first; git sync later |
-| K07 | `.claude/specs/kraal-07-clients/` | [~] first slice built 2026-12-06 (K07.8, K07.9); the extensions not started |
+| K07 | `.claude/specs/kraal-07-clients/` | [~] two slices built 2026-12-06: the records client and the VS Code file system (K07.8, K07.9 done; K07.6 in part); Chrome and the rest not started |
 | K08 | `.claude/specs/kraal-08-product-studio/` | [x] spec written 2026-12-05 |
 | K09 | `.claude/specs/kraal-09-design-studio/` | [x] spec written 2026-12-05 |
 | K10 | `.claude/specs/kraal-10-build-studio/` | [x] spec written 2026-12-05 |
