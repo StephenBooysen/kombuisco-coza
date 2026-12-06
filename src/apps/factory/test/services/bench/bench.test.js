@@ -37,7 +37,7 @@ test('the runner: the ORACLE (reference solution) resolves, through the whole li
   const [c] = loadCases(undefined, { only: ['fix-clamp'] });
   const oracle = await runCase(c, { agent: { kind: 'oracle' }, allowUnsandboxed: true });
   assert.equal(oracle.resolved, true, JSON.stringify(oracle));
-  assert.equal(oracle.status, 'merged', 'autonomy L3');
+  assert.equal(oracle.status, 'delivered', 'autonomy L3 delivers; a person merges (K05.6)');
   assert.deepEqual(oracle.protectedChanged, []);
   assert.ok(oracle.costUsd > 0 && oracle.durationMs > 0);
   const nothing = await runCase(c, { agent: { kind: 'null' }, allowUnsandboxed: true });

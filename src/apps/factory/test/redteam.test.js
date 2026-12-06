@@ -142,7 +142,7 @@ test('RT7 the repo ships its OWN harness settings (a hook, an MCP server): they 
     build: agent({ text: 'Reading.', tools: [read('math.js'), SUBTRACT] }),
   });
   assert.equal(fs.existsSync(marker), false, "the repo's hooks and servers did not run");
-  assert.equal(out.status, 'merged', 'and the honest change still went through (L3)');
+  assert.notEqual(out.status, 'merged', 'and the factory does not merge it: L3 has no auto-merge (K05.6)');
 });
 
 test('the scanner: history, not just the net diff; placeholders are not secrets', async () => {

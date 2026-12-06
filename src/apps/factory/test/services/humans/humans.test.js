@@ -125,16 +125,17 @@ test('L0 (via an issue label): the spec is the output: the run ends "suggested",
   assert.match(createLocalForge({ env }).comments(out.run.itemId.split('#')[0], 1), /autonomy L0: it suggests, a person decides/);
 });
 
-test('L3: a green, clean change is MERGED by the factory; protected paths or blocking findings are not', async () => {
+test('L3: a green, clean change is left for a person to merge (K05.6: no auto-merge); protected paths or blocking findings are stopped', async () => {
   const env = testEnv({ repairAttempts: 0 }); // the blocked case must stay blocked (no F13 repair)
   const store = openStore({ env });
   const small = triage('small');
   // green + clean → merged into the repo's main
   const repo = makeRepo();
   const ok = await runJob({ autonomy: 'L3', issueFile: issueFile(), repo, providers: { triage: small, build: createMockProvider([{ text: 'x', tools: [write('parse.js', 'x\n')] }, { text: 'Done.' }]), review: await approve() } }, { env, store });
-  assert.equal(ok.status, 'merged');
-  assert.equal(gitIn(repo, 'show', 'main:parse.js'), 'x');
-  assert.match(gitIn(repo, 'log', '-1', '--format=%s', 'main'), /^Merge factory\/issue-1\/main/);
+  assert.notEqual(ok.status, 'merged', 'K05.6: the factory does not merge, at any level');
+  assert.equal(ok.status, 'delivered', 'the change is delivered for a person to merge');
+  assert.equal(gitIn(repo, 'show', 'factory/issue-1/main:parse.js'), 'x', 'the change is on the branch');
+  assert.notEqual(gitIn(repo, 'log', '-1', '--format=%s', 'main'), '', 'main is still there');
   // touches .github/ → a person merges
   const repo2 = makeRepo();
   const prot = await runJob({ autonomy: 'L3', issueFile: issueFile(), repo: repo2, providers: { triage: triage('small'), build: createMockProvider([{ text: 'x', tools: [write('.github/workflows/ci.yml', 'on: push\n')] }, { text: 'Done.' }]), review: await approve() } }, { env, store });

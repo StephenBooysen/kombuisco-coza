@@ -5,8 +5,7 @@
 //   L0 suggest      STOP: the spec is the output —                                exploring a new repo
 //   L1 supervised   a human approves the spec    a human merges                   features (the default)
 //   L2 gated        automatic                    a human merges                   bugs, chores in trusted repos
-//   L3 autopilot    automatic                    automatic, if green, no blocking  docs, dependency bumps
-//                                                findings and no protected paths
+//   L3 autopilot    automatic                    a human merges (K05.6: no auto-merge) docs, dependency bumps
 //
 // Trust is the OPERATOR's to give, so the level comes from:
 //   ~/.factory/config.json   "autonomy": "L1",  "repos": { "calc": { "autonomy": "L2" } }
@@ -20,7 +19,8 @@ export const LEVELS = ['L0', 'L1', 'L2', 'L3'];
 /** What each level means at each gate: 'human' | 'auto' | 'stop'. */
 export const GATES = {
   plan: { L0: 'stop', L1: 'human', L2: 'auto', L3: 'auto' },
-  merge: { L0: 'human', L1: 'human', L2: 'human', L3: 'auto' },
+  // K05.6 (D10): L3 no longer merges. People merge at every level; a teammate never merges.
+  merge: { L0: 'human', L1: 'human', L2: 'human', L3: 'human' },
 };
 
 /**
