@@ -1,0 +1,79 @@
+// The file watcher (R4.3, D6): keeps the index current with changes made outside this process: a person editing a
+// file by hand, or an integration service writing through the store library. chokidar is already a dependency. Each
+// path's changes are handled one at a time, in order. Changes to the event log go to the event stream instead.
+import chokidar from 'chokidar';
+import { relative, kindOf, isIgnored } from '../store/paths.js';
+
+const EVENT_FILE = /^events\/(\d{4}-\d{2}-\d{2})\.md$/;
+
+export function createWatcher({ root, store, index, log = console }) {
+  const queues = new Map();
+  let closed = false;
+
+  function enqueue(rel, work) {
+    const previous = queues.get(rel) ?? Promise.resolve();
+    const next = previous.then(work).catch((err) => log.warn?.(`kraal watcher: ${rel}: ${err.message}`));
+    queues.set(rel, next);
+    next.finally(() => {
+      if (queues.get(rel) === next) queues.delete(rel);
+    });
+    return next;
+  }
+
+  async function changed(rel) {
+    try {
+      await store.adoptChange(rel, { known: () => index.known(rel) });
+    } catch (err) {
+      if (err.status === 422) index.problem(rel, err.message);
+      else throw err;
+    }
+  }
+
+  async function removed(rel) {
+    const previous = index.at(rel);
+    if (!previous) return index.remove(rel);
+    await store.forget(rel, previous);
+  }
+
+  function on(kind, full) {
+    if (closed) return;
+    const rel = relative(root, full);
+    if (!rel || isIgnored(rel)) return;
+    const day = EVENT_FILE.exec(rel);
+    if (day) {
+      if (kind !== 'unlink') enqueue(rel, () => store.events.catchUp(day[1]));
+      return;
+    }
+    if (rel.startsWith('events/') || !kindOf(rel)) return;
+    enqueue(rel, () => (kind === 'unlink' ? removed(rel) : changed(rel)));
+  }
+
+  const watcher = chokidar.watch(root, {
+    ignoreInitial: true,
+    // An editor that truncates and then writes must not be caught half-way: a change counts once the file's size has
+    // held for 120 ms. Well inside the one second R4.3 allows.
+    awaitWriteFinish: { stabilityThreshold: 120, pollInterval: 30 },
+    ignored: (full) => {
+      const rel = relative(root, full);
+      return Boolean(rel && isIgnored(rel));
+    },
+  });
+  watcher.on('add', (p) => on('add', p));
+  watcher.on('change', (p) => on('change', p));
+  watcher.on('unlink', (p) => on('unlink', p));
+  watcher.on('error', (err) => log.warn?.(`kraal watcher: ${err.message}`));
+  const ready = new Promise((resolve) => watcher.once('ready', resolve));
+
+  return {
+    ready,
+    /** Resolves when every change seen so far has been handled (tests). */
+    async settled() {
+      while (queues.size) await Promise.allSettled([...queues.values()]);
+    },
+    async close() {
+      closed = true;
+      await watcher.close();
+      await this.settled();
+    },
+  };
+}

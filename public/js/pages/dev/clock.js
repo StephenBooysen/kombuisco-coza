@@ -18,8 +18,8 @@ export async function render(view, { ctx }) {
   async function draw(clock) {
     const state = clock ?? await ctx.hostApi.get('dev/clock');
     if (!ctx.isCurrent()) return;
-    view.innerHTML = String(html`${pageHead({ eyebrow: 'NooblyJS · Development', title: 'Dev clock', lead: 'Move "now" forward to test approval targets, reminders and escalations without waiting.' })}
-    ${card({ title: 'NooblyJS thinks it is', meta: state.moved ? statusPill({ text: 'Moved ahead', tone: 'warning' }) : statusPill({ text: 'Real time', tone: 'success' }), body: html`
+    view.innerHTML = String(html`${pageHead({ eyebrow: 'Kraal · Development', title: 'Dev clock', lead: 'Move "now" forward to test approval targets, reminders and escalations without waiting.' })}
+    ${card({ title: 'Kraal thinks it is', meta: state.moved ? statusPill({ text: 'Moved ahead', tone: 'warning' }) : statusPill({ text: 'Real time', tone: 'success' }), body: html`
       <p class="clock__now">${when(state.now)}</p>
       <p class="row__meta">${state.moved ? `The real time is ${when(state.realNow)}.` : 'The clock has not been moved.'} Working days are Monday to Friday.</p>
       ${message ? html`<p class="flash flash--${message.tone}" role="${message.tone === 'error' ? 'alert' : 'status'}">${message.text}</p>` : ''}

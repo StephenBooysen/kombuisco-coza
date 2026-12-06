@@ -1,0 +1,481 @@
+// The /v1 routes (R1.4). Every route here is in openapi.yaml with the same path and method (the contract test checks
+// both ways). Handlers return `{ status, body, headers }` (or `{ problem }`); the server in ../server.js sends them.
+// Lists answer from the index; a single record is read from its file, which is the truth (R4.2).
+//
+// Permissions are named abstractly (read, write, approve, deploy, security, hire, admin); the roles in
+// settings/access.yaml give them (identity/roles.js, K03).
+import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { Problem, PROBLEMS } from './problem.js';
+import { readJson, ifMatchOf, etag, wantsMarkdown } from './http.js';
+import { represent, summarize, applyPatch, fieldsOf } from './records.js';
+import { naturalCompare } from '../index/record-index.js';
+import { slug } from '../store/paths.js';
+import { invalid } from '../store/errors.js';
+import { settingsId, settingsPath } from '../store/identity.js';
+import { ROLES, AGENT_FORBIDDEN_ROLES, SERVICE_SCOPES } from '../identity/roles.js';
+import { secretProblems } from '../identity/secrets.js';
+
+export const WORK_TYPES = ['idea', 'epic', 'feature', 'story', 'task', 'defect'];
+export const WORK_STATUSES = ['draft', 'in-progress', 'waiting-for-approval', 'approved', 'sent-back', 'done'];
+const WORK_PREFIX = { idea: 'ID', epic: 'EP', feature: 'FT', story: 'ST', task: 'TK', defect: 'DEF' };
+const UNDER_EPIC = { feature: 'features', story: 'stories', task: 'tasks' };
+export const GATES = {
+  'product-package': { prefix: 'PP', from: 'product', to: 'design' },
+  'design-package': { prefix: 'DP', from: 'design', to: 'build' },
+  'build-package': { prefix: 'BP', from: 'build', to: 'ops' },
+  'go-live': { prefix: 'GL', from: 'ops', to: 'production' },
+};
+const ARTIFACT_PREFIX = { adr: 'ADR', 'test-case': 'TC' };
+export const POST_KINDS = ['working-on', 'question', 'advice', 'proposal', 'decision', 'blocker', 'handover'];
+export const CHANNEL_KINDS = ['work-item', 'studio', 'security'];
+export const TEAMMATE_STAGES = ['draft', 'onboarding', 'evaluation', 'active', 'paused', 'retired'];
+const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const OPENAPI_FILE = fileURLToPath(new URL('./openapi.yaml', import.meta.url));
+
+const created = (record, location) => ({ status: 201, body: represent(record), headers: { ETag: etag(record.revision), Location: location } });
+
+export function registerRoutes(router, { store, index, ids, runs, clock, events, refuse }) {
+  /** Who acted, for the event log: the id and whether a person, a teammate or a service (R5.3). */
+  const by = (actor) => ({ actor: actor.id, actorKind: actor.kind });
+  const stampNew = (actor) => {
+    const at = clock.iso();
+    return { created_at: at, created_by: actor.id, updated_at: at, updated_by: actor.id };
+  };
+  const stamp = (actor) => ({ updated_at: clock.iso(), updated_by: actor.id });
+
+  // ---------- shared pieces ----------
+
+  function entryOf(id, types, what = 'record') {
+    const entry = index.get(id);
+    if (!entry || (types && !types.includes(entry.type))) throw new Problem('not-found', `No ${what} ${id}.`);
+    return entry;
+  }
+
+  async function readOne(req, entry) {
+    if (wantsMarkdown(req)) {
+      const text = await store.readText(entry.path);
+      if (text == null) throw new Problem('not-found', `${entry.id} is no longer in the folder.`);
+      const record = await store.read(entry.path);
+      return { status: 200, text, type: entry.kind === 'yaml' ? 'application/yaml' : 'text/markdown', headers: { ETag: etag(record.revision) } };
+    }
+    const record = await store.read(entry.path);
+    if (!record) throw new Problem('not-found', `${entry.id} is no longer in the folder.`);
+    return { status: 200, body: represent(record), headers: { ETag: etag(record.revision) } };
+  }
+
+  /** Paging: `limit` (1 to 500, default 50) and an opaque `cursor` from the last page's `next_cursor`. */
+  function page(query, entries, map = summarize) {
+    const limit = Math.min(Math.max(Number(query.get('limit')) || 50, 1), 500);
+    let offset = 0;
+    const cursor = query.get('cursor');
+    if (cursor) {
+      offset = Number(Buffer.from(cursor, 'base64url').toString('utf8'));
+      if (!Number.isInteger(offset) || offset < 0) throw new Problem('bad-request', 'That cursor is not one this API gave out.');
+    }
+    const items = entries.slice(offset, offset + limit).map(map);
+    const next = offset + limit < entries.length ? Buffer.from(String(offset + limit)).toString('base64url') : null;
+    return { status: 200, body: { items, total: entries.length, next_cursor: next } };
+  }
+
+  function filterOf(query, types) {
+    const type = query.get('type');
+    if (type && !types.includes(type)) throw new Problem('bad-request', `type must be one of ${types.join(', ')}.`);
+    const status = query.get('status');
+    return { types: type ? [type] : types, product: query.get('product') || null, epic: query.get('epic') || null, status: status || null };
+  }
+
+  function listOf(query, filter, sort) {
+    const q = query.get('q');
+    if (q) return index.query(q, filter, 5000);
+    return index.list(sort ? { ...filter, sort } : filter);
+  }
+
+  async function patchOne({ req, actor, entry, locked, check, ignore = [], sent: alreadyRead }) {
+    const ifMatch = ifMatchOf(req);
+    const sent = alreadyRead !== undefined ? alreadyRead : await readJson(req);
+    const patch = sent && typeof sent === 'object' && !Array.isArray(sent) ? Object.fromEntries(Object.entries(sent).filter(([k]) => !ignore.includes(k))) : sent;
+    const record = await store.update(entry.path, (current) => {
+      const next = applyPatch(current, patch, { locked, stamp: stamp(actor) });
+      check?.(next.data, current);
+      return next;
+    }, { ifMatch, ...by(actor), source: 'api' });
+    return { status: 200, body: represent(record), headers: { ETag: etag(record.revision) } };
+  }
+
+  function requireText(input, field) {
+    const v = input[field];
+    if (typeof v !== 'string' || !v.trim()) throw invalid(`${field} is required.`, { field });
+    return v.trim();
+  }
+
+  function oneOf(value, allowed, field) {
+    if (value !== undefined && value !== null && !allowed.includes(value)) throw invalid(`${field} must be one of ${allowed.join(', ')}.`, { field });
+    return value;
+  }
+
+  const productOf = (id) => {
+    const p = index.get(String(id ?? ''));
+    if (!p || p.type !== 'product') throw invalid(`product must name a product in the folder${id ? ` (there is no ${id})` : ''}.`, { field: 'product' });
+    return p;
+  };
+
+  /** The folder an epic's children go in: the epic file's folder. */
+  const epicDir = (epic) => epic.path.replace(/\/epic\.md$/, '');
+
+  const numberOf = (id) => /-(\d+)$/.exec(String(id))?.[1] ?? null;
+
+  // ---------- the contract and its problem types (no sign-in) ----------
+
+  router.add('GET', '/openapi.yaml', async () => ({ status: 200, text: await fs.readFile(OPENAPI_FILE, 'utf8'), type: 'application/yaml' }), { public: true });
+  router.add('GET', '/problems', async () => ({
+    status: 200,
+    body: { items: Object.entries(PROBLEMS).map(([code, p]) => ({ type: `/v1/problems/${code}`, code, status: p.status, title: p.title, help: p.help })) },
+  }), { public: true });
+  router.add('GET', '/problems/{code}', async ({ params }) => {
+    const p = PROBLEMS[params.code];
+    if (!p) throw new Problem('not-found', `No problem type ${params.code}.`);
+    return { status: 200, body: { type: `/v1/problems/${params.code}`, code: params.code, status: p.status, title: p.title, help: p.help } };
+  }, { public: true });
+
+  // ---------- products ----------
+
+  router.add('GET', '/products', async ({ query }) => page(query, listOf(query, { types: ['product'], status: query.get('status') || null })), { permission: 'read' });
+  router.add('POST', '/products', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const title = requireText(input, 'title');
+    const id = input.id ?? slug(title, 32);
+    if (!NAME.test(id)) throw invalid('id must be lower case letters, digits and dashes.', { field: 'id' });
+    if (index.get(id)) throw new Problem('already-exists', `There is already a record ${id}.`);
+    const record = await store.create(`products/${id}/product.md`, { id, type: 'product', title, status: input.status ?? 'active', ...fieldsOf(input, ['title', 'status']), ...stampNew(actor) }, input.body ?? '', by(actor));
+    return created(record, `/v1/products/${id}`);
+  }, { permission: 'write' });
+  router.add('GET', '/products/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['product'], 'product')), { permission: 'read' });
+  router.add('PATCH', '/products/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: entryOf(params.id, ['product'], 'product') }), { permission: 'write' });
+
+  // ---------- work items: ideas, epics, features, stories, tasks, defects ----------
+
+  router.add('GET', '/work-items', async ({ query }) => page(query, listOf(query, filterOf(query, WORK_TYPES))), { permission: 'read' });
+  router.add('POST', '/work-items', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const type = oneOf(input.type, WORK_TYPES, 'type');
+    if (!type) throw invalid(`type is required: one of ${WORK_TYPES.join(', ')}.`, { field: 'type' });
+    const title = requireText(input, 'title');
+    oneOf(input.status, WORK_STATUSES, 'status');
+    const product = productOf(input.product);
+    let epic = null;
+    if (UNDER_EPIC[type]) {
+      epic = index.get(String(input.epic ?? ''));
+      if (!epic || epic.type !== 'epic') throw invalid(`A ${type} belongs to an epic: epic must name one.`, { field: 'epic' });
+      if (epic.product !== product.id) throw invalid(`${epic.id} is in ${epic.product}, not ${product.id}.`, { field: 'epic' });
+    }
+    if (type === 'task' && input.story) {
+      const story = index.get(String(input.story));
+      if (!story || story.type !== 'story' || story.epic !== epic.id) throw invalid(`story must name a story of ${epic.id}.`, { field: 'story' });
+    }
+    const id = await ids.next(WORK_PREFIX[type]);
+    const name = `${id}-${slug(title)}`;
+    const rel = type === 'epic' ? `products/${product.id}/epics/${name}/epic.md`
+      : UNDER_EPIC[type] ? `${epicDir(epic)}/${UNDER_EPIC[type]}/${name}.md`
+        : `products/${product.id}/${type === 'idea' ? 'ideas' : 'defects'}/${name}.md`;
+    const data = { id, type, title, status: input.status ?? 'draft', product: product.id, epic: epic?.id, ...fieldsOf(input, ['title', 'status']), ...stampNew(actor) };
+    const record = await store.create(rel, data, input.body ?? '', by(actor));
+    return created(record, `/v1/work-items/${id}`);
+  }, { permission: 'write' });
+  router.add('GET', '/work-items/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, WORK_TYPES, 'work item')), { permission: 'read' });
+  router.add('PATCH', '/work-items/{id}', async ({ req, params, actor }) => patchOne({
+    req, actor, entry: entryOf(params.id, WORK_TYPES, 'work item'),
+    check: (data) => oneOf(data.status, WORK_STATUSES, 'status'),
+  }), { permission: 'write' });
+
+  // ---------- artifacts: PRDs, ADRs, designs, test cases ----------
+
+  router.add('GET', '/artifacts', async ({ query }) => {
+    const kind = query.get('kind');
+    return page(query, listOf(query, { ...filterOf(query, ['artifact']), where: kind ? (e) => e.data.kind === kind : null }));
+  }, { permission: 'read' });
+  router.add('POST', '/artifacts', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const kind = requireText(input, 'kind');
+    if (!NAME.test(kind)) throw invalid('kind must be lower case letters, digits and dashes (prd, adr, design, test-case …).', { field: 'kind' });
+    const title = requireText(input, 'title');
+    const product = productOf(input.product);
+    let epic = null;
+    if (input.epic) {
+      epic = index.get(String(input.epic));
+      if (!epic || epic.type !== 'epic' || epic.product !== product.id) throw invalid(`epic must name an epic of ${product.id}.`, { field: 'epic' });
+    }
+    const id = await ids.next(ARTIFACT_PREFIX[kind] ?? 'AR');
+    const rel = `${epic ? epicDir(epic) : `products/${product.id}`}/artifacts/${id}-${slug(title)}.md`;
+    const record = await store.create(rel, { id, type: 'artifact', kind, title, status: input.status ?? 'draft', product: product.id, epic: epic?.id, ...fieldsOf(input, ['kind', 'title', 'status']), ...stampNew(actor) }, input.body ?? '', by(actor));
+    return created(record, `/v1/artifacts/${id}`);
+  }, { permission: 'write' });
+  router.add('GET', '/artifacts/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['artifact'], 'artifact')), { permission: 'read' });
+  router.add('PATCH', '/artifacts/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: entryOf(params.id, ['artifact'], 'artifact'), locked: { kind: 'kind cannot be changed: make a new artifact.' } }), { permission: 'write' });
+
+  // ---------- approvals: the four gates ----------
+
+  router.add('GET', '/approvals', async ({ query }) => {
+    const gate = query.get('gate');
+    if (gate) oneOf(gate, Object.keys(GATES), 'gate');
+    const record = query.get('record');
+    return page(query, listOf(query, {
+      ...filterOf(query, ['gate']),
+      where: (e) => (!gate || e.data.gate === gate) && (!record || e.data.record === record),
+    }));
+  }, { permission: 'read' });
+  router.add('POST', '/approvals', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const gate = oneOf(input.gate, Object.keys(GATES), 'gate');
+    if (!gate) throw invalid(`gate is required: one of ${Object.keys(GATES).join(', ')}.`, { field: 'gate' });
+    const target = index.get(String(input.record ?? ''));
+    if (!target || !target.product) throw invalid('record must name the work item the gate is for.', { field: 'record' });
+    const n = numberOf(target.id);
+    const id = n ? `${GATES[gate].prefix}-${n}` : await ids.next(GATES[gate].prefix);
+    if (index.get(id)) throw new Problem('already-exists', `${target.id} already has its ${gate} gate, ${id}.`);
+    const approvers = Array.isArray(target.data.approvers) ? target.data.approvers : [];
+    const record = await store.create(`products/${target.product}/gates/${id}.md`, {
+      id, type: 'gate', gate, title: input.title ?? `${gate} for ${target.id} ${target.title ?? ''}`.trim(), status: 'waiting-for-approval',
+      record: target.id, product: target.product, epic: target.epic ?? undefined,
+      route: { from: GATES[gate].from, to: GATES[gate].to }, requested_by: actor.id, requested_at: clock.iso(),
+      target_hours: Number(input.target_hours) > 0 ? Number(input.target_hours) : 24,
+      contents: Array.isArray(input.contents) ? input.contents : [], checks: [],
+      votes: approvers.map((person) => ({ person, vote: null })),
+      next_teammates: Array.isArray(input.next_teammates) ? input.next_teammates : [],
+      ...stampNew(actor),
+    }, input.body ?? '', by(actor));
+    return created(record, `/v1/approvals/${id}`);
+  }, { permission: 'write' });
+  router.add('GET', '/approvals/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['gate'], 'approval')), { permission: 'read' });
+  router.add('PATCH', '/approvals/{id}', async ({ req, params, actor, instance }) => {
+    const entry = entryOf(params.id, ['gate'], 'approval');
+    const sent = await readJson(req);
+    // Approving is asked for by touching votes or status: who may approve is checked before anything else (K03-8),
+    // so a teammate's attempt is refused and audited whatever else is wrong with it.
+    if (sent && typeof sent === 'object' && ('votes' in sent || 'status' in sent) && !actor.can('approve')) {
+      throw refuse(actor, 'approve', `Approving or sending back ${entry.id} needs the approve permission, which ${actor.kind === 'person' ? 'your roles do not give' : `a ${actor.kind} never has`}.`, instance, 'PATCH');
+    }
+    const reason = 'Votes are cast through the gate\'s approve and send-back actions (K05), never by editing the gate.';
+    return patchOne({ req, actor, entry, sent, locked: { votes: reason, status: reason, gate: 'gate cannot be changed.', record: 'record cannot be changed.' } });
+  }, { permission: 'write' });
+
+  // ---------- handovers ----------
+
+  router.add('GET', '/handovers', async ({ query }) => page(query, listOf(query, filterOf(query, ['handover']))), { permission: 'read' });
+  router.add('POST', '/handovers', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const target = index.get(String(input.record ?? ''));
+    if (!target || !target.product) throw invalid('record must name the work item being handed over.', { field: 'record' });
+    const from = requireText(input, 'from');
+    const to = requireText(input, 'to');
+    const id = await ids.next('HO');
+    const record = await store.create(`products/${target.product}/handovers/${id}.md`, {
+      id, type: 'handover', title: input.title ?? `${target.id} from ${from} to ${to}`, status: input.status ?? 'draft',
+      record: target.id, product: target.product, epic: target.epic ?? undefined, from, to, gate: input.gate ?? undefined,
+      ...fieldsOf(input, ['title', 'status', 'record', 'from', 'to', 'gate']), ...stampNew(actor),
+    }, input.body ?? '', by(actor));
+    return created(record, `/v1/handovers/${id}`);
+  }, { permission: 'write' });
+  router.add('GET', '/handovers/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['handover'], 'handover')), { permission: 'read' });
+  router.add('PATCH', '/handovers/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: entryOf(params.id, ['handover'], 'handover') }), { permission: 'write' });
+
+  // ---------- teammates: definitions in settings/teammates/<id>.yaml ----------
+
+  /** A teammate's roles: known ones only, and never Approver or Admin (R5.2). */
+  function checkTeammateRoles(roles) {
+    if (roles == null) return;
+    if (!Array.isArray(roles) || roles.some((r) => typeof r !== 'string')) throw invalid('roles must be a list of role names.', { field: 'roles' });
+    const unknown = roles.filter((r) => !ROLES.includes(r));
+    if (unknown.length) throw invalid(`roles names ${unknown.join(', ')}, which ${unknown.length === 1 ? 'is not a role' : 'are not roles'}: ${ROLES.join(', ')}.`, { field: 'roles' });
+    const forbidden = roles.filter((r) => AGENT_FORBIDDEN_ROLES.includes(r));
+    if (forbidden.length) throw invalid(`A teammate can never be ${forbidden.join(' or ')}: agents propose, people decide.`, { field: 'roles' });
+  }
+
+  router.add('GET', '/teammates', async ({ query }) => {
+    const stage = query.get('stage');
+    if (stage) oneOf(stage, TEAMMATE_STAGES, 'stage');
+    return page(query, listOf(query, { types: ['teammate'], where: stage ? (e) => e.data.stage === stage : null }));
+  }, { permission: 'read' });
+  router.add('POST', '/teammates', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const name = requireText(input, 'name');
+    const id = input.id ?? slug(name, 32);
+    if (!NAME.test(id)) throw invalid('id must be lower case letters, digits and dashes.', { field: 'id' });
+    oneOf(input.stage, TEAMMATE_STAGES, 'stage');
+    checkTeammateRoles(input.roles);
+    if (index.get(id)) throw new Problem('already-exists', `There is already a teammate ${id}.`);
+    const record = await store.create(`settings/teammates/${id}.yaml`, { id, name, stage: input.stage ?? 'draft', ...fieldsOf(input, ['name', 'stage']), ...stampNew(actor) }, null, by(actor));
+    return created(record, `/v1/teammates/${id}`);
+  }, { permission: 'hire' });
+  router.add('GET', '/teammates/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['teammate'], 'teammate')), { permission: 'read' });
+  router.add('PATCH', '/teammates/{id}', async ({ req, params, actor }) => patchOne({
+    req, actor, entry: entryOf(params.id, ['teammate'], 'teammate'),
+    check: (data) => {
+      oneOf(data.stage, TEAMMATE_STAGES, 'stage');
+      checkTeammateRoles(data.roles);
+    },
+  }), { permission: 'hire' });
+
+  // ---------- runs ----------
+
+  router.add('GET', '/runs', async ({ query }) => {
+    const status = query.get('status');
+    const record = query.get('record');
+    const newest = (a, b) => String(b.data.requested_at ?? '').localeCompare(String(a.data.requested_at ?? '')) || naturalCompare(b.id, a.id);
+    return page(query, index.list({ types: ['run'], status: status || null, where: record ? (e) => e.data.record === record : null, sort: newest }));
+  }, { permission: 'read' });
+  router.add('POST', '/runs', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const kind = requireText(input, 'kind');
+    if (!runs.kinds().includes(kind)) throw invalid(`There is no run of kind ${kind}. Kinds: ${runs.kinds().join(', ')}.`, { field: 'kind' });
+    if (input.record && !index.get(String(input.record))) throw invalid(`record names nothing in the folder (${input.record}).`, { field: 'record' });
+    const record = await runs.start({ kind, record: input.record ?? null, input: input.input ?? {}, actor: actor.id, actorKind: actor.kind });
+    return { status: 202, body: represent(record), headers: { ETag: etag(record.revision), Location: `/v1/runs/${record.id}` } };
+  }, { permission: 'write' });
+  router.add('GET', '/runs/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['run'], 'run')), { permission: 'read' });
+
+  // ---------- the Commons: channels and posts ----------
+
+  /** A restricted channel (Security's, K04.1) is seen only by its members and Admins. Others get 404, not 403. */
+  async function canSeeChannel(actor, channelId) {
+    const channel = index.get(channelId);
+    if (!channel || channel.type !== 'channel') return false;
+    if (!channel.data.restricted) return true;
+    if ((channel.data.members ?? []).includes(actor.id) || actor.can('admin')) return true;
+    // The Security Lead sees every security channel (K03, the security permission); other restricted ones stay closed.
+    return channel.data.kind === 'security' && actor.can('security');
+  }
+  async function channelOf(actor, id) {
+    const entry = index.get(id);
+    if (!entry || entry.type !== 'channel' || !(await canSeeChannel(actor, id))) throw new Problem('not-found', `No channel ${id}.`);
+    return entry;
+  }
+
+  router.add('GET', '/commons/channels', async ({ query, actor }) => {
+    const all = index.list({ types: ['channel'], where: query.get('kind') ? (e) => e.data.kind === query.get('kind') : null });
+    const visible = [];
+    for (const e of all) if (await canSeeChannel(actor, e.id)) visible.push(e);
+    return page(query, visible);
+  }, { permission: 'read' });
+  router.add('POST', '/commons/channels', async ({ req, actor }) => {
+    const input = await readJson(req);
+    const kind = oneOf(input.kind, CHANNEL_KINDS, 'kind');
+    if (!kind) throw invalid(`kind is required: one of ${CHANNEL_KINDS.join(', ')}.`, { field: 'kind' });
+    let id = input.id;
+    let target = null;
+    if (kind === 'work-item') {
+      target = index.get(String(input.record ?? ''));
+      if (!target || !WORK_TYPES.includes(target.type)) throw invalid('A work-item channel needs record: the work item it is for.', { field: 'record' });
+      id ??= `${target.type}-${target.id}`;
+    } else if (kind === 'studio') {
+      id ??= `studio-${requireText(input, 'studio')}`;
+    } else id ??= 'security';
+    if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/.test(id)) throw invalid('id must be letters, digits and dashes.', { field: 'id' });
+    if (index.get(id)) throw new Problem('already-exists', `There is already a channel ${id}.`);
+    const record = await store.create(`commons/channels/${id}/channel.md`, {
+      id, type: 'channel', kind, title: input.title ?? (target ? `${target.id} ${target.title ?? ''}`.trim() : id),
+      record: target?.id, product: target?.product ?? undefined, restricted: kind === 'security' ? true : Boolean(input.restricted),
+      members: Array.isArray(input.members) ? input.members : (kind === 'security' ? [actor.id] : undefined),
+      ...fieldsOf(input, ['kind', 'title', 'record', 'restricted', 'members', 'studio']), studio: input.studio ?? undefined, ...stampNew(actor),
+    }, input.body ?? '', by(actor));
+    return created(record, `/v1/commons/channels/${id}`);
+  }, { permission: 'write' });
+  router.add('GET', '/commons/channels/{id}', async ({ req, params, actor }) => readOne(req, await channelOf(actor, params.id)), { permission: 'read' });
+
+  router.add('GET', '/commons/channels/{id}/posts', async ({ query, params, actor }) => {
+    await channelOf(actor, params.id);
+    const thread = query.get('thread');
+    const oldest = (a, b) => String(a.data.created_at ?? '').localeCompare(String(b.data.created_at ?? '')) || naturalCompare(a.id, b.id);
+    const filter = { types: ['post'], channel: params.id, where: thread ? (e) => e.id === thread || e.data.reply_to === thread : null };
+    return page(query, query.get('q') ? index.query(query.get('q'), filter, 5000) : index.list({ ...filter, sort: oldest }));
+  }, { permission: 'read' });
+  router.add('POST', '/commons/channels/{id}/posts', async ({ req, params, actor }) => {
+    const channel = await channelOf(actor, params.id);
+    const input = await readJson(req);
+    const kind = oneOf(input.kind, POST_KINDS, 'kind');
+    if (!kind) throw invalid(`kind is required: one of ${POST_KINDS.join(', ')}.`, { field: 'kind' });
+    const body = requireText(input, 'body');
+    if (input.reply_to) {
+      const parent = index.get(String(input.reply_to));
+      if (!parent || parent.type !== 'post' || parent.channel !== channel.id) throw invalid(`reply_to must name a post in ${channel.id}.`, { field: 'reply_to' });
+    }
+    const id = await ids.next('PO');
+    const at = clock.iso();
+    const base = `commons/channels/${channel.id}/${at.slice(0, 10)}-${at.slice(11, 13)}${at.slice(14, 16)}-${kind}`;
+    let rel = `${base}.md`;
+    for (let n = 2; index.at(rel) || (await store.readText(rel)) != null; n++) rel = `${base}-${n}.md`;
+    const record = await store.create(rel, {
+      id, type: 'post', kind, channel: channel.id, author: actor.id, title: input.title ?? undefined, reply_to: input.reply_to ?? undefined,
+      mentions: Array.isArray(input.mentions) ? input.mentions : undefined, record: channel.data.record ?? undefined, product: channel.product ?? undefined,
+      created_at: at, created_by: actor.id,
+    }, body, by(actor));
+    return created(record, `/v1/commons/channels/${channel.id}/posts`);
+  }, { permission: 'write' });
+
+  // ---------- settings (Admin only) ----------
+
+  /**
+   * What a settings file may hold (K03): secrets only by name (R6.1); in access.yaml, known roles, and
+   * never_for_teammates still naming Approver and Admin; in an integration, scopes a service may hold.
+   */
+  function checkSettings(name, data) {
+    const secrets = secretProblems(data);
+    if (secrets.length) throw invalid(`${secrets[0].reason}. Settings name secrets; their values come from the environment or the Secrets Vault.`, { field: secrets[0].path });
+    if (name === 'access') {
+      const lists = [...Object.entries(data.people ?? {}).map(([k, v]) => [`people.${k}`, v]), ...Object.entries(data.groups ?? {}).map(([k, v]) => [`groups.${k}`, v])];
+      for (const [field, roles] of lists) {
+        if (!Array.isArray(roles)) throw invalid(`${field} must be a list of roles.`, { field });
+        const unknown = roles.filter((r) => !ROLES.includes(r));
+        if (unknown.length) throw invalid(`${field} names ${unknown.join(', ')}: the roles are ${ROLES.join(', ')}.`, { field });
+        const teammate = field.startsWith('people.') && index.get(field.slice('people.'.length))?.type === 'teammate';
+        if (teammate) throw invalid(`${field.slice('people.'.length)} is a teammate: its roles are in its own definition, and never Approver or Admin.`, { field });
+      }
+      const never = data.never_for_teammates ?? [];
+      const missing = AGENT_FORBIDDEN_ROLES.filter((r) => !never.includes(r));
+      if (missing.length) throw invalid(`never_for_teammates must keep ${missing.join(' and ')}: a teammate can never hold them.`, { field: 'never_for_teammates' });
+    }
+    if (name.startsWith('integrations.') && data.scopes != null) {
+      const bad = (Array.isArray(data.scopes) ? data.scopes : [data.scopes]).filter((sc) => !SERVICE_SCOPES.includes(sc));
+      if (bad.length) throw invalid(`An integration service can only be given ${SERVICE_SCOPES.join(' and ')}, not ${bad.join(', ')}.`, { field: 'scopes' });
+    }
+  }
+
+  const settingsName = (entry) => entry.id.slice('settings:'.length);
+
+  router.add('GET', '/settings', async ({ query }) => page(query, index.list({ types: ['settings'] }), (e) => ({ ...summarize(e), name: settingsName(e) })), { permission: 'admin' });
+  router.add('GET', '/settings/{name}', async ({ req, params }) => {
+    const entry = entryOf(settingsId(params.name), ['settings'], 'settings file');
+    const out = await readOne(req, entry);
+    if (out.body) out.body = { ...out.body, name: params.name };
+    return out;
+  }, { permission: 'admin' });
+  router.add('PATCH', '/settings/{name}', async ({ req, params, actor }) => {
+    const entry = entryOf(settingsId(params.name), ['settings'], 'settings file');
+    if (entry.path !== settingsPath(params.name)) throw new Problem('not-found', `No settings file ${params.name}.`);
+    // `name` is the representation's, not the file's: a client sending the record back may include it.
+    const out = await patchOne({ req, actor, entry, ignore: ['name'], check: (data) => checkSettings(params.name, data) });
+    out.body = { ...out.body, name: params.name };
+    return out;
+  }, { permission: 'admin' });
+
+  // ---------- search, the index, the event stream ----------
+
+  router.add('GET', '/search', async ({ query, actor }) => {
+    const q = query.get('q');
+    if (!q || !q.trim()) throw new Problem('bad-request', 'q is required: the words to search for.');
+    const type = query.get('type');
+    const hits = index.query(q, { types: type ? [type] : null, product: query.get('product') || null, epic: query.get('epic') || null, where: (e) => e.type !== 'settings' }, 5000);
+    const visible = [];
+    for (const h of hits) if (!h.channel || (await canSeeChannel(actor, h.channel))) visible.push(h);
+    return page(query, visible);
+  }, { permission: 'read' });
+  router.add('GET', '/index', async () => ({ status: 200, body: index.stats() }), { permission: 'read' });
+  router.add('POST', '/index/rebuild', async ({ actor }) => {
+    const before = index.size;
+    const stats = await index.build();
+    await events.append({ type: 'index.rebuilt', actor: actor.id, actor_kind: actor.kind, source: 'api', detail: { before, after: stats.records } });
+    return { status: 200, body: stats };
+  }, { permission: 'admin' });
+
+  return { canSeeChannel };
+}
