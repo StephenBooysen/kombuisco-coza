@@ -151,5 +151,16 @@ test('without an address, the view says so instead of failing', async () => {
   const tree = await activate('test-person');
   const roots = await tree.getChildren();
   assert.equal(roots.length, 1);
-  assert.match(roots[0].label, /Could not reach Kraal: Set kraal\.url/);
+  assert.equal(roots[0].label, 'Set kraal.url in the settings to your factory address.');
+});
+
+test('BUG-001: an address the server does not speak (https for a plain-http Kraal) names the address and the scheme to check', async () => {
+  // The factory listens on plain http; with https in kraal.url the TLS handshake fails. The view must say which address
+  // it tried and what to check, not "fetch failed".
+  captured.config = { 'kraal.url': base.replace(/^http:/, 'https:') };
+  const tree = await activate('test-person');
+  const roots = await tree.getChildren();
+  assert.equal(roots.length, 1);
+  assert.match(roots[0].label, /^Kraal did not answer at https:\/\/.+\. Check kraal\.url/);
+  assert.doesNotMatch(roots[0].label, /fetch failed/, 'no raw network error text in the label');
 });

@@ -181,7 +181,10 @@ async function activate(context) {
       me = await (await treeClient()).me();
     } catch (err) {
       if (err.status === 401) return [node('Sign in: set the factory token', { icon: 'key', command: { command: 'kraal.setToken', title: 'Set factory token' } })];
-      return [message(`Could not reach Kraal: ${err.message}`, 'warning')];
+      // A network failure (fetch failed, a TLS error) means the address does not answer as Kraal: say which address and what to check.
+      const address = vscode.workspace.getConfiguration().get('kraal.url');
+      if (!address) return [message('Set kraal.url in the settings to your factory address.', 'warning')];
+      return [message(`Kraal did not answer at ${address}. Check kraal.url: it must use the scheme Kraal serves (http for a local Kraal). ${err.cause?.code ?? err.message}`, 'warning')];
     }
     return [
       node('Waiting for me', { icon: 'bell', load: () => listOf(async (c) => (await c.waitingForMe()).map(gateNode), 'Nothing waits for you.') }),
