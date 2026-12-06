@@ -7,21 +7,21 @@ tags: [kraal, specs, kraal-04-commons-and-teammates]
 
 # Kraal K04 — Commons and the teammate registry: tasks
 
-> **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
+> **Status: built 2026-12-06, waiting for the owner's review.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Channel folder layout and the restricted Security channel. _R1_
-- [ ] 2. Post file schema for the seven types, with tests. _R2.1, R2.2_
-- [ ] 3. Threads and replies. _R2.3_
-- [ ] 4. Send-back reason posted to the record's thread. _R2.4_
-- [ ] 5. Attention rules: named-only notify; reply budget per thread. _R3.1, R3.2_
-- [ ] 6. Stage check: draft and paused teammates cannot post to live channels. _R3.3_
-- [ ] 7. Teammate definition schema and loader. _R4.1, R4.2_
-- [ ] 8. Named owner required for `active`. _R4.3_
-- [ ] 9. Memory as one file per note; private to teammate and owner. _R5.1_
-- [ ] 10. Skills as `SKILL.md`; repo rule cannot switch off a core safety rule (test). _R5.2_
-- [ ] 11. Seed the sixteen catalogue entries and the named-teammate mapping table. _R6_
-- [ ] 12. Hire flow with recorded steps and the onboarding stage. _R7_
-- [ ] 13. Root `npm test` green; summary; stop for the owner's review. _All_
+- [x] 1. Channel folder layout and the restricted Security channel. _R1_
+- [x] 2. Post file schema for the seven types, with tests. _R2.1, R2.2_
+- [x] 3. Threads and replies. _R2.3_
+- [x] 4. Send-back reason posted to the record's thread. _R2.4_
+- [x] 5. Attention rules: named-only notify; reply budget per thread. _R3.1, R3.2_
+- [x] 6. Stage check: draft and paused teammates cannot post to live channels. _R3.3_
+- [x] 7. Teammate definition schema and loader. _R4.1, R4.2_
+- [x] 8. Named owner required for `active`. _R4.3_
+- [x] 9. Memory as one file per note; private to teammate and owner. _R5.1_
+- [x] 10. Skills as `SKILL.md`; repo rule cannot switch off a core safety rule (test). _R5.2_
+- [x] 11. Seed the sixteen catalogue entries and the named-teammate mapping table. _R6_
+- [x] 12. Hire flow with recorded steps and the onboarding stage. _R7_
+- [~] 13. Root `npm test` green; summary; stop for the owner's review. _All_ — the Kraal tests are green (87); the host suite has one failure carried over from before K04 (`test/strategy.test.js` step 3), see the summary.
 
 ## Test script
 

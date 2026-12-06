@@ -179,18 +179,18 @@ Goal: the Commons message board (`kraal-teammates.md`) and teammates as versione
 Depends on K02 and K03. Today: `src/services/chat.js` is team chat, not the Commons; `nooblyjs-ai-teammate` has
 teammates, skills and runs; there is no Commons.
 
-- [ ] K04.1 Channels: one per work item (`commons/channels/epic-EP-042/…`), per studio, and a restricted channel for
+- [x] K04.1 Channels: one per work item (`commons/channels/epic-EP-042/…`), per studio, and a restricted channel for
       Security findings until fixed.
-- [ ] K04.2 Post types with icon and colour: working-on, question, advice, proposal, decision, blocker, handover.
-- [ ] K04.3 Threads and replies; a send-back must carry a reason, posted to the record's thread.
-- [ ] K04.4 Attention rules: a post notifies only the people or teammates named; AI reply budget per thread (e.g. 2 of 6).
-- [ ] K04.5 Teammate registry: `settings/teammates/<id>.yaml` with role, instructions, allowed tools, model tier, context
-      recipe, budget and evaluation suite; `stage` of draft, onboarding, evaluation, active, paused, retired.
-- [ ] K04.6 Memory as one markdown file per note under `teammates/<id>/memory/`.
-- [ ] K04.7 Skills as `SKILL.md` files; repo-specific rules override shared method but never core safety rules.
-- [ ] K04.8 The sixteen starting agents of `kraal-architecture.md` (four per studio), mapped to the teammates the brief
+- [~] K04.2 Post types with icon and colour: working-on, question, advice, proposal, decision, blocker, handover. *Built: the seven types in the data; the icons and colours are on the screens, not yet built.*
+- [x] K04.3 Threads and replies; a send-back must carry a reason, posted to the record's thread.
+- [x] K04.4 Attention rules: a post notifies only the people or teammates named; AI reply budget per thread (e.g. 2 of 6).
+- [~] K04.5 Teammate registry: `settings/teammates/<id>.yaml` with role, instructions, allowed tools, model tier, context
+      recipe, budget and evaluation suite; `stage` of draft, onboarding, evaluation, active, paused, retired. *Built: stages, owner and evaluation rules, and the fields; `instructions` and the evaluation suite are accepted but not checked.*
+- [x] K04.6 Memory as one markdown file per note under `teammates/<id>/memory/`.
+- [~] K04.7 Skills as `SKILL.md` files; repo-specific rules override shared method but never core safety rules. *Built: the parser and the core rules (tested); no skills folder or route yet.*
+- [x] K04.8 The sixteen starting agents of `kraal-architecture.md` (four per studio), mapped to the teammates the brief
       names (Ada, Juno, Rafa, Mira, Bo, Tess, Otto, Sable, Kit, Pia, Lindiwe's coding teammate Bo, and the rest).
-- [ ] K04.9 Hire flow (template, configure, evaluate, activate) on the Teammates screens (`T-Hire.html`).
+- [~] K04.9 Hire flow (template, configure, evaluate, activate) on the Teammates screens (`T-Hire.html`). *Built: the API and its recorded steps; the screen is not built.*
 
 **Test script.** Post a question from a teammate in an epic's channel: a person's reply is threaded under it. A teammate in
 `draft` cannot post to a live channel.
@@ -485,7 +485,7 @@ Retired only when D3 and K17 are done, never before:
 | K01 | `.claude/specs/kraal-01-brand-and-components/` | [v] built 2026-12-05, verified 2026-12-06 |
 | K02 | `.claude/specs/kraal-02-api-and-store/` | [v] built 2026-12-05, verified 2026-12-06 |
 | K03 | `.claude/specs/kraal-03-identity-and-access/` | [v] built 2026-12-06, verified 2026-12-06 |
-| K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [x] spec written 2026-12-05 |
+| K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [~] built 2026-12-06, waiting for review |
 | K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [x] spec written 2026-12-05 |
 | K06 | `.claude/specs/kraal-06-integration-services/` | [x] spec written 2026-12-05 |
 | K07 | `.claude/specs/kraal-07-clients/` | [x] spec written 2026-12-05 |
@@ -529,6 +529,8 @@ starts with the ID, and a change updates the document it alters. Only the owner 
 - **2026-12-05.** The owner confirmed D7 (server-sent events) and accepted K02-1 to K02-12. CHG-001 (what people see says
   Kraal) and CHG-002 (the documents point at the Kraal documents) done; K01's open point on the frame's brand is closed by
   CHG-001.
+- **2026-12-06.** K01 to K03 verified by the owner. D9 decided: models come from the `nooblyjs-core` AI service, with its credentials set there and selected in the AI teams settings. D11: the Security Lead is Jeff (a person; the seed has no Jeff yet, so the access file must name them when real).
+- **2026-12-06.** K04 built: the Commons attention rules (named-only notifications, AI reply budget per thread, a stage check for posting, send-backs), the teammate registry (stages, owner and evaluation for active), the hire flow, memory as one note per file, SKILL.md skills with the core safety rules, and the sixteen starting teammates with the named mapping. Decisions in `.claude/phases/kraal-04-summary.md`.
 - **2026-12-06.** K03 built: Google and Entra ID sign-in with PKCE, the factory token and its refresh, roles from
   `access.yaml` (for the portal's session too), service identities for teammates and integration services, secrets by
   name, local sign-in kept (D4). Decisions K03-1 to K03-13 in the spec's design, for the owner's review.

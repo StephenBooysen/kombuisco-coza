@@ -26,7 +26,7 @@ export function createHandler({ store, index, ids, runs, clock, identity, auth =
     audit({ action: 'access.refused', actor: actor.id, actor_kind: actor.kind, permission, path: instance, method, reason: detail });
     return new Problem('forbidden', detail);
   };
-  const { canSeeChannel } = registerRoutes(router, { store, index, ids, runs, clock, events: store.events, refuse });
+  const { canSeeChannel } = registerRoutes(router, { store, index, ids, runs, clock, events: store.events, refuse, audit });
   registerAuthRoutes(router, { identity, audit });
 
   /** Who is calling: a factory token first (never falling back to the cookie when one is sent), then the session. */

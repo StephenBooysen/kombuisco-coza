@@ -105,10 +105,14 @@ const PLAN = [
   ['GET /handovers', () => ({ url: '/v1/handovers' })],
   ['GET /handovers/{id}', () => ({ url: '/v1/handovers/HO-001' })],
   ['PATCH /handovers/{id}', () => ({ url: '/v1/handovers/HO-001', etag: '"1"', json: { status: 'done' } })],
-  ['POST /teammates', () => ({ url: '/v1/teammates', json: { name: 'Kit', job_title: 'Knowledge teammate', studio: 'design' } })],
+  ['POST /teammates', () => ({ url: '/v1/teammates', json: { name: 'Nia', job_title: 'Knowledge teammate', studio: 'design' } })],
   ['GET /teammates', () => ({ url: '/v1/teammates' })],
   ['GET /teammates/{id}', () => ({ url: '/v1/teammates/bo' })],
   ['PATCH /teammates/{id}', () => ({ url: '/v1/teammates/kit', etag: '"1"', json: { stage: 'onboarding' } })],
+  ['POST /teammates/{id}/hire-steps', () => ({ url: '/v1/teammates/sre-agent/hire-steps', etag: '"1"', json: { step: 'template', note: 'Hired from the template.' } })],
+  ['GET /teammates/{id}/memory', () => ({ url: '/v1/teammates/ada/memory', as: 'lerato-m' })],
+  ['POST /teammates/{id}/memory', () => ({ url: '/v1/teammates/bo/memory', as: 'priya-s', json: { title: 'Review feedback', body: 'Reviewers want a rollback note in every migration.' } })],
+  ['GET /teammates/{id}/memory/{note}', () => ({ url: '/v1/teammates/ada/memory/MEM-001', as: 'lerato-m' })],
   ['POST /runs', () => ({ url: '/v1/runs', json: { kind: 'index-check' } })],
   ['GET /runs', () => ({ url: '/v1/runs' })],
   ['GET /runs/{id}', () => ({ url: '/v1/runs/RUN-0001' })],
@@ -130,8 +134,8 @@ test('every operation answers its success with the documented status, headers an
   const byKey = new Map(operations.map((o) => [o.key, o]));
   for (const [key, make] of PLAN) {
     const o = byKey.get(key);
-    const { url, json, etag } = make();
-    const res = await k.request(url, { method: o.method, json, headers: etag ? { 'if-match': etag } : {} });
+    const { url, json, etag, as } = make();
+    const res = await k.request(url, { method: o.method, json, as, headers: etag ? { 'if-match': etag } : {} });
     assert.ok(res.status < 300, `${key}: ${res.status} ${JSON.stringify(res.body).slice(0, 300)}`);
     conforms(o, res);
     if (res.body?.refresh_token) signedIn.refresh = res.body.refresh_token;

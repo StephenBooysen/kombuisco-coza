@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-04-commons-and-teammates]
 
 # Kraal K04 — Commons and the teammate registry: requirements
 
-> **Status: spec written 2026-12-05, not started.** Roadmap item K04 in `../kraal-roadmap.md`. Sources:
+> **Status: built 2026-12-06, waiting for the owner's review.** See `../../phases/kraal-04-summary.md`. Roadmap item K04 in `../kraal-roadmap.md`. Sources:
 > `../../steering/kraal-teammates.md` (Commons, Anatomy, Memory, Skills, Teammate definition file, Lifecycle);
 > `../../steering/kraal-architecture.md` (agent catalogue); `../../steering/design/KRAAL-DESIGN-BRIEF.md` §9.9, §9.10.
 

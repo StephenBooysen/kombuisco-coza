@@ -15,6 +15,8 @@ import { invalid } from '../store/errors.js';
 import { settingsId, settingsPath } from '../store/identity.js';
 import { ROLES, AGENT_FORBIDDEN_ROLES, SERVICE_SCOPES } from '../identity/roles.js';
 import { secretProblems } from '../identity/secrets.js';
+import { STAGES, HIRE_STEPS, DEFAULT_REPLY_BUDGET, mayPost, nextHireStep, definitionProblems, isOwnerOrSelf } from '../teammates/rules.js';
+import { TEMPLATES, templateOf } from '../teammates/catalogue.js';
 
 export const WORK_TYPES = ['idea', 'epic', 'feature', 'story', 'task', 'defect'];
 export const WORK_STATUSES = ['draft', 'in-progress', 'waiting-for-approval', 'approved', 'sent-back', 'done'];
@@ -29,13 +31,12 @@ export const GATES = {
 const ARTIFACT_PREFIX = { adr: 'ADR', 'test-case': 'TC' };
 export const POST_KINDS = ['working-on', 'question', 'advice', 'proposal', 'decision', 'blocker', 'handover'];
 export const CHANNEL_KINDS = ['work-item', 'studio', 'security'];
-export const TEAMMATE_STAGES = ['draft', 'onboarding', 'evaluation', 'active', 'paused', 'retired'];
 const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const OPENAPI_FILE = fileURLToPath(new URL('./openapi.yaml', import.meta.url));
 
 const created = (record, location) => ({ status: 201, body: represent(record), headers: { ETag: etag(record.revision), Location: location } });
 
-export function registerRoutes(router, { store, index, ids, runs, clock, events, refuse }) {
+export function registerRoutes(router, { store, index, ids, runs, clock, events, refuse, audit = () => {} }) {
   /** Who acted, for the event log: the id and whether a person, a teammate or a service (R5.3). */
   const by = (actor) => ({ actor: actor.id, actorKind: actor.kind });
   const stampNew = (actor) => {
@@ -279,7 +280,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
   router.add('GET', '/handovers/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['handover'], 'handover')), { permission: 'read' });
   router.add('PATCH', '/handovers/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: entryOf(params.id, ['handover'], 'handover') }), { permission: 'write' });
 
-  // ---------- teammates: definitions in settings/teammates/<id>.yaml ----------
+  // ---------- teammates: definitions in settings/teammates/<id>.yaml (K04.5, K04.7 to K04.9) ----------
 
   /** A teammate's roles: known ones only, and never Approver or Admin (R5.2). */
   function checkTeammateRoles(roles) {
@@ -291,30 +292,121 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     if (forbidden.length) throw invalid(`A teammate can never be ${forbidden.join(' or ')}: agents propose, people decide.`, { field: 'roles' });
   }
 
+  /** The rules of the registry (rules.js) and the roles, as one 422. An owner is a person, never a teammate (R4.3). */
+  function checkDefinition(data) {
+    const [problem] = definitionProblems(data, { owners: (name) => index.get(name)?.type !== 'teammate' });
+    if (problem) throw invalid(problem.message, { field: problem.field });
+    checkTeammateRoles(data.roles);
+  }
+
+  const hireStep = (step, actor, note = '', extra = {}) => ({ step, at: clock.iso(), by: actor.id, note, ...extra });
+
   router.add('GET', '/teammates', async ({ query }) => {
     const stage = query.get('stage');
-    if (stage) oneOf(stage, TEAMMATE_STAGES, 'stage');
+    if (stage) oneOf(stage, STAGES, 'stage');
     return page(query, listOf(query, { types: ['teammate'], where: stage ? (e) => e.data.stage === stage : null }));
   }, { permission: 'read' });
   router.add('POST', '/teammates', async ({ req, actor }) => {
     const input = await readJson(req);
-    const name = requireText(input, 'name');
+    const template = input.template != null ? templateOf(String(input.template)) : null;
+    if (input.template != null && !template) throw invalid(`template must be one of the starting templates: ${TEMPLATES.map((t) => t.id).join(', ')}.`, { field: 'template' });
+    const name = template && !input.name ? template.title : requireText(input, 'name');
     const id = input.id ?? slug(name, 32);
     if (!NAME.test(id)) throw invalid('id must be lower case letters, digits and dashes.', { field: 'id' });
-    oneOf(input.stage, TEAMMATE_STAGES, 'stage');
-    checkTeammateRoles(input.roles);
+    oneOf(input.stage, STAGES, 'stage');
+    if (template && input.stage) throw invalid('A teammate hired from a template starts in onboarding: leave stage out.', { field: 'stage' });
     if (index.get(id)) throw new Problem('already-exists', `There is already a teammate ${id}.`);
-    const record = await store.create(`settings/teammates/${id}.yaml`, { id, name, stage: input.stage ?? 'draft', ...fieldsOf(input, ['name', 'stage']), ...stampNew(actor) }, null, by(actor));
+    // Hired from a template (R7.1, R7.2): the template's defaults, the first hire step recorded, and onboarding.
+    const defaults = template
+      ? { template: template.id, studio: template.studio, job_title: template.title, roles: template.roles, model: template.model, stage: 'onboarding', hire_steps: [hireStep('template', actor, `Hired from the ${template.title} template.`)] }
+      : { stage: input.stage ?? 'draft' };
+    const data = { ...defaults, ...fieldsOf(input, ['name', 'stage', 'template', 'hire_steps']), id, name, ...stampNew(actor) };
+    checkDefinition(data);
+    const record = await store.create(`settings/teammates/${id}.yaml`, data, null, by(actor));
     return created(record, `/v1/teammates/${id}`);
   }, { permission: 'hire' });
   router.add('GET', '/teammates/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['teammate'], 'teammate')), { permission: 'read' });
   router.add('PATCH', '/teammates/{id}', async ({ req, params, actor }) => patchOne({
     req, actor, entry: entryOf(params.id, ['teammate'], 'teammate'),
-    check: (data) => {
-      oneOf(data.stage, TEAMMATE_STAGES, 'stage');
-      checkTeammateRoles(data.roles);
-    },
+    locked: { hire_steps: 'hire steps are recorded by POST /teammates/{id}/hire-steps.', evaluation: 'the evaluation is recorded by the evaluate hire step.' },
+    check: (data) => checkDefinition(data),
   }), { permission: 'hire' });
+
+  /** The hire flow (R7.1): each step in order, recorded with who and when. Configure sets fields; evaluate records a result. */
+  router.add('POST', '/teammates/{id}/hire-steps', async ({ req, params, actor }) => {
+    const entry = entryOf(params.id, ['teammate'], 'teammate');
+    const input = await readJson(req);
+    const step = oneOf(input.step, HIRE_STEPS, 'step');
+    if (!step) throw invalid(`step is required: one of ${HIRE_STEPS.join(', ')}.`, { field: 'step' });
+    const note = typeof input.note === 'string' ? input.note.trim() : '';
+    const record = await store.update(entry.path, (current) => {
+      const data = { ...current.data };
+      const done = (data.hire_steps ?? []).map((s) => s.step);
+      if (step === 'evaluate') {
+        // Evaluate may be run again until it passes: a failed evaluation is retried, after configure.
+        if (!done.includes('configure')) throw invalid('The next hire step is configure, not evaluate.', { field: 'step' });
+        if (data.evaluation?.status === 'passed') throw invalid(`${entry.id} has already passed its evaluation.`, { field: 'step' });
+      } else {
+        if (done.includes(step)) throw invalid(`The ${step} step is already recorded for ${entry.id}.`, { field: 'step' });
+        const expected = nextHireStep(done);
+        if (step !== expected) throw invalid(`The next hire step is ${expected ?? 'none: the hire is complete'}, not ${step}.`, { field: 'step' });
+      }
+      let extra = {};
+      if (step === 'configure') {
+        const set = input.set && typeof input.set === 'object' && !Array.isArray(input.set) ? input.set : {};
+        const locked = ['id', 'hire_steps', 'evaluation', 'stage', 'name', 'created_at', 'created_by'].filter((k) => k in set);
+        if (locked.length) throw invalid(`configure cannot set ${locked.join(', ')}.`, { field: 'set' });
+        Object.assign(data, fieldsOf(set, []));
+      } else if (step === 'evaluate') {
+        if (!['passed', 'failed'].includes(input.result)) throw invalid('evaluate needs result: passed or failed.', { field: 'result' });
+        const score = input.score == null ? null : Number(input.score);
+        if (score !== null && !(score >= 0 && score <= 1)) throw invalid('score is between 0 and 1.', { field: 'score' });
+        data.evaluation = { status: input.result, score, ran_at: clock.iso(), by: actor.id };
+        if (data.stage !== 'active') data.stage = 'evaluation';
+        extra = { result: input.result };
+      } else if (step === 'activate') {
+        if (data.evaluation?.status !== 'passed') throw invalid('A teammate is activated only after its evaluation has passed.', { field: 'step' });
+        data.stage = 'active';
+      }
+      data.hire_steps = [...(data.hire_steps ?? []), hireStep(step, actor, note, extra)];
+      checkDefinition(data);
+      return { data: { ...data, ...stamp(actor) } };
+    }, { ifMatch: ifMatchOf(req), ...by(actor), source: 'api' });
+    return { status: 200, body: represent(record), headers: { ETag: etag(record.revision) } };
+  }, { permission: 'hire' });
+
+  // ---------- teammate memory: one markdown file per note, private to the teammate and its owner (K04.6, R5.1) ----------
+
+  /** The teammate whose memory `actor` may read or write: itself, or its owner. Anyone else gets 404, not 403. */
+  function memoryOwnerOf(actor, id) {
+    const entry = index.get(id);
+    if (!entry || entry.type !== 'teammate' || !isOwnerOrSelf(actor, entry.data)) throw new Problem('not-found', `No teammate ${id}.`);
+    return entry;
+  }
+
+  router.add('GET', '/teammates/{id}/memory', async ({ query, params, actor }) => {
+    const owner = memoryOwnerOf(actor, params.id);
+    const newest = (a, b) => String(b.data.created_at ?? '').localeCompare(String(a.data.created_at ?? '')) || naturalCompare(b.id, a.id);
+    return page(query, index.list({ types: ['memory'], where: (e) => e.data.teammate === owner.id, sort: newest }));
+  }, { permission: 'read' });
+  router.add('POST', '/teammates/{id}/memory', async ({ req, params, actor }) => {
+    const owner = memoryOwnerOf(actor, params.id);
+    const input = await readJson(req);
+    const title = requireText(input, 'title');
+    const body = requireText(input, 'body');
+    const at = clock.iso();
+    const id = await ids.next('MEM');
+    let rel = `teammates/${owner.id}/memory/${at.slice(0, 10)}-${slug(title, 40) || id}.md`;
+    for (let n = 2; index.at(rel) || (await store.readText(rel)) != null; n++) rel = `teammates/${owner.id}/memory/${at.slice(0, 10)}-${slug(title, 40)}-${n}.md`;
+    const record = await store.create(rel, { id, type: 'memory', teammate: owner.id, title, source: typeof input.source === 'string' ? input.source : undefined, created_at: at, created_by: actor.id }, body, by(actor));
+    return created(record, `/v1/teammates/${owner.id}/memory/${id}`);
+  }, { permission: 'write' });
+  router.add('GET', '/teammates/{id}/memory/{note}', async ({ req, params, actor }) => {
+    const owner = memoryOwnerOf(actor, params.id);
+    const note = index.get(params.note);
+    if (!note || note.type !== 'memory' || note.data.teammate !== owner.id) throw new Problem('not-found', `No memory note ${params.note}.`);
+    return readOne(req, note);
+  }, { permission: 'read' });
 
   // ---------- runs ----------
 
@@ -335,6 +427,20 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
   router.add('GET', '/runs/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['run'], 'run')), { permission: 'read' });
 
   // ---------- the Commons: channels and posts ----------
+
+  /** The first post of a thread: the one a reply chain leads back to (R2.3). */
+  function threadRootOf(post) {
+    let p = post;
+    for (;;) {
+      const next = p.data.reply_to ? index.get(String(p.data.reply_to)) : null;
+      if (!next || next.type !== 'post') return p;
+      p = next;
+    }
+  }
+  /** The AI replies already posted in a thread: teammates' replies in this channel that belong to it (R3.2). */
+  function aiRepliesIn(root, channelId) {
+    return index.list({ types: ['post'], channel: channelId, where: (e) => e.data.author_kind === 'teammate' && e.data.reply_to != null }).filter((e) => threadRootOf(e).id === root.id).length;
+  }
 
   /** A restricted channel (Security's, K04.1) is seen only by its members and Admins. Others get 404, not 403. */
   async function canSeeChannel(actor, channelId) {
@@ -389,24 +495,56 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const filter = { types: ['post'], channel: params.id, where: thread ? (e) => e.id === thread || e.data.reply_to === thread : null };
     return page(query, query.get('q') ? index.query(query.get('q'), filter, 5000) : index.list({ ...filter, sort: oldest }));
   }, { permission: 'read' });
-  router.add('POST', '/commons/channels/{id}/posts', async ({ req, params, actor }) => {
+  router.add('POST', '/commons/channels/{id}/posts', async ({ req, params, actor, instance }) => {
     const channel = await channelOf(actor, params.id);
     const input = await readJson(req);
     const kind = oneOf(input.kind, POST_KINDS, 'kind');
     if (!kind) throw invalid(`kind is required: one of ${POST_KINDS.join(', ')}.`, { field: 'kind' });
     const body = requireText(input, 'body');
-    if (input.reply_to) {
-      const parent = index.get(String(input.reply_to));
-      if (!parent || parent.type !== 'post' || parent.channel !== channel.id) throw invalid(`reply_to must name a post in ${channel.id}.`, { field: 'reply_to' });
+    // R3.3: a teammate in draft, paused or retired does not post to a live channel. Refused and audited.
+    if (actor.kind === 'teammate') {
+      const teammate = entryOf(actor.id, ['teammate'], 'teammate');
+      if (!mayPost(teammate.data.stage)) {
+        throw refuse(actor, 'write', `${teammate.id} is ${teammate.data.stage ?? 'draft'}, so it cannot post to a live channel (R3.3).`, instance, 'POST');
+      }
     }
+    if (input.send_back != null && typeof input.send_back !== 'boolean') throw invalid('send_back is true or false.', { field: 'send_back' });
+    const sendBack = input.send_back === true;
+    // R2.4: a send-back is a decision post with its reason as the body, and belongs to a work item's thread.
+    if (sendBack && (kind !== 'decision' || !channel.data.record)) {
+      throw invalid('A send-back is a decision post, with send_back: true and its reason as the body, in a work item\'s channel.', { field: 'send_back' });
+    }
+    let parent = null;
+    let root = null;
+    if (input.reply_to) {
+      parent = index.get(String(input.reply_to));
+      if (!parent || parent.type !== 'post' || parent.channel !== channel.id) throw invalid(`reply_to must name a post in ${channel.id}.`, { field: 'reply_to' });
+      root = threadRootOf(parent);
+    }
+    // R3.2: each thread has an AI reply budget, set on its first post. A teammate's reply past it is refused and audited.
+    if (actor.kind === 'teammate' && root) {
+      const budget = Number(root.data.ai_reply_budget ?? DEFAULT_REPLY_BUDGET);
+      const used = aiRepliesIn(root, channel.id);
+      if (used >= budget) {
+        audit({ action: 'commons.budget_spent', actor: actor.id, actor_kind: actor.kind, thread: root.id, used, budget, path: instance });
+        throw new Problem('budget-spent', `The AI reply budget of ${root.id} is spent (${used} of ${budget}): a person must reply.`);
+      }
+    }
+    // R3.1: a post notifies only the people and teammates it names, and the author of the post it replies to.
+    const mentions = Array.isArray(input.mentions) ? input.mentions.map(String) : [];
+    const notify = [...new Set([...mentions, ...(parent ? [parent.data.author] : [])])].filter((name) => name && name !== actor.id);
     const id = await ids.next('PO');
     const at = clock.iso();
     const base = `commons/channels/${channel.id}/${at.slice(0, 10)}-${at.slice(11, 13)}${at.slice(14, 16)}-${kind}`;
     let rel = `${base}.md`;
     for (let n = 2; index.at(rel) || (await store.readText(rel)) != null; n++) rel = `${base}-${n}.md`;
     const record = await store.create(rel, {
-      id, type: 'post', kind, channel: channel.id, author: actor.id, title: input.title ?? undefined, reply_to: input.reply_to ?? undefined,
-      mentions: Array.isArray(input.mentions) ? input.mentions : undefined, record: channel.data.record ?? undefined, product: channel.product ?? undefined,
+      id, type: 'post', kind, channel: channel.id, author: actor.id, author_kind: actor.kind, title: input.title ?? undefined,
+      reply_to: input.reply_to ?? undefined, thread: root ? root.id : id,
+      ...(root ? {} : { ai_reply_budget: DEFAULT_REPLY_BUDGET }),
+      ...(sendBack ? { send_back: true } : {}),
+      mentions: mentions.length ? mentions : undefined, notify: notify.length ? notify : undefined,
+      record: channel.data.record ?? undefined, product: channel.product ?? undefined,
       created_at: at, created_by: actor.id,
     }, body, by(actor));
     return created(record, `/v1/commons/channels/${channel.id}/posts`);

@@ -5,6 +5,8 @@
 //
 // Unknown facts stay [PLACEHOLDER] (CLAUDE.md): the model provider and data residency are open (D9).
 
+import { NAMED, TEMPLATES, templateOf } from './teammates/catalogue.js';
+
 const day = (now) => now.slice(0, 10);
 
 function settings({ content, admins = [] }) {
@@ -89,22 +91,43 @@ function settings({ content, admins = [] }) {
   ];
 }
 
-// K03: each teammate's roles (never Approver or Admin; Otto's DevOps gives no deploy until K11 decides).
-const TEAMMATE_ROLES = {
-  ada: ['Product Owner'], juno: ['Product Owner'], rafa: ['Architect'], mira: ['Architect'],
-  bo: ['Engineer'], tess: ['Tester'], otto: ['DevOps'], sable: ['Security Lead'],
+// K04.8 and K03: the sixteen starting teammates, each filling one catalogue template (src/kraal/teammates/catalogue.js).
+// The nine named teammates of the design are active, with their hire steps recorded and their evaluation passed; the
+// other seven are drafts for the owner to hire. Roles never include Approver or Admin (K03-6).
+const NAMED_DETAIL = {
+  ada: { job_title: 'Product writer', avatar: { ground: 'peach', hair: 'long' }, skills: ['prd-drafting', 'rice-scoring', 'feedback-highlights'], roles: ['Product Owner'] },
+  juno: { job_title: 'UX Lead', avatar: { ground: 'lilac', hair: 'bun' }, skills: ['user-flows', 'html-prototypes', 'accessibility-review'], roles: ['Product Owner'] },
+  rafa: { job_title: 'Solution architect', avatar: { ground: 'sky', hair: 'sweep' }, skills: ['solution-architecture', 'adr-drafting'], roles: ['Architect'] },
+  mira: { job_title: 'Business analyst', avatar: { ground: 'sage', hair: 'long' }, skills: ['functional-analysis', 'stories-from-requirements'], roles: ['Architect'] },
+  bo: { job_title: 'Coding teammate', avatar: { ground: 'mint', hair: 'crop' }, skills: ['contract-first-apis', 'tests-from-ac', 'small-prs'], roles: ['Engineer'] },
+  tess: { job_title: 'Test Lead', avatar: { ground: 'butter', hair: 'bun' }, skills: ['test-analysis', 'coverage-gaps'], roles: ['Tester'] },
+  otto: { job_title: 'Release Engineer', avatar: { ground: 'sand', hair: 'antenna' }, skills: ['rollouts', 'runbooks'], roles: ['DevOps'] },
+  sable: { job_title: 'Security Tester', avatar: { ground: 'rose', hair: 'sweep' }, skills: ['threat-models', 'owasp-review'], roles: ['Security Lead'] },
+  kit: { job_title: 'Code Reviewer', avatar: { ground: 'lilac', hair: 'crop' }, skills: ['review-checklists', 'design-drift'], roles: ['Engineer'] },
 };
+const UNNAMED_OWNER = {
+  'discovery-analyst': 'lerato-m', 'release-narrator': 'naledi-k', 'contract-designer': 'thabo-n', 'tech-lead': 'priya-s',
+  'infra-engineer': 'stevie', 'pipeline-engineer': 'priya-s', 'sre-agent': 'stevie',
+};
+const TEAMMATES = NAMED.map((n) => {
+  const t = templateOf(n.template);
+  const d = NAMED_DETAIL[n.id];
+  const steps = ['template', 'configure', 'evaluate', 'activate'];
+  return {
+    id: n.id, name: n.name, template: t.id, job_title: d.job_title, studio: t.studio, roles: d.roles, owner: n.owner,
+    model: t.model, budget: { daily: 8, monthly: 160 }, avatar: d.avatar, skills: d.skills, stage: 'active',
+    evaluation: { status: 'passed', score: 0.9, ran_at: null, by: 'stevie' },
+    hire_steps: steps.map((step) => ({ step, at: null, by: 'stevie', note: '' })),
+  };
+});
+for (const t of TEMPLATES) {
+  if (NAMED.some((n) => n.template === t.id)) continue;
+  TEAMMATES.push({
+    id: t.id, name: t.title, template: t.id, job_title: t.title, studio: t.studio, roles: t.roles, owner: UNNAMED_OWNER[t.id],
+    model: t.model, budget: { daily: 8, monthly: 160 }, avatar: { ground: 'sand', hair: 'crop' }, skills: [], stage: 'draft', hire_steps: [],
+  });
+}
 
-const TEAMMATES = [
-  { id: 'ada', name: 'Ada', job_title: 'Product teammate', studio: 'product', model: { default: 'sonnet', escalate_to: 'opus' }, owner: 'lerato-m', avatar: { ground: 'peach', hair: 'long' }, skills: ['prd-drafting', 'rice-scoring', 'feedback-highlights'] },
-  { id: 'juno', name: 'Juno', job_title: 'UX Lead', studio: 'product', model: { default: 'sonnet', escalate_to: 'opus' }, owner: 'naledi-k', avatar: { ground: 'lilac', hair: 'bun' }, skills: ['user-flows', 'html-prototypes', 'accessibility-review'] },
-  { id: 'rafa', name: 'Rafa', job_title: 'Solution architect', studio: 'design', model: { default: 'opus' }, owner: 'thabo-n', avatar: { ground: 'sky', hair: 'sweep' }, skills: ['solution-architecture', 'adr-drafting'] },
-  { id: 'mira', name: 'Mira', job_title: 'Business analyst', studio: 'design', model: { default: 'sonnet' }, owner: 'thabo-n', avatar: { ground: 'sage', hair: 'long' }, skills: ['functional-analysis', 'stories-from-requirements'] },
-  { id: 'bo', name: 'Bo', job_title: 'Coding teammate', studio: 'build', model: { default: 'sonnet', escalate_to: 'opus' }, owner: 'priya-s', avatar: { ground: 'mint', hair: 'crop' }, skills: ['contract-first-apis', 'tests-from-ac', 'small-prs'] },
-  { id: 'tess', name: 'Tess', job_title: 'Test Lead', studio: 'build', model: { default: 'haiku', escalate_to: 'sonnet' }, owner: 'priya-s', avatar: { ground: 'butter', hair: 'bun' }, skills: ['test-analysis', 'coverage-gaps'] },
-  { id: 'otto', name: 'Otto', job_title: 'Platform teammate', studio: 'ops', model: { default: 'sonnet' }, owner: 'stevie', avatar: { ground: 'sand', hair: 'antenna' }, skills: ['rollouts', 'runbooks'] },
-  { id: 'sable', name: 'Sable', job_title: 'Security teammate', studio: 'security', model: { default: 'opus' }, owner: 'stevie', avatar: { ground: 'rose', hair: 'sweep' }, skills: ['threat-models', 'owasp-review'] },
-].map((t) => ({ ...t, stage: 'active', budget: { daily: 8, monthly: 160 } }));
 
 function sample(now) {
   const at = now;
@@ -162,7 +185,7 @@ function sample(now) {
     ['commons/channels/studio-build/channel.md', { id: 'studio-build', type: 'channel', kind: 'studio', studio: 'build', title: 'Build studio', restricted: false, ...by('priya-s') }, ''],
     ['commons/channels/security/channel.md', { id: 'security', type: 'channel', kind: 'security', title: 'Security findings', restricted: true, members: ['stevie'], ...by('stevie') },
       'Findings stay here until they are fixed (K04.1).\n'],
-    [`teammates/ada/memory/${day(at)}-slot-terms.md`, { type: 'memory', teammate: 'ada', title: 'Slot terms', created_at: at },
+    [`teammates/ada/memory/${day(at)}-slot-terms.md`, { id: 'MEM-001', type: 'memory', teammate: 'ada', title: 'Slot terms', created_at: at, created_by: 'ada' },
       'Acme says "slot" for a two-hour delivery window and "hold" for a slot kept while paying.\n'],
     ['integrations/bitbucket/links.md', { type: 'links', system: 'bitbucket' }, 'Factory id to Bitbucket key, and the last revision synced on each side. Empty until the factory opens its first pull request.\n'],
   ];
@@ -179,9 +202,16 @@ export async function seedKraal(store, { content = true, now = new Date().toISOS
   if (!content) return written;
   for (const t of TEAMMATES) {
     const rel = `settings/teammates/${t.id}.yaml`;
-    await store.create(rel, { ...t, roles: TEAMMATE_ROLES[t.id] }, null, opts);
+    const evaluation = t.evaluation && { ...t.evaluation, ran_at: now };
+    const hire_steps = t.hire_steps.map((h) => ({ ...h, at: now }));
+    await store.create(rel, { ...t, ...(evaluation ? { evaluation } : {}), hire_steps, template: t.template }, null, opts);
     written.push(rel);
   }
+  // K04.11: the mapping of the named teammates to the catalogue templates, for the owner to confirm (README beside them).
+  const rows = NAMED.map((n) => `| ${n.name} | ${n.id} | ${templateOf(n.template).title} | ${n.owner} | ${n.confirmed ? 'confirmed' : 'to confirm'} |`);
+  const mapping = ['# Teammates', '', 'The sixteen starting teammates are the registry entries here, one YAML definition each. The named teammates of the design fill these templates:', '', '| Named | Id | Template | Owner | Mapping |', '| --- | --- | --- | --- | --- |', ...rows, '', 'Mapping marked "to confirm" is an assumption where the design does not say; the owner confirms it.', ''].join('\n');
+  await store.create('settings/teammates/README.md', { id: 'teammates-mapping', type: 'mapping', title: 'Named teammates and their templates' }, mapping, opts);
+  written.push('settings/teammates/README.md');
   for (const [rel, data, body] of sample(now)) {
     await store.create(rel, data, body, opts);
     written.push(rel);

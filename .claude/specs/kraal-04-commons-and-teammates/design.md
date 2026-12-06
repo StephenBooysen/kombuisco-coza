@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-04-commons-and-teammates]
 
 # Kraal K04 — Commons and the teammate registry: design
 
-> **Status: spec written 2026-12-05.** Requirements in `requirements.md`; tasks in `tasks.md`.
+> **Status: built 2026-12-06, waiting for the owner's review.** Decisions made while building are in the phase summary. Requirements in `requirements.md`; tasks in `tasks.md`.
 
 ## Storage
 

@@ -16,12 +16,20 @@ export const clock = { iso: () => new Date().toISOString() };
 export const PEOPLE = {
   stevie: ['read', 'write', 'approve', 'hire', 'admin'],
   'priya-s': ['read', 'write'],
+  'lerato-m': ['read', 'write'],
   viewer: ['read'],
 };
 
-/** Who is calling: the `x-test-person` header names one of PEOPLE. */
+/** A teammate's permissions: read and write, never approve, admin, hire or deploy (K03-6). */
+const TEAMMATE_PERMISSIONS = ['read', 'write'];
+
+/** Who is calling: the `x-test-person` header names one of PEOPLE, or `teammate:<id>` for a teammate. */
 export const auth = async (req) => {
   const id = req.headers['x-test-person'];
+  if (typeof id === 'string' && id.startsWith('teammate:')) {
+    const tid = id.slice('teammate:'.length);
+    return { id: tid, kind: 'teammate', name: tid, roles: [], permissions: TEAMMATE_PERMISSIONS, via: 'token', can: (p) => TEAMMATE_PERMISSIONS.includes(p) };
+  }
   if (!id || !PEOPLE[id]) return null;
   return { id, kind: 'person', name: id, roles: [], permissions: PEOPLE[id], via: 'session', can: (p) => PEOPLE[id].includes(p) };
 };

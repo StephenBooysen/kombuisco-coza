@@ -25,7 +25,7 @@ test('the seed writes the folder layout of the architecture, and the index holds
     assert.equal(stats.records, k.kraal.seeded.length);
     assert.deepEqual(stats.problems, []);
     assert.equal(stats.types.story, 4);
-    assert.equal(stats.types.teammate, 8);
+    assert.equal(stats.types.teammate, 16, 'the sixteen starting teammates (K04.8)');
     assert.equal(stats.types.settings, 6);
     assert.equal(k.kraal.index.get('EP-031').status, 'waiting-for-approval');
     assert.equal(k.kraal.index.get('teammates/ada/memory'), null);

@@ -581,6 +581,81 @@ paths:
         '428': { $ref: '#/components/responses/RevisionRequired' }
         '503': { $ref: '#/components/responses/Busy' }
 
+  /teammates/{id}/hire-steps:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Teammates]
+      operationId: recordHireStep
+      summary: Records the next hire step (template, configure, evaluate, activate) in order, with who and when (K04.9, R7.1). Activate needs a passed evaluation.
+      x-permission: hire
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HireStep' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /teammates/{id}/memory:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Teammates]
+      operationId: listMemory
+      summary: A teammate's memory notes, newest first. Only the teammate itself and its owner may read them (R5.1); anyone else gets 404.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Teammates]
+      operationId: createMemory
+      summary: Adds one memory note, as a markdown file under the teammate's memory folder. Only the teammate itself and its owner may write one.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemoryCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /teammates/{id}/memory/{note}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+      - name: note
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Teammates]
+      operationId: getMemory
+      summary: One memory note, read from its file.
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /runs:
     get:
       tags: [Runs]
@@ -1130,6 +1205,22 @@ components:
     TeammateStage:
       type: string
       enum: [draft, onboarding, evaluation, active, paused, retired]
+    HireStep:
+      type: object
+      required: [step]
+      properties:
+        step: { type: string, enum: [template, configure, evaluate, activate] }
+        note: { type: string }
+        set: { type: object, description: For configure, the fields to set (never id, stage, evaluation or hire_steps). }
+        result: { type: string, enum: [passed, failed], description: For evaluate. }
+        score: { type: number, minimum: 0, maximum: 1, description: For evaluate. }
+    MemoryCreate:
+      type: object
+      required: [title, body]
+      properties:
+        title: { type: string }
+        body: { type: string }
+        source: { type: string, description: Where the note came from, such as an assignment, a reviewer comment or a document. }
     ChannelKind:
       type: string
       enum: [work-item, studio, security]
@@ -1263,6 +1354,7 @@ components:
       required: [name]
       properties:
         id: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,63}$' }
+        template: { type: string, description: One of the sixteen starting templates (K04.8). A teammate hired from one starts in onboarding, with its template step recorded. }
         name: { type: string }
         job_title: { type: string }
         studio: { type: string }
@@ -1298,12 +1390,14 @@ components:
     PostCreate:
       type: object
       required: [kind, body]
+      description: A teammate's reply counts against its thread's AI reply budget (six by default, set on the first post); past it the post is refused with budget-spent (R3.2). A post notifies only the people it names and the author of the post it replies to (R3.1).
       properties:
         kind: { type: string, enum: [working-on, question, advice, proposal, decision, blocker, handover] }
         body: { type: string }
         title: { type: string }
         reply_to: { type: string }
         mentions: { type: array, items: { type: string } }
+        send_back: { type: boolean, description: A send-back is a decision post in a work item channel whose body is the reason (R2.4). }
     IndexStats:
       type: object
       required: [records, types, built_at, problems]

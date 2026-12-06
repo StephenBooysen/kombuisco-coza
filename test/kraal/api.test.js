@@ -175,7 +175,7 @@ test('settings are YAML records with revisions, Admin only; teammates are YAML d
   assert.equal(hired.body.path, 'settings/teammates/nia.yaml');
   problemShape(await k.request('/v1/teammates/nia', { method: 'PATCH', headers: { 'if-match': '"1"' }, json: { stage: 'hired' } }), 422, 'invalid');
   const active = await k.request('/v1/teammates?stage=active');
-  assert.equal(active.body.total, 8);
+  assert.equal(active.body.total, 9, 'the nine named teammates of the design are active (K04.8)');
 });
 
 test('errors are problem documents: unknown route 404, wrong method 405 with Allow, bad JSON 400, a form 415', async () => {

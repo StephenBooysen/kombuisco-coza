@@ -16,6 +16,7 @@ export const PROBLEMS = {
   invalid: { status: 422, title: 'The request is not valid', help: 'A field is missing, has a value it may not have, or cannot be changed.' },
   'revision-required': { status: 428, title: 'Send the revision you read', help: 'Every update needs If-Match with the revision (the ETag) you read, so a newer change is never overwritten. If-Match: * is not accepted.' },
   'provider-unavailable': { status: 503, title: 'The identity provider is not available', help: 'The provider could not be reached, or sign-in with it is not set up (its client id or tenant is not in the environment). Nothing was signed in; try again or ask an Admin.' },
+  'budget-spent': { status: 403, title: 'This thread has no AI replies left', help: 'Each thread has an AI reply budget (six by default, set on its first post). Once it is spent, only a person can reply. The refusal is in the audit log.' },
   'store-busy': { status: 503, title: 'The factory folder is busy', help: 'Another change to the same record held its lock for more than 10 seconds. Nothing was written; try again.' },
   'store-error': { status: 500, title: 'Something went wrong', help: 'The factory could not finish the request. Nothing half-written is left behind: every write is a temporary file renamed into place.' },
 };
