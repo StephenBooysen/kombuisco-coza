@@ -7,7 +7,6 @@ readCode: true
 pushAgentBranches: false
 openPrs: false
 merge: false
-indexKnowledge: true
 stack: Python 3.13
 notes: ''
 build: { install: pip install -r requirements.txt, test: pytest, image: python-3.13 }

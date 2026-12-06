@@ -37,7 +37,7 @@ export const CHART_PARTS = [
   { key: 'engineer', label: 'Engineer', groups: ['engineer'] },
   { key: 'buildShip', label: 'Build and Test to release', groups: ['build', 'ship', 'test', 'release'] },
 ];
-const SPEND_LABELS = { teammates: 'Digital Teammates', compute: 'Platform compute', product: 'Product Factory', factory: 'Software Factory', knowledge: 'Knowledge', cloud: 'Cloud (Infrastructure)' };
+const SPEND_LABELS = { teammates: 'Digital Teammates', compute: 'Platform compute', product: 'Product Factory', factory: 'Software Factory', cloud: 'Cloud (Infrastructure)' };
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const r2 = (n) => Math.round(n * 100) / 100;

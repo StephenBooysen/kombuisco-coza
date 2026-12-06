@@ -20,7 +20,7 @@ routes:
   - id: indexing-triage-cleanup
     label: Indexing, triage, clean-up
     workTypes: [triage, indexing, board-digest]
-    systems: [Knowledge, Product Factory]
+    systems: [Product Factory]
     model: claude-haiku-4-5
     fallback: null
     provider: bedrock

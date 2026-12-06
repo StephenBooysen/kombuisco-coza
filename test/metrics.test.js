@@ -51,9 +51,9 @@ test('step 1: on the seeded data, 30 days shows the numbers of the mockup story'
   ]);
   assert.equal(m.weeks.sentence, 'Design is the largest share every week — it’s waiting for sign-off, not drafting time.');
 
-  assert.equal(m.spend.totalUsd, 3782);
+  assert.equal(m.spend.totalUsd, 3686);
   assert.deepEqual(m.spend.rows.map((r) => [r.label, r.usd, Math.round(r.ratio * 100)]), [
-    ['Digital Teammates', 1816, 100], ['Platform compute', 1140, 63], ['Product Factory', 412, 23], ['Software Factory', 318, 18], ['Knowledge', 96, 5],
+    ['Digital Teammates', 1816, 100], ['Platform compute', 1140, 63], ['Product Factory', 412, 23], ['Software Factory', 318, 18],
   ]);
 
   assert.deepEqual(m.stages.map((s) => [s.label, s.agentPct, s.peoplePct, s.medianDays, s.p90Days, s.sentBackPct]), [
@@ -103,7 +103,7 @@ test('the sample history is not in Activity, in "spent today" or in the approval
 test('step 2: npm run metrics:reconcile recomputes every number from the raw events with 0 differences', async () => {
   const run = reconcile();
   assert.equal(run.status, 0, run.stdout + run.stderr);
-  assert.match(run.stdout, /30 days\s+0 differences\s+\(idea → merge 9\.1 d · 38 PRs merged · first pass 71% · spend \$3782\)/);
+  assert.match(run.stdout, /30 days\s+0 differences\s+\(idea → merge 9\.1 d · 38 PRs merged · first pass 71% · spend \$3686\)/);
   assert.match(run.stdout, /7 days\s+0 differences/);
   assert.match(run.stdout, /Quarter\s+0 differences/);
   assert.match(run.stdout, /0 differences: every number is what the events say\./);

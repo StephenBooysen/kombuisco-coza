@@ -34,7 +34,6 @@ export function createArchitectureService({ repos, host, log }) {
     adrs: (id) => ['architecture', id, 'adrs'],
     adr: (itemId, adrId) => ['architecture', itemId, 'adrs', `${adrId}.md`],
     qa: (id) => ['architecture', id, 'quality-attributes.md'],
-    knowledge: (id) => ['architecture', id, 'knowledge.md'],
   };
 
   async function specOr404(itemId) {
@@ -93,94 +92,6 @@ export function createArchitectureService({ repos, host, log }) {
       summary: names.length ? `confirmed ${itemId} is built in ${short(names).join(', ')}` : `cleared the repositories of ${itemId}`,
     }, actor);
     return repositories(itemId);
-  }
-
-  // ---------- knowledge the item is built with (NooblyJS: Architecture · Knowledge) ----------
-  //
-  // Files and folders from the Knowledge Repository (NooblyJS's wiki, host.service('knowledge')), each with a person's
-  // note on what it is for ("Data relating to application standard"). The Software Factory reads them as context for
-  // the item's work items. Stored as architecture/<id>/knowledge.md: { links: [{ id, kind, space, path, title, href,
-  // note, addedBy, addedAt }] }.
-
-  const knowledgeService = () => {
-    const k = host.service('knowledge');
-    if (typeof k?.find !== 'function' || typeof k?.locate !== 'function') throw new HttpError(503, 'knowledge_unavailable', 'The Knowledge Repository is not running here, so knowledge cannot be searched or linked.');
-    return k;
-  };
-  const linkKey = (kind, space, p) => `${kind}:${space}:${p}`.toLowerCase();
-  const noteOf = (value) => {
-    if (value == null) return '';
-    if (typeof value !== 'string' || value.length > 300) throw new HttpError(422, 'invalid', 'A note is text, up to 300 characters.', { note: 'max 300 characters' });
-    return value.replace(/\s+/g, ' ').trim();
-  };
-
-  async function knowledgeLinks(itemId) {
-    await specOr404(itemId);
-    const doc = await A.get(paths.knowledge(itemId));
-    const links = doc?.links ?? [];
-    return { itemId, links, text: links.length ? `${links.length} link${links.length === 1 ? '' : 's'} the Software Factory reads as context` : 'No knowledge linked yet.' };
-  }
-
-  /** Files and folders in Knowledge that match, each marked when the item already links it. */
-  async function searchKnowledge(itemId, query) {
-    const { links } = await knowledgeLinks(itemId);
-    const q = String(query ?? '').trim().slice(0, 200);
-    if (q.length < 2) return { query: q, files: [], folders: [] };
-    const found = await knowledgeService().find(q, { limit: 20 });
-    const have = new Set(links.map((l) => linkKey(l.kind, l.space, l.path)));
-    const mark = (x) => ({ ...x, linked: have.has(linkKey(x.kind, x.space, x.path)) });
-    return { query: q, files: (found.files ?? []).map(mark), folders: (found.folders ?? []).map(mark) };
-  }
-
-  /** Links a file or folder with a person's note. It must be one Knowledge can find and a person could open. */
-  async function addKnowledge(itemId, body, actor) {
-    await specOr404(itemId);
-    const f = validator(body ?? {}).only(['kind', 'space', 'path', 'note']).string('kind', { required: true, max: 10 }).string('space', { required: true, max: 200 }).string('path', { required: true, max: 1000 }).result();
-    if (!['file', 'folder'].includes(f.kind)) throw new HttpError(422, 'invalid', 'A link is to a file or a folder.', { kind: 'file or folder' });
-    const note = noteOf(body?.note);
-    const found = await knowledgeService().locate({ kind: f.kind, space: f.space, path: f.path });
-    if (!found) throw new HttpError(404, 'knowledge_not_found', `There is no ${f.kind} ${f.path} in ${f.space} that you can open.`);
-    let link = null;
-    await A.update(paths.knowledge(itemId), (current) => {
-      const links = [...(current?.links ?? [])];
-      if (links.some((l) => linkKey(l.kind, l.space, l.path) === linkKey(found.kind, found.space, found.path))) {
-        throw new HttpError(409, 'already_linked', `${found.title} is already linked to ${itemId}.`);
-      }
-      link = { id: newId('kl'), kind: found.kind, space: found.space, path: found.path, title: found.title, href: found.href, note, addedBy: actor.id, addedAt: now() };
-      return { ...(current ?? {}), itemId, links: [...links, link], updatedAt: now() };
-    });
-    await emit('architecture.knowledge_linked', { itemId, system: 'product', link: { kind: link.kind, space: link.space, path: link.path }, summary: `linked ${link.kind === 'folder' ? 'the folder ' : ''}${link.title} to ${itemId}${note ? ` (${note})` : ''}` }, actor);
-    return { link, ...(await knowledgeLinks(itemId)) };
-  }
-
-  /** Changes a link's note. */
-  async function noteKnowledge(itemId, linkId, body, actor) {
-    await specOr404(itemId);
-    const note = noteOf(body?.note);
-    let changed = null;
-    await A.update(paths.knowledge(itemId), (current) => {
-      const links = (current?.links ?? []).map((l) => {
-        if (l.id !== linkId) return l;
-        changed = { ...l, note, notedBy: actor.id, notedAt: now() };
-        return changed;
-      });
-      if (!changed) throw notFound(`${itemId} has no knowledge link ${linkId}.`);
-      return { ...current, links, updatedAt: now() };
-    });
-    await emit('architecture.knowledge_noted', { itemId, system: 'product', linkId, summary: `noted on ${changed.title} for ${itemId}: ${note || 'no note'}` }, actor);
-    return { link: changed, ...(await knowledgeLinks(itemId)) };
-  }
-
-  async function removeKnowledge(itemId, linkId, actor) {
-    await specOr404(itemId);
-    let removed = null;
-    await A.update(paths.knowledge(itemId), (current) => {
-      removed = (current?.links ?? []).find((l) => l.id === linkId) ?? null;
-      if (!removed) throw notFound(`${itemId} has no knowledge link ${linkId}.`);
-      return { ...current, links: current.links.filter((l) => l.id !== linkId), updatedAt: now() };
-    });
-    await emit('architecture.knowledge_unlinked', { itemId, system: 'product', link: { kind: removed.kind, space: removed.space, path: removed.path }, summary: `unlinked ${removed.title} from ${itemId}` }, actor);
-    return { removed: removed.id, ...(await knowledgeLinks(itemId)) };
   }
 
   // ---------- the container view ----------
@@ -482,18 +393,15 @@ export function createArchitectureService({ repos, host, log }) {
   /** For artefactsFor() and the NooblyJS lifecycle engine / the Software Factory: the gates and what is still open. */
   async function summaryFor(itemId) {
     const [qa, decisions, standards] = await Promise.all([qualityAttributes(itemId), adrs(itemId), standardsCheck(itemId)]);
-    const knowledge = (await A.get(paths.knowledge(itemId)).catch(() => null))?.links ?? [];
     return {
       gates: qa.attributes,
       proposedAdrs: decisions.filter((a) => a.status === 'proposed').map((a) => a.id),
       standards: standards.text,
-      // What the Software Factory reads as context (Architecture · Knowledge).
-      knowledge: knowledge.map(({ kind, space, path: p, title, href, note }) => ({ kind, space, path: p, title, href, note })),
     };
   }
 
   return {
-    repositories, setRepositories, knowledgeLinks, searchKnowledge, addKnowledge, noteKnowledge, removeKnowledge, diagram, saveDiagram, adrs, findAdr, adrView, proposeAdr, acceptAdr, discussAdr, standardsCheck,
+    repositories, setRepositories, diagram, saveDiagram, adrs, findAdr, adrView, proposeAdr, acceptAdr, discussAdr, standardsCheck,
     qualityAttributes, saveQualityAttributes, items, onStageChanged, onApprovalDecided, summaryFor,
     etags: { diagram: (d) => etagOf(d), qa: (q) => etagOf(q) },
   };

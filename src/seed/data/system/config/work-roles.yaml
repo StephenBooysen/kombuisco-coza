@@ -30,7 +30,6 @@ roles:
     firstWeek:
       - { key: review-first-spec, text: Review PRD-031 · Same-day delivery slots, short: First spec, next: review your first spec, done: { type: approval.decided, where: { type: spec } } }
       - { key: score-substitutions, text: 'Score the "Smarter substitutions" idea', short: Score an idea, next: score an idea, done: { type: idea.scored, where: { ideaId: IDEA-018 } } }
-      - { key: pin-delivery-space, text: Pin the Delivery space in Knowledge, short: Pin a space, next: pin a Knowledge space, done: { type: knowledge.space_pinned } }
   # Phase 17: the Business owner (root product.md §5): a portfolio's outcomes and funding.
   - key: business-owner
     name: Business owner
@@ -57,11 +56,10 @@ roles:
     tasks:
       - { title: Review generated designs, detail: Rhea Voss drafts container views from each approved spec., where: Architecture }
       - { title: Accept or challenge decisions, detail: New dependencies need an ADR you accept., where: 'Decisions, Approvals' }
-      - { title: Keep standards current, detail: Standards are checked on every PR., where: Knowledge }
     leadsWith: [Decisions awaiting you, Your Architecture queue, Standards broken on PRs]
     agent: rhea-voss
     agents: Rhea Voss · container views and decisions
-    tools: [GitHub, Enterprise Knowledge Repository]
+    tools: [GitHub]
     home: /
     firstWeek:
       - { key: decide-adr-014, text: Accept or challenge ADR-014 · Cache slot availability in Redis, short: First decision, next: decide ADR-014, done: { type: approval.decided, where: { subject: ADR-014 } } }
@@ -100,7 +98,7 @@ roles:
     leadsWith: [Items in Design, Decisions awaiting you, Design handoffs waiting]
     agent: rhea-voss
     agents: Rhea Voss · solution architecture and decisions
-    tools: [Jira Cloud, Enterprise Knowledge Repository]
+    tools: [Jira Cloud]
     home: /
     firstWeek: []
   - key: functional-analyst
@@ -175,7 +173,7 @@ roles:
     tasks:
       - { title: Watch the error budgets, detail: Each item's quality attributes are SLOs once its first release is live., where: Operations · SLOs }
       - { title: Run and resolve incidents, detail: 'Declare one, or raise it from an alert; follow-ups become ideas or defects.', where: Operations · Incidents }
-      - { title: Accept post-incident reviews, detail: An accepted review is written to Knowledge., where: Operations · Incidents }
+      - { title: Accept post-incident reviews, detail: An accepted review is kept on the incident., where: Operations · Incidents }
     leadsWith: [SLOs burning their budget, Open incidents, Reviews to accept, Outcome reviews due]
     agent: pip-okafor
     agents: SRE agent · timelines and post-incident reviews

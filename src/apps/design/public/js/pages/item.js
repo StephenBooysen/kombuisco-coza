@@ -53,7 +53,7 @@ function solutionPart(ctx, d, drafters) {
         { key: 'name', label: 'System', render: (s) => html`<strong>${s.name}</strong><br><span class="muted">${s.repo}</span>` },
         { key: 'change', label: 'Change', render: (s) => (canEdit ? html`<select name="change" data-name="${s.name}" aria-label="Change to ${s.name}">${['new', 'changed', 'retired'].map((c) => html`<option value="${c}"${c === s.change ? html` selected` : ''}>${c[0].toUpperCase()}${c.slice(1)}</option>`)}</select>` : s.changeText) },
         { key: 'team', label: 'Owner', render: (s) => (canEdit ? html`<input name="team" data-name="${s.name}" value="${s.team ?? ''}" maxlength="80" aria-label="Team that owns ${s.name}">` : s.team ?? 'No owner named') },
-        { key: 'note', label: 'What Knowledge and Platform say', render: (s) => html`${s.note || ''}${s.knowledge?.length ? html`<ul class="dz-criteria">${s.knowledge.map((k) => html`<li>${k.href ? html`<a href="${k.href}">${k.title}</a>` : k.title}</li>`)}</ul>` : ''}` },
+        { key: 'note', label: 'What Platform says', render: (s) => html`${s.note || ''}` },
       ],
       rows: d.systems,
     })}${canEdit ? html`<div class="actions">${button({ label: 'Save the systems', type: 'submit', kind: 'secondary', small: true })}</div>` : ''}</form>`

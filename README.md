@@ -24,7 +24,6 @@ NooblyJS names (`nooblyjs-ai-*`, `NOOBLY_*`) until the rename in K17.
 | [`src/apps/security`](src/apps/security) | Security by design: threat models, scans, findings and risk acceptance (at `/security`) |
 | [`src/apps/operations`](src/apps/operations) | Operations: releases, deployments, SLOs and incidents (at `/operations`) |
 | [`src/apps/teammate`](src/apps/teammate) | Digital Teammates: hire, configure, budget and bill named AI agents (at `/teammates`) |
-| [`src/apps/knowledge`](src/apps/knowledge) | The knowledge repository: wiki, datasources, AI answers with citations, MCP (at `/wiki`) |
 | [`src/kraal`](src/kraal) | The factory core: the files store, the index, agent runs and the Factory API at `/v1` (`src/kraal/api/openapi.yaml`) |
 | [`public/kraal`](public/kraal) | Kraal's brand, tokens, fonts, icons and `kr-` web components (the gallery is at `/dev/kraal`) |
 | [`apps/`](apps) | The Edge extension, and the Electron window and Teams app (both to be removed, D3) |

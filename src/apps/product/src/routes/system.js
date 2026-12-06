@@ -3,7 +3,7 @@
 import { forbidden } from '../util/errors.js';
 
 /** The other apps this engine calls. Any of them may be missing (standalone, or not started), so say which. */
-const PARTNERS = ['workflows', 'teammates', 'knowledge'];
+const PARTNERS = ['workflows', 'teammates'];
 
 export function systemRoutes({ host, about, seed, summary }) {
   const router = host.express.Router();

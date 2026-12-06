@@ -7,7 +7,6 @@ readCode: true
 pushAgentBranches: true
 openPrs: true
 merge: false
-indexKnowledge: true
 stack: Java 21 · Spring Boot
 notes: ''
 build: { install: ./gradlew build -x test, test: ./gradlew test, image: temurin-21 }

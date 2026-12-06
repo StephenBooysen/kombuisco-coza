@@ -5,7 +5,7 @@ import { html } from '/ui/js/html.js';
 import { pageHead, card, button, statusPill, checklist, dataTable } from '/ui/js/components/index.js';
 import { hrefFor, errorCard, isAbort, reloadable, say, followDraft, drafterName, nobodyDrafts } from '../lib.js';
 
-const TABS = [['diagram', 'Diagram'], ['decisions', 'Decisions'], ['contracts', 'Contracts'], ['standards', 'Standards'], ['knowledge', 'Knowledge'], ['repositories', 'Repositories']];
+const TABS = [['diagram', 'Diagram'], ['decisions', 'Decisions'], ['contracts', 'Contracts'], ['standards', 'Standards'], ['repositories', 'Repositories']];
 const MAX_MATCHES = 20;
 const ADR_TONE = { proposed: 'warning', accepted: 'success', superseded: 'neutral' };
 const STATUS_WORD = { new: 'New', existing: 'Existing', external: 'External' };
@@ -143,63 +143,6 @@ function qaCard(qa) {
   });
 }
 
-/**
- * The Knowledge tab: files and folders from the Knowledge Repository that this item is built with, each with a note on
- * what it is for. Search Knowledge (files and folders), then Link; the note can be changed or the link removed. The
- * Software Factory reads them as context for the item's work items.
- */
-const whereIs = (k) => `[${k.space}]\\${String(k.path).split('/').join('\\')}`;
-
-function knowledgeRow(k, canChoose, editing) {
-  const name = k.href ? html`<a href="${k.href}">${k.title}</a>` : k.title;
-  return html`<li class="pf-repo pf-know">
-    <div class="pf-repo__main">
-      <span class="pf-repo__name">${k.kind === 'folder' ? 'Folder' : 'File'} · ${name}</span>
-      <span class="muted mono">${whereIs(k)}</span>
-      ${editing ? html`<form class="pf-know__note" data-form="kn-note" data-id="${k.id}" aria-label="Note on ${k.title}">
-          <label>What is it for?<input name="note" maxlength="300" value="${k.note ?? ''}" autocomplete="off"></label>
-          <div class="actions">${button({ label: 'Save note', type: 'submit', small: true })}${button({ label: 'Cancel', kind: 'secondary', small: true, attrs: { 'data-kn-cancel': k.id } })}</div>
-        </form>` : html`<span class="pf-know__said">${k.note ? k.note : html`<span class="muted">No note on what it is for.</span>`}</span>`}
-    </div>
-    ${canChoose && !editing ? html`<div class="actions">${button({ label: 'Edit note', kind: 'secondary', small: true, attrs: { 'data-kn-edit': k.id, 'aria-label': `Edit the note on ${k.title}` } })}${button({ label: 'Remove', kind: 'secondary', small: true, attrs: { 'data-kn-remove': k.id, 'aria-label': `Remove ${k.title}` } })}</div>` : ''}
-  </li>`;
-}
-
-/** Search results: folders first, then files, each with Link (or Linked). */
-function knowledgeResults(found, state) {
-  if (state.error) return html`<div data-kn-results><p class="muted" role="alert">${state.error}</p></div>`;
-  if (!found) return html`<div data-kn-results><p class="muted">Type at least two letters to search Knowledge.</p></div>`;
-  const row = (x) => html`<li class="pf-repo">
-      <div class="pf-repo__main"><span class="pf-repo__name">${x.kind === 'folder' ? 'Folder' : 'File'} · ${x.title}</span><span class="muted mono">${whereIs(x)}${x.kind === 'folder' ? ` · ${x.documents} document${x.documents === 1 ? '' : 's'} found` : x.docKind ? ` · ${x.docKind}` : ''}</span></div>
-      ${x.linked ? html`<span class="muted">Linked</span>` : button({ label: 'Link', kind: 'secondary', small: true, attrs: { 'data-kn-link': JSON.stringify({ kind: x.kind, space: x.space, path: x.path }), 'aria-label': `Link ${x.kind} ${x.title}` } })}
-    </li>`;
-  const none = !found.folders.length && !found.files.length;
-  return html`<div data-kn-results>${none ? html`<p class="muted">Nothing in Knowledge matches "${found.query}".</p>` : html`
-    ${found.folders.length ? html`<h3 class="pf-know__group">Folders</h3><ul class="pf-repos" role="list" aria-label="Folders that match">${found.folders.map(row)}</ul>` : ''}
-    ${found.files.length ? html`<h3 class="pf-know__group">Files</h3><ul class="pf-repos" role="list" aria-label="Files that match">${found.files.map(row)}</ul>` : ''}`}</div>`;
-}
-
-function knowledgeTab(k, ctx, state) {
-  const canChoose = ctx.can('draft') && ctx.person?.kind !== 'agent';
-  return html`<section class="card" aria-labelledby="pf-know-title">
-      <div class="card__head"><h2 class="card__title" id="pf-know-title">Knowledge for ${k.itemId}</h2><span class="card__meta">${k.text}</span></div>
-      ${k.links.length ? html`<ul class="pf-repos" role="list" aria-label="${k.itemId}'s knowledge">${k.links.map((x) => knowledgeRow(x, canChoose, state.editing === x.id))}</ul>` : html`<p class="muted">None yet. Link the standards, decisions and documents this item must follow: the Software Factory reads them with each work item.</p>`}
-    </section>
-    ${canChoose ? html`<section class="card" aria-labelledby="pf-know-add-title">
-      <div class="card__head"><h2 class="card__title" id="pf-know-add-title">Add knowledge</h2><span class="card__meta">From the Knowledge Repository</span></div>
-      <div class="pf-know__fields">
-        <label class="pf-search">Search Knowledge <input type="search" data-kn-search value="${state.query}" placeholder="A file or folder, e.g. queueing standard" autocomplete="off"></label>
-        <label class="pf-search"><span>What is it for? <span class="muted">(optional, saved with the next link)</span></span><input data-kn-note-new maxlength="300" value="${state.note}" placeholder="e.g. Data relating to application standard" autocomplete="off"></label>
-      </div>
-      ${knowledgeResults(state.found, state)}
-    </section>` : html`<p class="muted">Linking knowledge needs the draft permission.</p>`}`;
-}
-
-/**
- * The Repositories tab (NooblyJS Phase 11): where the item is built. Its repositories start as its product's; here a
- * person removes the ones it doesn't touch and adds others, found by searching Platform's catalogue (NooblyJS's list of
- * repositories, imported from Bitbucket). Each change is saved at once. The handoff only sends work to these.
- */
 const repoMeta = (r) => [r.source === 'bitbucket' ? 'Bitbucket' : r.sampleData ? 'Sample' : 'Kraal record', r.project, r.stack, r.branch].filter(Boolean).join(' · ');
 
 function repoRow(r, { action, canChoose }) {
@@ -267,25 +210,23 @@ export async function render(view, { params, query, ctx }) {
   let tab = TABS.some(([k]) => k === query.get('tab')) ? query.get('tab') : 'diagram';
   let data = null;
   let search = ''; // the Repositories tab's search, kept across redraws
-  // The Knowledge tab: its search, the note for the next link, the results, and the link whose note is being edited.
-  const know = { query: '', note: '', found: null, error: null, editing: null, asked: 0 };
 
   async function load() {
     const base = `architecture/${encodeURIComponent(id)}`;
-    const [spec, diagram, { adrs }, standards, qa, repositories, knowledge, platform, drafters] = await Promise.all([
+    const [spec, diagram, { adrs }, standards, qa, repositories, platform, drafters] = await Promise.all([
       ctx.api.get(`specs/${encodeURIComponent(id)}`), ctx.api.get(`${base}/diagram`), ctx.api.get(`${base}/adrs`),
-      ctx.api.get(`${base}/standards-check`), ctx.api.get(`${base}/quality-attributes`), ctx.api.get(`${base}/repositories`), ctx.api.get(`${base}/knowledge`),
+      ctx.api.get(`${base}/standards-check`), ctx.api.get(`${base}/quality-attributes`), ctx.api.get(`${base}/repositories`),
       // Platform's list, to choose from (NooblyJS's own API; not there when the Product Factory runs on its own).
       ctx.hostApi ? ctx.hostApi.get('platform/repositories').catch(() => null) : null,
       // Who drafts architecture: a teammate hired in Digital Teammates (or nobody yet).
       ctx.api.get('drafters').catch(() => null),
     ]);
     const choices = (platform?.repositories ?? []).map((r) => ({ name: r.name, project: r.project ?? null, stack: r.stack ?? '', branch: r.branch ?? null, notes: r.notes ?? '', source: r.source ?? null, sampleData: r.sampleData === true, accessText: r.accessText ?? null, url: r.url ?? null, gone: r.gone === true }));
-    return { spec, diagram, adrs, standards, qa, repositories, knowledge, choices, drafter: drafters?.architecture ?? null };
+    return { spec, diagram, adrs, standards, qa, repositories, choices, drafter: drafters?.architecture ?? null };
   }
 
   function paint() {
-    const { spec, diagram, adrs, standards, qa, repositories, knowledge, choices, drafter } = data;
+    const { spec, diagram, adrs, standards, qa, repositories, choices, drafter } = data;
     const fresh = diagram.nodes.filter((n) => n.status === 'new').length;
     const open = adrs.filter((a) => a.status === 'proposed').length;
     const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
@@ -299,8 +240,6 @@ export async function render(view, { params, query, ctx }) {
       panel = decisionsCard(adrs, ctx, { full: true, drafter });
     } else if (tab === 'contracts') {
       panel = contractsCard(diagram);
-    } else if (tab === 'knowledge') {
-      panel = knowledgeTab(knowledge, ctx, know);
     } else if (tab === 'repositories') {
       panel = repositoriesTab(repositories, choices, ctx, search);
     } else {
@@ -370,43 +309,6 @@ export async function render(view, { params, query, ctx }) {
       el.hidden = false;
       el.querySelector(focus)?.focus();
     };
-    const base = `architecture/${encodeURIComponent(id)}/knowledge`;
-    const linkIt = t.closest('[data-kn-link]');
-    if (linkIt) {
-      const where = JSON.parse(linkIt.dataset.knLink);
-      linkIt.disabled = true;
-      await act(async () => {
-        const r = await ctx.api.post(base, { ...where, note: know.note });
-        know.note = '';
-        await findKnowledge();
-        return r;
-      }, (r) => `Linked ${r.link.title} to ${id}. The Software Factory reads it with each work item.`);
-      view.querySelector('[data-kn-search]')?.focus();
-      return undefined;
-    }
-    const editNote = t.closest('[data-kn-edit]');
-    if (editNote) {
-      know.editing = editNote.dataset.knEdit;
-      paint();
-      view.querySelector('[data-form="kn-note"] input')?.focus();
-      return undefined;
-    }
-    if (t.closest('[data-kn-cancel]')) {
-      know.editing = null;
-      paint();
-      return undefined;
-    }
-    const unlink = t.closest('[data-kn-remove]');
-    if (unlink) {
-      unlink.disabled = true;
-      await act(async () => {
-        const r = await ctx.api.del(`${base}/${encodeURIComponent(unlink.dataset.knRemove)}`);
-        if (know.found) await findKnowledge();
-        return r;
-      }, 'Removed. Nothing changed in Knowledge.');
-      view.querySelector('[data-kn-remove], [data-kn-search]')?.focus();
-      return undefined;
-    }
     const add = t.closest('[data-add-repo]');
     const remove = t.closest('[data-remove-repo]');
     if (add || remove) {
@@ -449,53 +351,12 @@ export async function render(view, { params, query, ctx }) {
       const body = { title: f.title, addsDependency: Boolean(f.dependency) };
       for (const k of ['context', 'decision', 'consequences', 'dependency']) if (f[k]?.trim()) body[k] = f[k].trim();
       act(() => ctx.api.post(`architecture/${encodeURIComponent(id)}/adrs`, body), (adr) => `Proposed ${adr.id}: ${adr.title}.`);
-    } else if (form.dataset.form === 'kn-note') {
-      act(async () => {
-        const r = await ctx.api.patch(`architecture/${encodeURIComponent(id)}/knowledge/${encodeURIComponent(form.dataset.id)}`, { note: f.note });
-        know.editing = null;
-        return r;
-      }, (r) => `Saved the note on ${r.link.title}.`);
     } else if (form.dataset.form === 'discuss') {
       act(() => ctx.api.post(`adrs/${form.dataset.id}/discuss`, { text: f.text.trim() }), 'Your comment was added.');
     }
   }, { signal: ctx.signal });
 
-  /** Asks Knowledge for files and folders that match; a later search wins over an earlier one still on its way. */
-  async function findKnowledge() {
-    const asked = ++know.asked;
-    const q = know.query.trim();
-    if (q.length < 2) {
-      know.found = null;
-      know.error = null;
-    } else {
-      try {
-        const found = await ctx.api.get(`architecture/${encodeURIComponent(id)}/knowledge/search`, { query: { q } });
-        if (asked !== know.asked) return;
-        know.found = found;
-        know.error = null;
-      } catch (err) {
-        if (isAbort(err) || asked !== know.asked) return;
-        know.found = null;
-        know.error = err.message;
-      }
-    }
-    const box = view.querySelector('[data-kn-results]');
-    if (box) box.outerHTML = String(knowledgeResults(know.found, know));
-  }
-  let knowTimer = null;
-  ctx.signal.addEventListener('abort', () => clearTimeout(knowTimer), { once: true });
-
   view.addEventListener('input', (e) => {
-    if (e.target.closest('[data-kn-note-new]')) {
-      know.note = e.target.value;
-      return;
-    }
-    if (e.target.closest('[data-kn-search]')) {
-      know.query = e.target.value;
-      clearTimeout(knowTimer);
-      knowTimer = setTimeout(findKnowledge, 250);
-      return;
-    }
     const box = e.target.closest('[data-repo-search]');
     if (!box) return;
     search = box.value;

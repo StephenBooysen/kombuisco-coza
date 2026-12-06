@@ -167,59 +167,19 @@ test('a draft never lands on top of a newer human edit', async () => {
 test('with Teammates running, the draft is the teammate\'s task, with its real cost and route', async () => {
   const calls = [];
   const teammates = { runTask: async (input) => { calls.push(input); return { output: { rolloutPlan: 'Pilot in 2 stores.' }, costUsd: 0.62, modelRoute: 'spec-drafting:opus' }; } };
-  const knowledge = { contextFor: async () => ({ passages: ['Slot capacity model'] }) };
-  const t = await startApp({ seed: true, services: { teammates, knowledge } });
+  const t = await startApp({ seed: true, services: { teammates } });
   try {
     await t.post(`${API}/specs/PRD-031/drafts`, { as: 'lerato-m', body: { kind: 'rollout-plan' } });
     await t.hosted.idle();
     assert.deepEqual([calls[0].slug, calls[0].workType, calls[0].itemId, calls[0].system], ['ada-quill', 'spec-drafting', 'PRD-031', 'product']);
-    // The task is words; the context is the shape to answer in and what Knowledge has. Lerato asked.
+    // The task is words; the context is the shape to answer in. Lerato asked.
     assert.match(calls[0].input.task, /^Draft the rollout plan for PRD-031/);
     assert.match(calls[0].input.context, /"rolloutPlan"/);
-    assert.match(calls[0].input.context, /Slot capacity model/);
     assert.deepEqual(calls[0].caller, { type: 'user', id: 'lerato-m', name: 'Lerato M.' });
     // With no model configured the teammate plays this stage's scripted draft.
     assert.match((await calls[0].scripted()).output.rolloutPlan, /Pilot in \[PLACEHOLDER: number\] stores/);
     const action = t.eventLog.find((e) => e.type === 'agent.action').payload;
     assert.deepEqual([action.modelRoute, action.costUsd], ['spec-drafting:opus', 0.62]);
-  } finally {
-    await t.close();
-  }
-});
-
-test('a draft keeps the documents Knowledge gave it as its sources, and they go on the spec as Linked knowledge', async () => {
-  const asked = [];
-  const docs = [
-    { id: 'acme-space.runbooks.slot-capacity-model', title: 'Slot capacity model', kind: 'runbook', detail: 'Acme Space', space: 'Acme Space', path: 'Runbooks/Slot capacity model.md', href: '/wiki/#/Acme%20Space/Runbooks/Slot%20capacity%20model.md', passage: 'Capacity per slot is pickers on shift…' },
-    { id: 'acme-space.policies.evening-headroom', title: 'Store ops policy · evening headroom', kind: 'policy', href: 'https://elsewhere.example/x' },
-    { id: 'not a valid id', title: 'Dropped' },
-    { id: 'acme-space.runbooks.slot-capacity-model', title: 'Listed twice' },
-  ];
-  const knowledge = { contextFor: async (input) => (asked.push(input), docs) };
-  const t = await startApp({ seed: true, services: { knowledge } });
-  try {
-    const before = (await t.get(`${API}/specs/PRD-031`, { as: 'lerato-m' })).json;
-    const had = before.knowledge.map((k) => k.id);
-    const queued = await t.post(`${API}/specs/PRD-031/drafts`, { as: 'lerato-m', body: { kind: 'rollout-plan' } });
-    assert.equal(queued.status, 202, queued.text);
-    await t.hosted.idle();
-    assert.equal(asked[0].itemId, 'PRD-031');
-    const draft = (await t.get(`${API}/drafts/${queued.json.draft?.id ?? queued.json.id}`, { as: 'lerato-m' })).json;
-    const d = draft.draft ?? draft;
-    assert.equal(d.status, 'done');
-    // Two well-formed documents: an unknown kind becomes "doc", an outside link is not kept, the rest are dropped.
-    assert.deepEqual(d.sources, [
-      { id: 'acme-space.runbooks.slot-capacity-model', title: 'Slot capacity model', kind: 'runbook', detail: 'Acme Space', href: '/wiki/#/Acme%20Space/Runbooks/Slot%20capacity%20model.md' },
-      { id: 'acme-space.policies.evening-headroom', title: 'Store ops policy · evening headroom', kind: 'doc' },
-    ]);
-    assert.match(d.text, / · from 2 Knowledge sources$/);
-    const after = (await t.get(`${API}/specs/PRD-031`, { as: 'lerato-m' })).json;
-    assert.deepEqual(after.knowledge.map((k) => k.id), [...had, 'acme-space.runbooks.slot-capacity-model', 'acme-space.policies.evening-headroom']);
-    assert.equal(d.sourcesLinked, 2);
-    // A second draft links nothing twice.
-    await t.post(`${API}/specs/PRD-031/drafts`, { as: 'lerato-m', body: { kind: 'rollout-plan' } });
-    await t.hosted.idle();
-    assert.equal((await t.get(`${API}/specs/PRD-031`, { as: 'lerato-m' })).json.knowledge.length, had.length + 2);
   } finally {
     await t.close();
   }

@@ -21,7 +21,7 @@ const patch = (c, p, json) => c.request(p, { method: 'PATCH', json });
 
 test('repositories: filters with counts, the detail with its secrets, and only an Owner changes access (audited, evented)', async () => {
   const { body } = await priya.json('/api/v1/platform/repositories');
-  assert.deepEqual(body.counts, { all: 7, factory: 4, 'read-only': 2, 'not-indexed': 3 });
+  assert.deepEqual(body.counts, { all: 7, factory: 4, 'read-only': 2 });
   const ro = await priya.json('/api/v1/platform/repositories?filter=read-only');
   assert.deepEqual(ro.body.repositories.map((r) => r.shortName), ['delivery-planner', 'inventory-service']);
   const detail = await priya.json('/api/v1/platform/repositories/acme__slots-api');
@@ -52,7 +52,7 @@ test('repositories: filters with counts, the detail with its secrets, and only a
 test('settings: one read for every tab; routes and budgets need their permissions and say what changed', async () => {
   const { body } = await priya.json('/api/v1/platform/settings');
   assert.deepEqual(body.models.routes.map((r) => r.id), ['specs-architecture-review', 'implementation-tests', 'indexing-triage-cleanup']);
-  assert.deepEqual(body.budgets.systems.map((s) => s.key), ['teammates', 'product', 'factory', 'knowledge', 'cloud']);
+  assert.deepEqual(body.budgets.systems.map((s) => s.key), ['teammates', 'product', 'factory', 'cloud']);
   assert.equal(body.guardrails.find((g) => g.key === 'agents-open-prs').locked, true);
   assert.deepEqual(body.integrations.map((i) => i.label), ['Bitbucket', 'Jira', 'Microsoft Teams / Outlook']);
   assert.ok(!body.integrations.some((i) => /datadog|drive|sharepoint|targetprocess/i.test(i.label)), 'only what NooblyJS is connected to');
@@ -79,19 +79,19 @@ test('settings: one read for every tab; routes and budgets need their permission
 });
 
 test('guardrails: an Owner and a reason; the change is in policy history and the audit log', async () => {
-  assert.equal((await patch(lerato, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: false, reason: 'test' })).status, 403);
-  const noReason = await patch(stevie, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: false });
+  assert.equal((await patch(lerato, '/api/v1/platform/settings/guardrails/dependency-adr', { on: false, reason: 'test' })).status, 403);
+  const noReason = await patch(stevie, '/api/v1/platform/settings/guardrails/dependency-adr', { on: false });
   assert.equal(noReason.status, 400);
   assert.equal((await noReason.json()).error.code, 'reason_required');
   assert.equal((await patch(stevie, '/api/v1/platform/settings/guardrails/agents-open-prs', { on: false, reason: 'faster' })).status, 422);
-  const ok = await patch(stevie, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: false, reason: 'Importing the contacts export for the pilot' });
+  const ok = await patch(stevie, '/api/v1/platform/settings/guardrails/dependency-adr', { on: false, reason: 'Importing the contacts export for the pilot' });
   assert.equal(ok.status, 200);
-  assert.equal((await env.noobly.platform.guardrail('redact-on-ingest')).on, false);
+  assert.equal((await env.noobly.platform.guardrail('dependency-adr')).on, false);
   await eventually(async () => {
     const { body } = await lerato.json('/api/v1/platform/guardrails/history');
-    assert.deepEqual(body.history.map((h) => [h.guardrail, h.from, h.to, h.reason, h.actorName]), [['redact-on-ingest', true, false, 'Importing the contacts export for the pilot', 'Stevie']]);
+    assert.deepEqual(body.history.map((h) => [h.guardrail, h.from, h.to, h.reason, h.actorName]), [['dependency-adr', true, false, 'Importing the contacts export for the pilot', 'Stevie']]);
   });
-  await patch(stevie, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: true, reason: 'Import done' });
+  await patch(stevie, '/api/v1/platform/settings/guardrails/dependency-adr', { on: true, reason: 'Import done' });
 });
 
 test('secrets: references only; production refused', async () => {
@@ -141,7 +141,7 @@ test('audit log: read-audit only; filters by actor, action and date; matches the
 
 test('containers: anyone signed in reads them; only an Owner stops one or all, and it is audited', async () => {
   const { body } = await priya.json('/api/v1/platform/containers');
-  assert.equal(body.tiles.running, 6);
+  assert.equal(body.tiles.running, 5);
   const status = await priya.json('/api/v1/platform/status');
   assert.equal(status.body.cluster, 'Cluster healthy (simulated)');
   const otis = body.workloads.find((w) => w.title === 'Otis Fern · CRM dedupe');
@@ -157,6 +157,6 @@ test('containers: anyone signed in reads them; only an Owner stops one or all, a
   await eventually(async () => {
     const audit = await today(env.store, 'audit');
     assert.ok(audit.some((a) => a.action === 'container.stopped' && a.actor === 'stevie' && a.reason === 'stuck'));
-    assert.ok(audit.some((a) => a.action === 'containers.stopped_all' && a.actor === 'stevie' && a.stopped.length === 5));
+    assert.ok(audit.some((a) => a.action === 'containers.stopped_all' && a.actor === 'stevie' && a.stopped.length === 4)); // five ran; one was stopped as stuck
   });
 });

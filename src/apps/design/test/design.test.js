@@ -98,7 +98,6 @@ before(async () => {
     workflows,
     product: { designInputs: async (itemId) => (itemId === 'PRD-031' ? structuredClone(INPUTS) : null) },
     platform: { repositories: { list: async () => REPOSITORIES } },
-    knowledge: { find: async (q) => ({ files: [{ title: `${q} runbook`, href: `/wiki/${q}` }], folders: [] }) },
   };
   const host = { ...stand.host, store: new FsStore(dataDir), service: (name) => services[name] };
   const app = express();
@@ -168,10 +167,9 @@ test('a person with accept-requirement accepts one; a Contributor can\'t, an age
   assert.ok(env.stand.auditLog.some((r) => r.actor === 'ada-quill' && r.action === 'access.refused'));
 });
 
-test('solution architecture: impacted systems with their owners and Knowledge, NFRs from the qualities and the catalogue, one feature per user story', async () => {
+test('solution architecture: impacted systems with their owners, NFRs from the qualities and the catalogue, one feature per user story', async () => {
   const { body } = await env.call('stevie', 'POST', '/items/PRD-031/draft/solution');
   assert.deepEqual(body.systems.map((s) => [s.name, s.change, s.team]), [['web-storefront', 'changed', 'checkout-squad'], ['slots-api', 'changed', 'delivery-squad'], ['stores-service', 'changed', 'delivery-squad']]);
-  assert.deepEqual(body.systems[1].knowledge, [{ title: 'slots-api runbook', href: '/wiki/slots-api' }]);
   assert.deepEqual(body.nfrs.map((n) => n.category), ['performance', 'availability', 'security', 'privacy', 'accessibility', 'cost', 'operability']);
   assert.equal(body.nfrs[0].target, 'p95 < 300 ms');
   assert.equal(body.nfrs[2].source.kind, 'catalogue');

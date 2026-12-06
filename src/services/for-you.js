@@ -210,7 +210,6 @@ export function createForYou({ services, profiles, workRoles, teams, agents = nu
         { key: 'decisions', label: 'Decisions awaiting you', value: yours.length, note: past ? `${past} past ${plural(past, 'its', 'their')} target` : yours.length ? 'All within target' : 'Nothing waiting', tone: past ? 'warning' : null },
         { key: 'in-architecture', label: 'In Design', value: inArch.length, note: stage?.medianDays === null || !stage ? 'no moves in 30 days' : `median ${stage.medianDays} d · target 1 d` },
         { key: 'standards', label: 'Standards broken on PRs', value: 0, note: 'Checked on pull requests from Phase 7' },
-        { key: 'models', label: 'Models to review', value: 0, note: 'From the Knowledge Repository (Phase 8)' },
       ],
       panels: {
         decisions: decisions.map((a) => ({
@@ -220,7 +219,6 @@ export function createForYou({ services, profiles, workRoles, teams, agents = nu
         })),
         queue,
         standards: { unavailable: later(7, 'Standards are checked on every pull request once the Software Factory joins Kraal.') },
-        models: { unavailable: later(8, 'Models that are stale, contradicted or heavily cited come from the Knowledge Repository.') },
       },
     };
   }

@@ -115,7 +115,6 @@ export function fakeServices() {
     services: {
       workflows: { decide: record('workflows.decide'), item: record('workflows.item'), handoff: record('workflows.handoff') },
       teammates: { runTask: record('teammates.runTask') },
-      knowledge: { contextFor: async (input) => (calls.push({ name: 'knowledge.contextFor', input }), { passages: [] }) },
     },
   };
 }

@@ -14,7 +14,7 @@ const { FsStore } = require('nooblyjs-core/src/store/fs-store.js');
 
 // The Software Factory is always hosted: the Product Factory is its Product section (/product) since 2026-10-19.
 // Infrastructure only for its story (E2E_INFRA): hosted, it adds two approvals to Stevie's list, and the Home specs
-// count the Phase 2 story's four. The wiki only with E2E_WIKI.
+// count the Phase 2 story's four.
 // No e2e run calls a model: with the mock, agents answer from their scripts (tech.md §11).
 process.env.AI_PROVIDER = 'mock';
 
@@ -29,7 +29,6 @@ await store.writeYaml(['config', 'hosted-apps.yaml'], {
     { package: 'nooblyjs-ai-factory', mountPath: '/factory', enabled: true },
     { package: 'nooblyjs-ai-infrastructure', mountPath: '/infrastructure', enabled: process.env.E2E_INFRA === 'true' },
     { package: 'nooblyjs-ai-teammate', mountPath: '/teammates', enabled: true },
-    { package: 'nooblyjs-ai-knowledge', mountPath: '/wiki', enabled: process.env.E2E_WIKI === 'true' },
     { path: 'test/fixtures/hello-app', mountPath: '/hello', enabled: true },
     { path: 'test/fixtures/throwing-app', mountPath: '/throwing', enabled: true },
   ],

@@ -45,15 +45,12 @@ before(async () => {
   fs.mkdirSync(dataDir);
   const stand = createHost();
   // What NooblyJS's other apps offer: the handoff's work items, and the item's quality attributes.
-  // PRD-099's architect linked a standard (NooblyJS Architecture · Knowledge); Knowledge gives its text.
-  const KNOWLEDGE = [{ kind: 'file', space: 'Enterprise Space', path: 'Standards/Queueing/standard.md', title: 'Queueing standard', note: 'Data relating to application standard' }];
   stand.host.service = (name) => ({
     workflows: { handoffOf: async ({ handoffId }) => [HANDOFF, WHERE].find((h) => h.id === handoffId) ?? null },
     product: {
       gatesFor: async () => ATTRIBUTES,
-      artefactsFor: async (itemId) => (itemId === 'PRD-099' ? { title: 'Slots', spec: { title: 'Slots', problem: 'Hold a slot.' }, architecture: { knowledge: KNOWLEDGE } } : null),
+      artefactsFor: async (itemId) => (itemId === 'PRD-099' ? { title: 'Slots', spec: { title: 'Slots', problem: 'Hold a slot.' } } : null),
     },
-    knowledge: { contextOf: async (links) => links.map((l) => ({ ...l, readable: true, text: 'Every queue has a dead-letter queue.' })) },
   })[name];
   stand.host.development = true;
   const app = express();
@@ -233,11 +230,5 @@ test("NooblyJS Phase 11: a work item named in full is found by its short name; o
   assert.ok(result[0].runId, 'acme/web-storefront is the demo repository web-storefront');
   assert.equal(result[1].runId, undefined);
   const waiting = await t.hosted.services.waitingWork('PRD-099');
-  // The work item's issue carries the knowledge the architect linked: what it is for, where it is, and its text.
-  const issue = fs.readFileSync(path.join(t.dataDir, 'intake', 'hof_where', 'WI-PRD-099-1.md'), 'utf8');
-  assert.match(issue, /Knowledge to use \(linked in Kraal Architecture\):/);
-  assert.match(issue, /## Queueing standard — Data relating to application standard/);
-  assert.match(issue, /Where: \[Enterprise Space\]\\Standards\\Queueing\\standard\.md \(file\)/);
-  assert.match(issue, /Every queue has a dead-letter queue\./);
   assert.deepEqual(waiting.map((w) => [w.workItemId, w.reason]), [['WI-PRD-099-2', `"acme/mobile-app" is not one of the item's repositories (acme/web-storefront)`]]);
 });

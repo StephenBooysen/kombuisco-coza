@@ -9,7 +9,6 @@ const SYSTEMS = [
   { key: 'product', app: 'product', label: 'Product Factory', icon: 'product', href: '/product', purpose: 'Product, architecture, UX and UI design, from signal to handoff.' },
   { key: 'factory', app: 'factory', label: 'Software Factory', icon: 'factory', href: '/factory', purpose: 'Runs specs through stations to reviewed pull requests.' },
   { key: 'teammates', app: 'teammates', label: 'Digital Teammates', icon: 'team', href: '/teammates', purpose: 'Named agents with skills, memory, rates and timesheets.' },
-  { key: 'knowledge', app: 'wiki', label: 'Knowledge Repository', icon: 'book', href: '/wiki', purpose: 'One searchable memory of decisions, code, specs and customers.' },
   { key: 'platform', app: 'platform', label: 'Platform', icon: 'layers', href: '/platform', purpose: 'Repositories, containers, models, budgets and policies.' },
 ];
 

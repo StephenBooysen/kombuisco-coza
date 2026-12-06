@@ -1,10 +1,10 @@
 // INCIDENTS (root product.md §3.7): declared by a person, or raised from an SLO's alert; linked to the release and item
 // (the item's release in production, unless one is named). Declaring one puts a signal from production on the Product
 // board. Resolving one asks the SRE agent for the timeline and the post-incident review (a teammate task, with a
-// scripted draft); a person accepts the review, and it is written to Knowledge. Follow-ups become ideas (the Product
+// scripted draft); a person accepts the review, and it is kept on the incident. Follow-ups become ideas (the Product
 // section) or defects (the lifecycle).
 //
-//   open ──(a person resolves it)──► resolved: the review drafted ──(a person accepts it)──► reviewed (a Knowledge page)
+//   open ──(a person resolves it)──► resolved: the review drafted ──(a person accepts it)──► reviewed
 import { HttpError, badRequest, notFound, conflict } from '../util/errors.js';
 import { isItemId } from '../util/ids.js';
 import { needs, peopleOnly } from '../util/http.js';
@@ -123,20 +123,19 @@ export function createIncidents({ repos, host, log, policies, slos, now, mountPa
     return shape(updated);
   }
 
-  /** A person accepts the review (edited or not): it is written to Knowledge. */
+  /** A person accepts the review (edited or not): it is kept on the incident. */
   async function acceptReview(id, body = {}, person) {
     await peopleOnly(host, person, `accept ${id}'s review`);
     await needs(host, person, 'draft', `accept ${id}'s review`);
     const current = await getOr404(id);
     if (current.status !== 'resolved' || current.review?.status !== 'draft') throw conflict(`${id} has no review waiting to be accepted.`);
     const text = typeof body.text === 'string' && body.text.trim() ? body.text.trim().slice(0, 20_000) : current.review.text;
-    const page = await Promise.resolve(svc('knowledge')?.writePage?.({ folder: 'Post-incident reviews', title: `${id} ${current.title}`, body: text, by: who(person) })).catch((err) => { log.warn(`incident ${id}: the review was not written to Knowledge: ${err.message}`); return null; });
     const at = iso();
     const updated = await repos.incidents.update(id, (cur) => ({
-      ...cur, status: 'reviewed', review: { ...cur.review, text, status: 'accepted', acceptedBy: who(person), acceptedAt: at, page },
-      timeline: [...cur.timeline, { at, what: `${person.name ?? person.id} accepted the review${page ? `: ${page.spaceName} · ${page.path}` : ' (Knowledge is not running here)'}` }],
+      ...cur, status: 'reviewed', review: { ...cur.review, text, status: 'accepted', acceptedBy: who(person), acceptedAt: at },
+      timeline: [...cur.timeline, { at, what: `${person.name ?? person.id} accepted the review` }],
     }));
-    await emit('incident.review_accepted', { incidentId: id, itemId: current.itemId, page: page?.href ?? null, summary: `accepted the post-incident review of ${id}${page ? ', written to Knowledge' : ''}` }, person);
+    await emit('incident.review_accepted', { incidentId: id, itemId: current.itemId, summary: `accepted the post-incident review of ${id}` }, person);
     return shape(updated);
   }
 

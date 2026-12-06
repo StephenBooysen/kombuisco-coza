@@ -1,5 +1,5 @@
 // "Ask the agent to draft" (docs/roadmap-history.md P3), one pipeline for every stage. A person asks; the engine checks the
-// budget, records drafts/<id>.md and queues the job on nooblyjs-core's queue; the worker gets context from Knowledge,
+// budget, records drafts/<id>.md and queues the job on nooblyjs-core's queue; the worker gets the item's context,
 // runs the task as the stage's teammate (or a scripted mock when Teammates isn't running), and hands the result
 // to the stage, which saves it as a new version. Every job is attributed and costed (agent.action).
 //
@@ -21,9 +21,8 @@ function taskFor(kind, draft) {
   return [`Draft ${kind.label} for ${about}.`, draft.brief ? `The brief: ${draft.brief}` : null].filter(Boolean).join('\n');
 }
 
-/** The shape the draft must come back in (this stage's scripted draft), and what Knowledge has on the item. */
-function contextFor(shape, knowledge, strategy = '') {
-  const known = knowledge ? `\n\nWhat Knowledge has on this item:\n${(typeof knowledge === 'string' ? knowledge : JSON.stringify(knowledge, null, 2)).slice(0, MAX_CONTEXT)}` : '';
+/** The shape the draft must come back in (this stage's scripted draft), and the product strategy. */
+function contextFor(shape, strategy = '') {
   // NooblyJS Phase 25b: the product strategy people wrote (vision, positioning, personas, competitors).
   const strategic = strategy ? `\n\nThe product strategy:\n${strategy}` : '';
   return [
@@ -33,29 +32,7 @@ function contextFor(shape, knowledge, strategy = '') {
     '```json',
     JSON.stringify(shape, null, 2).slice(0, MAX_CONTEXT),
     '```',
-  ].join('\n') + known + strategic;
-}
-
-const SOURCE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
-const SOURCE_KINDS = ['runbook', 'adr', 'customer-insight', 'doc'];
-
-/**
- * The documents Knowledge gave for a draft, as the draft's sources: [{ id, title, kind, detail?, href? }], at most
- * five. Anything that is not a well-formed document (an older Knowledge answering with passages only) gives none.
- */
-export function sourcesOf(context) {
-  if (!Array.isArray(context)) return [];
-  const out = [];
-  for (const doc of context) {
-    if (!doc || !SOURCE_ID.test(doc.id ?? '') || typeof doc.title !== 'string' || !doc.title.trim() || out.some((s) => s.id === doc.id)) continue;
-    out.push({
-      id: doc.id, title: doc.title.trim().slice(0, 200), kind: SOURCE_KINDS.includes(doc.kind) ? doc.kind : 'doc',
-      ...(typeof doc.detail === 'string' && doc.detail.trim() ? { detail: doc.detail.trim().slice(0, 200) } : {}),
-      ...(typeof doc.href === 'string' && doc.href.startsWith('/') ? { href: doc.href.slice(0, 500) } : {}),
-    });
-    if (out.length === 5) break;
-  }
-  return out;
+  ].join('\n') + strategic;
 }
 
 /**
@@ -93,9 +70,8 @@ const money = (usd) => `$${usd.toFixed(2)}`;
  * @param {Record<string, object>} o.kinds   what can be drafted: { key: { stage, label, workType, agent, estimateUsd,
  *   check(itemId, input) → { baseVersion }, mock(draft) → { output, costUsd }, apply(draft, output) → { version, text } } }
  * @param {number} [o.stepMs]      the mock's pause between progress steps
- * @param {Function} [o.linkSources]  (itemId, links, actor) → { added }: puts a draft's sources on the item's spec
  */
-export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, now = () => new Date(), linkSources = null, stageAgents = null }) {
+export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, now = () => new Date(), stageAgents = null }) {
   let draining = null;
   let closed = false;
   /** The unredacted briefs of queued jobs, in memory only, for the teammate (and the mock). */
@@ -236,12 +212,8 @@ export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, n
       await update(draftId, { status: 'running', startedAt: started });
       await progress(draft, 10, 'reading the item');
 
-      const knowledge = host.service('knowledge');
-      const context = typeof knowledge?.contextFor === 'function' ? await knowledge.contextFor({ itemId: draft.itemId, query: draft.title || undefined }) : null;
-      // What Knowledge gave is what the draft rests on: its sources, kept on the draft and shown on the spec.
-      const sources = sourcesOf(context);
       await sleep(stepMs);
-      await progress(draft, 40, context ? 'reading Knowledge' : 'no Knowledge available here');
+      await progress(draft, 40, 'reading the brief');
 
       // Every draft is a task run as the stage's teammate (NooblyJS Phase 6), so it is checked, billed and attributed
       // like any other agent work. With no model configured the teammate plays this stage's scripted draft; with
@@ -256,7 +228,7 @@ export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, n
         const task = await teammates.runTask({
           slug: draft.teammate.id, workType: draft.workType, itemId: draft.itemId, system: 'product',
           caller: await requester(draft.requestedBy), billTo: await billedTeam(draft.itemId),
-          input: { task: taskFor(kind, withBrief), context: contextFor(script.output, context, await strategyText(repos).catch(() => '')) },
+          input: { task: taskFor(kind, withBrief), context: contextFor(script.output, await strategyText(repos).catch(() => '')) },
           scripted: async () => script,
         });
         result = { output: task.scripted ? task.output : readDraft(task.output, script.output), costUsd: Number(task.costUsd) || 0, modelRoute: task.modelRoute ?? draft.workType };
@@ -268,22 +240,10 @@ export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, n
       await sleep(stepMs);
 
       const saved = await kind.apply(withBrief, result.output);
-      // The draft's sources go on the item's spec as Linked knowledge (those it does not have yet), for the person
-      // who reviews the draft. A stage with no spec for the item yet keeps them on the draft only.
-      let linked = 0;
-      if (sources.length && linkSources) {
-        try {
-          linked = (await linkSources(draft.itemId, sources.map(({ href, ...link }) => link), draft.teammate)).added;
-        } catch (err) {
-          log.debug?.(`draft ${draftId}: its sources were not linked to ${draft.itemId}: ${err.message}`);
-        }
-      }
       const finishedAt = iso();
-      const cites = sources.length ? `Sources: ${sources.map((s, i) => `[${i + 1}] ${s.title}`).join(' · ')}` : null;
       const done = await update(draftId, {
         status: 'done', progress: 100, costUsd: Math.round(result.costUsd * 100) / 100, modelRoute: result.modelRoute,
-        finishedAt, resultVersion: saved?.version ?? null, result: redact([saved?.text, cites].filter(Boolean).join(' ')) ?? null,
-        ...(sources.length ? { sources, sourcesLinked: linked } : {}),
+        finishedAt, resultVersion: saved?.version ?? null, result: redact([saved?.text].filter(Boolean).join(' ')) ?? null,
       });
       await emit(kind.doneEvent ?? 'draft.finished', { draftId, itemId: draft.itemId, kind: draft.kind, version: saved?.version ?? null, ...(saved?.ref ?? {}) }, draft.teammate.id);
       briefs.delete(draftId);
@@ -361,8 +321,6 @@ export function draftView(draft) {
     costUsd: Number(draft.costUsd) || 0, modelRoute: draft.modelRoute ?? null,
     resultVersion: draft.resultVersion ?? null, error: draft.error ?? null,
     createdAt: draft.createdAt ?? null, finishedAt: draft.finishedAt ?? null,
-    // What Knowledge gave the agent for this draft, and how many of them were new to the spec's Linked knowledge.
-    sources: draft.sources ?? [], sourcesLinked: draft.sourcesLinked ?? 0,
     sample: Boolean(draft.sampleData),
   };
 }

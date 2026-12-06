@@ -12,16 +12,16 @@ const MAX_DAYS_BACK = 30;
 // check.recorded (Phase 16f): one line per check gathered would drown Activity; an override is said (check.overridden).
 const SKIP = /^(session|clock|person|profile)\.|^chat\.agent_working$|^teammate\.task_|^teams\.activity_|^teammates\.|^environment\.provisioning_progressed$|^check\.recorded$/;
 const DECISIONS = new Set(['approval.decided', 'adr.accepted', 'item.sent_back', 'readiness.overridden', 'chat.card_decided']);
-const SYSTEM_LABELS = { product: 'Product', factory: 'Factory', teammates: 'Teammates', knowledge: 'Knowledge', platform: 'Platform', lifecycle: 'Lifecycle', infrastructure: 'Infrastructure' };
+const SYSTEM_LABELS = { product: 'Product', factory: 'Factory', teammates: 'Teammates', platform: 'Platform', lifecycle: 'Lifecycle', infrastructure: 'Infrastructure' };
 const SYSTEM_BY_PREFIX = {
   chat: 'product', spec: 'product', adr: 'product', idea: 'product', signal: 'product', architecture: 'product', ux: 'product', ui: 'product', draft: 'product',
-  run: 'factory', pr: 'factory', gate: 'factory', teammate: 'teammates', knowledge: 'knowledge',
+  run: 'factory', pr: 'factory', gate: 'factory', teammate: 'teammates',
   environment: 'infrastructure', drift: 'infrastructure', infra_design: 'infrastructure',
   image: 'platform', budget: 'platform', guardrail: 'platform', approval: 'lifecycle', item: 'lifecycle', handoff: 'lifecycle', readiness: 'lifecycle',
 };
 // The sample history behind Home · Metrics (src/seed/metrics-history.js) is weeks of made-up events: not shown, not counted.
 const shown = (event) => Boolean(event?.type) && !SKIP.test(event.type) && event.payload?.sampleHistory !== true;
-export const FILTERS = ['everything', 'people', 'agents', 'product', 'factory', 'teammates', 'knowledge', 'platform'];
+export const FILTERS = ['everything', 'people', 'agents', 'product', 'factory', 'teammates', 'platform'];
 
 const titleCase = (id) => String(id ?? '').split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 

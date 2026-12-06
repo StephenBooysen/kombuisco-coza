@@ -31,7 +31,7 @@ test('every rail and sidebar item goes somewhere, shows its active state, and pa
   await signIn(page, 'stevie');
   const railNames = await page.locator('#noobly-rail .rail__item').evaluateAll((els) => els.map((e) => e.dataset.app));
   // The Factory carries the Product section: one rail item. Infrastructure is an app of its own (off here, not installed).
-  expect(railNames).toEqual(['home', 'factory', 'infrastructure', 'teammates', 'wiki', 'hello-app', 'throwing-app', 'platform']);
+  expect(railNames).toEqual(['home', 'factory', 'infrastructure', 'teammates', 'hello-app', 'throwing-app', 'platform']);
 
   const visited = [];
   for (const name of railNames) {

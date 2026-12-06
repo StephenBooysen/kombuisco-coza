@@ -25,7 +25,6 @@ export function systemKey(system) {
   if (s === 'cloud') return 'cloud';
   if (s === 'product') return 'product';
   if (s === 'factory' || s === 'software-factory') return 'factory';
-  if (s === 'knowledge' || s === 'wiki') return 'knowledge';
   return 'teammates';
 }
 

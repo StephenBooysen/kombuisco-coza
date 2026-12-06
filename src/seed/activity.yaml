@@ -19,7 +19,6 @@ events:
   - { at: 2026-10-08T17:40:00.000Z, type: image.rolled, actor: system, payload: { system: platform, actorName: Platform, summary: rolled base image node-22 to 22.11.0 across 14 repos } }
   - { at: 2026-10-09T06:30:00.000Z, type: approval.requested, actor: rhea-voss, payload: { itemId: PRD-028, approvalId: apr_slotpickerdesign, type: design-handoff, system: product, summary: asked for the Design handoff of Slot picker screens · 6 work items across 4 repos } }
   - { at: 2026-10-09T07:40:00.000Z, type: approval.decided, actor: lerato-m, payload: { itemId: PRD-031, approvalId: apr_prd031spec, type: spec, system: product, decision: approve, outcome: pending, summary: approved PRD-031 and left 2 comments } }
-  - { at: 2026-10-09T08:00:00.000Z, type: knowledge.indexed, actor: otis-fern, payload: { system: knowledge, costUsd: 0.31, summary: re-indexed 3 repositories into Knowledge } }
   - { at: 2026-10-09T08:30:00.000Z, type: approval.requested, actor: juno-park, payload: { itemId: slots-api-482, approvalId: apr_slotsapi482, type: build-approval, system: factory, summary: 'asked for the Build approval of slots-api #482 · Slot hold & release endpoints' } }
   - { at: 2026-10-09T09:08:00.000Z, type: gate.retried, actor: system, payload: { system: factory, actorName: Run 213, outcome: passed on retry, summary: failed the contract-test gate on slots-api and retried } }
   - { at: 2026-10-09T09:48:00.000Z, type: agent.action, actor: ada-quill, payload: { system: product, costUsd: 0.84, summary: clustered 412 support tickets into 5 themes } }

@@ -13,7 +13,7 @@ import { newId } from '../../util/ids.js';
 
 const POOLS = ['system', 'platform', 'pools.yaml'];
 const IMAGES = ['system', 'platform', 'base-images.yaml'];
-const KIND_TEXT = { factory: 'Factory station', teammate: 'Teammate sandbox', preview: 'Preview environment', indexer: 'Knowledge indexer' };
+const KIND_TEXT = { factory: 'Factory station', teammate: 'Teammate sandbox', preview: 'Preview environment' };
 // What a real workload is assumed to use until a runtime reports it.
 const SIZE = { factory: { cpu: 2, memoryGb: 4, image: 'node-22:22.11' }, teammate: { cpu: 1, memoryGb: 2, image: 'node-22:22.11' } };
 const MINUTE = 60_000;

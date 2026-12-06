@@ -22,9 +22,8 @@ replies:
           - Roll back by turning the flag off; holds release through slot.released (ADR-013).
         apply: { label: Apply to spec, section: rolloutPlan }
     citations:
-      - { n: 1, title: Slot capacity model, source: Knowledge · runbook, href: /wiki }
-      - { n: 2, title: ADR-013 · Event-driven slot release, source: Decision, href: /design/architecture/PRD-031 }
-      - { n: 3, title: September support themes, source: Customer insight · 412 tickets, href: /product/specs/PRD-031 }
+      - { n: 1, title: ADR-013 · Event-driven slot release, source: Decision, href: /design/architecture/PRD-031 }
+      - { n: 2, title: September support themes, source: Customer insight · 412 tickets, href: /product/specs/PRD-031 }
   - agent: ada-quill
     scope: item
     match: block|status|stand|waiting

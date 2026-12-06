@@ -72,7 +72,6 @@ export function platformRoutes({ express, platform, services = new Map(), devtoo
     all: () => true,
     factory: (r) => r.factoryEnabled,
     'read-only': (r) => r.access === 'read',
-    'not-indexed': (r) => !r.indexed,
   };
 
   router.get('/api/v1/platform/repositories', ...read, wrap(async (req, res) => {

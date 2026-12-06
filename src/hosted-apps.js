@@ -130,7 +130,6 @@ export const APP_FOLDERS = Object.freeze({
   '/factory': 'build',
   '/infrastructure': 'operations/infrastructure',
   '/teammates': 'teams/teammates',
-  '/wiki': 'system/wiki',
 });
 
 /** The folder under DATA_DIR for the app mounted at `mountPath`. */
@@ -145,7 +144,6 @@ export const LOCAL_APPS = {
   'nooblyjs-ai-security': 'security/index.js',
   'nooblyjs-ai-operations': 'operations/index.js',
   'nooblyjs-ai-teammate': 'teammate/index.js',
-  'nooblyjs-ai-knowledge': 'knowledge/index.mjs',
   'nooblyjs-ai-infrastructure': 'infrastructure/index.js',
 };
 export const APPS_DIR = path.join(REPO_ROOT, 'src', 'apps');
@@ -215,8 +213,7 @@ export async function loadHostedApps({ app, serverManager, config, store, shell,
       checkHosted(hosted, entry);
       if (hosted.services) services.set(hosted.name, hosted.services);
       // An app may also be asked for by what it provides, not only by its name (structure.md §2a). The first app to
-      // provide a name keeps it. As a list, each name is another name for its services: the wiki is 'knowledge' to
-      // the Product Factory and Teammates. As an object, each name has services of its own: the Software Factory
+      // provide a name keeps it. As a list, each name is another name for its services. As an object, each name has services of its own: the Software Factory
       // provides 'product', its section.
       if (Array.isArray(hosted.provides)) {
         if (hosted.services) for (const alias of hosted.provides) if (typeof alias === 'string' && !services.has(alias)) services.set(alias, hosted.services);

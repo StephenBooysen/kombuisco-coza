@@ -7,7 +7,6 @@ readCode: false
 pushAgentBranches: false
 openPrs: false
 merge: false
-indexKnowledge: false
 stack: Go 1.23
 notes: restricted
 build: { install: '', test: '', image: '' }

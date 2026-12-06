@@ -141,8 +141,6 @@ export async function register(app, serverManager, { mountPath = '/product', dat
     queue: serverManager.queue(serverManager.getDefaultProviderType('queueing'), { instanceName: NAME }),
     kinds: { ...kinds.spec, ...kinds.architecture, ...kinds.ux, ...kinds.ui },
     stepMs: draftStepMs ?? (Number(process.env.PRODUCT_MOCK_DRAFT_MS) || 400),
-    // A draft's sources (what Knowledge gave it) go on the item's spec.
-    linkSources: (itemId, links, actor) => specWrites.linkSources(itemId, links, actor),
   });
   const summary = createSummaryService({ repos, people, host, budget: drafting.budget, architecture, stageAgents, mountPath });
 
@@ -266,8 +264,6 @@ export async function register(app, serverManager, { mountPath = '/product', dat
        * checked the person's permission; an agent actor is refused here. Resolves with the new { id, version }.
        */
       updateSpec: ({ itemId, fields, changeNote, actor }) => specWrites.updateFromHost(itemId, fields, changeNote, actor),
-      /** Knowledge links for an item's spec, from the Knowledge Repository (a person's "Add to item"). Resolves with { added, links }. */
-      linkKnowledge: ({ itemId, links, actor }) => specWrites.linkFromHost(itemId, links, actor),
       /** An architecture decision by its id, for apps that show it by name: { id, title, itemId, status, href }, or null. */
       adrFor: async (adrId) => {
         const adr = await architecture.findAdr(adrId).catch(() => null);

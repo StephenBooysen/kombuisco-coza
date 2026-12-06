@@ -5,7 +5,7 @@ import { HttpError } from '../../util/errors.js';
 
 export const ACCESS = ['none', 'read', 'read-prs'];
 export const ACCESS_TEXT = { none: 'No agent access', read: 'Read only', 'read-prs': 'Read + open PRs' };
-export const TOGGLES = ['readCode', 'pushAgentBranches', 'openPrs', 'merge', 'indexKnowledge'];
+export const TOGGLES = ['readCode', 'pushAgentBranches', 'openPrs', 'merge'];
 const NAME = /^[a-z0-9][a-z0-9._-]{0,62}\/[a-z0-9][a-z0-9._-]{0,99}$/i;
 const SHORT = /^[a-z0-9][a-z0-9._-]{0,99}$/i;
 const DIR = ['system', 'platform', 'repositories'];
@@ -46,7 +46,6 @@ function view(doc, fileName) {
     gates: r.openPrs ? (r.gates || '') : '',
     lastActivity: r.lastActivity ?? '',
     factoryEnabled: r.openPrs,
-    indexed: r.indexKnowledge,
     sampleData: r.sampleData === true,
     // 'bitbucket' for a repository imported from Bitbucket (Phase 11); none for NooblyJS's own records and the samples.
     source: r.source === 'bitbucket' ? 'bitbucket' : null,
@@ -91,7 +90,7 @@ export function createRepositories({ store }) {
     if (await store.exists([...DIR, fileName])) throw new HttpError(409, 'repository_exists', `${n} is already connected.`);
     const data = normalise({
       name: n, branch: text(branch, 100) || 'main', stack: text(stack, 60), notes: text(notes, 120), access: 'read',
-      readCode: true, indexKnowledge: true,
+      readCode: true,
       build: { install: text(build.install, 200), test: text(build.test, 200), image: text(build.image, 100) },
       gates: '', lastActivity: '', connectedAt: now,
     });
@@ -165,7 +164,7 @@ export function createRepositories({ store }) {
         result.updated.push(name);
       } else {
         const data = normalise({
-          name, stack: text(repo.language, 60), notes: text(repo.description, 120), access: 'read', readCode: true, indexKnowledge: false,
+          name, stack: text(repo.language, 60), notes: text(repo.description, 120), access: 'read', readCode: true,
           build: { install: '', test: '', image: '' }, gates: '', connectedAt: now, ...fromBitbucket,
         });
         await store.writeDoc([...DIR, fileName], data, 'Imported from Bitbucket. Agent access is Kraal\'s own record: Platform · Repositories.');

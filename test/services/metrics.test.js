@@ -173,7 +173,7 @@ test('spend by system, largest first, only what was spent in the period', () => 
     ev(2, 'teammate.task_finished', 'ada-quill', { system: 'product', costUsd: 5 }),
     ev(2, 'run.finished', 'system', { runId: 'r1', system: 'factory', costUsd: 0 }),
     ev(2, 'compute.metered', 'system', { costUsd: 40 }),
-    ev(45, 'teammate.task_finished', 'ada-quill', { system: 'knowledge', costUsd: 99 }),
+    ev(45, 'teammate.task_finished', 'ada-quill', { system: 'product', costUsd: 99 }),
     // A cost on another kind of event is not agent or compute spend (Platform's ledger reads the same two types).
     ev(2, 'approval.requested', 'ada-quill', { itemId: 'A', costUsd: 1.6 }),
   ]).spend;

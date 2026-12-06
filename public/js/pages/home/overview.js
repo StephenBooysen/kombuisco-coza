@@ -15,7 +15,6 @@ function line(lifecycle) {
     ${stageStrip({ stages, current })}
     <p class="learn" aria-label="Learn"><span aria-hidden="true">↺</span> <strong>Learn</strong> — incidents, SLO breaches, failing synthetic checks, support tickets and goal results come back to Discover as signals, linked to the item and release that caused them.</p>
     <div class="bands">
-      <div class="band band--knowledge">${icon('book')}<span><strong>Knowledge Repository</strong> — every stage reads context in and writes decisions back</span></div>
       <div class="band">${icon('layers')}<span><strong>Platform</strong> — repos, containers, models, budgets and guardrails underneath</span></div>
     </div>
   </section>`;

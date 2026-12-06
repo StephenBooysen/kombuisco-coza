@@ -138,7 +138,7 @@ test('Metrics (Phase 10): the seeded numbers are the mockup story, the charts ha
 
   const spend = content(page).getByRole('region', { name: 'Spend by system' });
   await expect(spend).toContainText('$3,782');
-  await expect(spend.locator('.spend__row')).toHaveText([/Digital Teammates\s*\$1,816/, /Platform compute\s*\$1,140/, /Product Factory\s*\$412/, /Software Factory\s*\$318/, /Knowledge\s*\$96/]);
+  await expect(spend.locator('.spend__row')).toHaveText([/Digital Teammates\s*\$1,816/, /Platform compute\s*\$1,140/, /Product Factory\s*\$412/, /Software Factory\s*\$318/]);
 
   const rows = content(page).getByRole('region', { name: 'Who does the work', exact: true }).locator('tbody tr');
   await expect(rows).toHaveCount(5);

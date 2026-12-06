@@ -333,28 +333,5 @@ export function createSpecWriteService({ repos, host, log, flow, catalogue }) {
     return { id: spec.id, version: spec.version };
   }
 
-  /**
-   * Knowledge links added from outside this app (the wiki's "Add to item" on an answer, and a draft's sources).
-   * Links the spec already has are left as they are. Resolves with { added, links }.
-   */
-  async function linkFromHost(id, links, actor) {
-    if (!actor?.id || isAgent(actor)) throw new HttpError(403, 'people_only', 'Only a person can link knowledge to a spec from outside the Product Factory.');
-    return linkSources(id, links, actor);
-  }
-
-  /**
-   * Adds knowledge links a spec does not have yet. Also what a draft does with the knowledge it was given: the
-   * agent's sources go on the spec beside its draft, for the person who reviews it. Resolves with { added, links }.
-   */
-  async function linkSources(id, links, actor) {
-    const current = await repos.specs.get(id);
-    if (!current) throw notFound(`There is no spec ${id}.`);
-    const have = current.knowledge ?? [];
-    const add = (Array.isArray(links) ? links : []).filter((l, i, all) => l?.id && !have.some((k) => k.id === l.id) && all.findIndex((o) => o?.id === l.id) === i);
-    if (!add.length) return { added: 0, links: have };
-    const updated = await setKnowledge(id, { knowledge: [...have, ...add] }, actor);
-    return { added: add.length, links: updated.knowledge };
-  }
-
-  return { create, update, setKnowledge, requestReview, decide, onApprovalDecided, facts, updateFromHost, linkFromHost, linkSources };
+  return { create, update, setKnowledge, requestReview, decide, onApprovalDecided, facts, updateFromHost };
 }

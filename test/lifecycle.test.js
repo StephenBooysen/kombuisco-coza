@@ -73,7 +73,7 @@ test('step 1: Overview says 15 in flight and four waiting on Stevie, with a card
   const { body } = await stevie.json('/api/v1/home/overview');
   assert.equal(body.lifecycle.summary, '15 items in flight across 2 systems. Four are waiting on you.');
   assert.deepEqual(body.lifecycle.stages.map((s) => s.count), [3, 4, 5, 1, 1, 1, 0, 0]);
-  assert.deepEqual(body.systems.map((s) => s.key), ['product', 'factory', 'teammates', 'knowledge', 'platform']);
+  assert.deepEqual(body.systems.map((s) => s.key), ['product', 'factory', 'teammates', 'platform']);
   assert.deepEqual(body.systems[0].stats, ['10 items in design', '5 approvals pending']);
   assert.deepEqual(body.systems[1].stats, ['0 of 3 slots · 0 queued', '$0 of $20 spent today'], 'the Factory hosts Product, so it is installed');
   assert.equal(body.recent.length, 5);

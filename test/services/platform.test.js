@@ -53,7 +53,7 @@ test('the seed writes Platform: seven repositories, three routes, budgets, guard
   ]);
   const s = await platform.budgets.status(NOW);
   // The cloud budget's spend is Infrastructure's, which isn't running here.
-  assert.deepEqual(s.systems.map((x) => [x.key, x.limit, x.spent]), [['teammates', 9000, 1816], ['product', 1500, 412], ['factory', 20, 0], ['knowledge', 500, 96], ['cloud', 6000, 0]]);
+  assert.deepEqual(s.systems.map((x) => [x.key, x.limit, x.spent]), [['teammates', 9000, 1816], ['product', 1500, 412], ['factory', 20, 0], ['cloud', 6000, 0]]);
   assert.equal(s.total.spent, 2690);
   assert.equal(s.total.limit, 11600);
 });
@@ -97,7 +97,7 @@ test('access changes apply to the next check, and agents can never merge', async
   assert.equal((await platform.checkAgentWork({ repo: 'payments-gateway' })).ok, true);
   await platform.repositories.update('payments-gateway', { access: 'none' });
   const pg = await platform.repository('payments-gateway');
-  assert.deepEqual(Object.values(pg.may), [false, false, false, false, false]);
+  assert.deepEqual(Object.values(pg.may), [false, false, false, false]);
   await assert.rejects(platform.repositories.update('slots-api', { may: { merge: true } }), { code: 'merge_not_allowed' });
   await assert.rejects(platform.repositories.update('delivery-planner', { may: { openPrs: true } }), { code: 'toggle_not_allowed' });
 });
@@ -142,14 +142,14 @@ test('the Software Factory\'s cap is daily, and the month\'s total pauses every 
   await assert.rejects(platform.budgets.update({ systems: { nope: 1 } }), { code: 'budget_not_found' });
 });
 
-test('guardrails need a reason, the governance one is locked, and redaction can be turned off', async () => {
+test('guardrails need a reason, the governance one is locked, and a guardrail can be turned off', async () => {
   const { platform } = await setup();
-  assert.equal((await platform.guardrail('redact-on-ingest')).on, true);
-  await assert.rejects(platform.guardrails.set('redact-on-ingest', { on: false }), { code: 'reason_required' });
+  assert.equal((await platform.guardrail('dependency-adr')).on, true);
+  await assert.rejects(platform.guardrails.set('dependency-adr', { on: false }), { code: 'reason_required' });
   await assert.rejects(platform.guardrails.set('agents-open-prs', { on: false, reason: 'faster' }), { code: 'guardrail_locked' });
-  const r = await platform.guardrails.set('redact-on-ingest', { on: false, reason: 'Importing a contacts export for the pilot' });
+  const r = await platform.guardrails.set('dependency-adr', { on: false, reason: 'Importing a contacts export for the pilot' });
   assert.deepEqual([r.before, r.after, r.reason], [true, false, 'Importing a contacts export for the pilot']);
-  assert.equal((await platform.guardrail('redact-on-ingest')).on, false);
+  assert.equal((await platform.guardrail('dependency-adr')).on, false);
 });
 
 test('routes: the next task uses the changed model; a direct API is refused in production', async () => {
@@ -209,9 +209,9 @@ test('containers: the samples and real work run side by side; Stop ends one, Sto
   const { containers } = platform;
   let overview = await containers.overview();
   assert.equal(overview.simulated, true);
-  assert.equal(overview.tiles.running, 6);
+  assert.equal(overview.tiles.running, 5);
   assert.deepEqual(overview.pools.map((p) => [p.name, p.used, p.slots, p.full]), [
-    ['Factory stations', 2, 3, false], ['Teammate sandboxes', 2, 8, false], ['Preview environments', 1, 6, false], ['Knowledge indexers', 1, 2, false],
+    ['Factory stations', 2, 3, false], ['Teammate sandboxes', 2, 8, false], ['Preview environments', 1, 6, false],
   ]);
   // Sorted by uptime: Otis's two-hour sandbox first.
   assert.equal(overview.workloads[0].title, 'Otis Fern · CRM dedupe');
@@ -235,9 +235,9 @@ test('containers: the samples and real work run side by side; Stop ends one, Sto
   // Stop all: every workload, and the Software Factory.
   containers.register({ kind: 'factory', title: 'Run abc123 · SlotChip', stop: () => { aborted += 1; } });
   const result = await containers.stopAll({ by: { id: 'stevie', name: 'Stevie' }, reason: 'drill' });
-  assert.equal(result.stopped.length, 7);
+  assert.equal(result.stopped.length, 6); // five workloads and the registered factory run
   assert.equal(aborted, 2);
   overview = await containers.overview();
   assert.deepEqual([overview.tiles.running, overview.tiles.queued, overview.tiles.vcpu.used], [0, 0, 0]);
-  assert.ok(emitted.some((e) => e.type === 'containers.stopped_all' && e.payload.count === 7));
+  assert.ok(emitted.some((e) => e.type === 'containers.stopped_all' && e.payload.count === 6));
 });

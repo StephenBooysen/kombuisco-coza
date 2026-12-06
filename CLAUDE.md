@@ -14,9 +14,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Kraal** (the product's name since 2026-12-05; it was NooblyJS) is a software factory for the engineering lifecycle:
 idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide. This
 repository is one solution: the host (`app.js`, `src/`), the apps it hosts (`src/apps/<app>/`: product, design,
-factory, infrastructure, security, operations, teammate, knowledge), and Kraal's factory core (`src/kraal/`). There is
+factory, infrastructure, security, operations, teammate), and Kraal's factory core (`src/kraal/`). There is
 **one `package.json` and one `node_modules`, at this root**. The sample organisation is the fictional **Acme Retail**
-(repositories `acme/<repo>`, the wiki's `Acme Space`).
+(repositories `acme/<repo>`).
 
 **Names (D2).** Everything a person sees says Kraal: the frame (`src/brand.js`, passed to `createShell({ brand })`),
 pages, messages, the Edge extension. Code identifiers keep their NooblyJS names until K17: package names
@@ -51,7 +51,7 @@ The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `r
 ## Current state
 
 - **NooblyJS phases 0 to 27 are built** (summaries in `.claude/phases/`): the host and its frame, the lifecycle engine,
-  people and onboarding, team chat, the apps, Digital Teammates, the Software Factory, Knowledge, Platform, Metrics,
+  people and onboarding, team chat, the apps, Digital Teammates, the Software Factory, Platform, Metrics,
   read and gated write access to Jira and Bitbucket, Microsoft 365, Security, Quality, Release and Operate.
 - **Kraal K01 (brand, tokens, `kr-` components), K02 (the Factory API and the files store) and K03 (identity and
   access) are built**, waiting for the owner's review: `.claude/phases/kraal-01-summary.md`, `kraal-02-summary.md`,
@@ -78,12 +78,12 @@ DATA_DIR/
 │   ├── people/       One folder per person (PERSON.md, profile.md)
 │   └── teammates/    Digital teammates: config, board, invoices, logs, schedules, skills, system, teammates
 └── system/       Everything else: access, audit, chat, config, core (sign-in), events, kraal (the factory store),
-                  logs, metrics, platform, wiki (Knowledge), workflows (the lifecycle engine)
+                  logs, metrics, platform, workflows (the lifecycle engine)
 ```
 
 - **The host store is rooted at `DATA_DIR`**: a path such as `['system', 'chat', ...]` or `['teams', 'people', ...]`
   names its folder. Hosted apps get a store rooted at their own folder (`build/` for `/factory`, `teams/teammates/`
-  for `/teammates`, `operations/infrastructure/` for `/infrastructure`, `system/wiki/` for `/wiki`).
+  for `/teammates`, `operations/infrastructure/` for `/infrastructure`).
 - **The seed mirrors this layout**: `src/seed/data/` has the same seven folders, and the seed copies each file to the
   same relative path under `DATA_DIR`. See `seed.md` for the seeding process.
 
@@ -96,8 +96,8 @@ DATA_DIR/
 - **Hosted apps.** The host initialises nooblyjs-core's `ServiceRegistry` (the `serverManager`) once, then loads each
   app listed in `data/system/config/hosted-apps.yaml` through `LOCAL_APPS` in `src/hosted-apps.js` (package name →
   `src/apps/<app>/index.js`) by calling `register(app, serverManager, options)`. Mount paths: `/product`, `/design`,
-  `/factory` (with its Test section, `/factory/quality`), `/infrastructure`, `/security`, `/operations`, `/teammates`,
-  `/wiki` (Knowledge, also `host.service('knowledge')`). Each serves a UI module (`public/js/module.js`) and its API
+  `/factory` (with its Test section, `/factory/quality`), `/infrastructure`, `/security`, `/operations`, `/teammates`.
+  Each serves a UI module (`public/js/module.js`) and its API
   under `<mountPath>/api/v1`, and returns its rail entry and nav as data. An app never calls
   `serverManager.initialize()`, never listens on a port, never writes outside its own data folder, never draws the
   rail or sidebar, and scopes its CSS under `[data-module="<name>"]` (`.claude/adr/ADR-001-host-owned-shell.md`,
@@ -141,7 +141,7 @@ the first Express app it sees.
   atomic (tmp + rename) with per-path locks and path-segment validation: the FsStore pattern
   (`src/apps/teammate/src/store/fs-store.js`) in the host, `src/kraal/store/` for the factory folder.
 - **Minimal dependencies**, all in the one root `package.json` (`nooblyjs-core` as `file:../nooblyjs-core`, the harness
-  as a `file:` dependency; the knowledge app also keeps Express 4 as `express4`). `app.js` also uses `helmet`,
+  as a `file:` dependency). `app.js` also uses `helmet`,
   `compression`, `express-rate-limit`, `express-session` and `passport`.
 - **Tests:** `node:test`, offline by default (mock AI provider). API tests start the app on port 0 and use the built-in
   `fetch`.
@@ -184,13 +184,12 @@ npm start                                   # node --env-file-if-exists=.env app
 npm run dev                                 # the same, restarting on changes (nodemon)
 npm test                                    # test:host then test:apps; reports in .temp/test-results/{unit,apps}.txt
 npm run test:host                           # node --test --test-force-exit "test/**/*.test.js"
-npm run test:apps                           # every app's tests: src/apps/*/test, the Factory's quality/test, the wiki's *.test.mjs
+npm run test:apps                           # every app's tests: src/apps/*/test and the Factory's quality/test
 node --test --test-force-exit test/kraal/*.test.js   # the factory core (K01 to K03)
 node --test test/services/onboarding.test.js         # a single test file
 node --test --test-name-pattern="refuses" "test/**/*.test.js"   # tests matching a name
 npm run test:e2e                            # Playwright + axe (specs, then the stories; ~15 min); failures in .temp/test-results/e2e*
 npm run test:edge                           # the Edge extension (apps/edge) in Playwright's Chromium
-npm run test:knowledge:jest                 # the wiki's legacy Jest suite
 npm run seed -- --reset                     # wipe data/ and rewrite the seed story
 npm run seed:blank -- --owner you@x.com     # start from scratch: system files only (--reset moves data/ aside, never deletes)
 npm run seed:clear -- --owner you@x.com     # the same, but DELETES everything in data/ first
@@ -202,7 +201,6 @@ npm run metrics:reconcile                   # recompute Metrics from the raw eve
 npm run trace:rebuild                       # build the trace again from every app; exit 1 on a difference
 npm run docs:okf                            # give documents their OKF front matter and rewrite the indexes
 npm run steering:sync                       # copy the shared rules into each app (--check to compare only)
-npm run port:ui                             # regenerate the wiki's UI in the frame's shape
 npm run factory -- --help                   # the Software Factory's CLI
 npm run electron                            # the app in a desktop window (to be removed, D3)
 npm run test:live                           # LIVE: one real model call (needs ANTHROPIC_API_KEY)

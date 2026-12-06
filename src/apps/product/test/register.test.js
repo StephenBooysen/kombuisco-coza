@@ -168,7 +168,7 @@ test('/about says which partner apps are connected, resolved per request', async
   const t = await startApp({ services: { workflows: services.workflows } });
   try {
     const res = await t.get('/product/api/v1/about', { as: 'naledi-k' });
-    assert.deepEqual(res.json.connected, { workflows: true, teammates: false, knowledge: false });
+    assert.deepEqual(res.json.connected, { workflows: true, teammates: false });
     assert.equal(res.json.name, 'product');
   } finally {
     await t.close();

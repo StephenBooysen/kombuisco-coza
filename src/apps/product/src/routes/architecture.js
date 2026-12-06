@@ -13,27 +13,6 @@ export function architectureRoutes({ host, architecture, drafting, kindKeys, mou
     res.json({ items: await architecture.items() });
   });
 
-  // Knowledge the item is built with: files and folders from the Knowledge Repository, each with a person's note.
-  router.get('/architecture/:itemId/knowledge', read, async (req, res) => {
-    res.json(await architecture.knowledgeLinks(req.params.itemId));
-  });
-
-  router.get('/architecture/:itemId/knowledge/search', read, async (req, res) => {
-    res.json(await architecture.searchKnowledge(req.params.itemId, req.query.q));
-  });
-
-  router.post('/architecture/:itemId/knowledge', draft, peopleOnly(host, 'link knowledge to an item'), async (req, res) => {
-    res.status(201).json(await architecture.addKnowledge(req.params.itemId, req.body, req.person));
-  });
-
-  router.patch('/architecture/:itemId/knowledge/:linkId', draft, peopleOnly(host, 'change a knowledge link'), async (req, res) => {
-    res.json(await architecture.noteKnowledge(req.params.itemId, req.params.linkId, req.body, req.person));
-  });
-
-  router.delete('/architecture/:itemId/knowledge/:linkId', draft, peopleOnly(host, 'remove a knowledge link'), async (req, res) => {
-    res.json(await architecture.removeKnowledge(req.params.itemId, req.params.linkId, req.person));
-  });
-
   // Where the item is built (NooblyJS Phase 11): its repositories, confirmed or narrowed by a person.
   router.get('/architecture/:itemId/repositories', read, async (req, res) => {
     res.json(await architecture.repositories(req.params.itemId));

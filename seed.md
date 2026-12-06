@@ -41,7 +41,7 @@ are written by the hosted apps, each in its own folder:
 | `operations/` | releases and deployments; `operations/infrastructure/` for environments and designs | the Operations and Infrastructure apps |
 | `security/` | findings, scans, policies | the Security app |
 | `teams/` | the teams, `people/`, `teammates/` (AI teammates) | the host (people, teams) and the Teammates app |
-| `system/` | access, audit, chat, config, core (sign-in), events, kraal, logs, metrics, platform, wiki, workflows | the host and its services |
+| `system/` | access, audit, chat, config, core (sign-in), events, kraal, logs, metrics, platform, workflows | the host and its services |
 
 The seed writes these paths:
 

@@ -198,22 +198,6 @@ export function createDesignService({ host, repo, catalogue, drafter, log, mount
     stories: 'Propose the stories that build each feature, each tracing to its feature, business requirements, systems, interfaces, technical requirements, NFRs and acceptance criteria. Answer as JSON { "stories" }.',
   };
 
-  /** Knowledge's sources for a system (titles and links), when Knowledge runs here. */
-  async function knowledgeSources(names) {
-    const k = host.service?.('knowledge');
-    const out = new Map();
-    if (typeof k?.find !== 'function') return out;
-    for (const name of names) {
-      try {
-        const found = await k.find(name, { limit: 3 });
-        out.set(name, (found?.files ?? []).slice(0, 3).map((f) => ({ title: f.title ?? f.path, href: f.href ?? null })));
-      } catch (err) {
-        log?.debug?.(`design: Knowledge had nothing for ${name}: ${err.message}`);
-      }
-    }
-    return out;
-  }
-
   /** What a part's draft adds to the design: new entries only, numbered; nothing a person wrote is overwritten. */
   function apply(part, d, output, drafter) {
     const add = (list, entries, same, kind) => {
@@ -258,8 +242,7 @@ export function createDesignService({ host, repo, catalogue, drafter, log, mount
       const platform = host.service?.('platform');
       const repositories = (await platform?.repositories?.list?.().catch(() => [])) ?? [];
       const names = (inputs.repositories ?? []).map((r) => String(r).split('/').pop());
-      const sources = await knowledgeSources(names);
-      scripted = draftSolution(inputs, { repositories, catalogue: await catalogue.read(), knowledgeFor: (name) => sources.get(name) ?? [] });
+      scripted = draftSolution(inputs, { repositories, catalogue: await catalogue.read() });
     } else if (part === 'functional') {
       if (!current.systems.length) throw conflict('needs_solution', 'Draft the solution architecture first: the functional analysis is per impacted system.');
       scripted = draftFunctional(inputs, current);

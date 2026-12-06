@@ -47,7 +47,6 @@ const SPEND = [
   ['platform', 'compute.metered', 1140],
   ['product', 'teammate.task_finished', 412],
   ['factory', 'run.finished', 318],
-  ['knowledge', 'teammate.task_finished', 96],
 ];
 const SPEND_DAYS = 23;
 // The seed's specs the Product section's sample spend was for (Digital Commerce: Delivery and Checkout; Rewards).

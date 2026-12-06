@@ -40,11 +40,11 @@ extension has host permission for NooblyJS, so Edge sends that session with the 
 in, the panel offers **Sign in to NooblyJS**, which opens NooblyJS's `/login` in a tab. With Entra single sign-on in an Edge
 work profile, that usually finishes without a prompt. Come back to the panel and it shows your name.
 
-The old Knowledge Repository extension (`src/apps/knowledge/applications/chrome/wiki`) did it
+An earlier extension, from the Knowledge repository that has since been removed, did it
 differently: it read the browser profile's email (`chrome.identity.getProfileUserInfo`) and sent it to
 `POST /api/auth/identity`, which issued a 24-hour token for that email. The server never verified the email: the
 domain check ran in the extension, so anyone who could reach the server could ask for a token as anyone. **NooblyJS does
-not do this**, and NooblyJS's hosted wiki does not serve that endpoint. For writes (Phase 14) the plan is a short-lived
+not do this**, and NooblyJS does not serve that endpoint. For writes (Phase 14) the plan is a short-lived
 token from your NooblyJS session, or an Entra sign-in in the extension that NooblyJS checks (`roadmap.md` Phase 14).
 
 ## Checks

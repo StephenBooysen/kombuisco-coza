@@ -4,7 +4,7 @@ itemId: PRD-027
 title: See the driver on a live map
 draftedBy: { id: rhea-voss, name: Rhea Voss, kind: agent }
 draftedAt: '2026-10-08T17:20:00.000Z'
-note: Drawn from the code on each repository's main branch and the Knowledge Repository. Sample data of the seed story.
+note: Drawn from the code on each repository's main branch. Sample data of the seed story.
 systems:
   - repo: acme/web-storefront
     name: web-storefront

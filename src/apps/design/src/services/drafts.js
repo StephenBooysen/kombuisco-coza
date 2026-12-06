@@ -61,16 +61,15 @@ const categoryOf = (text) => CATEGORY_WORDS.find(([, re]) => re.test(text))?.[0]
 /**
  * Impacted systems (each repository: changed when Platform has it, new when it doesn't, with its team), NFRs (one per
  * quality attribute, then the catalogue's default for every category not covered) and the feature landscape (one
- * feature per user story). `repositories` is Platform's list; `knowledgeFor(name)` the sources Knowledge has.
+ * feature per user story). `repositories` is Platform's list.
  */
-export function draftSolution(inputs, { repositories = [], catalogue = { categories: [] }, knowledgeFor = () => [] } = {}) {
+export function draftSolution(inputs, { repositories = [], catalogue = { categories: [] } } = {}) {
   const systems = (inputs.repositories ?? []).map((ref) => {
     const short = String(ref).split('/').pop();
     const found = repositories.find((r) => r.name === ref || r.shortName === short);
     return {
       repo: found?.name ?? ref, name: found?.shortName ?? short, change: found ? 'changed' : 'new', team: found?.team ?? null,
       note: found ? (String(found.body ?? '').split(/(?<=\.)\s/)[0] || found.stack || '') : 'Not in Platform yet: a new repository',
-      knowledge: knowledgeFor(found?.shortName ?? short),
     };
   });
   const fromQa = (inputs.qualityAttributes ?? []).map((q) => ({

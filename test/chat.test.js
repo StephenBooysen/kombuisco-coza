@@ -70,8 +70,8 @@ test('step 1: Lerato asks @Ada for a rollout plan; Ada is working, then replies 
   assert.equal(reply.cards[0].type, 'plan');
   assert.equal(reply.cards[0].steps.length, 4);
   assert.equal(reply.cards[0].status, 'open');
-  assert.deepEqual(reply.citations.map((c) => c.n), [1, 2, 3]);
-  assert.equal(reply.citations[0].title, 'Slot capacity model');
+  assert.deepEqual(reply.citations.map((c) => c.n), [1, 2]);
+  assert.equal(reply.citations[0].title, 'ADR-013 · Event-driven slot release');
   const events = await today(env.store, 'events');
   assert.ok(events.some((e) => e.type === 'chat.agent_working' && e.payload.agentName === 'Ada Quill'));
   const posted = events.filter((e) => e.type === 'chat.message_posted');

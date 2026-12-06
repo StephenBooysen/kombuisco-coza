@@ -57,7 +57,7 @@ export function createIntake({ store, env, host, development = false, log = cons
   }
 
   /** The work item as an issue file the factory's local forge files, with where it came from. */
-  function issueFile(handoff, workItem, spec, knowledge = [], context = []) {
+  function issueFile(handoff, workItem, spec, context = []) {
     const file = path.join(home, 'intake', handoff.id, `${workItem.id}.md`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const lines = [
@@ -67,15 +67,6 @@ export function createIntake({ store, env, host, development = false, log = cons
       `Repository: ${workItem.repo}`,
     ];
     if (spec?.summary) lines.push('', 'From the spec:', '', clip(spec.summary, 4000));
-    // Knowledge the architect linked (NooblyJS Architecture · Knowledge): what each is for, where it is, and its text.
-    if (knowledge.length) {
-      lines.push('', 'Knowledge to use (linked in Kraal Architecture):');
-      for (const k of knowledge) {
-        lines.push('', `## ${k.title ?? k.path}${k.note ? ` — ${k.note}` : ''}`, `Where: [${k.space}]\\${String(k.path).split('/').join('\\')} (${k.kind})`);
-        if (k.readable === false) lines.push('(Could not be read when this work item was made: it may have moved.)');
-        else if (k.text) lines.push('', clip(k.text, 8000));
-      }
-    }
     // Phase 16d: the story's application architecture of this repository's system, and the test cases to automate.
     if (context.length) lines.push('', ...context);
     // Phase 19: what a work item from another app (a finding to fix) asks for, in its words.
@@ -114,9 +105,6 @@ export function createIntake({ store, env, host, development = false, log = cons
     const attributes = (await Promise.resolve(product?.gatesFor?.(handoff.itemId)).catch(() => [])) ?? [];
     const artefacts = await Promise.resolve(product?.artefactsFor?.(handoff.itemId)).catch(() => null);
     const spec = artefacts?.spec ? { title: artefacts.spec.title ?? artefacts.title, summary: artefacts.spec.problem ?? artefacts.spec.summary ?? null } : null;
-    // The knowledge the architect linked, read from the Knowledge Repository once for all the handoff's work items.
-    const links = artefacts?.architecture?.knowledge ?? [];
-    const knowledge = links.length ? await Promise.resolve(host.service?.('knowledge')?.contextOf?.(links, { maxChars: 24000 })).catch(() => null) ?? links.map((l) => ({ ...l, readable: false })) : [];
     const out = [];
     for (const workItem of handoff.workItems) {
       const key = `handoff:${handoff.id}:${workItem.id}`;
@@ -155,7 +143,7 @@ export function createIntake({ store, env, host, development = false, log = cons
       const context = workContext ? await workContext(handoff.itemId, workItem.repo).catch(() => []) : [];
       const cases = testCases ? await testCases(handoff.itemId, workItem.repo).catch(() => []) : [];
       const runId = submitJob(store, {
-        issueFile: issueFile(handoff, workItem, spec, knowledge, context),
+        issueFile: issueFile(handoff, workItem, spec, context),
         repo,
         line: 'default',
         autonomy: 'L2', // no plan approval for a small item; never L3: hosted runs don't merge

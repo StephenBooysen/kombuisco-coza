@@ -7,7 +7,6 @@ readCode: true
 pushAgentBranches: true
 openPrs: true
 merge: false
-indexKnowledge: true
 stack: Node 22 · Next.js
 notes: ''
 build: { install: npm ci, test: npm test, image: node-22:22.11 }

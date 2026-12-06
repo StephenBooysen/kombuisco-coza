@@ -1,5 +1,5 @@
 // Roadmap Phase 9, the test script, through the real apps: NooblyJS with the Product Factory, the lifecycle engine,
-// Digital Teammates, the Wiki and the Software Factory hosted. Each step is what a person does, and what the files
+// Digital Teammates and the Software Factory hosted. Each step is what a person does, and what the files
 // and the audit log then say. No model is configured: agents play their scripts, and the route shows as
 // mock/<model>. The same steps run in a browser in test/e2e/platform.story.js.
 import { test, before, after } from 'node:test';
@@ -20,7 +20,6 @@ before(async () => {
     env: { CHAT_MOCK_REPLY_MS: '0' },
     hostedApps: [
       { package: 'nooblyjs-ai-teammate', mountPath: '/teammates', enabled: true },
-      { package: 'nooblyjs-ai-knowledge', mountPath: '/wiki', enabled: true },
       { package: 'nooblyjs-ai-product', mountPath: '/product', enabled: true },
       { package: 'nooblyjs-ai-design', mountPath: '/design', enabled: true },
       { package: 'nooblyjs-ai-factory', mountPath: '/factory', enabled: true },
@@ -60,27 +59,6 @@ test('step 2: the Product Factory budget below this month\'s spend pauses its ag
   assert.equal((await env.noobly.platform.checkAgentWork({ system: 'home', workType: 'chat.reply' })).ok, true);
   await patch(stevie, '/api/v1/platform/settings/budgets', { systems: { product: 1500 } });
   assert.equal((await env.noobly.platform.checkAgentWork({ system: 'product', workType: 'spec-drafting' })).ok, true);
-});
-
-test('step 3: "Redact personal data on ingest" off needs an Owner and a reason; it shows in policy history and the audit log; the next import is not redacted', async () => {
-  assert.equal((await patch(lerato, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: false, reason: 'Importing contacts' })).status, 403);
-  assert.equal((await patch(stevie, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: false })).status, 400);
-  assert.equal((await patch(stevie, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: false, reason: 'Importing the contacts export for the pilot' })).status, 200);
-  await eventually(async () => {
-    const { history } = (await lerato.json('/api/v1/platform/guardrails/history')).body;
-    assert.deepEqual(history.map((h) => [h.guardrail, h.from, h.to, h.actorName, h.reason]), [['redact-on-ingest', true, false, 'Stevie', 'Importing the contacts export for the pilot']]);
-  });
-  const [changed] = await audit('guardrail.changed');
-  assert.deepEqual([changed.actor, changed.target, changed.reason], ['stevie', 'guardrail:redact-on-ingest', 'Importing the contacts export for the pilot']);
-
-  // The wiki asks Platform at its next import.
-  const drop = path.join(env.dataDir, 'system', 'wiki', 'imports', 'contacts-export', 'Contacts Space');
-  await fs.mkdir(drop, { recursive: true });
-  await fs.writeFile(path.join(drop, 'Duty.md'), '# Duty\n\nCall +27 21 555 0199.\n');
-  const imported = await post(stevie, '/wiki/api/v1/knowledge/import', { name: 'contacts-export' });
-  assert.equal(imported.status, 200);
-  assert.equal((await imported.json()).source.redaction, 'off');
-  await patch(stevie, '/api/v1/platform/settings/guardrails/redact-on-ingest', { on: true, reason: 'Import done' });
 });
 
 test('step 4: the "Specs, architecture, review" route changed to Sonnet; the next drafting call uses it (its modelRoute)', async () => {

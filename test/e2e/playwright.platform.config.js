@@ -1,6 +1,6 @@
 // Playwright for the Platform story (roadmap Phase 9: Platform and governance, the six steps of its test script).
 // It runs on its own fresh NooblyJS, because it pauses agents, turns a guardrail off and stops every container.
-// `npm run test:e2e` runs it after the Knowledge story.
+// `npm run test:e2e` runs it after the Software Factory story.
 import { defineConfig } from '@playwright/test';
 
 const PORT = 11295;

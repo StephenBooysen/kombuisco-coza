@@ -40,7 +40,6 @@ before(async () => {
       { package: 'nooblyjs-ai-infrastructure', mountPath: '/infrastructure', enabled: true },
       { package: 'nooblyjs-ai-security', mountPath: '/security', enabled: true },
       { package: 'nooblyjs-ai-operations', mountPath: '/operations', enabled: true },
-      { package: 'nooblyjs-ai-knowledge', mountPath: '/wiki', enabled: true },
     ],
   });
   [stevie, lerato, thabo, priya, naledi] = [env.client(), env.client(), env.client(), env.client(), env.client()];

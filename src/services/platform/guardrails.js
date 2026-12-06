@@ -10,7 +10,6 @@ export const DEFAULTS = {
   'agents-open-prs': { label: 'Agents open PRs, people merge', on: true, locked: true, enforced: true },
   'prod-deploy-approval': { label: 'Human approval for production deploys', on: true },
   'dependency-adr': { label: 'New dependency requires an ADR', on: true },
-  'redact-on-ingest': { label: 'Redact personal data on ingest', on: true, enforced: true },
   'sandbox-internet': { label: 'Allow outbound internet from sandboxes', on: false },
 };
 

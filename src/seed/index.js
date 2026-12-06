@@ -33,7 +33,6 @@ export const BLANK_FILES = Object.freeze({
     '  - { id: factory, name: Factory stations, slots: 3, queued: 0, note: One per run }',
     '  - { id: teammate, name: Teammate sandboxes, slots: 8, queued: 0, note: One per teammate on a task }',
     '  - { id: preview, name: Preview environments, slots: 6, queued: 0, note: One per open PR · torn down on merge }',
-    '  - { id: indexer, name: Knowledge indexers, slots: 2, queued: 0, note: Nightly full sync at 02:00 }',
     'samples: []', '',
   ].join('\n'),
   // With no model configured an agent answers from a script. A blank folder has only the answer for "no script".

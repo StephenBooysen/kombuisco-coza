@@ -16,7 +16,7 @@ Each feature reuses services that already exist in the design, so none needs a n
 | Blueprints (R1) | Delivery flow (K05 gates), settings folder | A versioned blueprint file per product |
 | Worktrees (R2) | Agent Orchestrator, Sandbox Runners (K10) | Task-graph replanning rules |
 | Benchmarks (R3) | Registry evaluation suites (K04), Observability | A comparison report record |
-| Codebase wiki (R4) | Knowledge Engine (Knowledge app) | A per-repo page set and a question box |
+| Codebase wiki (R4) | A new per-repo page set (the Knowledge app that once held a wiki was removed) | A per-repo page set and a question box |
 | Outside agents (R5) | Model Gateway, Policy checks (K16) | A harness adapter per outside agent |
 | Readiness score (R6) | The Factory's readiness checks | A score record per repository |
 

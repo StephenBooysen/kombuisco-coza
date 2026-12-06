@@ -1,7 +1,7 @@
 // Operate and learn (root roadmap Phase 23 on the app on its own): a release's first deploy turns the item's quality
 // attributes into SLOs and schedules its outcome review; burning a budget with the mock alerts on call (once per level);
 // an incident raises a signal linked to the release, and resolved, the SRE agent's review is drafted, accepted by a
-// person and written to Knowledge; follow-ups become ideas; the outcome review opens its approval when due, shows the
+// person and kept on the incident; follow-ups become ideas; the outcome review opens its approval when due, shows the
 // goals against target, and closes when it is approved.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +27,6 @@ function more(f) {
   f.services.product.designInputs = async () => ({ jiraProject: 'DTE', qualityAttributes: QA, spec: { goals: GOALS } });
   f.services.product.raiseSignal = rec('product.raiseSignal', (i) => ({ id: 'sig_slotlisttimeouts', ...i }));
   f.services.product.createIdea = rec('product.createIdea', () => ({ id: 'IDEA-012', title: 'x' }));
-  f.services.knowledge = { writePage: rec('knowledge.writePage', (i) => ({ spaceName: 'Acme Space', path: `${i.folder}/${i.title}.md`, href: '/wiki/#/Acme%20Space/x' })) };
   f.services.oncall = { alert: rec('oncall.alert', () => ({ sent: true, where: 'simulator' })) };
   f.services.workflows.storiesOf = async () => [{ id: 'STORY-031-2', title: 'Hold a slot', stage: 'build', status: 'active' }];
   return f;
@@ -43,7 +42,7 @@ test('SLOs from quality attributes; goals met or not, either way up or down', ()
   assert.match(scriptedReview({ id: 'INC-001', title: 'T', severity: 'SEV2', release: 'REL-001 · Slots 1.0', itemId: 'PRD-031', detail: '', declaredAt: '2026-10-21T10:00:00Z', resolvedAt: '2026-10-21T10:30:00Z', timeline: [{ at: '2026-10-21T10:00:00Z', what: 'declared' }], followUps: [] }), /Release: REL-001 · Slots 1\.0[\s\S]*Open for 30 minutes/);
 });
 
-test('in production: SLOs watched, alerts once per level; an incident with its signal, its review, Knowledge and a follow-up; the outcome review', async () => {
+test('in production: SLOs watched, alerts once per level; an incident with its signal, its review and a follow-up; the outcome review', async () => {
   const f = more(fakes());
   let now = Date.parse('2026-10-21T10:00:00Z');
   const t = await startApp({ seed: true, services: f.services, clock: { now: () => now } });
@@ -75,7 +74,7 @@ test('in production: SLOs watched, alerts once per level; an incident with its s
     assert.deepEqual([resolved.status, resolved.minutesOpen, resolved.review.draftedBy.name], ['resolved', 40, 'Pip Okafor']);
     assert.match(resolved.review.text, /availability SLO|Availability SLO/);
     const accepted = (await t.post(`${API}/incidents/INC-001/review`, { as: 'lerato-m', body: {} })).json;
-    assert.deepEqual([accepted.status, accepted.review.page.path], ['reviewed', 'Post-incident reviews/INC-001 Slot list timeouts at peak.md']);
+    assert.deepEqual([accepted.status, accepted.review.status], ['reviewed', 'accepted']);
     const follow = (await t.post(`${API}/incidents/INC-001/follow-ups`, { as: 'thabo-n', body: { title: 'Warm the cache before each deploy' } })).json;
     assert.deepEqual(follow.followUps.map((x) => [x.kind, x.ref]), [['idea', 'IDEA-012']]);
     assert.deepEqual(f.calls.find((c) => c.name === 'product.createIdea').input.signals, ['sig_slotlisttimeouts']);

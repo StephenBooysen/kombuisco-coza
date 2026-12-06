@@ -41,7 +41,7 @@ test('step 1: Naledi (no profile) is sent to onboarding from any page, with Prod
   const pm = body.roles[0];
   assert.equal(pm.tasks.length, 3);
   assert.deepEqual(pm.tools.map((t) => t.name), ['Jira Cloud', 'Zendesk']);
-  assert.deepEqual(pm.firstThings, ['Review PRD-031 · Same-day delivery slots', 'Score the "Smarter substitutions" idea', 'Pin the Delivery space in Knowledge']);
+  assert.deepEqual(pm.firstThings, ['Review PRD-031 · Same-day delivery slots', 'Score the "Smarter substitutions" idea']);
   assert.equal(body.teams.find((t) => t.id === 'delivery-squad').counts, '2 people · 2 agents');
   assert.equal(body.profile, null);
   assert.equal((await env.client().get('/onboarding')).status, 302, 'signed out goes to /login');
@@ -64,7 +64,7 @@ test('step 2: finishing onboarding saves the role, team and the Teams toggle, an
   assert.equal(file.data.workRole, 'product-manager');
 });
 
-test('step 3: her home is the PM layout, scoped to her team; Show everything widens the counts; the first week starts at 1 of 4', async () => {
+test('step 3: her home is the PM layout, scoped to her team; Show everything widens the counts; the first week starts at 1 of 3', async () => {
   const c = await signedIn('naledi-k');
   const mine = (await c.json('/api/v1/home/for-you')).body;
   assert.equal(mine.layout, 'product-manager');
@@ -81,19 +81,19 @@ test('step 3: her home is the PM layout, scoped to her team; Show everything wid
   // The first week: only "Pick your role and teams" is done, and the event did it.
   await eventually(async () => {
     const { firstWeek } = (await c.json('/api/v1/me/profile')).body;
-    assert.equal(`${firstWeek.done} of ${firstWeek.total}`, '1 of 4');
-    assert.deepEqual(firstWeek.tasks.map((t) => t.done), [true, false, false, false]);
+    assert.equal(`${firstWeek.done} of ${firstWeek.total}`, '1 of 3');
+    assert.deepEqual(firstWeek.tasks.map((t) => t.done), [true, false, false]);
     assert.equal(firstWeek.next, 'review your first spec');
   });
   const card = (await c.json('/api/v1/shell/status')).body.home.card;
-  assert.deepEqual(card.meter, { label: 'Getting started', value: '1 of 4', ratio: 0.25, tone: 'live' });
+  assert.deepEqual(card.meter, { label: 'Getting started', value: '1 of 3', ratio: 0.3333333333333333, tone: 'live' });
   assert.deepEqual(card.lines, ['Next: review your first spec']);
 });
 
-test('step 5: Lerato starts at 2 of 4 (she approved PRD-031 in the seed story), and her home leads with what waits on her', async () => {
+test('step 5: Lerato starts at 2 of 3 (she approved PRD-031 in the seed story), and her home leads with what waits on her', async () => {
   const c = await signedIn('lerato-m');
   const { firstWeek } = (await c.json('/api/v1/me/profile')).body;
-  assert.equal(`${firstWeek.done} of ${firstWeek.total}`, '2 of 4');
+  assert.equal(`${firstWeek.done} of ${firstWeek.total}`, '2 of 3');
   const home = (await c.json('/api/v1/home/for-you')).body;
   assert.equal(home.tiles[0].value, 1);
   assert.match(home.summary, /^One spec needs you today/);
@@ -117,7 +117,6 @@ test('step 6: Thabo\'s Architect home has ADR-014 and ADR-015; accepting ADR-014
   assert.equal(home.tiles[0].value, 2);
   assert.equal(home.tiles[1].label, 'In Design');
   assert.equal(home.panels.standards.unavailable.phase, 7);
-  assert.equal(home.panels.models.unavailable.phase, 8);
   assert.ok(home.panels.queue.some((q) => /Store pickup lockers/.test(q.title) && q.action.label === 'Ask Rhea to draft'));
   assert.ok(home.panels.queue.some((q) => /Same-day delivery slots/.test(q.title) && /^Arrives when Stevie approves the spec/.test(q.text)));
   assert.equal((await c.json('/api/v1/me/profile')).body.firstWeek.done, 1);

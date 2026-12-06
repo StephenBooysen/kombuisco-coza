@@ -38,7 +38,6 @@ before(async () => {
       { package: 'nooblyjs-ai-infrastructure', mountPath: '/infrastructure', enabled: true },
       { package: 'nooblyjs-ai-security', mountPath: '/security', enabled: true },
       { package: 'nooblyjs-ai-operations', mountPath: '/operations', enabled: true },
-      { package: 'nooblyjs-ai-knowledge', mountPath: '/wiki', enabled: true },
     ],
   });
   [stevie, lerato, thabo, priya, naledi] = [env.client(), env.client(), env.client(), env.client(), env.client()];
@@ -105,7 +104,7 @@ test('step 1: after Slots 1.0, the availability SLO shows its budget; burning it
   assert.deepEqual([gone.status, gone.alerts.map((a) => a.level)], ['exhausted', ['burning', 'exhausted']]);
 });
 
-test('steps 2 and 3: an incident; the Product board has its signal linked to Slots 1.0; resolved, the agent\'s review links the release; accepted, a Knowledge page', async () => {
+test('steps 2 and 3: an incident; the Product board has its signal linked to Slots 1.0; resolved, the agent\'s review links the release; accepted, the review is kept', async () => {
   const declared = await post(thabo, `${ops}/incidents`, { title: 'Slot list timeouts at peak', itemId: 'PRD-031', severity: 'SEV2', detail: 'The slot list times out between 18:00 and 18:30.' });
   assert.equal(declared.status, 201, await declared.clone().text());
   const inc = await declared.json();
@@ -124,13 +123,12 @@ test('steps 2 and 3: an incident; the Product board has its signal linked to Slo
   assert.deepEqual([r.status, r.review.status, r.review.draftedBy.name], ['resolved', 'draft', 'Pip Okafor']);
   assert.match(r.review.text, /REL-001 · Slots 1\.0/);
   assert.match(r.review.text, /## Timeline[\s\S]*The slot cache was cold/);
-  // Accepted: written to Knowledge.
+  // Accepted: kept on the incident.
   const accepted = await post(lerato, `${ops}/incidents/INC-001/review`);
   assert.equal(accepted.status, 200, await accepted.clone().text());
   const a = await accepted.json();
   assert.equal(a.status, 'reviewed');
-  assert.ok(a.review.page?.path === 'Post-incident reviews/INC-001 Slot list timeouts at peak.md', JSON.stringify(a.review.page));
-  assert.ok((await events('knowledge.page_written')).some((e) => e.payload.path === a.review.page.path), 'Knowledge wrote it');
+  assert.equal(a.review.status, 'accepted');
   // A follow-up becomes an idea.
   const follow = await post(thabo, `${ops}/incidents/INC-001/follow-ups`, { title: 'Warm the slot cache before each deploy', kind: 'idea' });
   assert.equal(follow.status, 201, await follow.clone().text());

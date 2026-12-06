@@ -8,8 +8,7 @@
  *
  *   SecurityManager, SpaceFilingManager, WorkflowBridge, AI instances
  *     → src/datasources/initialize.js
- *   NotificationManager, wiki data, FileWatcher, search index
- *     → src/wiki/initialize.js + src/wiki/routes/searchRoutes.js
+ *   NotificationManager, FileWatcher
  *   Git repository clones
  *     → src/shared/repositories/repositoryManager.js
  *

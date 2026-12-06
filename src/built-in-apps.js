@@ -63,7 +63,6 @@ export const SUITE_APPS = {
   'nooblyjs-ai-factory': { name: 'factory', label: 'Factory', icon: 'factory', phase: 7 },
   'nooblyjs-ai-infrastructure': { name: 'infrastructure', label: 'Infra', title: 'infrastructure', icon: 'cube', phase: '9a' },
   'nooblyjs-ai-teammate': { name: 'teammates', label: 'Teammates', icon: 'team', phase: 6 },
-  'nooblyjs-ai-knowledge': { name: 'wiki', label: 'Wiki', icon: 'book', phase: 8 },
 };
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;

@@ -122,7 +122,7 @@ test('the lifecycle engine is always there, with no hosted app at all: Overview 
   const { status, body } = await c.json('/api/v1/home/overview');
   assert.equal(status, 200);
   assert.equal(body.lifecycle.summary, '15 items in flight across 2 systems. Four are waiting on you.');
-  assert.equal(body.systems.length, 5);
+  assert.equal(body.systems.length, 4);
   const items = await c.json('/workflows/api/v1/items');
   assert.equal(items.status, 200);
   assert.equal((await c.json('/api/v1/shell/status')).body.home.badges.approvals, 4);

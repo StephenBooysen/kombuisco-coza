@@ -106,21 +106,21 @@ test('step 2: the Product Factory budget lowered below this month\'s spend pause
   await expect(content(stevie).getByRole('status').first()).toContainText('budgets saved');
 });
 
-test('step 3: turning off "Redact personal data on ingest" needs an Owner and a reason, and is in policy history and the audit log', async () => {
+test('step 3: turning off "New dependency requires an ADR" needs an Owner and a reason, and is in policy history and the audit log', async () => {
   await lerato.goto('/platform/settings');
   await content(lerato).getByRole('tab', { name: 'Guardrails' }).click();
-  await expect(content(lerato).getByRole('switch', { name: 'Redact personal data on ingest' })).toBeDisabled();
+  await expect(content(lerato).getByRole('switch', { name: 'New dependency requires an ADR' })).toBeDisabled();
 
   await stevie.goto('/platform/settings');
   await content(stevie).getByRole('tab', { name: 'Guardrails' }).click();
   await expect(content(stevie).getByRole('switch', { name: 'Agents open PRs, people merge' })).toBeDisabled();
-  await content(stevie).getByRole('switch', { name: 'Redact personal data on ingest' }).click();
-  const form = content(stevie).getByRole('form', { name: 'Turn off "Redact personal data on ingest"?' });
+  await content(stevie).getByRole('switch', { name: 'New dependency requires an ADR' }).click();
+  const form = content(stevie).getByRole('form', { name: 'Turn off "New dependency requires an ADR"?' });
   await expect(form).toBeVisible();
   await expectNoAxeViolations(stevie, 'Settings · Guardrails, asking why');
   await form.getByLabel('Why? (kept in the audit log)').fill('Importing the contacts export for the pilot');
   await form.getByRole('button', { name: 'Turn off' }).click();
-  await expect(content(stevie).getByRole('status').first()).toContainText('"Redact personal data on ingest" is off. It is in the policy history.');
+  await expect(content(stevie).getByRole('status').first()).toContainText('"New dependency requires an ADR" is off. It is in the policy history.');
   await content(stevie).getByRole('button', { name: 'Policy history' }).click();
   const history = content(stevie).getByRole('region', { name: 'Policy history' });
   await expect(history).toContainText('Importing the contacts export for the pilot');
@@ -131,7 +131,7 @@ test('step 3: turning off "Redact personal data on ingest" needs an Owner and a 
   await content(stevie).getByLabel('Action').fill('guardrail.changed');
   await content(stevie).getByRole('button', { name: 'Filter' }).click();
   await expect(content(stevie).getByRole('region', { name: 'Audit records' }).locator('tbody tr')).toHaveCount(1);
-  await expect(content(stevie).getByRole('region', { name: 'Audit records' })).toContainText('guardrail:redact-on-ingest');
+  await expect(content(stevie).getByRole('region', { name: 'Audit records' })).toContainText('guardrail:dependency-adr');
 });
 
 test('step 4: the "Specs, architecture, review" route changed to Sonnet; the next drafting call uses it', async () => {
