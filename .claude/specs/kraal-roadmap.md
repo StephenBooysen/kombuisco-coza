@@ -201,16 +201,16 @@ Goal: four gates (product-package, design-package, build-package, go-live), each
 work item; people merge, never teammates. Depends on K03 and K04. Today: approvals come from roles (per the Phase 35
 notes) and L3 auto-merges.
 
-- [ ] K05.1 Approvers named per work item in its front matter; each must hold the Approver role.
-- [ ] K05.2 Gate record `gates/PP-042.md` with checks (must-pass flag), votes, route and target hours (data shape in
+- [x] K05.1 Approvers named per work item in its front matter; each must hold the Approver role. *Built: approvers must hold Approver; work items inherit their epic's approvers; assigned_approver checked. Top-level items without an epic still have none.*
+- [x] K05.2 Gate record `gates/PP-042.md` with checks (must-pass flag), votes, route and target hours (data shape in
       `KRAAL-DESIGN-BRIEF.md` §11).
-- [ ] K05.3 Four gates as `<kr-approval-gate>` with states review, send-back, approved, sent-back, blocked (Approve
-      disabled with a reason: "Can't approve until ADR-020 is accepted").
-- [ ] K05.4 Delegate while away, recorded and visible in the audit log.
-- [ ] K05.5 Teammates never merge and never approve; the Merge button does not exist for them.
-- [ ] K05.6 Remove L3 auto-merge (per D10).
-- [ ] K05.7 Approvals inbox (`Approvals.html`) with studio filters, saved views and Board or List.
-- [ ] K05.8 Go-live gate: two approvers, one of them the item's assigned approver (today's `deploy` rule).
+- [~] K05.3 Four gates as `<kr-approval-gate>` with states review, send-back, approved, sent-back, blocked (Approve
+      disabled with a reason: "Can't approve until ADR-020 is accepted"). *Built: the states and the reasons in the API (`state`, `blocked_by`). The `<kr-approval-gate>` component is not wired to them yet.*
+- [x] K05.4 Delegate while away, recorded and visible in the audit log. *Built: delegation records; the vote names the delegator and the delegate.*
+- [x] K05.5 Teammates never merge and never approve; the Merge button does not exist for them. *Built: teammates are refused at the approve permission, audited. No Merge button exists in the API; the screens are not built.*
+- [x] K05.6 Remove L3 auto-merge (per D10). *Built: the factory's L3 no longer auto-merges (src/apps/factory, tests updated).*
+- [~] K05.7 Approvals inbox (`Approvals.html`) with studio filters, saved views and Board or List. *Built: the inbox API (mine, over target, oldest first, wait, blocked, votes). The screen, its saved views and the Board view are not built.*
+- [x] K05.8 Go-live gate: two approvers, one of them the item's assigned approver (today's `deploy` rule). *Built: go-live needs two distinct approvers, the assigned one among them.*
 
 **Test script.** An item with an unaccepted ADR shows Approve disabled with its reason. A send-back without a reason is
 refused. An agent asks to merge: refused, and the refusal is in the audit log.
@@ -485,8 +485,8 @@ Retired only when D3 and K17 are done, never before:
 | K01 | `.claude/specs/kraal-01-brand-and-components/` | [v] built 2026-12-05, verified 2026-12-06 |
 | K02 | `.claude/specs/kraal-02-api-and-store/` | [v] built 2026-12-05, verified 2026-12-06 |
 | K03 | `.claude/specs/kraal-03-identity-and-access/` | [v] built 2026-12-06, verified 2026-12-06 |
-| K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [~] built 2026-12-06, waiting for review |
-| K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [x] spec written 2026-12-05 |
+| K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [v] built 2026-12-06, verified 2026-12-06 |
+| K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [~] built 2026-12-06, waiting for review |
 | K06 | `.claude/specs/kraal-06-integration-services/` | [x] spec written 2026-12-05 |
 | K07 | `.claude/specs/kraal-07-clients/` | [x] spec written 2026-12-05 |
 | K08 | `.claude/specs/kraal-08-product-studio/` | [x] spec written 2026-12-05 |
@@ -530,6 +530,7 @@ starts with the ID, and a change updates the document it alters. Only the owner 
   Kraal) and CHG-002 (the documents point at the Kraal documents) done; K01's open point on the frame's brand is closed by
   CHG-001.
 - **2026-12-06.** K01 to K03 verified by the owner. D9 decided: models come from the `nooblyjs-core` AI service, with its credentials set there and selected in the AI teams settings. D11: the Security Lead is Jeff (a person; the seed has no Jeff yet, so the access file must name them when real).
+- **2026-12-06.** K05 built: named approvers, the votes (approve, or send back with a reason posted to the thread), the four gates' states, blockers in words (ADRs for a design package), go-live with two approvers, delegation, the inbox, and the L3 auto-merge removed from the factory. Decisions in `.claude/phases/kraal-05-summary.md`. K04 verified by the owner.
 - **2026-12-06.** K04 built: the Commons attention rules (named-only notifications, AI reply budget per thread, a stage check for posting, send-backs), the teammate registry (stages, owner and evaluation for active), the hire flow, memory as one note per file, SKILL.md skills with the core safety rules, and the sixteen starting teammates with the named mapping. Decisions in `.claude/phases/kraal-04-summary.md`.
 - **2026-12-06.** K03 built: Google and Entra ID sign-in with PKCE, the factory token and its refresh, roles from
   `access.yaml` (for the portal's session too), service identities for teammates and integration services, secrets by

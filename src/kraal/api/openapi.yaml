@@ -396,6 +396,14 @@ paths:
         - name: gate
           in: query
           schema: { $ref: '#/components/schemas/GateKind' }
+        - name: mine
+          in: query
+          description: Only the gates waiting for the caller, or for an approver who delegated to them (R7.1). Oldest first.
+          schema: { type: boolean }
+        - name: over_target
+          in: query
+          description: Only the gates waiting longer than their target hours.
+          schema: { type: boolean }
         - name: record
           in: query
           description: The work item the gate is for.
@@ -801,6 +809,78 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/Invalid' }
+
+  /approvals/{id}/votes:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Approvals]
+      operationId: castVote
+      summary: Approve the gate, or send it back with a reason (K05, R1 to R3, R6). Only a named approver, or a delegate in force, holding the Approver role may vote. A blocked approval is refused with the reason in words (approval-blocked); a send-back posts its reason to the work item's thread.
+      x-permission: approve
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VoteCreate' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /delegations:
+    get:
+      tags: [Approvals]
+      operationId: listDelegations
+      summary: "Approval delegations: who votes for whom, and when (K05, R4.1)."
+      x-permission: read
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string }
+        - name: active
+          in: query
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Approvals]
+      operationId: createDelegation
+      summary: An Approver delegates their approvals to another Approver for a range of dates. Recorded, and shown in the gate's votes.
+      x-permission: approve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DelegationCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /delegations/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Approvals]
+      operationId: getDelegation
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /settings:
     get:
@@ -1221,6 +1301,20 @@ components:
         title: { type: string }
         body: { type: string }
         source: { type: string, description: Where the note came from, such as an assignment, a reviewer comment or a document. }
+    VoteCreate:
+      type: object
+      required: [vote]
+      properties:
+        vote: { type: string, enum: [approve, send-back] }
+        reason: { type: string, description: Required for a send-back. It is posted to the work item's thread (R3.2). }
+    DelegationCreate:
+      type: object
+      required: [delegate, from_date, to_date]
+      properties:
+        delegate: { type: string, description: A person holding the Approver role, other than the one delegating. }
+        from_date: { type: string, format: date }
+        to_date: { type: string, format: date }
+        reason: { type: string }
     ChannelKind:
       type: string
       enum: [work-item, studio, security]

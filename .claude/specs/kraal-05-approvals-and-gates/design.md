@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-05-approvals-and-gates]
 
 # Kraal K05 — Approvals, gates and assigned approvers: design
 
-> **Status: spec written 2026-12-05.** Requirements in `requirements.md`; tasks in `tasks.md`.
+> **Status: built 2026-12-06, waiting for the owner's review.** Two decisions changed from the design: delegations are records under `approvals/delegations/` (not `settings/access.yaml`, K05-1), and the gate states keep the stored words (K05-2). See the phase summary. Requirements in `requirements.md`; tasks in `tasks.md`.
 
 ## Gate record
 

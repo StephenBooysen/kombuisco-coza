@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-05-approvals-and-gates]
 
 # Kraal K05 — Approvals, gates and assigned approvers: requirements
 
-> **Status: spec written 2026-12-05, not started.** Roadmap item K05 in `../kraal-roadmap.md`. Sources:
+> **Status: built 2026-12-06, waiting for the owner's review.** Summary: `.claude/phases/kraal-05-summary.md`. Spec written 2026-12-05. Roadmap item K05 in `../kraal-roadmap.md`. Sources:
 > `../../steering/kraal-architecture.md` (A5, "Handover approvals"); `../../steering/kraal-application-architecture.md`
 > ("Roles and approvers"); `../../steering/design/KRAAL-DESIGN-BRIEF.md` §9.2 (Approvals inbox), §9.8 (four gates), §11 (gate shape).
 

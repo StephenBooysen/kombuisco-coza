@@ -7,19 +7,19 @@ tags: [kraal, specs, kraal-05-approvals-and-gates]
 
 # Kraal K05 — Approvals, gates and assigned approvers: tasks
 
-> **Status: not started.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
+> **Status: built 2026-12-06, waiting for the owner's review.** `[ ]` open · `[~]` in progress · `[x]` done with tests · `[v]` verified by the owner.
 
-- [ ] 1. Approvers named in work item front matter; each must hold Approver. _R1.1_
-- [ ] 2. Gate record schema and the four gate kinds. _R2.1, R2.2_
-- [ ] 3. Approval decision path with refusals and audit entries (tests for each refusal). _R1.3, R5.1_
-- [ ] 4. Must-pass checks and upstream acceptance block approval, with a reason. _R3.1_
-- [ ] 5. Send-back requires a reason; reason posted to the thread (K04). _R3.2_
-- [ ] 6. Delegation records and delegate role check. _R4_
-- [ ] 7. Remove L3 auto-merge; test that a teammate cannot merge. _R5.2_
-- [ ] 8. Go-live needs two approvers, one assigned. _R6_
-- [ ] 9. Approvals inbox with studio filters, saved views, List and Board. _R7_
-- [ ] 10. `<kr-approval-gate>` wired to the record (states from K01). _R2.3_
-- [ ] 11. Root `npm test` green; summary; stop for the owner's review. _All_
+- [x] 1. Approvers named in work item front matter; each must hold Approver. _R1.1_
+- [x] 2. Gate record schema and the four gate kinds. _R2.1, R2.2_
+- [x] 3. Approval decision path with refusals and audit entries (tests for each refusal). _R1.3, R5.1_
+- [x] 4. Must-pass checks and upstream acceptance block approval, with a reason. _R3.1_
+- [x] 5. Send-back requires a reason; reason posted to the thread (K04). _R3.2_
+- [x] 6. Delegation records and delegate role check. _R4_
+- [x] 7. Remove L3 auto-merge; test that a teammate cannot merge. _R5.2_
+- [x] 8. Go-live needs two approvers, one assigned. _R6_
+- [~] 9. Approvals inbox with studio filters, saved views, List and Board. _R7_
+- [~] 10. `<kr-approval-gate>` wired to the record (states from K01). _R2.3_
+- [~] 11. Root `npm test` green; summary; stop for the owner's review. _All_ — the Kraal tests are green (95) and the app suites (907) too; the host suite has one failure from before K04 (`test/strategy.test.js` step 3). The inbox screen and `<kr-approval-gate>` wiring (tasks 9, 10) are not built.
 
 ## Test script
 

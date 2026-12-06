@@ -16,7 +16,8 @@ export const clock = { iso: () => new Date().toISOString() };
 export const PEOPLE = {
   stevie: ['read', 'write', 'approve', 'hire', 'admin'],
   'priya-s': ['read', 'write'],
-  'lerato-m': ['read', 'write'],
+  'lerato-m': ['read', 'write', 'approve'],
+  'thabo-n': ['read', 'write', 'approve'],
   viewer: ['read'],
 };
 

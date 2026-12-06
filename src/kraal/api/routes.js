@@ -15,6 +15,7 @@ import { invalid } from '../store/errors.js';
 import { settingsId, settingsPath } from '../store/identity.js';
 import { ROLES, AGENT_FORBIDDEN_ROLES, SERVICE_SCOPES } from '../identity/roles.js';
 import { secretProblems } from '../identity/secrets.js';
+import { registerApprovalRoutes } from '../approvals/routes.js';
 import { STAGES, HIRE_STEPS, DEFAULT_REPLY_BUDGET, mayPost, nextHireStep, definitionProblems, isOwnerOrSelf } from '../teammates/rules.js';
 import { TEMPLATES, templateOf } from '../teammates/catalogue.js';
 
@@ -115,6 +116,16 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     return value;
   }
 
+  /** Approvers named on a work item must each hold the Approver role in settings/access.yaml (K05.1, R1.1). */
+  function approversOf(list) {
+    if (!Array.isArray(list) || list.some((p) => typeof p !== 'string')) throw invalid('approvers is a list of person ids.', { field: 'approvers' });
+    const access = index.get(settingsId('access'))?.data ?? {};
+    const people = access.people && typeof access.people === 'object' ? access.people : {};
+    const bad = list.filter((p) => index.get(p)?.type === 'teammate' || !(Array.isArray(people[p]) && people[p].includes('Approver')));
+    if (bad.length) throw invalid(`${bad.join(', ')} ${bad.length === 1 ? 'does not hold' : 'do not hold'} the Approver role, so ${bad.length === 1 ? 'it cannot approve' : 'they cannot approve'} (K05.1).`, { field: 'approvers' });
+    return [...new Set(list)];
+  }
+
   const productOf = (id) => {
     const p = index.get(String(id ?? ''));
     if (!p || p.type !== 'product') throw invalid(`product must name a product in the folder${id ? ` (there is no ${id})` : ''}.`, { field: 'product' });
@@ -179,7 +190,10 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const rel = type === 'epic' ? `products/${product.id}/epics/${name}/epic.md`
       : UNDER_EPIC[type] ? `${epicDir(epic)}/${UNDER_EPIC[type]}/${name}.md`
         : `products/${product.id}/${type === 'idea' ? 'ideas' : 'defects'}/${name}.md`;
-    const data = { id, type, title, status: input.status ?? 'draft', product: product.id, epic: epic?.id, ...fieldsOf(input, ['title', 'status']), ...stampNew(actor) };
+    const approvers = approversOf(input.approvers ?? epic?.data.approvers ?? []);
+    const assigned = input.assigned_approver ?? undefined;
+    if (assigned !== undefined && !approvers.includes(assigned)) throw invalid('assigned_approver must be one of approvers (K05.1).', { field: 'assigned_approver' });
+    const data = { id, type, title, status: input.status ?? 'draft', product: product.id, epic: epic?.id, ...fieldsOf(input, ['title', 'status', 'approvers', 'assigned_approver']), approvers, assigned_approver: assigned, ...stampNew(actor) };
     const record = await store.create(rel, data, input.body ?? '', by(actor));
     return created(record, `/v1/work-items/${id}`);
   }, { permission: 'write' });
@@ -216,15 +230,6 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
 
   // ---------- approvals: the four gates ----------
 
-  router.add('GET', '/approvals', async ({ query }) => {
-    const gate = query.get('gate');
-    if (gate) oneOf(gate, Object.keys(GATES), 'gate');
-    const record = query.get('record');
-    return page(query, listOf(query, {
-      ...filterOf(query, ['gate']),
-      where: (e) => (!gate || e.data.gate === gate) && (!record || e.data.record === record),
-    }));
-  }, { permission: 'read' });
   router.add('POST', '/approvals', async ({ req, actor }) => {
     const input = await readJson(req);
     const gate = oneOf(input.gate, Object.keys(GATES), 'gate');
@@ -247,7 +252,6 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     }, input.body ?? '', by(actor));
     return created(record, `/v1/approvals/${id}`);
   }, { permission: 'write' });
-  router.add('GET', '/approvals/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['gate'], 'approval')), { permission: 'read' });
   router.add('PATCH', '/approvals/{id}', async ({ req, params, actor, instance }) => {
     const entry = entryOf(params.id, ['gate'], 'approval');
     const sent = await readJson(req);
@@ -256,7 +260,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     if (sent && typeof sent === 'object' && ('votes' in sent || 'status' in sent) && !actor.can('approve')) {
       throw refuse(actor, 'approve', `Approving or sending back ${entry.id} needs the approve permission, which ${actor.kind === 'person' ? 'your roles do not give' : `a ${actor.kind} never has`}.`, instance, 'PATCH');
     }
-    const reason = 'Votes are cast through the gate\'s approve and send-back actions (K05), never by editing the gate.';
+    const reason = 'Votes are cast through POST /approvals/{id}/votes (K05), never by editing the gate.';
     return patchOne({ req, actor, entry, sent, locked: { votes: reason, status: reason, gate: 'gate cannot be changed.', record: 'record cannot be changed.' } });
   }, { permission: 'write' });
 
@@ -614,6 +618,11 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     await events.append({ type: 'index.rebuilt', actor: actor.id, actor_kind: actor.kind, source: 'api', detail: { before, after: stats.records } });
     return { status: 200, body: stats };
   }, { permission: 'admin' });
+
+  registerApprovalRoutes(router, {
+    store, index, ids, clock, refuse, audit,
+    helpers: { page, listOf, filterOf, entryOf, readOne, oneOf, represent, stampNew, by, stamp, created },
+  });
 
   return { canSeeChannel };
 }
