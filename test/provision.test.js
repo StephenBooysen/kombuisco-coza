@@ -18,7 +18,7 @@ before(async () => {
     ['gone@example.com', 'Gone Person'],
   ]) await auth.createUser({ email, fullName, password: PASSWORD, role: 'user' });
   // A record that exists but is switched off.
-  await env.store.writeDoc(['people', 'gone', 'PERSON.md'], { id: 'gone', name: 'Gone Person', email: 'gone@example.com', accessRole: 'Viewer', active: false });
+  await env.store.writeDoc(['teams', 'people', 'gone', 'PERSON.md'], { id: 'gone', name: 'Gone Person', email: 'gone@example.com', accessRole: 'Viewer', active: false });
 });
 after(async () => { await env?.stop(); });
 
@@ -37,7 +37,7 @@ test('first sign-in creates the person as a Viewer, with no profile yet, audited
     { id: body.person.id, name: body.person.name, email: body.person.email, accessRole: body.person.accessRole, hasProfile: body.person.hasProfile },
     { id: 'new-joiner', name: 'New Joiner', email: 'new.joiner@example.com', accessRole: 'Viewer', hasProfile: false },
   );
-  const doc = await env.store.readDoc(['people', 'new-joiner', 'PERSON.md']);
+  const doc = await env.store.readDoc(['teams', 'people', 'new-joiner', 'PERSON.md']);
   assert.equal(doc.data.source, 'sign-in');
   await eventually(async () => {
     const audit = await today(env.store, 'audit');
@@ -51,7 +51,7 @@ test('an NOOBLY_OWNERS email starts as Owner, and five requests at once still ma
   const c = await signInToCore('boss.person@example.com');
   const answers = await Promise.all(Array.from({ length: 5 }, () => c.json('/api/v1/me')));
   assert.ok(answers.every((a) => a.status === 200 && a.body.person.id === 'boss-person' && a.body.person.accessRole === 'Owner'));
-  const folders = (await fs.readdir(path.join(env.dataDir, 'people'))).filter((n) => n.startsWith('boss-person'));
+  const folders = (await fs.readdir(path.join(env.dataDir, 'teams', 'people'))).filter((n) => n.startsWith('boss-person'));
   assert.deepEqual(folders, ['boss-person']);
 });
 
@@ -59,7 +59,7 @@ test('an id already taken by someone else gets a suffix', async () => {
   const c = await signInToCore('stevie@other.example');
   const { body } = await c.json('/api/v1/me');
   assert.equal(body.person.id, 'stevie-2');
-  assert.equal((await env.store.readDoc(['people', 'stevie', 'PERSON.md'])).data.email, 'stevie@noobly.local', 'the seeded Stevie is untouched');
+  assert.equal((await env.store.readDoc(['teams', 'people', 'stevie', 'PERSON.md'])).data.email, 'stevie@noobly.local', 'the seeded Stevie is untouched');
 });
 
 test('a switched-off record is never replaced: that person stays out', async () => {
@@ -67,7 +67,7 @@ test('a switched-off record is never replaced: that person stays out', async () 
   const { status, body } = await c.json('/api/v1/me');
   assert.equal(status, 403);
   assert.equal(body.error.code, 'person_inactive');
-  const folders = (await fs.readdir(path.join(env.dataDir, 'people'))).filter((n) => n.startsWith('gone'));
+  const folders = (await fs.readdir(path.join(env.dataDir, 'teams', 'people'))).filter((n) => n.startsWith('gone'));
   assert.deepEqual(folders, ['gone']);
 });
 

@@ -102,6 +102,10 @@ test('shell renderers: rail order, current item, states, nav groups and badges, 
   assert.match(rail, /data-app="home" aria-current="page"/);
   assert.match(rail, /Not installed yet/);
   assert.doesNotMatch(rail, /data-app="dev"/);
+  // The logo names the product the host passes (createShell's brand, CHG-001); with none it is the kit's own.
+  assert.match(rail, /aria-label="NooblyJS home"><img src="\/ui\/img\/logo\.svg"/);
+  const branded = String(s.renderRail(apps, 'home', { name: 'Kraal', logo: '/kraal/brand/kraal-mark-dark.svg' }));
+  assert.match(branded, /aria-label="Kraal home"><img src="\/kraal\/brand\/kraal-mark-dark\.svg"/);
 
   const app = { name: 'platform', label: 'Platform', mountPath: '/platform', nav: [
     { key: 'repos', label: 'Repositories', path: '/repositories', group: 'Build' },
@@ -153,6 +157,7 @@ test('built-in modules: every nav item has a route, every route has a page or re
 test('app stylesheets are scoped under [data-module]', async () => {
   const files = [
     [path.join(NOOBLY, 'public', 'css', 'styleguide.css'), 'dev'],
+    [path.join(NOOBLY, 'public', 'css', 'kraal-gallery.css'), 'dev'],
     [path.join(NOOBLY, 'public', 'css', 'teams-simulator.css'), 'dev'],
     [path.join(NOOBLY, 'test', 'fixtures', 'hello-app', 'public', 'css', 'hello.css'), 'hello-app'],
   ];

@@ -32,8 +32,8 @@ export async function run(ctx) {
   // NooblyJS Phase 7: hosted in NooblyJS, an agent NEVER merges, whatever the line or the autonomy level says
   // (NooblyJS's governance: agents propose, people decide). The refusal is an event, which NooblyJS audits.
   if (isHosted(ctx.store?.env)) {
-    ctx.store.append(`run:${ctx.runId}`, 'merge.refused', { runId: ctx.runId, autonomy: level, reason: 'hosted in NooblyJS: a person merges' }, { key: `run:${ctx.runId}:merge-refused:${ctx.run?.attempt ?? 1}` });
-    return no('hosted in NooblyJS: agents never merge, a person does');
+    ctx.store.append(`run:${ctx.runId}`, 'merge.refused', { runId: ctx.runId, autonomy: level, reason: 'hosted in Kraal: a person merges' }, { key: `run:${ctx.runId}:merge-refused:${ctx.run?.attempt ?? 1}` });
+    return no('hosted in Kraal: agents never merge, a person does');
   }
   if (gateMode('merge', level) !== 'auto') return no(`autonomy ${level}: a person merges`);
   const build = headOf(ctx);

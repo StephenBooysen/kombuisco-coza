@@ -8,10 +8,10 @@ export function createAuditLog({ store, clock = Date }) {
     async record(entry) {
       const at = now(clock);
       const record = { id: newId('aud'), at, actor: null, ...entry };
-      await store.appendYaml(['audit', ...daySegments(at)], record);
+      await store.appendYaml(['system', 'audit', ...daySegments(at)], record);
       return record;
     },
     /** The audit records of one day (YYYY-MM-DD), oldest first. */
-    day: (date) => store.readYamlStream(['audit', ...daySegments(date)]),
+    day: (date) => store.readYamlStream(['system', 'audit', ...daySegments(date)]),
   };
 }

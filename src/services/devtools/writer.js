@@ -63,13 +63,13 @@ export function createWriter({ origin, authorization, system, fetch: fetchFn = g
      */
     async write(kind, path, body, { prefix = '' } = {}) {
       const spec = KINDS[kind];
-      if (!spec || spec.system !== system || !spec.method) return failure('refused', `NooblyJS has no way to send "${String(kind).slice(0, 60)}" to ${fixed.host}.`);
+      if (!spec || spec.system !== system || !spec.method) return failure('refused', `Kraal has no way to send "${String(kind).slice(0, 60)}" to ${fixed.host}.`);
       if (!authorization) return failure('not-configured', `No credential is set for writing to ${fixed.host}.`);
       if (typeof path !== 'string' || !spec.path.test(path)) return failure('refused', `"${String(path).slice(0, 80)}" is not where ${kind} goes.`);
       if (typeof prefix !== 'string' || (prefix && !/^(\/[A-Za-z0-9-]+)+$/.test(prefix))) return failure('refused', 'That prefix is not a path.');
       if (body === null || typeof body !== 'object' || Array.isArray(body)) return failure('refused', `${kind} sends a JSON object.`);
       const url = new URL(prefix + path, fixed);
-      if (url.origin !== fixed.origin || url.username || url.password || url.search) return failure('refused', `NooblyJS only writes to ${fixed.origin}.`);
+      if (url.origin !== fixed.origin || url.username || url.password || url.search) return failure('refused', `Kraal only writes to ${fixed.origin}.`);
       let res;
       try {
         res = await fetchFn(url.href, {

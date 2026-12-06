@@ -35,7 +35,7 @@ before(async () => {
   const out = execFileSync(process.execPath, ['scripts/seed.js', '--blank', '--owner', 'stevie@example.com', '--name', 'Stevie B'], { env: { ...process.env, DATA_DIR: dataDir }, encoding: 'utf8' });
   assert.match(out, /system files, no sample content/);
   assert.match(out, /First Owner: Stevie B <stevie@example\.com>/);
-  await new FsStore(dataDir).writeYaml(['config', 'hosted-apps.yaml'], { apps: [
+  await new FsStore(dataDir).writeYaml(['system', 'config', 'hosted-apps.yaml'], { apps: [
     { package: 'nooblyjs-ai-product', mountPath: '/product', enabled: true },
     { package: 'nooblyjs-ai-design', mountPath: '/design', enabled: true },
     { package: 'nooblyjs-ai-factory', mountPath: '/factory', enabled: true },
@@ -62,7 +62,7 @@ test('the blank folder has the system files and one person: the Owner the script
   assert.deepEqual(people.members.filter((m) => m.kind === 'person').map((m) => [m.id, m.accessRole]), [['stevie', 'Owner']]);
   assert.equal(people.members.filter((m) => m.kind === 'agent').length, 0, 'no agent teammate is hired');
   // What is there: who may do what, the rules, the budgets and guardrails.
-  const roles = await store.readYaml(['access', 'roles.yaml']);
+  const roles = await store.readYaml(['system', 'access', 'roles.yaml']);
   assert.deepEqual(roles.roles, ['Viewer', 'Contributor', 'Approver', 'Architect', 'Owner']);
   const settings = (await stevie.json('/api/v1/platform/settings')).body;
   assert.ok(settings.models.routes.length > 0 && settings.guardrails.length > 0 && settings.budgets.systems.length > 0);
@@ -106,27 +106,27 @@ test('nothing on disk is sample content, and each app wrote only its system file
   const files = await filesOf(dataDir);
   for (const f of files.filter((x) => /\.(md|ya?ml)$/.test(x))) {
     // The onboarding copy names example agents by role; that is copy, not data (see the roadmap's "no mocks" phase).
-    if (f === 'config/work-roles.yaml') continue;
+    if (f === 'system/config/work-roles.yaml') continue;
     // Comments are not data (a system file may say where its starting values came from).
     const data = (await fs.readFile(path.join(dataDir, f), 'utf8')).split(/\r?\n/).filter((line) => !line.trim().startsWith('#')).join(' ');
     assert.doesNotMatch(data, SAMPLE, `${f} holds sample content`);
   }
   const top = (dir) => files.filter((f) => f.startsWith(`${dir}/`)).map((f) => f.slice(dir.length + 1).split('/')[0]);
-  assert.deepEqual([...new Set(top('workflows'))].sort(), ['approval-rules.yaml', 'readiness.yaml', 'seed.yaml']);
+  assert.deepEqual([...new Set(top('system/workflows'))].sort(), ['approval-rules.yaml', 'readiness.yaml', 'seed.yaml']);
   // Product and Design are apps of their own (CHG-009), each in its own folder: system files only.
   assert.deepEqual([...new Set(top('product'))].sort(), ['accessibility.yaml', 'budget.yaml', 'catalogue.yaml', 'seed.yaml', 'standards.yaml', 'templates']);
   assert.ok(top('design').includes('nfr-catalogue.yaml') && !top('design').includes('items'), 'Design wrote its catalogue, and no design');
   // Infrastructure is an app of its own (CHG-007), in its own folder: system files only.
-  assert.ok(top('infrastructure').includes('seed.yaml'), 'Infrastructure wrote its system files');
-  assert.ok(!top('infrastructure').some((n) => ['designs', 'environments', 'runs', 'drift', 'cost'].includes(n)));
+  assert.ok(top('operations/infrastructure').includes('seed.yaml'), 'Infrastructure wrote its system files');
+  assert.ok(!top('operations/infrastructure').some((n) => ['designs', 'environments', 'runs', 'drift', 'cost'].includes(n)));
   const folders = new Set(files.map((f) => f.split('/')[0]));
-  assert.ok(folders.has('factory') && !['infrastructure', 'product', 'design'].some((n) => top('factory').includes(n)), 'nothing in the old folders');
-  assert.ok(!top('teammates').includes('teammates') || !(await filesOf(path.join(dataDir, 'teammates', 'teammates'))).length, 'nobody is hired');
-  assert.ok(top('teammates').includes('skills'), 'the skills library is there');
-  assert.ok(!top('factory').includes('repos'), 'no demo repository');
-  assert.ok(!files.some((f) => f.startsWith('events/') && /sampleHistory/.test(f)));
-  assert.ok(!files.some((f) => f.startsWith('platform/spend/')), 'no sample spend');
-  assert.ok(!files.some((f) => f.startsWith('metrics/')), 'no sample metrics history');
+  assert.ok(folders.has('build') && !['infrastructure', 'product', 'design'].some((n) => top('build').includes(n)), 'nothing in the old folders');
+  assert.ok(!top('teams/teammates').includes('teammates') || !(await filesOf(path.join(dataDir, 'teams', 'teammates', 'teammates'))).length, 'nobody is hired');
+  assert.ok(top('teams/teammates').includes('skills'), 'the skills library is there');
+  assert.ok(!top('build').includes('repos'), 'no demo repository');
+  assert.ok(!files.some((f) => f.startsWith('system/events/') && /sampleHistory/.test(f)));
+  assert.ok(!files.some((f) => f.startsWith('system/platform/spend/')), 'no sample spend');
+  assert.ok(!files.some((f) => f.startsWith('system/metrics/')), 'no sample metrics history');
   // Phase 27 (M-35): no scripted task records anywhere, so the sample story is the only place they appear.
   for (const f of files.filter((x) => /\.(md|ya?ml|json)$/.test(x))) {
     assert.doesNotMatch(await fs.readFile(path.join(dataDir, f), 'utf8'), /mock\/scripted/, `${f} holds a scripted task record`);
@@ -160,7 +160,7 @@ test('without --delete the script never deletes: a folder with something in it i
   const full = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-full-')), 'data');
   await fs.mkdir(full, { recursive: true });
   const written = await seedFiles(new FsStore(full));
-  assert.ok(written.includes('people/stevie/PERSON.md') && written.some((f) => f.startsWith('events/')));
+  assert.ok(written.includes('teams/people/stevie/PERSON.md') && written.some((f) => f.startsWith('system/events/')));
   assert.equal(await isBlank(new FsStore(full)), false);
 });
 
@@ -179,7 +179,7 @@ test('--delete (npm run seed:clear) deletes the sample story instead of moving i
   const files = await filesOf(dir);
   assert.deepEqual(files.sort(), (await filesOf(fresh)).sort());
   // config/seed.yaml differs only in when it was made.
-  for (const f of files.filter((x) => x !== 'config/seed.yaml')) {
+  for (const f of files.filter((x) => x !== 'system/config/seed.yaml')) {
     assert.equal(await fs.readFile(path.join(dir, f), 'utf8'), await fs.readFile(path.join(fresh, f), 'utf8'), `${f} is not the blank copy`);
   }
 });

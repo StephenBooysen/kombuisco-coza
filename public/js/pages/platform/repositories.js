@@ -42,8 +42,8 @@ function panel(data, { canChange, message }) {
     <div class="card__head"><h2 class="card__title" id="repo-title">${r.shortName} · repository settings</h2>
       ${r.url ? html`<span class="card__meta">${button({ label: 'View on Bitbucket', kind: 'secondary', small: true, href: r.url, attrs: { target: '_blank', rel: 'noopener' } })}</span>` : ''}</div>
     <p class="note">${r.source === 'bitbucket'
-    ? (r.gone ? 'This repository is no longer in Bitbucket. NooblyJS keeps its record.' : 'Read from Bitbucket. NooblyJS never writes to it; agent access below is NooblyJS\'s own record.')
-    : r.sampleData ? 'Sample data for the seed story: not a repository in Bitbucket.' : 'NooblyJS\'s own record of a repository: not imported from Bitbucket.'}</p>
+    ? (r.gone ? 'This repository is no longer in Bitbucket. Kraal keeps its record.' : 'Read from Bitbucket. Kraal never writes to it; agent access below is Kraal\'s own record.')
+    : r.sampleData ? 'Sample data for the seed story: not a repository in Bitbucket.' : 'Kraal\'s own record of a repository: not imported from Bitbucket.'}</p>
     ${live(data.live, r)}
     ${flash(message)}
     <div>
@@ -70,7 +70,7 @@ function panel(data, { canChange, message }) {
 /** What Bitbucket says right now: the last commits, branches and open pull requests, or why it cannot be read. */
 function live(l, r) {
   if (!l) return '';
-  if (!l.ok) return html`<div><h3>From Bitbucket</h3><p class="note">${l.reason === 'scope' ? `NooblyJS's Bitbucket token cannot read this repository${l.scope ? ` (it needs ${l.scope})` : ''}.` : `Bitbucket could not be read just now: ${l.message}`}${r.lastCommit ? ` Last seen: ${r.lastActivity}.` : ''}</p></div>`;
+  if (!l.ok) return html`<div><h3>From Bitbucket</h3><p class="note">${l.reason === 'scope' ? `Kraal's Bitbucket token cannot read this repository${l.scope ? ` (it needs ${l.scope})` : ''}.` : `Bitbucket could not be read just now: ${l.message}`}${r.lastCommit ? ` Last seen: ${r.lastActivity}.` : ''}</p></div>`;
   const date = (iso) => (iso ? new Date(iso).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
   const prs = l.pullRequests;
   return html`<div data-live>

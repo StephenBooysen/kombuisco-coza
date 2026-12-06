@@ -14,7 +14,7 @@ export async function render(view, { ctx }) {
     }
     if (!ctx.isCurrent()) return 0;
     const failing = environments.flatMap((e) => e.tests.suites.filter((s) => !s.ok).map((s) => ({ env: e, suite: s })));
-    view.innerHTML = String(html`${pageHead({ eyebrow: 'NooblyJS · Infrastructure', title: 'Testing in environments', lead: "The tests that ran against real infrastructure. A build moves right only when that environment's tests pass." })}
+    view.innerHTML = String(html`${pageHead({ eyebrow: 'Kraal · Infrastructure', title: 'Testing in environments', lead: "The tests that ran against real infrastructure. A build moves right only when that environment's tests pass." })}
       <section class="card" aria-label="Failing tests">
         <div class="card__head"><h2 class="card__title">Failing now</h2><span class="card__meta">${failing.length ? `${failing.length} suite${failing.length === 1 ? '' : 's'}` : 'Nothing is failing'}</span></div>
         ${failing.length

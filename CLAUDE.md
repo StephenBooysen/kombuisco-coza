@@ -9,261 +9,202 @@ tags: [nooblyjs-ai-host]
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## One solution (2026-11-18)
+## What this is
 
-NooblyJS is **one solution**: this folder (`nooblyjs-apps-ai-factory/` in the `nooblyjs-apps` git repo) is the host, and
-the apps it hosts live in `src/apps/<app>/` (product, design, factory, infrastructure, security, operations, teammate,
-knowledge). There is **one `package.json` and one `node_modules`, at this root**: an app has no package.json of its own,
-no standalone server, and its tests run from here (`npm run test:apps`). The host finds each app through `LOCAL_APPS` in
-`src/hosted-apps.js` (package name → `src/apps/<app>/index.js`), so every `hosted-apps.yaml` keeps naming apps by
-package. Until 2026-11-18 these were separate packages in a monorepo (the host was `nooblyjs-ai-host/`); they came
-together on 2026-10-18 and are all enabled in `src/seed/data/config/hosted-apps.yaml`. The sample organisation is the
-fictional **Acme Retail** (repositories `acme/<repo>`, the wiki's `Acme Space`).
+**Kraal** (the product's name since 2026-12-05; it was NooblyJS) is a software factory for the engineering lifecycle:
+idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide. This
+repository is one solution: the host (`app.js`, `src/`), the apps it hosts (`src/apps/<app>/`: product, design,
+factory, infrastructure, security, operations, teammate, knowledge), and Kraal's factory core (`src/kraal/`). There is
+**one `package.json` and one `node_modules`, at this root**. The sample organisation is the fictional **Acme Retail**
+(repositories `acme/<repo>`, the wiki's `Acme Space`).
 
-## Current state
+**Names (D2).** Everything a person sees says Kraal: the frame (`src/brand.js`, passed to `createShell({ brand })`),
+pages, messages, the Edge extension. Code identifiers keep their NooblyJS names until K17: package names
+(`nooblyjs-ai-*`), `NOOBLY_*` environment variables, cookie names (`noobly.sid`, `noobly.csrf`), element ids, folder
+names, `src/noobly.js`. The Microsoft Teams app is still registered as NooblyJS (`apps/msteams/`), so the bot's own
+copy (`src/teams/`) keeps that name until D3 removes it.
 
-This repo is the **host app for NooblyJS**, an engineering-lifecycle platform: idea → spec →
-architecture → design → build → ship, where AI agents draft and people decide. **Phases 0
-(Foundations), 1 (Shell and design system), 2 (Lifecycle core), 3 (People, onboarding and "For
-you" homes), 4 (Team chat), 5 (Product Factory, the hosted app `nooblyjs-ai-product`), 6 (Digital Teammates
-everywhere, and the Teams simulator), 7 (Software Factory integration), 8 (Knowledge
-Repository), 9 (Platform and governance), 9a (Infrastructure joins NooblyJS), 10 (Metrics) and 11 (Development tools:
-Bitbucket and Jira, read-only) are done** (`.claude/phases/phase-0N-summary.md`; Phase 11: `src/services/devtools/`,
-tech.md §8a). **Phase 16a (nine stages: Verify, Release and Operate replace Ship) is done (reviewed 2026-10-21)**
-(`.claude/specs/phase-16a-nine-stages/`), and so is **Phase 16b (lifecycle v3: eight stages, Discover · Product · Design ·
-Engineer · Build · Test · Release · Operate; approvals given on someone's behalf; the Factory's five sidebar groups)**
-(`.claude/specs/phase-16b-product-design-build/`; the root roadmap `.claude/steering/roadmap.md` holds every phase). **Phase 16c (the
-Design section, now the Design app: business requirements, solution architecture, functional analysis and stories, each story a lifecycle
-item of its own with its own Design handoff) is done (reviewed 2026-10-21)** (`.claude/specs/phase-16c-design-section/`;
-the app is `src/apps/design/` since CHG-009, `host.service('design')`; stories in `src/lifecycle/services/engine.js`). **Phase 16d (Engineering:
-each story's application architecture drawn from the code, its test analysis in the Factory's new Test section, and the
-Engineering sign-off's checks) is done (reviewed 2026-10-21)** (`.claude/specs/phase-16d-engineering/`; the Factory's
-`src/services/engineering/` and `src/apps/factory/quality/`, `host.service('quality')`). **Phase 16e (Build and
-Test: each pull request the Factory delivers for a story is a lifecycle item with its Build and Test approvals, its
-evidence listing the required tests by test case id; changes asked for are repaired by the line; a new commit clears
-both approvals; a person merges after both; a story passes Test with its last merge and a feature goes to Release on its
-own) is done (reviewed 2026-10-21)** (`.claude/specs/phase-16e-build-and-test/`; `src/lifecycle/services/pull-requests.js`
-and the Factory's `src/services/pull-requests/`). **Phase 16f (one shape for checks, and the trace: each app's
-`checksFor` and `trace` services, gathered by `src/services/checks.js` and `src/services/trace.js`; the item page's Checks
-and Trace tabs; `npm run trace:rebuild`) is done (reviewed 2026-10-21)** (`.claude/specs/phase-16f-checks-and-trace/`). **Phase 17
-(Strategy and the business case: portfolio epics, epics and features in the Product app with ideas under features;
-a business case on an idea or epic, drafted by an agent with an estimate from the factory's history, and "Business case
-complete" before an idea is accepted; budgets by portfolio and spend by value stream in Metrics; the Business owner's
-home) is done (reviewed 2026-10-21)** (`.claude/specs/phase-17-strategy-business-case/`). **Phase 18 (Requirements
-elicitation: stakeholders, sessions and Teams meeting notes, candidate requirements quoting their source, requirements
-`REQ-033-01` a person accepts, the NFR walk into quality attributes, open questions holding the spec approval; the
-Business analyst's home) is done (reviewed 2026-10-21)** (`.claude/specs/phase-18-requirements-elicitation/`). **Phase 19 (Security by
-design: the hosted app `nooblyjs-ai-security` at `/security`, threat models accepted through the `threat-model`
-approval, every Factory run scanned by the scanner adapter (the mock) as gates with an SBOM, findings with an owner and a
-fix-by date, a fix as a Factory run, risk acceptance with an expiry; the Security engineer's home) is done (reviewed
-2026-10-21)** (`.claude/specs/phase-19-security-by-design/`). **Phase 20 (Quality: each verify of a commit is a test run
-in the Factory's Test section, coverage per item, feature and story in words, test cases marked "criterion changed" when
-Design changes a criterion, defects as lifecycle items `DEF-031-1` linked to the requirement and story they break
-(`src/lifecycle/services/defects.js`); the tester's coverage gaps and defects) is done (reviewed 2026-10-21)**
-(`.claude/specs/phase-20-quality/`). **Phase 21 (Testing in environments: a preview per pull request from Infrastructure,
-destroyed on merge; the Test section's test runner adapter (mock) runs each environment kind's suites, with Security's
-DAST and image scans; promotion only when that environment's tests pass; the pull request page's preview and evidence in
-one list) is done (reviewed 2026-10-21)** (`.claude/specs/phase-21-testing-in-environments/`). **Phase 22 (Release: the
-new hosted app `nooblyjs-ai-operations` at `/operations`; a release per feature with its evidence, notes, rollout and
-rollback; the lifecycle's `deploy` approval by two people with `deploy-production`; the mock deployer through
-Infrastructure, which refuses any other change to Production (I10); the release's Jira fix version and Bitbucket tags
-through the write gate) is done (reviewed 2026-10-21)** (`.claude/specs/phase-22-release/`). **Phase 23 (Operate and
-learn: SLOs from quality attributes with error budgets and the mock monitor; alerts to on call in Teams (`oncall`, the
-simulator in development); incidents with the SRE agent's post-incident review written to Knowledge, and their signal on
-the Product board; the outcome review, due 30 days after an item's first release, which closes the item; DORA measures in
-Metrics; the SRE's home) is done (reviewed 2026-10-21)** (`.claude/specs/phase-23-operate-and-learn/`). **Phase 24 (Housekeeping: the wiki's AI agents run as
-teammate tasks when hosted, Knowledge's `src/shared/ai/agentTasks.js`; Teammates stores through `host.store`; `nodemon` is a
-dev dependency; the mocking audit lists every mock adapter) is done (reviewed 2026-10-21)**
-(`.claude/specs/phase-24-housekeeping/`). **Phase 25a (customer evidence: Product · Feedback's notes and insights with
-Ada's suggestions, customer importance beside RICE, signals that count notes, the feedback form on a link at
-`/product/f/<token>` with no sign-in, the ideas portal under the `suggest` permission, and closing the loop through
-NooblyJS's `notify.tell` onto For you and Teams) is done (reviewed 2026-10-22)**
-(`.claude/specs/phase-25a-customer-evidence/`). **Phase 25b (objectives with key results by Now · Next · Later, which
-are dated: the next three months, the three after, and beyond; why on every card; the roadmap made from the items,
-replacing roadmap.yaml, with capacity in Now from each team's `capacityDays` on Teams & roles; saved views; strategy
-documents the drafting agents read; Product reports in Metrics) is done (reviewed 2026-10-22)**
-(`.claude/specs/phase-25b-objectives-roadmaps/`). **Phase 26 (open work in the apps: Ines Tau hired in Teammates and
-drafting Infrastructure designs from the architecture as her teammate task, with a new draft offered on an accepted ADR
-or changed architecture; Teammates' prompt-injection cases, task API OpenAPI and guides; `npm run test:live:product`) is
-built (2026-10-22), waiting for review** (`.claude/specs/phase-26-open-work/`). **Phase 12, Microsoft 365 (SSO, notifications, the real Teams bot), is built and reviewed (2026-10-20)**
-(`.claude/specs/phase-12-microsoft-365/`, tech.md §7.3; the Teams app project is `apps/msteams/noobly-bot`). Source control is **Bitbucket**, not
-GitHub. **Jira and Bitbucket are production systems.** NooblyJS reads them (Phase 11) and, since **Phase 13 (built, reviewed
-2026-10-20)**, writes to them only through the write gate (`src/services/devtools/writes.js`, tech.md §8a): nothing is sent
-unless `DEVTOOLS_WRITES=true`, an Owner switched that system to Send, and a write token is set; otherwise it is
-recorded in the outbox. There is no write that merges or deletes, and **tests never write: use
-`test/fixtures/atlassian.js`, never a real fetch**. Phase 13 also added backup and restore (`npm run backup`,
-`npm run restore`), `npm run perf`, `.claude/runbooks/` and `.claude/audits/`. NooblyJS
-boots, signs you in (dev picker, local, Entra or Google, creating a person record on first sign-in), and
-serves one frame from the nooblyjs-core UI kit (`nooblyjs-core/public/ui/`, at `/ui/`). Home, Platform and
-Dev are built-in app modules (`src/built-in-apps.js`, `public/js/modules/`). Home's **Overview,
-Lifecycle, Approvals and Activity** are real (`public/js/pages/home/`, over the lifecycle engine at
-`/workflows/api/v1`, `GET /api/v1/home/overview`, `GET /api/v1/activity` and the SSE stream
-`GET /api/v1/events/stream`). **For you** (one layout per work role, `GET /api/v1/home/for-you`),
-**Teams & roles** and first-login **onboarding** (`/onboarding`, `/api/v1/me/…`, copy in
-`data/config/work-roles.yaml`) are real too; a person with no `profile.md` is redirected to onboarding.
-**Team chat** is real: `src/services/chat.js` and `/api/v1/chat/…`, with the docked panel in the UI kit
-(`/ui/js/chat.js`), shown wherever a page calls `ctx.chat.scope()`. **Every agent action is a teammate task**:
-chat replies, Product Factory drafts and Teams answers call `host.service('teammates').runTask()`
-(`src/services/agents.js`), which checks, bills and attributes them. In offline mode (`AI_PROVIDER=mock`, development
-and tests only) the task plays a scripted answer (`data/chat/scripts.yaml`, `data/teams/scripts.yaml`); with no model
-configured it is refused (`no_model`), and `mock` is refused in production (Phase 27). A reply can only append messages. The
-**Teams bot** (`src/teams/`, `POST /api/teams/messages`) checks Microsoft's token and replies through the Bot
-Connector; `/dev/teams` simulates it, and `TEAMS_BOT_DEV_UNSIGNED=true` lets the Agents Playground in (development).
-The **Software Factory** (`nooblyjs-ai-factory`, at `/factory`) works its queue inside the NooblyJS process: an approved
-handoff becomes runs on the repositories in `data/factory/repos.yaml` (the seed makes a demo `web-storefront`),
-runs report to the item (`GET /api/v1/home/items/:id/runs`) and the Developer home, a stuck run asks a person with
-`draft`, and a hosted run never merges. Its log is YAML files, not SQLite.
-**Knowledge** is the Wiki Platform (`nooblyjs-ai-knowledge`) hosted at `/wiki`: the seed imports a sample export
-(personal data redacted on the way in), its AI panel answers from cited sources even with no model configured,
-an answer can be added to an item, saved or reported as wrong (`/wiki/datasources/needs-review`), a page with a
-`process-model` block draws the enterprise process model, and other apps reach it as `host.service('knowledge')`.
-**Platform** is real (`src/services/platform/`, `/api/v1/platform/…`, `public/js/pages/platform/`): repositories and
-agent access, model routes, budgets with a spend ledger, guardrails, a simulated container runtime, secrets (references
-only), members and the audit log. `host.service('platform').checkAgentWork()` runs before every agent action
-(Teammates' `runTask`, Product drafts, Factory intake). **Infrastructure** (`nooblyjs-ai-infrastructure`, at
-`/infrastructure`, rail label Infra) owns environments and previews: designs, provisioning runs (a mock provisioner),
-drift and cloud cost. Its design approvals are `infra-design` approvals in the lifecycle engine, shown on Home ·
-Approvals; it asks Platform's **cloud** budget before provisioning; Platform · Environments lists its environments.
-Home's **Metrics** is real (`src/services/metrics/`, `GET /api/v1/home/metrics`, `public/js/pages/home/metrics.js`):
-every number is computed from the event log (`facts.js` → `compute.js`), past days are regenerable roll-ups in
-`data/metrics/rollups/`, and the seed writes a sample history of events (`sampleHistory: true`, hidden from Activity)
-that gives the mockup's numbers. A new event type a metric should read goes in `facts.js`.
-Business time comes from `src/services/clock.js` (`host.clock` for hosted apps), which `/dev/clock`
-can move in development: never use `Date.now()` for targets or reminders. `/dev/styleguide` shows every
-kit component. **Teammates (`nooblyjs-ai-teammate`) is hosted in the frame** at `/teammates`, as
-the pattern for porting the other apps: follow `.claude/guides/porting-an-app.md` for Factory and Knowledge. `app.js` (repo root) is the composition root and entry point (`npm start`), and
-`src/noobly.js` mounts NooblyJS itself. `src/utils/` holds only `createServer.js` and `StructuredLogger.js` (the
-unused CommonJS leftovers were deleted on 2026-11-17, D13).
+## Where the design lives
 
-The design lives in the Kiro steering docs. They are always loaded by Kiro and are the source of truth.
-Read the relevant one before changing anything:
+The design is the target; the code is moving to it phase by phase. **Read the document that owns a topic before
+changing it, and update it in the same change when you alter scope or architecture.**
 
 | File | Answers |
 | --- | --- |
-| `.claude/steering/product.md` | What NooblyJS does: systems, the 8-stage lifecycle, every screen, roles, governance rules |
-| `.claude/steering/tech.md` | How it's built: stack, storage, API conventions, agents, Teams bot, config, commands |
-| `.claude/steering/structure.md` | Where things live: the solution layout (`src/apps/`), the hosted-app `register()` contract, `public/`, `data/` |
-| `.claude/steering/roadmap.md` | **The one roadmap**: every phase, each with a manual test script, and a stop for review. `factory-product.md`, `design.md` and `stack.md` give the whole factory across the SDLC |
-| `.claude/steering/kraal-*.md` | **The Kraal target design** (the product's new name, 2026-12-05): architecture, application architecture, AI teammates and the Commons, Product (with UI/UX), Design, Build and Ops studios, security and gaps, UI brief. Master copies; loaded on demand (`inclusion: manual`). Gaps to the code are Phase 35 in the roadmap |
-| `.claude/steering/brief/` | Design input (build brief + mockups). **Not in this repo**: the original brief was company material and stayed out of the migration (the migration plan, since removed). |
+| `.claude/steering/kraal-shared-rules.md` | The rules every part of the solution follows (stack, storage, governance, the hosted-app contract, working agreement). Copied into each app as `.claude/steering/kraal.md` by `npm run steering:sync` |
+| `.claude/specs/kraal-roadmap.md` | **The one roadmap**: phases K01 to K18, the owner's decisions D1 to D11, status |
+| `.claude/specs/kraal-NN-<name>/` | Each phase's requirements, design and tasks |
+| `.claude/steering/kraal-architecture.md` | The components (A1 to A8), principles, agent catalogue |
+| `.claude/steering/kraal-application-architecture.md` | API first, files only, the folder layout, clients, sign-in, integration services (APP-1 to APP-6) |
+| `.claude/steering/kraal-teammates.md` | AI teammates, their registry, memory and skills, the Commons |
+| `.claude/steering/kraal-product-studio.md`, `kraal-product-studio-ux.md` | Product Studio, with UI/UX |
+| `.claude/steering/kraal-design-studio.md`, `kraal-build-studio.md`, `kraal-ops-studio.md` | The Design, Build and Ops studios |
+| `.claude/steering/kraal-security-and-gaps.md` | The Security capability and the ranked features |
+| `.claude/steering/kraal-ui-brief.md`, `.claude/steering/design/` | The UI brief, the design brief (`KRAAL-DESIGN-BRIEF.md`), reference screens, styles and brand |
+| `.claude/phases/` | What each phase built: `kraal-NN-summary.md`, and `phase-NN-summary.md` for the NooblyJS phases before |
+| `.claude/adr/` | Decisions: ADR-001 (the host owns the frame), ADR-002 (Kraal's web components) |
 
-When you change scope or architecture, update the steering doc that owns it. Keep the four docs
-consistent with each other.
+The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `roadmap.md`, `stack.md`,
+`factory-product.md`, `design.md`, `nooblyjs-ai-shared-rules.md`) and the NooblyJS phase specs were removed on
+2026-12-05 (D1) and are not coming back. The phase summaries remain as the record of what was built.
+
+## Current state
+
+- **NooblyJS phases 0 to 27 are built** (summaries in `.claude/phases/`): the host and its frame, the lifecycle engine,
+  people and onboarding, team chat, the apps, Digital Teammates, the Software Factory, Knowledge, Platform, Metrics,
+  read and gated write access to Jira and Bitbucket, Microsoft 365, Security, Quality, Release and Operate.
+- **Kraal K01 (brand, tokens, `kr-` components), K02 (the Factory API and the files store) and K03 (identity and
+  access) are built**, waiting for the owner's review: `.claude/phases/kraal-01-summary.md`, `kraal-02-summary.md`,
+  `kraal-03-summary.md`. **K04 (the Commons and teammates) is next.**
+- Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** Kraal reads them and writes to them
+  only through the write gate (`src/services/devtools/writes.js`): nothing is sent unless `DEVTOOLS_WRITES=true`, an
+  Owner switched that system to Send, and a write token is set; otherwise it is recorded in the outbox. There is no
+  write that merges or deletes, and **tests never write: use `test/fixtures/atlassian.js`, never a real fetch**.
+
+## Data folder layout
+
+`DATA_DIR` (default `data/`) holds seven folders, one per capability. Every folder below is inside one of these seven;
+nothing sits loose at the top except the README and setup scripts of the data repository.
+
+```
+DATA_DIR/
+├── product/      Product management: objectives, specs, ideas, signals, drafts, value streams, portfolios, UI and UX
+├── design/       Design: design items, NFR catalogue
+├── build/        Build (the Software Factory): repos, engineering, testing, quality, scripts
+├── operations/   Operations: releases and deployments (policies, seed) and infrastructure
+│   └── infrastructure/   Environments, designs, runs, drift, cost, blueprints, apply rules
+├── security/     Security: findings, scans, threat models, policies
+├── teams/        Teams and people: squads and teams, the Teams bot's scripts and links, the people, AI teammates
+│   ├── people/       One folder per person (PERSON.md, profile.md)
+│   └── teammates/    Digital teammates: config, board, invoices, logs, schedules, skills, system, teammates
+└── system/       Everything else: access, audit, chat, config, core (sign-in), events, kraal (the factory store),
+                  logs, metrics, platform, wiki (Knowledge), workflows (the lifecycle engine)
+```
+
+- **The host store is rooted at `DATA_DIR`**: a path such as `['system', 'chat', ...]` or `['teams', 'people', ...]`
+  names its folder. Hosted apps get a store rooted at their own folder (`build/` for `/factory`, `teams/teammates/`
+  for `/teammates`, `operations/infrastructure/` for `/infrastructure`, `system/wiki/` for `/wiki`).
+- **The seed mirrors this layout**: `src/seed/data/` has the same seven folders, and the seed copies each file to the
+  same relative path under `DATA_DIR`. See `seed.md` for the seeding process.
+
+## Architecture: one host, hosted apps, and the factory core
+
+- `app.js` is the composition root and entry point (`npm start`); `src/noobly.js` mounts the platform. The host signs
+  people in (dev picker, local, Entra or Google, creating a person record on first sign-in) and serves **one frame**
+  from the `nooblyjs-core` UI kit (`../nooblyjs-core/public/ui/`, at `/ui/`), a separate repository beside this one.
+  Home, Platform and Dev are built-in modules (`src/built-in-apps.js`, `public/js/modules/`).
+- **Hosted apps.** The host initialises nooblyjs-core's `ServiceRegistry` (the `serverManager`) once, then loads each
+  app listed in `data/system/config/hosted-apps.yaml` through `LOCAL_APPS` in `src/hosted-apps.js` (package name →
+  `src/apps/<app>/index.js`) by calling `register(app, serverManager, options)`. Mount paths: `/product`, `/design`,
+  `/factory` (with its Test section, `/factory/quality`), `/infrastructure`, `/security`, `/operations`, `/teammates`,
+  `/wiki` (Knowledge, also `host.service('knowledge')`). Each serves a UI module (`public/js/module.js`) and its API
+  under `<mountPath>/api/v1`, and returns its rail entry and nav as data. An app never calls
+  `serverManager.initialize()`, never listens on a port, never writes outside its own data folder, never draws the
+  rail or sidebar, and scopes its CSS under `[data-module="<name>"]` (`.claude/adr/ADR-001-host-owned-shell.md`,
+  `.claude/guides/porting-an-app.md`).
+- **The lifecycle engine is part of the host** (`src/lifecycle/`: items, stages, approvals, handoffs, pull requests,
+  defects). It answers at `/workflows/api/v1`, keeps its files in `data/system/workflows/`, and is
+  `host.service('workflows')` to the apps. Its tests are in `test/lifecycle/`.
+- **Kraal's factory core** (`src/kraal/`, K02) is the target's store and API: the factory folder (`data/system/kraal/`,
+  `KRAAL_DIR` overrides), the store library (atomic writes, lock files, revisions, the daily event log), the in-memory
+  index with BM25 search and a file watcher, agent runs that resume after a crash, and the **Factory API at `/v1`**
+  (contract: `src/kraal/api/openapi.yaml`; every update is a `PATCH` with `If-Match`; errors are RFC 9457 problems;
+  live updates are server-sent events on `GET /v1/events`, D7). New work goes through it; the old routes move onto it
+  over K08 to K11. Its tests are in `test/kraal/`.
+- **Who calls `/v1`** (`src/kraal/identity/`, K03): a factory token (`Authorization: Bearer`, from `/v1/auth/session`
+  for a person, `/v1/auth/token` for an integration service, or `identity.teammateToken()` for a teammate) or the web
+  portal's session cookie. Either way the roles come from the factory's `settings/access.yaml` (a teammate's from its
+  own definition), and what a role may do is fixed in `src/kraal/identity/roles.js`. The host's access roles
+  (Owner, Approver, Contributor, Viewer) still govern the old routes, not `/v1`. `KRAAL_TOKEN_SECRET` signs the tokens
+  (required in production). Settings name secrets (`*_ref: ENV_NAME`) and never hold them.
+- **Every agent action is a teammate task**: chat replies, Product drafts and Teams answers call
+  `host.service('teammates').runTask()` (`src/services/agents.js`), which checks, bills and attributes them, after
+  `host.service('platform').checkAgentWork()`. In offline mode (`AI_PROVIDER=mock`, development and tests only) a task
+  plays a scripted answer (`data/system/chat/scripts.yaml`, `data/teams/scripts.yaml`); with no model configured it is refused
+  (`no_model`), and `mock` is refused in production. A reply can only append messages.
+- **Business time** comes from `src/services/clock.js` (`host.clock` for hosted apps), which `/dev/clock` can move in
+  development: never use `Date.now()` for targets or reminders.
+- **Metrics** are computed from the event log (`src/services/metrics/facts.js` → `compute.js`); a new event type a metric
+  should read goes in `facts.js`.
+
+Known pitfall: nooblyjs-core registers Express 4 route patterns that Express 5 rejects, so `nooblyjs-ai-teammate` runs
+core's routes on a separate core-owned Express app (`src/apps/teammate/src/core/index.js`). The registry also binds to
+the first Express app it sees.
 
 ## Non-negotiable stack choices
 
-These override the brief's TypeScript/React/Postgres suggestions:
-
-- **Node.js + Express 5, ES modules, no build step.** The front end is **plain HTML, CSS and JS**
-  (native ES modules). No React, JSX, TypeScript, bundlers or CSS frameworks.
-- **Storage is files only:** Markdown with YAML front matter for entities, `.yaml` for config, and
-  append-only daily YAML streams for events and audit, all under `data/` (gitignored). No SQLite,
-  Mongo or Postgres. Use the FsStore pattern (atomic tmp+rename writes, per-path locks,
-  path-segment validation) from `src/apps/teammate/src/store/fs-store.js`, which is moving to `nooblyjs-core`.
-- **Minimal dependencies:** `express`, `js-yaml`, all in the one root `package.json` (`nooblyjs-core` as `file:../../nooblyjs-core`, the harness as `file:../nooblyjs-apps-ai-harness`; the knowledge app also keeps Express 4 as `express4`). The
-  composition root `app.js` also uses `helmet`, `compression`, `express-rate-limit`, `express-session`
-  and `passport` (tech.md §1).
-- **Tests:** `node:test`, offline by default (mock AI provider). API tests use `createApp()` on port 0 and the built-in `fetch`.
-
-## Architecture: one host, hosted apps
-
-The host (this folder) is the single host process, with `nooblyjs-core` as a separate repo beside `nooblyjs-apps`. It
-initialises nooblyjs-core's `ServiceRegistry` (the **`serverManager`**) once, then loads each child listed in
-`data/config/hosted-apps.yaml` by calling its `index.js` export `register(app, serverManager, options)`:
-
-- `nooblyjs-ai-product` → `/product`, `nooblyjs-ai-design` → `/design`, `nooblyjs-ai-factory` → `/factory`, `nooblyjs-ai-teammate` → `/teammates`, `nooblyjs-ai-knowledge` → `/wiki` (it also
-  answers to `host.service('knowledge')`).
-  Each one serves a UI module (`public/js/module.js`, a route table) and its API under
-  `<mountPath>/api/v1`, and returns its rail entry and nav as data from `register()`.
-- `nooblyjs-ai-infrastructure` → `/infrastructure` (designs, environments, provisioning runs, drift, cloud cost).
-- `nooblyjs-ai-product` → `/product` (the Product Factory) and `nooblyjs-ai-design` → `/design` (Design, which also
-  shows Product's Architecture pages), before the Factory on the rail: Product feeds Design, which feeds the Factory.
-  They were sections of the Factory (`/factory/product` from 2026-10-19, `/factory/design` from Phase 16c) until
-  CHG-009 (2026-10-21): `src/hosted-apps.js` `UNFOLDED` + `foldData` move an install's `data/factory/product` and
-  `data/factory/design` back out once and list them above the Factory. The Factory keeps one section, Test
-  (`/factory/quality`, `host.service('quality')`). Infrastructure was a section from 2026-10-19 to 2026-10-20 and is an
-  app of its own again (CHG-007), moved back the same way.
-- **The lifecycle engine is part of the host itself** (`src/lifecycle/`: items, stages, approvals, handoffs). It was the
-  hosted app `nooblyjs-ai-workflows` until 2026-10-10. `src/noobly.js` mounts it before any hosted app; it still answers at
-  `/workflows/api/v1`, keeps its files in `data/workflows/`, and is `host.service('workflows')` to the children.
-  Its own tests are in `test/lifecycle/`. The `../nooblyjs-ai-workflows` repo is retired.
-- The Product Factory is the Product app (its own screens, its API at `/product/api/v1`: artefacts and drafting agents).
-- `nooblyjs-core` (with its AI module `src/aiservice/common`, imported as `nooblyjs-core/ai`: model providers, cost) and
-  `nooblyjs-ai-harness` (agent runtime) are libraries.
-- The host itself owns Home, the Product Factory screens, Platform, onboarding, team chat and the Teams bot endpoint.
-- **The solution root owns everything shared** (`structure.md` §1a): the product, the lifecycle, governance, the hosted-app
-  contract (§2a), the cross-app services (`tech.md` §8b) and the one roadmap (`.claude/steering/roadmap.md`). Each app's
-  `.claude/` describes only that app, and loads the shared rules from `.claude/steering/nooblyjs-ai.md`, generated from `.claude/steering/nooblyjs-ai-shared-rules.md`:
-  after changing that file run `npm run steering:sync` (`test/steering.test.js` fails on a stale copy).
-
-Children must not call `serverManager.initialize()`, listen on a port when hosted, or write outside
-their own `data/<mountPath>/` folder. The browser loads **one frame** (rail, sidebar, chat dock) from
-the UI kit at `/ui/` (`nooblyjs-core/public/ui/`). Each app's module is loaded into the content area, so
-switching apps never reloads the page. Children never draw the rail or sidebar, and their CSS is scoped
-under `[data-module="<name>"]`. See `structure.md` §2a and `.claude/adr/ADR-001-host-owned-shell.md`.
-
-Known pitfall: nooblyjs-core registers Express 4 route patterns that Express 5 rejects. So
-`nooblyjs-ai-teammate` runs core's routes on a separate core-owned Express app
-(`src/apps/teammate/src/core/index.js`). The registry also binds to the first Express app it sees.
+- **Node.js, ES modules, no build step.** The host uses Express 5; the factory core uses a plain `(req, res)` handler
+  with an in-house router. The front end is **plain HTML, CSS and JS** (native ES modules, web components for the `kr-`
+  elements in `public/kraal/`). No React, JSX, TypeScript, bundlers or CSS frameworks.
+- **Storage is files only:** markdown with YAML front matter for records, `.yaml` for settings, append-only daily logs
+  for events and audit, all under `data/` (gitignored). No SQLite, Mongo, Postgres or any other database. Writes are
+  atomic (tmp + rename) with per-path locks and path-segment validation: the FsStore pattern
+  (`src/apps/teammate/src/store/fs-store.js`) in the host, `src/kraal/store/` for the factory folder.
+- **Minimal dependencies**, all in the one root `package.json` (`nooblyjs-core` as `file:../nooblyjs-core`, the harness
+  as a `file:` dependency; the knowledge app also keeps Express 4 as `express4`). `app.js` also uses `helmet`,
+  `compression`, `express-rate-limit`, `express-session` and `passport`.
+- **Tests:** `node:test`, offline by default (mock AI provider). API tests start the app on port 0 and use the built-in
+  `fetch`.
 
 ## Governance rules the code must enforce server-side
 
-- Agents propose, people decide. Agents are capped at the Contributor access role and **never merge
-  to main or approve anything**, including from chat or the Teams bot.
+- Agents propose, people decide. Teammates are capped at the Contributor access role and **never merge or approve
+  anything** (D10), from any client. In `/v1` a teammate or service never holds Approver or Admin and never gets the
+  approve, admin, hire or deploy permission, whatever a file says (K03-6).
 - Every write is audited, and every agent action records actor, item, system, model route and cost.
-- Models only via AWS Bedrock / Google Vertex AI / Azure, through the AI module (`nooblyjs-core/ai`). Direct consumer
-  APIs are allowed in development only. No GitHub Copilot integrations.
-- A person's **work role** (PM, Architect, Developer…) only shapes their home page. Permissions come
-  only from the access role.
+- Models only through the AI module (`nooblyjs-core/ai`); which provider is open (D9). Direct consumer APIs are for
+  development only. No GitHub Copilot integrations.
+- A person's **work role** (PM, Architect, Developer…) only shapes their home page. Permissions come only from the
+  access role (in `/v1`, the roles in the factory's `access.yaml`).
 
 ## Working agreement
 
-- Build in roadmap phases. Each phase starts with a Kiro spec in `.claude/specs/phase-NN-<name>/`,
-  ends with its test script passing, and stops for the user's review before the next phase.
-- Done phase specs are frozen. Bugs and small changes in any repo go in `.claude/specs/bugs-and-changes/tasks.md`
-  (`BUG-NNN`, `CHG-NNN`; rules in its `requirements.md`): a bug fix starts with a failing test, a commit message
-  starts with the ID, a change updates the steering doc it alters, and only the user ticks an entry (verified).
-- **Every document goes under `.claude/`** (there is no `docs/` folder since 2026-10-21; `structure.md` §1 lists them):
-  phase summaries in `.claude/phases/`, specs in `.claude/specs/`, ADRs in `.claude/adr/`, how-tos in `.claude/guides/`,
-  runbooks in `.claude/runbooks/`, audits and reviews in `.claude/audits/`, the shared rules in
-  `.claude/steering/nooblyjs-ai-shared-rules.md`.
-- **Every document follows the Open Knowledge Format (OKF) v0.2**: YAML frontmatter with `type`, `title`,
-  `description` and `tags`; each `.claude/` folder has a generated `index.md` (`okf_version: "0.2"`). After adding or
-  renaming a document run `npm run docs:okf` (then `npm run steering:sync` if the shared rules changed);
-  `test/okf.test.js` fails until you do. Root `.claude/steering/stack.md` §7 has the rule.
-- **Diagrams in steering and spec documents are Mermaid** (```` ```mermaid ```` blocks), never box-and-arrow text; a
-  folder layout may stay a text tree.
+- Build in the phases of `.claude/specs/kraal-roadmap.md`. Each starts from its spec, ends with its test script
+  passing, and **stops for the owner's review** before the next phase. Only the owner marks a phase verified.
+- Bugs and small changes go in the roadmap's Change log (`BUG-NNN`, `CHG-NNN`): a bug fix starts with a failing test,
+  a commit message starts with the ID, and a change updates the document it alters.
+- **Every document goes under `.claude/`** (phase summaries in `.claude/phases/`, specs in `.claude/specs/`, ADRs in
+  `.claude/adr/`, how-tos in `.claude/guides/`, runbooks in `.claude/runbooks/`, audits in `.claude/audits/`).
+- **Every document follows the Open Knowledge Format (OKF) v0.2**: YAML front matter with `type`, `title`,
+  `description` and `tags`; each `.claude/` folder has a generated `index.md`. After adding or renaming a document run
+  `npm run docs:okf`, then `npm run steering:sync` if the shared rules changed; `test/okf.test.js` and
+  `test/steering.test.js` fail until you do.
+- **Diagrams in steering and spec documents are Mermaid**; a folder layout may stay a text tree.
 - Use `[PLACEHOLDER]` for unknown company facts instead of inventing them.
-- Mockup numbers are sample data for the "PRD-031 Same-day delivery slots" seed story.
+- Sample data follows Acme Retail's seed story, "PRD-031 Same-day delivery slots" (EP-031 in the factory folder);
+  never the reference screens' sample product.
 
 ## Commands
 
-From `tech.md` §10. `npm run test:e2e` uses Playwright with the locally installed Chromium and serves NooblyJS on port 11299 with a temp `DATA_DIR`:
+`npm run test:e2e` uses Playwright with the locally installed Chromium and serves the app on port 11299 with a temp
+`DATA_DIR`.
 
 ```bash
 npm start                                   # node --env-file-if-exists=.env app.js
-npm run dev                                 # the same, restarting on changes (nodemon, a dev dependency)
-npm run electron                            # NooblyJS in a desktop window (apps/electron/main.js starts it, or opens the one already running)
-npm run test:electron                       # the same, hidden: start, load the first page, quit
+npm run dev                                 # the same, restarting on changes (nodemon)
+npm test                                    # test:host then test:apps; reports in .temp/test-results/{unit,apps}.txt
+npm run test:host                           # node --test --test-force-exit "test/**/*.test.js"
+npm run test:apps                           # every app's tests: src/apps/*/test, the Factory's quality/test, the wiki's *.test.mjs
+node --test --test-force-exit test/kraal/*.test.js   # the factory core (K01 to K03)
+node --test test/services/onboarding.test.js         # a single test file
+node --test --test-name-pattern="refuses" "test/**/*.test.js"   # tests matching a name
+npm run test:e2e                            # Playwright + axe (specs, then the stories; ~15 min); failures in .temp/test-results/e2e*
+npm run test:edge                           # the Edge extension (apps/edge) in Playwright's Chromium
+npm run test:knowledge:jest                 # the wiki's legacy Jest suite
+npm run seed -- --reset                     # wipe data/ and rewrite the seed story
+npm run seed:blank -- --owner you@x.com     # start from scratch: system files only (--reset moves data/ aside, never deletes)
+npm run seed:clear -- --owner you@x.com     # the same, but DELETES everything in data/ first
 npm run backup                              # a dated, verified copy of data/ in BACKUP_DIR (--list, --verify <name>)
 npm run restore -- <backup>                 # into an EMPTY data folder (--into <dir>); verifies every hash and the audit log
-npm run perf                                # NooblyJS on 10x the seed volume: times the key pages' APIs (target 1 s)
-npm run test:edge                           # the Edge extension (apps/edge) in Playwright's Chromium: side panel, sign-in, Jira reader on a fake page
-npm test                                    # test:host then test:apps; reports in .temp/test-results/{unit,apps}.txt
-npm run test:host                           # node --test --test-force-exit "test/**/*.test.js" (the hosted wiki's watchers have no stop)
-npm run test:apps                           # every app's tests: src/apps/*/test, the Factory's quality/test, the wiki's *.test.mjs
-npm run test:knowledge:jest                 # the wiki's legacy Jest suite (src/apps/knowledge/tests/backend)
-npm run port:ui                             # regenerate the wiki's UI in the frame's shape (src/apps/knowledge/public/app)
-npm run factory -- --help                   # the Software Factory's CLI (hosted runs also start it as the stations' MCP server)
-node --test test/services/onboarding.test.js   # a single test file
-node --test --test-name-pattern="refuses" "test/**/*.test.js"   # tests matching a name
-npm run seed -- --reset                     # wipe data/ and rewrite the seed story
-npm run seed:blank -- --owner you@x.com     # start from scratch: system files only, no sample content (--reset moves data/ aside, never deletes)
-npm run seed:clear -- --owner you@x.com     # the same, but DELETES everything in data/ first 
+npm run perf                                # the app on 10x the seed volume: times the key pages' APIs (target 1 s)
+npm run perf:kraal                          # the factory core on 100,000 records (--records N)
 npm run metrics:reconcile                   # recompute Metrics from the raw events; exit 1 on any difference
-npm run trace:rebuild                       # build the trace again from every app; diff with data/trace/index.yaml, exit 1 on a difference
-npm run test:e2e                            # Playwright + axe (specs, then five stories, each on its own NooblyJS; ~15 min); failures in .temp/test-results/e2e*
+npm run trace:rebuild                       # build the trace again from every app; exit 1 on a difference
+npm run docs:okf                            # give documents their OKF front matter and rewrite the indexes
+npm run steering:sync                       # copy the shared rules into each app (--check to compare only)
+npm run port:ui                             # regenerate the wiki's UI in the frame's shape
+npm run factory -- --help                   # the Software Factory's CLI
+npm run electron                            # the app in a desktop window (to be removed, D3)
 npm run test:live                           # LIVE: one real model call (needs ANTHROPIC_API_KEY)
 npm run test:live:devtools                  # LIVE, READ ONLY: GET requests to Jira and Bitbucket with the .env tokens
 ```
-

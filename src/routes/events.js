@@ -41,7 +41,7 @@ export function eventRoutes({ express, events, activity, store, clock, requireSi
 
     const lastId = req.get('last-event-id');
     if (lastId) {
-      const today = await store.readYamlStream(['events', ...daySegments(new Date(clock.now()).toISOString())]).catch(() => []);
+      const today = await store.readYamlStream(['system', 'events', ...daySegments(new Date(clock.now()).toISOString())]).catch(() => []);
       const from = today.findIndex((e) => e.id === lastId);
       if (from >= 0) for (const event of today.slice(from + 1)) await send(event);
     }

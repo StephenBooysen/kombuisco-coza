@@ -27,13 +27,13 @@ const MAX_TEXT = 4000;
 const MAX_MESSAGES = 100;
 const MAX_DAYS_READ = 60;
 const HISTORY_FOR_AGENT = 20; // the messages before a mention that the teammate is given
-const SCRIPTS = ['chat', 'scripts.yaml'];
+const SCRIPTS = ['system', 'chat', 'scripts.yaml'];
 const CHIPS = {
   item: [{ action: 'summarise', label: 'Summarise thread' }, { action: 'related-adrs', label: 'Find related ADRs' }],
   repo: [{ action: 'summarise', label: 'Summarise thread' }, { action: 'gate-failed', label: 'Why did a gate fail?' }],
   channel: [{ action: 'summarise', label: 'Summarise thread' }],
 };
-const SYSTEM = { id: 'system', name: 'NooblyJS', kind: 'system' };
+const SYSTEM = { id: 'system', name: 'Kraal', kind: 'system' };
 
 const forbidden = (code, message) => new HttpError(403, code, message);
 const short = (text, max = 90) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
@@ -85,7 +85,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
   }
 
   async function describe(thread) {
-    const saved = (await store.readDoc(['chat', 'threads', `${thread.id}.md`]))?.data;
+    const saved = (await store.readDoc(['system', 'chat', 'threads', `${thread.id}.md`]))?.data;
     const item = await itemOf(thread.scope);
     const title = item ? `${item.ref ?? item.id} · ${item.title}` : thread.scope.kind === 'repo' ? thread.scope.id.replace('__', '/') : thread.scope.kind === 'channel' ? `#${thread.scope.id}` : thread.scope.id;
     return {
@@ -105,15 +105,15 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
   }
 
   async function cardState(id) {
-    return CARD_ID.test(id ?? '') ? (await store.readDoc(['chat', 'cards', `${id}.md`]))?.data ?? null : null;
+    return CARD_ID.test(id ?? '') ? (await store.readDoc(['system', 'chat', 'cards', `${id}.md`]))?.data ?? null : null;
   }
 
   /** The last messages of a thread, oldest first, each card carrying its current state. */
   async function messages(threadId, { limit = MAX_MESSAGES } = {}) {
-    const days = (await store.list(['chat', 'messages', threadId])).filter((n) => n.endsWith('.yaml')).sort().slice(-MAX_DAYS_READ);
+    const days = (await store.list(['system', 'chat', 'messages', threadId])).filter((n) => n.endsWith('.yaml')).sort().slice(-MAX_DAYS_READ);
     let out = [];
     for (let i = days.length - 1; i >= 0 && out.length < limit; i--) {
-      out = [...(await store.readYamlStream(['chat', 'messages', threadId, days[i]])), ...out];
+      out = [...(await store.readYamlStream(['system', 'chat', 'messages', threadId, days[i]])), ...out];
     }
     out = out.slice(-limit);
     for (const m of out) {
@@ -127,7 +127,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
 
   async function touchThread(thread, participantId) {
     const info = await describe(thread);
-    await store.updateDoc(['chat', 'threads', `${thread.id}.md`], (doc) => {
+    await store.updateDoc(['system', 'chat', 'threads', `${thread.id}.md`], (doc) => {
       const data = doc?.data ?? { id: thread.id, scope: thread.scope, title: info.title, participants: [], createdAt: now(), teamsChannel: '[PLACEHOLDER]' };
       if (data.participants.includes(participantId) && doc) return null;
       return { data: { ...data, title: info.title, participants: [...new Set([...data.participants, participantId])] }, body: doc?.body ?? '\nTeams-channel mirroring is not built yet (product.md §12 Q10).\n' };
@@ -144,7 +144,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
       ...(mentions.length ? { mentions } : {}), ...(cards.length ? { cards } : {}), ...(citations.length ? { citations: citations.map((c, i) => ({ n: i + 1, ...c })) } : {}),
       ...(costUsd !== null ? { costUsd } : {}), ...(modelRoute ? { modelRoute } : {}), ...(replyTo ? { replyTo } : {}), ...(kind ? { kind } : {}), ...(via ? { via } : {}),
     };
-    await store.appendYaml(['chat', 'messages', thread.id, daySegments(at)[2]], message);
+    await store.appendYaml(['system', 'chat', 'messages', thread.id, daySegments(at)[2]], message);
     const where = info.itemId ? `the ${info.itemId} thread` : `the ${info.title} thread`;
     await events.emit('chat.message_posted', {
       threadId: thread.id, messageId: message.id, itemId: info.itemId, system: info.system, authorKind: author.kind,
@@ -225,7 +225,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
     const id = newId('card', 10);
     const actionable = card.type === 'approval' || (card.type === 'plan' && card.apply);
     if (actionable) {
-      await store.writeDoc(['chat', 'cards', `${id}.md`], {
+      await store.writeDoc(['system', 'chat', 'cards', `${id}.md`], {
         id, type: card.type, threadId: t.id, itemId: info.itemId, title: card.title, status: 'open',
         requestedBy: { id: agent.id, name: agent.name, kind: 'agent' }, createdAt: now(),
         ...(card.type === 'approval' ? { requires: card.requires, resource: card.resource ?? null } : { apply: { ...card.apply, text: (card.steps ?? []).map((s, i) => `${i + 1}. ${s}`).join('\n') } }),
@@ -267,7 +267,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
     const where = t.scope.kind === 'item' ? t.scope.id : 'this repository';
     const open = reads.jira.filter((i) => i.statusCategory !== 'done');
     const text = reads.jira.length
-      ? `${open.length ? `${open.length} of the ${reads.jira.length} Jira issue${reads.jira.length === 1 ? '' : 's'} linked to ${where} ${open.length === 1 ? 'is' : 'are'} open` : `None of the Jira issues linked to ${where} is open`}. I read them from Jira just now; NooblyJS only reads Jira.`
+      ? `${open.length ? `${open.length} of the ${reads.jira.length} Jira issue${reads.jira.length === 1 ? '' : 's'} linked to ${where} ${open.length === 1 ? 'is' : 'are'} open` : `None of the Jira issues linked to ${where} is open`}. I read them from Jira just now; Kraal only reads Jira.`
       : reads.lines.join(' ');
     const rows = reads.jira.map((i) => ({ label: i.key, value: `${i.status} · ${i.assignee ?? 'unassigned'} · ${i.summary}` }));
     return { text, cards: rows.length ? [{ type: 'facts', title: `Jira · ${where}`, rows }] : [], citations: reads.citations, costUsd: 0 };
@@ -284,7 +284,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
     const earlier = (await messages(t.id, { limit: HISTORY_FOR_AGENT + 1 })).filter((m) => m.id !== to.id).slice(-HISTORY_FOR_AGENT);
     return {
       task: to.text,
-      context: `${REPLY_RULES}\n\nWhat NooblyJS has on record:\n${known.map((line) => `- ${line}`).join('\n')}`,
+      context: `${REPLY_RULES}\n\nWhat Kraal has on record:\n${known.map((line) => `- ${line}`).join('\n')}`,
       history: earlier.map((m) => ({ author: m.author.kind === 'agent' ? `${m.author.name} (agent)` : m.author.name, text: m.text })),
       team: facts.team,
     };
@@ -370,7 +370,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
       throw forbidden('people_only', `Agents propose and people decide: ${actor.name ?? actor.id} can't ${doing}.`);
     }
     const person = actor?.id ? await people.get(actor.id) : null;
-    if (!person?.active) throw forbidden('unknown_person', 'Only people with a NooblyJS record can take decisions.');
+    if (!person?.active) throw forbidden('unknown_person', 'Only people with a Kraal record can take decisions.');
     return person;
   }
 
@@ -383,7 +383,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
 
   async function closeCard(cardId, fn) {
     let result;
-    await store.updateDoc(['chat', 'cards', `${cardId}.md`], (doc) => {
+    await store.updateDoc(['system', 'chat', 'cards', `${cardId}.md`], (doc) => {
       if (doc.data.status !== 'open') throw new HttpError(409, 'already_decided', 'This card was already answered.');
       result = fn(doc.data);
       return { ...doc, data: result };
@@ -482,7 +482,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
         cards: adrs.length ? [{ id: newId('card', 10), type: 'facts', title: 'Decisions awaiting sign-off', rows: adrs.map((a) => ({ label: a.subject ?? 'ADR', value: `${a.shortTitle} · waiting on ${a.waitingOnNames.join(', ')}` })), link: { label: 'Open Architecture', href: `/design/architecture/${encodeURIComponent(t.scope.id)}` } }] : [],
       });
     }
-    return append(t, { author: SYSTEM, kind: 'facts', text: 'Gate results come from the Software Factory, which joins NooblyJS in Phase 7. Until then there are no gates to explain.' });
+    return append(t, { author: SYSTEM, kind: 'facts', text: 'Gate results come from the Software Factory, which joins Kraal in Phase 7. Until then there are no gates to explain.' });
   }
 
   /**

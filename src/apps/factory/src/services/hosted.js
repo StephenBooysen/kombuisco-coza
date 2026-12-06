@@ -257,7 +257,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
       if (!permission) throw new Error(`${method} ${pattern} has no permission in PERMISSIONS.`);
       return pattern === '/api/inbox/:id' ? [host.requireRole(permission), inboxGate, host.audit] : [host.requireRole(permission), host.audit];
     };
-    const principal = (req) => ({ role: 'operator', by: `${req.person?.name ?? req.person?.id ?? 'someone'} (NooblyJS)` });
+    const principal = (req) => ({ role: 'operator', by: `${req.person?.name ?? req.person?.id ?? 'someone'} (Kraal)` });
     router.use('/api/v1', host.auth, toExpressRouter(routes, { express: host.express, before, principal }));
     router.use('/js', host.express.static(path.join(PUBLIC_DIR, 'js'), STATIC));
     router.use('/css', host.express.static(path.join(PUBLIC_DIR, 'css'), STATIC));
@@ -296,7 +296,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
         await host.events.emit(type, { system: NAME, runId: e.data.runId ?? null, itemId: run?.request?.noobly?.itemId ?? null, workItemId: run?.request?.noobly?.workItemId ?? null, repo: run?.request?.noobly?.repoName ?? null, summary, ...extra });
       }
       // Phase 16e: a delivered pull request for a story is the lifecycle's, with its Build and Test approvals.
-      if (e.type === 'run.finished' && run?.pr) await bridge.record(run).catch((error) => log.warn?.(`factory: run ${run.id}'s pull request was not recorded in NooblyJS: ${error.message}`));
+      if (e.type === 'run.finished' && run?.pr) await bridge.record(run).catch((error) => log.warn?.(`factory: run ${run.id}'s pull request was not recorded in Kraal: ${error.message}`));
       // NooblyJS Phase 20: each verify of a commit is a test run in the Test section; deliver adds the required tests.
       if (e.type === 'step.finished' && run?.request?.noobly) await testRun(e, run).catch((error) => log.warn?.(`factory: run ${run.id}'s test run was not recorded: ${error.message}`));
     }
@@ -330,7 +330,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
   async function syncCap() {
     const cap = (await platform()?.budgets?.read?.())?.systems?.find((s) => s.key === NAME && s.period === 'day')?.limit;
     if (Number.isFinite(cap) && cap >= 0 && cap !== config.dailyBudgetUsd) {
-      log.info?.(`factory: daily budget $${config.dailyBudgetUsd} → $${cap} (NooblyJS Platform)`);
+      log.info?.(`factory: daily budget $${config.dailyBudgetUsd} → $${cap} (Kraal Platform)`);
       config.dailyBudgetUsd = cap;
     }
   }
@@ -467,8 +467,8 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
        */
       cancel: async (runId) => cancelRun(store, runId),
       /** The big red button (NooblyJS Platform → Stop all containers): no new runs start, running ones stop. */
-      stopAll: async ({ by = 'NooblyJS', reason = '' } = {}) => {
-        stopAll(store, `NooblyJS Platform: stop all containers by ${by}${reason ? ` (${reason})` : ''}`);
+      stopAll: async ({ by = 'Kraal', reason = '' } = {}) => {
+        stopAll(store, `Kraal Platform: stop all containers by ${by}${reason ? ` (${reason})` : ''}`);
         return { stopped: true };
       },
     },
@@ -491,7 +491,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
       offDecided?.();
       offBudget?.();
       if (timer) clearInterval(timer);
-      await scheduler.stop('NooblyJS is stopping');
+      await scheduler.stop('Kraal is stopping');
       await flush().catch(() => {});
       store.close();
       await sections.close();

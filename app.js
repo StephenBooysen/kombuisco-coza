@@ -84,7 +84,7 @@ function parseSynonyms(raw) {
 export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch }) {
   const serviceRegistry = require('nooblyjs-core');
   if (serviceRegistry.initialized) {
-    throw new Error('nooblyjs-core is already initialised in this process. NooblyJS runs one app per process.');
+    throw new Error('nooblyjs-core is already initialised in this process. Kraal runs one app per process.');
   }
 
   // ==========================================================================
@@ -143,6 +143,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
     legacyHeaders: false,
   });
   app.post('/login', signInLimiter);
+  app.post(['/v1/auth/session', '/v1/auth/token'], signInLimiter); // Kraal's factory API sign-in (K03)
   app.use('/services/authservice/api/login', signInLimiter);
 
   // ==========================================================================
@@ -167,13 +168,14 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   app.use(passport.initialize());
   app.use(passport.session());
   app.use('/api/', generalLimiter); // after the session, so it can tell who is signed in (STEP 3)
+  app.use('/v1/', generalLimiter); // Kraal's factory API (K02), counted the same way
 
   // ==========================================================================
   // STEP 5: Service registry and core services
   // ==========================================================================
   const eventEmitter = new EventEmitter();
   eventEmitter.setMaxListeners(200); // every service instance's analytics subscribes
-  const logDir = path.join(config.dataDir, 'logs');
+  const logDir = path.join(config.dataDir, 'system', 'logs');
   const level = { error: 'error', warn: 'warn', info: 'info', debug: 'log' }[config.logLevel] ?? 'info';
   serviceRegistry.setDefaultProvider('logging', 'console', { logDir, log: { level } });
 
@@ -274,7 +276,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   // The file provider creates admin@localhost with a random password on first start and writes it to
   // INITIAL_ADMIN_PASSWORD.txt (mode 0600) in its own folder. Never log the password itself.
   eventEmitter.on('auth:default-admin-password', ({ email }) => {
-    log.info(`Default nooblyjs-core admin ${email} created. Its password is in ${path.join(config.dataDir, 'core', 'auth')} (INITIAL_ADMIN_PASSWORD.txt): change it after first sign-in, then delete the file.`);
+    log.info(`Default nooblyjs-core admin ${email} created. Its password is in ${path.join(config.dataDir, 'system', 'core', 'auth')} (INITIAL_ADMIN_PASSWORD.txt): change it after first sign-in, then delete the file.`);
   });
   eventEmitter.on('auth:default-admin-creation-error', ({ error }) => log.error(`Failed to create the default admin user: ${error}`));
 
@@ -294,7 +296,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   const LOGIN_SUCCESS_REDIRECT = '/';
   const authservice = serviceRegistry.authservice('file', {
     'express-app': app,
-    dataDir: path.join(config.dataDir, 'core', 'auth'),
+    dataDir: path.join(config.dataDir, 'system', 'core', 'auth'),
     loginSuccessRedirectUrl: LOGIN_SUCCESS_REDIRECT,
   });
   authservice.passportConfigurator().configurePassport(passport);
@@ -399,6 +401,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
     app,
     store,
     log,
+    authservice, // the local accounts (tests set a known password through it)
     events: noobly.events,
     auditLog: noobly.auditLog,
     people: noobly.people,
@@ -420,6 +423,8 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
     simulator: noobly.simulator,
     devKey: noobly.devKey,
     shell: noobly.shell,
+    // Kraal's factory core (K02): store, index, runs and the /v1 handler.
+    kraal: noobly.kraal,
     serviceRegistry,
     authservice,
     /** Closes the hosted apps, then every nooblyjs-core service (timers, worker threads, file handles). */
@@ -451,7 +456,7 @@ async function main() {
     config = loadConfig();
   } catch (err) {
     if (!(err instanceof ConfigError)) throw err;
-    console.error(`NooblyJS refused to start: ${err.message}`);
+    console.error(`Kraal refused to start: ${err.message}`);
     process.exit(1);
   }
 
@@ -470,7 +475,7 @@ async function main() {
   server.listen(config.port, config.host, () => {
     startup.markListening();
     const { port } = server.address();
-    log.info(`NooblyJS is listening on ${protocol}://${config.host}:${port} (data: ${config.dataDir})`);
+    log.info(`Kraal is listening on ${protocol}://${config.host}:${port} (data: ${config.dataDir})`);
     if (config.devLogin) log.info('Development sign-in is on: /login shows the person picker.');
   });
 
@@ -486,7 +491,7 @@ async function main() {
   const shutdown = async (signal) => {
     if (stopping) return;
     stopping = true;
-    log.info(`${signal}: stopping NooblyJS`);
+    log.info(`${signal}: stopping Kraal`);
     setTimeout(() => process.exit(1), 10_000).unref();
     redirectServer?.close();
     server.close();
@@ -509,7 +514,7 @@ if (runDirectly) {
     process.exit(1);
   });
   main().catch((error) => {
-    console.error(`NooblyJS failed to start: ${error.stack ?? error.message}`);
+    console.error(`Kraal failed to start: ${error.stack ?? error.message}`);
     process.exit(1);
   });
 }

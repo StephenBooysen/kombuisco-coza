@@ -116,7 +116,7 @@ test('step 3: a budget for the Digital portfolio; Metrics shows agent and cloud 
 test('step 4: a Business owner\'s home leads with business cases waiting and spend against budget', async () => {
   const onboarding = (await lerato.json('/api/v1/me/onboarding')).body;
   assert.ok(onboarding.roles.some((r) => r.key === 'business-owner' && r.name === 'Business owner'), 'the onboarding card');
-  await env.store.updateDoc(['people', 'lerato-m', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'business-owner' } }));
+  await env.store.updateDoc(['teams', 'people', 'lerato-m', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'business-owner' } }));
   const home = (await lerato.json('/api/v1/home/for-you?scope=all')).body;
   assert.equal(home.layout, 'business-owner');
   assert.deepEqual(home.tiles.map((t) => t.key), ['cases', 'accept', 'epics', 'spend']);

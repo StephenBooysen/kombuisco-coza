@@ -29,7 +29,7 @@ const stage = (m, key) => m.stages.find((s) => s.key === key);
 const reconcile = () => spawnSync(process.execPath, ['scripts/metrics-reconcile.js'], {
   cwd: ROOT, encoding: 'utf8', env: { ...process.env, DATA_DIR: env.dataDir, NODE_ENV: 'test', NOOBLY_DEV_LOGIN: 'true', LOG_LEVEL: 'error' },
 });
-const rollups = () => fs.readdir(path.join(env.dataDir, 'metrics', 'rollups')).catch(() => []);
+const rollups = () => fs.readdir(path.join(env.dataDir, 'system', 'metrics', 'rollups')).catch(() => []);
 
 test('step 1: on the seeded data, 30 days shows the numbers of the mockup story', async () => {
   const m = await metrics();
@@ -82,7 +82,7 @@ test('the other ranges are computed too, a range that does not exist is refused,
 });
 
 test('the sample history is not in Activity, in "spent today" or in the approvals people are counted by', async () => {
-  const events = (await fs.readdir(path.join(env.dataDir, 'events'), { recursive: true })).filter((n) => n.endsWith('.yaml'));
+  const events = (await fs.readdir(path.join(env.dataDir, 'system', 'events'), { recursive: true })).filter((n) => n.endsWith('.yaml'));
   assert.ok(events.length > 30, 'the sample history covers weeks of days');
   let before = null;
   const seen = [];
@@ -137,14 +137,14 @@ test('step 4 and roll-ups: past days are kept as roll-ups; deleting them changes
   const today = new Date(now).toISOString().slice(0, 10);
   assert.ok(!files.includes(`${today}.yaml`), 'today is always read from the events');
 
-  await fs.rm(path.join(env.dataDir, 'metrics', 'rollups'), { recursive: true });
+  await fs.rm(path.join(env.dataDir, 'system', 'metrics', 'rollups'), { recursive: true });
   assert.deepEqual(await env.noobly.metrics.get('30d', { now }), first);
   assert.deepEqual((await metrics()).tiles, first.tiles);
   assert.equal((await rollups()).length, files.length, 'and they are written again');
 
   // A merged PR appears in a past day's events: that day's roll-up no longer matches its file, so it is rebuilt.
   const at = new Date(now - 3 * DAY).toISOString();
-  await env.store.appendYaml(['events', at.slice(0, 4), at.slice(5, 7), `${at.slice(0, 10)}.yaml`], {
+  await env.store.appendYaml(['system', 'events', at.slice(0, 4), at.slice(5, 7), `${at.slice(0, 10)}.yaml`], {
     id: 'evt_late', type: 'pr.merged', at, actor: 'stevie', payload: { itemId: 'PRD-025', runId: 'run_late', costUsd: 6.1 },
   });
   const later = await env.noobly.metrics.get('30d', { now });
@@ -156,13 +156,13 @@ test('reconcile fails, and says where, when a roll-up does not say what the even
   const now = env.noobly.clock.now();
   await env.noobly.metrics.get('30d', { now });
   // The latest past day with a merged PR in its roll-up: take its merges out, as a stale or edited file would.
-  const dir = path.join(env.dataDir, 'metrics', 'rollups');
+  const dir = path.join(env.dataDir, 'system', 'metrics', 'rollups');
   let tampered = null;
   for (const name of (await rollups()).sort().reverse()) {
     const text = await fs.readFile(path.join(dir, name), 'utf8');
     if (!/k: merge/.test(text)) continue;
-    const doc = await env.store.readYaml(['metrics', 'rollups', name]);
-    await env.store.writeYaml(['metrics', 'rollups', name], { ...doc, facts: doc.facts.filter((f) => f.k !== 'merge') });
+    const doc = await env.store.readYaml(['system', 'metrics', 'rollups', name]);
+    await env.store.writeYaml(['system', 'metrics', 'rollups', name], { ...doc, facts: doc.facts.filter((f) => f.k !== 'merge') });
     tampered = name;
     break;
   }

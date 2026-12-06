@@ -11,7 +11,7 @@ Guidance for Claude Code in this repository.
 
 `nooblyjs-ai-infrastructure` is NooblyJS's **Infrastructure** module: its screens (a UI module in the NooblyJS frame), its API
 at `/infrastructure/api/v1`, infrastructure designs, environments, provisioning runs, drift and cloud cost.
-Progress is tracked in NooblyJS's one roadmap, `../../../.claude/steering/roadmap.md` ("Hosted apps: open work"): update its checkboxes in the same change as the work. How I0–I6 were built is `docs/roadmap-history.md`.
+Progress is tracked in the one roadmap, `../../../.claude/specs/kraal-roadmap.md`: update its checkboxes in the same change as the work. How I0–I6 were built is `docs/roadmap-history.md`.
 
 From 2026-10-19 to 2026-10-20 this was a section of the Software Factory (`src/apps/factory/infrastructure`, at
 `/factory/infrastructure`, data in `data/factory/infrastructure`; CHG-005). It is an app of its own again (CHG-007): the
@@ -28,10 +28,10 @@ pass, naming each failing test; Production only through a release. `POST /enviro
 
 This repo is hosted by **NooblyJS** (`../../..`) at `/infrastructure` (NooblyJS Phase 9a: on the rail as Infra; design
 approvals through the lifecycle engine (part of `noobly`, `src/lifecycle/`); the cloud budget from NooblyJS Platform; it owns environments and previews). Before changing how it starts, serves
-pages, signs people in, stores data, emits events or provisions anything, read `.claude/steering/nooblyjs-ai.md` (the shared rules, imported below: noobly owns them, and the full contract is `../../../.claude/steering/structure.md` §2a), `.claude/steering/stack.md` (this repo's values and how it differs) and `.claude/steering/structure.md` (the layout). The source of truth
-is `../../../.claude/steering/structure.md` §2a. Where anything here conflicts with NooblyJS, NooblyJS wins.
+pages, signs people in, stores data, emits events or provisions anything, read `.claude/steering/kraal.md` (the shared rules, imported below: the solution root owns them, with the hosted-app contract), `.claude/steering/stack.md` (this repo's values and how it differs) and `.claude/steering/structure.md` (the layout). The source of truth
+is the hosted-app contract in `.claude/steering/kraal.md`. Where anything here conflicts with NooblyJS, NooblyJS wins.
 
-@.claude/steering/nooblyjs-ai.md
+@.claude/steering/kraal.md
 
 ## Commands
 

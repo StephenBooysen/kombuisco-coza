@@ -89,7 +89,7 @@ test('step 2: the test analysis gives each criterion a test case with its automa
 });
 
 test('homes: the Application Architect sees the architectures to accept; the Test analyst the criteria with no ready case', async () => {
-  const role = (id, workRole) => env.store.updateDoc(['people', id, 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole } }));
+  const role = (id, workRole) => env.store.updateDoc(['teams', 'people', id, 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole } }));
   await role('thabo-n', 'application-architect');
   const aa = (await thabo.json('/api/v1/home/for-you?scope=all')).body;
   assert.equal(aa.layout, 'application-architect');
@@ -130,7 +130,7 @@ test('step 4: after the sign-off its web-storefront work item is a run whose iss
   await eventually(async () => assert.equal((await runs()).length, 1), { ms: 10_000, every: 100 });
   const [run] = await runs();
   assert.equal(run.repo, 'web-storefront');
-  const intake = path.join(env.dataDir, 'factory', 'intake');
+  const intake = path.join(env.dataDir, 'build', 'intake');
   const files = fs.readdirSync(intake, { recursive: true }).filter((f) => String(f).endsWith('.md')).map((f) => fs.readFileSync(path.join(intake, String(f)), 'utf8'));
   const issue = files.find((t) => t.includes('Repository: web-storefront') && t.includes('STORY-031-1'));
   assert.ok(issue, 'the work item\'s issue');
@@ -143,7 +143,7 @@ test('step 4: after the sign-off its web-storefront work item is a run whose iss
 });
 
 test('step 5: a commit to the demo repository\'s main makes the architecture stale, and the check says so', async () => {
-  const repo = path.join(env.dataDir, 'factory', 'repos', 'web-storefront');
+  const repo = path.join(env.dataDir, 'build', 'repos', 'web-storefront');
   fs.writeFileSync(path.join(repo, 'CHANGELOG.md'), '# Changes\n\n- A change on main after the architecture was drawn.\n');
   const git = (...args) => spawnSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@noobly.invalid', ...args], { cwd: repo, encoding: 'utf8' });
   git('add', 'CHANGELOG.md');

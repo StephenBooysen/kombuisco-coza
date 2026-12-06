@@ -217,7 +217,7 @@ test('step 4: hosted in NooblyJS the merge station refuses, at any autonomy leve
   assert.equal(isHosted(hostedStore.env), true);
   const ctx = (store) => ({ store, runId: 'r1', run: { attempt: 1 }, results: { deliver: { status: 'delivered' } }, autonomy: { level: 'L3' }, log() {} });
   const result = await mergeStation(/** @type {any} */ (ctx(hostedStore)));
-  assert.deepEqual([result.merged, result.reason], [false, 'hosted in NooblyJS: agents never merge, a person does']);
+  assert.deepEqual([result.merged, result.reason], [false, 'hosted in Kraal: agents never merge, a person does']);
   assert.deepEqual(hostedStore.read({ types: ['merge.refused'] }).map((e) => [e.data.runId, e.data.autonomy]), [['r1', 'L3']]);
   // Not hosted: L2 says "a person merges" by the old rule, with no refusal event.
   const plain = openStore({ env: testEnv() });
@@ -235,7 +235,7 @@ test("NooblyJS Phase 11: a work item named in full is found by its short name; o
   const waiting = await t.hosted.services.waitingWork('PRD-099');
   // The work item's issue carries the knowledge the architect linked: what it is for, where it is, and its text.
   const issue = fs.readFileSync(path.join(t.dataDir, 'intake', 'hof_where', 'WI-PRD-099-1.md'), 'utf8');
-  assert.match(issue, /Knowledge to use \(linked in NooblyJS Architecture\):/);
+  assert.match(issue, /Knowledge to use \(linked in Kraal Architecture\):/);
   assert.match(issue, /## Queueing standard — Data relating to application standard/);
   assert.match(issue, /Where: \[Enterprise Space\]\\Standards\\Queueing\\standard\.md \(file\)/);
   assert.match(issue, /Every queue has a dead-letter queue\./);

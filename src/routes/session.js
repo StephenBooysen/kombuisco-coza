@@ -39,7 +39,7 @@ export function sessionRoutes({ express, config, people, authservice, events, id
         const user = await authservice.getUser(person.email).catch(() => null);
         if (!user || user.isActive === false) {
           res.locals.audit = { action: 'session.refused', reason: 'no active nooblyjs-core account', target: person.id };
-          return res.status(409).type('text').send(`${person.name} has no active sign-in account. Restart NooblyJS to create it.`);
+          return res.status(409).type('text').send(`${person.name} has no active sign-in account. Restart Kraal to create it.`);
         }
         await new Promise((resolve, reject) => req.login(user, (err) => (err ? reject(err) : resolve())));
         res.locals.audit = { action: 'session.signed_in', actor: person.id, target: person.id, method: 'dev-login' };

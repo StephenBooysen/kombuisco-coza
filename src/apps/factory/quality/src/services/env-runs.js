@@ -67,7 +67,7 @@ export function createEnvRuns({ host, log, analysis, runs, runner }) {
       if (SECURITY.has(suite)) {
         const security = svc('security');
         if (typeof security?.scanEnvironment !== 'function') {
-          results.push({ suite, label: LABEL[suite], passed: 0, total: 0, failing: [], skipped: true, text: 'NooblyJS Security is not running here, so this scan did not run' });
+          results.push({ suite, label: LABEL[suite], passed: 0, total: 0, failing: [], skipped: true, text: 'Kraal Security is not running here, so this scan did not run' });
           continue;
         }
         const scanned = await security.scanEnvironment({ kind: suite, environment: env.name, envKind: env.kind, repo: env.repo ?? (env.repos ?? [])[0] ?? null, itemId: stories[0] ?? null, prId: env.prId ?? null, url: env.url ?? null });

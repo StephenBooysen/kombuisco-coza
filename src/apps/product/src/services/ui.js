@@ -164,7 +164,7 @@ export function createUiService({ repos, host, log, flow }) {
     const spec = await specOr404(itemId);
     const workflows = host.service('workflows');
     if (typeof workflows?.handoff !== 'function') {
-      throw new HttpError(503, 'workflows_unavailable', 'The NooblyJS lifecycle engine is not running here, so the handoff can\'t be created. Nothing was sent.');
+      throw new HttpError(503, 'workflows_unavailable', 'The Kraal lifecycle engine is not running here, so the handoff can\'t be created. Nothing was sent.');
     }
     const a11y = await accessibility(itemId);
     const at = now();

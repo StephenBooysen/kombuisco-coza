@@ -49,7 +49,7 @@ export function ensureDemoRepo(dir) {
   // Line endings as written, so the first commit is the same on every machine.
   git(dir, ['config', 'core.autocrlf', 'false']);
   git(dir, ['add', '-A']);
-  git(dir, ['-c', 'user.name=NooblyJS demo', '-c', 'user.email=demo@noobly.invalid', 'commit', '-q', '-m', 'web-storefront demo: formatSlot()']);
+  git(dir, ['-c', 'user.name=Kraal demo', '-c', 'user.email=demo@noobly.invalid', 'commit', '-q', '-m', 'web-storefront demo: formatSlot()']);
   return { dir, created: true };
 }
 
@@ -66,10 +66,10 @@ export function seedDemo(env) {
   const map = path.join(home, 'repos.yaml');
   if (!fs.existsSync(map)) {
     fs.writeFileSync(map, [
-      '# Which folder is which repository (NooblyJS Phase 7). A work item names a repository; this file says where it is.',
+      '# Which folder is which repository (Phase 7). A work item names a repository; this file says where it is.',
       '#   name: folder (relative to this file, or absolute) or a clone URL',
       '# A work item whose repository is not listed here starts nothing: it waits, and says so.',
-      '# Only the demo repository is set up. The real ones arrive with GitHub (NooblyJS Phase 12) [PLACEHOLDER].',
+      '# Only the demo repository is set up. The real ones arrive with GitHub (Phase 12) [PLACEHOLDER].',
       `${DEMO_REPO}: repos/${DEMO_REPO}`,
       '',
     ].join('\n'));

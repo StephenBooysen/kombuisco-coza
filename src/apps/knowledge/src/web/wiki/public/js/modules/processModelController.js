@@ -121,13 +121,13 @@ export const processModelController = {
         }
 
         const used = model.usedIn || [];
-        out.push(el('section', { className: 'kr-pm-used', 'aria-label': 'Used across NooblyJS' },
-            el('h3', { className: 'kr-pm-band-title', text: 'Used across NooblyJS' }),
+        out.push(el('section', { className: 'kr-pm-used', 'aria-label': 'Used across Kraal' },
+            el('h3', { className: 'kr-pm-band-title', text: 'Used across Kraal' }),
             used.length
                 ? el('ul', { className: 'kr-pm-used-list', role: 'list' }, used.map((item) => el('li', {},
                     item.href ? el('a', { href: item.href, text: item.id }) : el('span', { text: item.id }),
                     item.title ? el('span', { className: 'kr-pm-used-title', text: ` · ${item.title}` }) : null)))
-                : el('p', { className: 'kr-pm-empty', text: 'No NooblyJS item uses this process yet.' })));
+                : el('p', { className: 'kr-pm-empty', text: 'No Kraal item uses this process yet.' })));
         return out;
     }
 };

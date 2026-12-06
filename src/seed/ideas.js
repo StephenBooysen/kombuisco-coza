@@ -16,16 +16,16 @@ export async function renameOpportunitiesToIdeas(store) {
   let changed = 0;
   const docs = async (folder) => (await store.list(folder)).filter((n) => n.endsWith('.md'));
 
-  for (const name of await docs(['workflows', 'items'])) {
-    const doc = await store.readDoc(['workflows', 'items', name]).catch(() => null);
+  for (const name of await docs(['system', 'workflows', 'items'])) {
+    const doc = await store.readDoc(['system', 'workflows', 'items', name]).catch(() => null);
     if (!doc || !(/^OPP-\d{3,}\.md$/.test(name) || doc.data.type === OLD_TYPE)) continue;
     const data = { ...doc.data, id: newId(doc.data.id), ref: newId(doc.data.ref), ...(doc.data.type === OLD_TYPE ? { type: 'idea' } : {}) };
     const target = newId(name);
-    await store.writeDoc(['workflows', 'items', target], data, doc.body);
-    if (target !== name) await store.remove(['workflows', 'items', name]);
+    await store.writeDoc(['system', 'workflows', 'items', target], data, doc.body);
+    if (target !== name) await store.remove(['system', 'workflows', 'items', name]);
     changed += 1;
   }
-  for (const folder of [['workflows', 'approvals'], ['workflows', 'handoffs']]) {
+  for (const folder of [['system', 'workflows', 'approvals'], ['system', 'workflows', 'handoffs']]) {
     for (const name of await docs(folder)) {
       const doc = await store.readDoc([...folder, name]).catch(() => null);
       if (!doc || !HAS_OLD_ID.test(String(doc.data.itemId ?? ''))) continue;
@@ -34,13 +34,13 @@ export async function renameOpportunitiesToIdeas(store) {
     }
   }
 
-  const links = await store.readYaml(['devtools', 'links.yaml']).catch(() => null);
+  const links = await store.readYaml(['system', 'devtools', 'links.yaml']).catch(() => null);
   if (links && Object.keys(links).some((k) => /^OPP-\d{3,}$/.test(k))) {
-    await store.writeYaml(['devtools', 'links.yaml'], Object.fromEntries(Object.entries(links).map(([k, v]) => [newId(k), v])));
+    await store.writeYaml(['system', 'devtools', 'links.yaml'], Object.fromEntries(Object.entries(links).map(([k, v]) => [newId(k), v])));
     changed += 1;
   }
 
-  const rolesText = await store.readText(['config', 'work-roles.yaml']).catch(() => null);
+  const rolesText = await store.readText(['system', 'config', 'work-roles.yaml']).catch(() => null);
   if (rolesText && /opportunit|OPP-\d/.test(rolesText)) {
     const next = rolesText
       .replace(OLD_ID, 'IDEA-$1')
@@ -48,7 +48,7 @@ export async function renameOpportunitiesToIdeas(store) {
       .replace(/opportunityId/g, 'ideaId')
       .replace(/Opportunities/g, 'Ideas').replace(/opportunities/g, 'ideas')
       .replace(/Opportunity/g, 'Idea').replace(/opportunity/g, 'idea');
-    await store.writeText(['config', 'work-roles.yaml'], next);
+    await store.writeText(['system', 'config', 'work-roles.yaml'], next);
     changed += 1;
   }
   return { changed };

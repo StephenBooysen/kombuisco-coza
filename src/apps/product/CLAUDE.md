@@ -35,12 +35,12 @@ Design and the Factory on the rail; its API is at `/product/api/v1` and its page
 ## Part of NooblyJS (read first)
 
 This repo is hosted by **NooblyJS** (`../../..`). Before changing how it starts, serves pages, signs people
-in, stores data, emits events or calls models, read `.claude/steering/nooblyjs-ai.md` (the shared rules, imported
-below: the host owns them, and the full contract is `../../../.claude/steering/structure.md` §2a). This
+in, stores data, emits events or calls models, read `.claude/steering/kraal.md` (the shared rules, imported
+below: the solution root owns them, with the hosted-app contract). This
 app's own scope is `.claude/steering/product.md`, its layout `.claude/steering/structure.md`, its values
-`.claude/steering/tech.md`. What is open is in the one roadmap, `../../../.claude/steering/roadmap.md`.
+`.claude/steering/tech.md`. What is open is in the one roadmap, `../../../.claude/specs/kraal-roadmap.md`.
 
-@.claude/steering/nooblyjs-ai.md
+@.claude/steering/kraal.md
 
 ## Commands
 

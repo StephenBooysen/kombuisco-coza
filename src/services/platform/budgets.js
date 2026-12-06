@@ -10,8 +10,8 @@
 // event stream. `reached` remembers which limits were reached in which period, so budget.reached is said once.
 import { HttpError } from '../../util/errors.js';
 
-const FILE = ['platform', 'budgets.yaml'];
-const ledgerFile = (month) => ['platform', 'spend', `${month}.yaml`];
+const FILE = ['system', 'platform', 'budgets.yaml'];
+const ledgerFile = (month) => ['system', 'platform', 'spend', `${month}.yaml`];
 const MONTH = /^\d{4}-\d{2}$/;
 const MAX = 10_000_000;
 

@@ -112,7 +112,7 @@ test('the status card is in the shell shape, with the inbox badge', async () => 
 });
 
 test('it writes only under data/factory/', async () => {
-  const entries = await fs.readdir(path.join(env.dataDir, 'factory'));
+  const entries = await fs.readdir(path.join(env.dataDir, 'build'));
   // Phase 7: the log is daily YAML streams, not SQLite; the seed's demo repository and its map are here too.
   assert.ok(!entries.some((f) => f.startsWith('factory.db')), 'no database file');
   for (const name of ['repos.yaml', 'repos', 'scripts']) assert.ok(entries.includes(name), `${name} is in its own folder`);

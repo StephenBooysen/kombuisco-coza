@@ -12,8 +12,8 @@ import { createGuardrails } from './guardrails.js';
 import { createContainers } from './containers.js';
 import { money } from './budgets.js';
 
-const SECRETS = ['platform', 'secrets.yaml'];
-const ENVIRONMENTS = ['platform', 'environments.yaml'];
+const SECRETS = ['system', 'platform', 'secrets.yaml'];
+const ENVIRONMENTS = ['system', 'platform', 'environments.yaml'];
 // vault:<scope>/<NAME>. Agents and previews get staging values only (product.md §3.8).
 const REF = /^vault:(dev|test|staging|preview|production)\/[A-Z][A-Z0-9_]{0,63}$/;
 const SECRET_NAME = /^[A-Z][A-Z0-9_]{0,63}$/;

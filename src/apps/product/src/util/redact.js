@@ -1,4 +1,4 @@
-// Personal data is redacted before an agent log is written (nooblyjs-ai.md): e-mail addresses, phone numbers and South
+// Personal data is redacted before an agent log is written (the shared rules, kraal.md): e-mail addresses, phone numbers and South
 // African ID numbers become placeholders. What the person typed still goes to the teammate as they wrote it; only
 // what this engine keeps on disk is redacted. `[CONFIRM the full list with the privacy team]`.
 

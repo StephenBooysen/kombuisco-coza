@@ -23,7 +23,7 @@ const RESERVED = new Set(['/api', '/services', '/ui', '/login', '/logout', '/hea
  * itself (src/lifecycle/) on 2026-10-10. (Product was folded into the Software Factory from 2026-10-19 until CHG-009.)
  */
 export const FOLDED = {
-  'nooblyjs-ai-workflows': { into: 'NooblyJS (src/lifecycle/)' },
+  'nooblyjs-ai-workflows': { into: 'Kraal (src/lifecycle/)' },
 };
 
 /**
@@ -34,7 +34,7 @@ export const FOLDED = {
  * were sections until CHG-009 (2026-10-21): Product feeds Design, which feeds the Factory.
  */
 export const UNFOLDED = {
-  'nooblyjs-ai-infrastructure': { was: 'a section of the Software Factory', from: ['factory', 'infrastructure'], to: ['infrastructure'], mountPath: '/infrastructure' },
+  'nooblyjs-ai-infrastructure': { was: 'a section of the Software Factory', from: ['factory', 'infrastructure'], to: ['operations', 'infrastructure'], mountPath: '/infrastructure' },
   'nooblyjs-ai-product': { was: 'a section of the Software Factory', from: ['factory', 'product'], to: ['product'], mountPath: '/product', before: 'nooblyjs-ai-factory' },
   'nooblyjs-ai-design': { was: 'a section of the Software Factory', from: ['factory', 'design'], to: ['design'], mountPath: '/design', before: 'nooblyjs-ai-factory' },
 };
@@ -63,7 +63,7 @@ async function moveData(name, from, to, log) {
  * another has no entry for it.
  */
 async function listApp(dataDir, name, mountPath, log, before = null) {
-  const file = path.join(dataDir, 'config', 'hosted-apps.yaml');
+  const file = path.join(dataDir, 'system', 'config', 'hosted-apps.yaml');
   const text = await fs.readFile(file, 'utf8').catch(() => null);
   if (text === null) return;
   const listed = yaml.load(text)?.apps;
@@ -111,7 +111,7 @@ function checkEntry(entry, { production }) {
   if (!entry || typeof entry !== 'object') throw new Error('each app needs package (or path) and mountPath');
   const { mountPath } = entry;
   if (!MOUNT.test(mountPath ?? '')) throw new Error(`mountPath must look like /factory, not ${JSON.stringify(mountPath)}`);
-  if (RESERVED.has(mountPath)) throw new Error(`${mountPath} is reserved for NooblyJS itself`);
+  if (RESERVED.has(mountPath)) throw new Error(`${mountPath} is reserved for Kraal itself`);
   if (Boolean(entry.package) === Boolean(entry.path)) throw new Error(`${mountPath}: give either package or path`);
   if (entry.path && production) throw new Error(`${mountPath}: path: entries are for development only`);
   return { ...entry, name: entry.package ?? path.basename(entry.path) };
@@ -122,6 +122,22 @@ function checkEntry(entry, { production }) {
  * seed and every install's own data/config/hosted-apps.yaml still name them by package (`package: nooblyjs-ai-product`),
  * so those names map to the app's entry file here. Any other package name is imported as a package.
  */
+/**
+ * The folder, under DATA_DIR, that each hosted app's store is rooted at, by mount path (the seven folders of the data
+ * layout: see CLAUDE.md). An app not listed here keeps the folder named after its mount path.
+ */
+export const APP_FOLDERS = Object.freeze({
+  '/factory': 'build',
+  '/infrastructure': 'operations/infrastructure',
+  '/teammates': 'teams/teammates',
+  '/wiki': 'system/wiki',
+});
+
+/** The folder under DATA_DIR for the app mounted at `mountPath`. */
+export function appFolder(mountPath) {
+  return APP_FOLDERS[mountPath] ?? mountPath.slice(1);
+}
+
 export const LOCAL_APPS = {
   'nooblyjs-ai-product': 'product/index.js',
   'nooblyjs-ai-design': 'design/index.js',
@@ -143,7 +159,7 @@ export function localAppUrl(packageName) {
 async function importApp(entry) {
   if (entry.package) return import(localAppUrl(entry.package) ?? entry.package);
   const dir = path.resolve(REPO_ROOT, entry.path);
-  if (dir !== REPO_ROOT && !dir.startsWith(REPO_ROOT + path.sep)) throw new Error(`${entry.path} is outside the NooblyJS folder`);
+  if (dir !== REPO_ROOT && !dir.startsWith(REPO_ROOT + path.sep)) throw new Error(`${entry.path} is outside the Kraal folder`);
   return import(pathToFileURL(path.join(dir, 'index.js')).href);
 }
 
@@ -165,7 +181,7 @@ function checkHosted(hosted, entry) {
  * @param {object} o.log
  */
 export async function loadHostedApps({ app, serverManager, config, store, shell, hostFor, services, log, sampleData = true }) {
-  const listed = (await store.readYaml(['config', 'hosted-apps.yaml']))?.apps ?? [];
+  const listed = (await store.readYaml(['system', 'config', 'hosted-apps.yaml']))?.apps ?? [];
   const loaded = [];
   const seen = new Set();
 
@@ -192,7 +208,7 @@ export async function loadHostedApps({ app, serverManager, config, store, shell,
     try {
       const mod = await importApp(entry);
       if (typeof mod.register !== 'function') throw new Error('its index.js does not export register()');
-      const appDir = path.join(config.dataDir, entry.mountPath.slice(1));
+      const appDir = path.join(config.dataDir, appFolder(entry.mountPath));
       await fs.mkdir(appDir, { recursive: true });
       const firstStart = await isEmptyDir(appDir);
       const hosted = await mod.register(app, serverManager, { mountPath: entry.mountPath, dataDir: appDir, host: hostFor(appDir) });

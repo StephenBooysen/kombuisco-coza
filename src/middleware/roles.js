@@ -22,7 +22,7 @@ export const BUILT_IN_PERMISSIONS = {
 
 export function createRoles({ store }) {
   async function matrix() {
-    return { ...BUILT_IN_PERMISSIONS, ...((await store.readYaml(['access', 'roles.yaml']))?.permissions ?? {}) };
+    return { ...BUILT_IN_PERMISSIONS, ...((await store.readYaml(['system', 'access', 'roles.yaml']))?.permissions ?? {}) };
   }
 
   /** True when `accessRole` has `permission`. */
@@ -48,7 +48,7 @@ export function createRoles({ store }) {
 
   /** The access role a person gets when NooblyJS creates their record on first sign-in (default Viewer). */
   async function newPersonRole() {
-    const doc = await store.readYaml(['access', 'roles.yaml']);
+    const doc = await store.readYaml(['system', 'access', 'roles.yaml']);
     const role = doc?.newPersonRole ?? 'Viewer';
     return (doc?.roles ?? ['Viewer']).includes(role) ? role : 'Viewer';
   }
@@ -60,12 +60,12 @@ export function createRoles({ store }) {
 
   /** The access roles, lowest first. */
   async function roleNames() {
-    return (await store.readYaml(['access', 'roles.yaml']))?.roles ?? ['Viewer', 'Contributor', 'Approver', 'Architect', 'Owner'];
+    return (await store.readYaml(['system', 'access', 'roles.yaml']))?.roles ?? ['Viewer', 'Contributor', 'Approver', 'Architect', 'Owner'];
   }
 
   /** The highest access role an agent can have (product.md §6: Contributor). */
   async function agentCap() {
-    return (await store.readYaml(['access', 'roles.yaml']))?.agentCap ?? 'Contributor';
+    return (await store.readYaml(['system', 'access', 'roles.yaml']))?.agentCap ?? 'Contributor';
   }
 
   return { matrix, can, requireRole, newPersonRole, permissionsFor, roleNames, agentCap };

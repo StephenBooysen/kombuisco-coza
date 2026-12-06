@@ -10,7 +10,7 @@ export function createLoop({ repos, host, log, feedback }) {
   async function tell({ itemId, featureId = null, key, title, text, link, kind }) {
     const notify = host.service?.('notify');
     if (typeof notify?.tell !== 'function') {
-      log?.warn?.(`product: nobody was told about ${itemId} (${kind}): NooblyJS's notify service is not here`);
+      log?.warn?.(`product: nobody was told about ${itemId} (${kind}): Kraal's notify service is not here`);
       return { told: [] };
     }
     const { people, ids } = await feedback.peopleToTell(itemId, { featureId });

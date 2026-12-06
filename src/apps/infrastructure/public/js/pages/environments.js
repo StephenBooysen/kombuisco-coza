@@ -54,7 +54,7 @@ export async function render(view, { ctx }) {
     const { agent, spend } = summary;
 
     view.innerHTML = String(html`${pageHead({
-      eyebrow: 'NooblyJS · Infrastructure',
+      eyebrow: 'Kraal · Infrastructure',
       title: 'Environments',
       lead: 'Where the Software Factory deploys, and where tests run against real infrastructure. Every environment is built from an approved design.',
       actions: html`${button({ label: 'Designs', kind: 'secondary', href: hrefFor(ctx, '/designs') })}${ctx.can('draft') ? button({ label: 'New environment', icon: 'plus', attrs: { 'data-action': 'new' } }) : ''}`,

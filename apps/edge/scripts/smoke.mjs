@@ -53,10 +53,10 @@ try {
   await panel.evaluate((url) => chrome.storage.sync.set({ nooblyUrl: url }), nooblyUrl);
   await panel.reload();
   const status = (await panel.locator('#status').filter({ hasText: /Connected|reachable|answer/ }).textContent({ timeout: 10000 })).trim();
-  check('the side panel finds NooblyJS', status === 'Connected to NooblyJS', status);
+  check('the side panel finds Kraal', status === 'Connected to Kraal', status);
 
   const who = (await panel.locator('#who').filter({ hasText: /Signed in|Sign in|reachable/ }).textContent({ timeout: 10000 })).trim();
-  check('the side panel knows who you are from your NooblyJS session', who.startsWith('Signed in as Stevie'), who);
+  check('the side panel knows who you are from your Kraal session', who.startsWith('Signed in as Stevie'), who);
 
   const read = await panel.evaluate(async () => {
     const tabs = await chrome.tabs.query({});
@@ -71,7 +71,7 @@ try {
   noobly.close();
   await panel.reload();
   const down = (await panel.locator('#status').filter({ hasText: /Connected|reachable|answer/ }).textContent({ timeout: 10000 })).trim();
-  check('the side panel says when NooblyJS is not there', down !== 'Connected to NooblyJS', down);
+  check('the side panel says when Kraal is not there', down !== 'Connected to Kraal', down);
 
   const composer = await panel.locator('#ask').isDisabled();
   check('the chat is off until Phase 14', composer);

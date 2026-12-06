@@ -169,7 +169,7 @@ test('someone NooblyJS does not know is told to sign in; a Viewer cannot add a t
 
 test('step 2: an approval request reaches the reviewer in Teams and by email, each with a link that opens it', async () => {
   // Stevie wants approvals in Teams; he has spoken to the bot, so NooblyJS knows where to find him.
-  await env.store.updateDoc(['people', 'stevie', 'profile.md'], (doc) => ({ data: { ...doc.data, notifications: { approvalsInTeams: true } }, body: doc.body }));
+  await env.store.updateDoc(['teams', 'people', 'stevie', 'profile.md'], (doc) => ({ data: { ...doc.data, notifications: { approvalsInTeams: true } }, body: doc.body }));
   const before = sent.length;
   await env.noobly.events.emit('approval.requested', {
     approvalId: 'apr_test1', itemId: 'PRD-031', type: 'spec', reviewerIds: ['stevie'], summary: 'asked for review of PRD-031 · Same-day delivery slots',

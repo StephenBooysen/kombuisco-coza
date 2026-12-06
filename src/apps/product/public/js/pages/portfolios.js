@@ -106,8 +106,8 @@ export function labelEditForm(c, ctx, editing) {
         <input type="hidden" name="repositories" value="${repos.join(',')}">
       </fieldset>
       <fieldset class="pf-labels">
-        <legend>Jira project <span class="muted">the ones NooblyJS reads (Platform · Settings · Integrations)</span></legend>
-        <div class="pf-labels__row">${choices.jiraProjects.length ? choices.jiraProjects.map((p) => pick('jira', p.key, { pressed: p.key === editing.jiraProject })) : html`<span class="muted">NooblyJS reads no Jira project yet.</span>`}</div>
+        <legend>Jira project <span class="muted">the ones Kraal reads (Platform · Settings · Integrations)</span></legend>
+        <div class="pf-labels__row">${choices.jiraProjects.length ? choices.jiraProjects.map((p) => pick('jira', p.key, { pressed: p.key === editing.jiraProject })) : html`<span class="muted">Kraal reads no Jira project yet.</span>`}</div>
         <input type="hidden" name="jiraProject" value="${editing.jiraProject ?? ''}">
       </fieldset>`;
   };

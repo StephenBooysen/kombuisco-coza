@@ -88,7 +88,7 @@ test('a person merges after the lifecycle says yes, on the local forge, named as
   const out = await bridge.merge('PR-1-1', { id: 'lerato-m', name: 'Lerato M.' });
   assert.match(out.text, /^web-storefront PR-1-1 is merged into main \([0-9a-f]{7}\)\.$/);
   assert.ok(fs.existsSync(path.join(repo, 'test', 'a.test.js')));
-  assert.match(gitIn(repo, 'log', '-1', '--format=%an|%B'), /^Lerato M\.\|Merge factory\/issue-1\/main: See the stores\n\nMerged by Lerato M\. in NooblyJS \(web-storefront PR-1-1\), after the Build approval by Lerato M\. and the Test approval by Lerato M\. for Naledi K\./);
+  assert.match(gitIn(repo, 'log', '-1', '--format=%an|%B'), /^Lerato M\.\|Merge factory\/issue-1\/main: See the stores\n\nMerged by Lerato M\. in Kraal \(web-storefront PR-1-1\), after the Build approval by Lerato M\. and the Test approval by Lerato M\. for Naledi K\./);
   assert.equal(store.get('runs', runId).status, 'merged');
   assert.deepEqual(calls.map(([k]) => k), ['canMerge', 'merged']);
   const bb = setUp({ forge: 'bitbucket' });

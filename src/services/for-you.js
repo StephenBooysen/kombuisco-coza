@@ -219,7 +219,7 @@ export function createForYou({ services, profiles, workRoles, teams, agents = nu
           discussHref: `/design/architecture/${encodeURIComponent(a.itemId)}`, approvalHref: a.href,
         })),
         queue,
-        standards: { unavailable: later(7, 'Standards are checked on every pull request once the Software Factory joins NooblyJS.') },
+        standards: { unavailable: later(7, 'Standards are checked on every pull request once the Software Factory joins Kraal.') },
         models: { unavailable: later(8, 'Models that are stale, contradicted or heavily cited come from the Knowledge Repository.') },
       },
     };

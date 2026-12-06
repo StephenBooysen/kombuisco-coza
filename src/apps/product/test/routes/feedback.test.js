@@ -102,7 +102,7 @@ test('step 1a: the feedback form on a link, signed out: notes arrive, no limit, 
   const html = await page.text();
   assert.match(html, /Feedback on Delivery/);
   assert.match(html, /name="website"/, 'the spam field');
-  assert.doesNotMatch(html, /NooblyJS|Lerato|PRD-031/);
+  assert.doesNotMatch(html, /NooblyJS|Kraal|Lerato|PRD-031/);
   assert.equal(page.headers.get('referrer-policy'), 'no-referrer');
   // A submission is a note from the feedback form, tagged Delivery.
   const sent = await submit(path, { text: 'Slots were gone by 9am again', name: 'A shopper' });

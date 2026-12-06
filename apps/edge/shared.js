@@ -21,11 +21,11 @@ export async function checkNoobly() {
   const url = await nooblyUrl();
   try {
     const res = await fetch(`${url}/healthz`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
-    if (!res.ok) return { ok: false, url, reason: `NooblyJS answered ${res.status}` };
+    if (!res.ok) return { ok: false, url, reason: `Kraal answered ${res.status}` };
     const body = await res.json().catch(() => ({}));
     return { ok: body.status === 'ok', url, version: body.version };
   } catch (err) {
-    return { ok: false, url, reason: err?.name === 'TimeoutError' ? 'NooblyJS did not answer in time' : 'NooblyJS is not reachable' };
+    return { ok: false, url, reason: err?.name === 'TimeoutError' ? 'Kraal did not answer in time' : 'Kraal is not reachable' };
   }
 }
 
@@ -41,12 +41,12 @@ export async function whoAmI() {
   try {
     const res = await fetch(`${url}/api/v1/shell`, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(4000) });
     if (res.status === 401) return { signedIn: false };
-    if (!res.ok) return { signedIn: false, reason: `NooblyJS answered ${res.status}` };
+    if (!res.ok) return { signedIn: false, reason: `Kraal answered ${res.status}` };
     const body = await res.json();
     if (body.redirect) return { signedIn: true, onboarding: true };
     const { id, name, accessRole } = body.person ?? {};
     return id ? { signedIn: true, person: { id, name, accessRole } } : { signedIn: false };
   } catch {
-    return { signedIn: false, reason: 'NooblyJS is not reachable' };
+    return { signedIn: false, reason: 'Kraal is not reachable' };
   }
 }

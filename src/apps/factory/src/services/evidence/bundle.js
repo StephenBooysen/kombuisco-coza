@@ -123,7 +123,7 @@ function securitySection(security) {
   const components = security.sbom?.components ?? [];
   const who = security.real ? `the ${security.scanner} scanner` : `the ${security.scanner ?? 'mock'} scanner (not a real scan)`;
   const rows = components.map((c) => `| ${c.name} | ${c.version} | ${c.licence} |`).join('\n');
-  return `## Security scan and SBOM\n\nScanned by NooblyJS Security with ${who}${security.scanId ? `, scan \`${security.scanId}\`` : ''}. The SBOM (${security.sbom?.format ?? 'CycloneDX'}): ${components.length} component${components.length === 1 ? '' : 's'}.${components.length ? `\n\n| Component | Version | Licence |\n|---|---|---|\n${rows}` : ''}`;
+  return `## Security scan and SBOM\n\nScanned by Kraal Security with ${who}${security.scanId ? `, scan \`${security.scanId}\`` : ''}. The SBOM (${security.sbom?.format ?? 'CycloneDX'}): ${components.length} component${components.length === 1 ? '' : 's'}.${components.length ? `\n\n| Component | Version | Licence |\n|---|---|---|\n${rows}` : ''}`;
 }
 
 function scopeSection(scope, spec) {

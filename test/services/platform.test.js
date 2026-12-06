@@ -61,17 +61,17 @@ test('the seed writes Platform: seven repositories, three routes, budgets, guard
 test('seedMissing gives a data folder from before Phase 9 its Platform files and the new permissions, once', async () => {
   const store = new FsStore(await tempDir());
   await seedFiles(store, { now: NOW });
-  await fs.rm(path.join(store.root, 'platform'), { recursive: true });
-  const roles = (await store.readText(['access', 'roles.yaml'])).replace(/^ {2}manage-members.*\n|^ {2}read-audit.*\n/gm, '');
-  await store.writeText(['access', 'roles.yaml'], `${roles}\n# kept\n`);
+  await fs.rm(path.join(store.root, 'system', 'platform'), { recursive: true });
+  const roles = (await store.readText(['system', 'access', 'roles.yaml'])).replace(/^ {2}manage-members.*\n|^ {2}read-audit.*\n/gm, '');
+  await store.writeText(['system', 'access', 'roles.yaml'], `${roles}\n# kept\n`);
   const added = await seedMissing(store, { now: NOW });
-  assert.ok(added.includes('platform/model-routes.yaml'));
-  assert.ok(added.includes('access/roles.yaml#read-audit'));
-  const doc = await store.readYaml(['access', 'roles.yaml']);
+  assert.ok(added.includes('system/platform/model-routes.yaml'));
+  assert.ok(added.includes('system/access/roles.yaml#read-audit'));
+  const doc = await store.readYaml(['system', 'access', 'roles.yaml']);
   assert.deepEqual(doc.permissions['read-audit'], ['Approver', 'Architect', 'Owner']);
   assert.deepEqual(doc.permissions['manage-members'], ['Owner']);
   assert.deepEqual(doc.permissions.merge, ['Approver', 'Architect', 'Owner']);
-  assert.match(await store.readText(['access', 'roles.yaml']), /# kept/);
+  assert.match(await store.readText(['system', 'access', 'roles.yaml']), /# kept/);
   assert.deepEqual(await seedMissing(store, { now: NOW }), []);
 });
 
@@ -163,18 +163,18 @@ test('routes: the next task uses the changed model; a direct API is refused in p
   const prod = await setup({ production: true });
   await assert.rejects(prod.platform.routes.update('implementation-tests', { provider: 'anthropic' }), { code: 'provider_not_allowed' });
   // A route someone set to the direct API by hand: tasks on it are refused in production.
-  const text = (await prod.store.readText(['platform', 'model-routes.yaml'])).replace('provider: bedrock\n    tier: $$\n', 'provider: anthropic\n    tier: $$\n');
-  await prod.store.writeText(['platform', 'model-routes.yaml'], text);
+  const text = (await prod.store.readText(['system', 'platform', 'model-routes.yaml'])).replace('provider: bedrock\n    tier: $$\n', 'provider: anthropic\n    tier: $$\n');
+  await prod.store.writeText(['system', 'platform', 'model-routes.yaml'], text);
   assert.equal((await prod.platform.checkAgentWork({ system: 'home', workType: 'chat.reply' })).code, 'provider_not_allowed');
 });
 
 test('a file edited by hand applies to the next check (no restart)', async () => {
   const { platform, store } = await setup();
   assert.equal((await platform.checkAgentWork({ repo: 'payments-gateway' })).ok, false);
-  const file = ['platform', 'repositories', 'acme__payments-gateway.md'];
+  const file = ['system', 'platform', 'repositories', 'acme__payments-gateway.md'];
   await store.writeText(file, (await store.readText(file)).replace('access: none', 'access: read').replace('readCode: false', 'readCode: true'));
   assert.equal((await platform.checkAgentWork({ repo: 'payments-gateway' })).ok, true);
-  const budgets = ['platform', 'budgets.yaml'];
+  const budgets = ['system', 'platform', 'budgets.yaml'];
   await store.writeText(budgets, (await store.readText(budgets)).replace('monthly: 1500', 'monthly: 100'));
   assert.equal((await platform.checkAgentWork({ system: 'product' })).code, 'budget_reached');
 });

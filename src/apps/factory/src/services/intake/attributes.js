@@ -44,7 +44,7 @@ export function nooblySection(noobly, gateResults = []) {
   if (!noobly?.itemId) return { md: '', checks: [] };
   const checks = attributeChecks(noobly.attributes, gateResults);
   const unchecked = checks.filter((c) => !c.gate);
-  const lines = [`## From NooblyJS\n\nFor **${cell(noobly.itemId)}**, work item \`${cell(noobly.workItemId ?? '?')}\` (repository ${cell(noobly.repoName ?? '?')}), handed over in NooblyJS. The spec is the item's, in NooblyJS.`];
+  const lines = [`## From Kraal\n\nFor **${cell(noobly.itemId)}**, work item \`${cell(noobly.workItemId ?? '?')}\` (repository ${cell(noobly.repoName ?? '?')}), handed over in Kraal. The spec is the item's, in Kraal.`];
   if (!checks.length) lines.push('The item has no quality attributes.');
   else {
     lines.push(`| Quality attribute | Target | Verified by | Gate | Result |\n|---|---|---|---|---|\n${checks.map((c) => `| ${cell(c.attribute)} | ${cell(c.target)} | ${cell(c.verifiedBy)} | ${c.gate ? `\`${cell(c.gate)}\`` : '—'} | ${c.gate ? MARK[c.status] ?? cell(c.status) : '⚠️ not checked by a gate'} |`).join('\n')}`);

@@ -6,7 +6,7 @@ import { icon } from '/ui/js/icons.js';
 import { pageHead, chips, button, statusPill, dataTable, notice } from '/ui/js/components/index.js';
 import { workflowsApi, onChange, engineMissing, isMissing, money, dayLabel, timeText } from './lib.js';
 
-const HEAD = { eyebrow: 'NooblyJS · Approvals', title: 'Approvals' };
+const HEAD = { eyebrow: 'Kraal · Approvals', title: 'Approvals' };
 const TABS = ['mine', 'others', 'done'];
 const EMPTY = { mine: 'Nothing is waiting on you.', others: 'Nothing is waiting on anyone else.', done: 'No decisions yet this week.' };
 

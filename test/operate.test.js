@@ -171,7 +171,7 @@ test('step 5: Metrics shows deployment frequency, change failure rate (1 of 1) a
 
 test('the SRE: the onboarding card, and a home of SLOs burning, open incidents, reviews and outcome reviews', async () => {
   assert.ok((await thabo.json('/api/v1/me/onboarding')).body.roles.some((r) => r.key === 'sre'));
-  await env.store.updateDoc(['people', 'thabo-n', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'sre' } }));
+  await env.store.updateDoc(['teams', 'people', 'thabo-n', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'sre' } }));
   const home = (await thabo.json('/api/v1/home/for-you?scope=all')).body;
   assert.equal(home.layout, 'sre');
   assert.deepEqual(home.tiles.map((t) => t.key), ['burning', 'incidents', 'reviews', 'outcomes']);

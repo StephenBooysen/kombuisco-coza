@@ -4,7 +4,7 @@
 import { HttpError } from '../../util/errors.js';
 import { MODELS, getModel } from 'nooblyjs-core/ai/models';
 
-const FILE = ['platform', 'model-routes.yaml'];
+const FILE = ['system', 'platform', 'model-routes.yaml'];
 export const CLOUD_PROVIDERS = ['bedrock', 'vertex', 'azure'];
 export const DEV_PROVIDERS = ['anthropic'];
 export const PROVIDER_TEXT = { bedrock: 'AWS Bedrock', vertex: 'Google Vertex AI', azure: 'Azure', anthropic: 'Anthropic API (development only)' };

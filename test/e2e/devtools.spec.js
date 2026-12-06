@@ -102,16 +102,16 @@ test('Integrations shows writing as Record only, the rule for each kind of write
   await page.goto('/platform/settings');
   await page.locator('[data-tab="integrations"]').click();
   const writing = content(page).getByRole('region', { name: 'Writing to Jira and Bitbucket' });
-  await expect(writing).toContainText('This NooblyJS is not allowed to write');
+  await expect(writing).toContainText('This Kraal is not allowed to write');
   await expect(writing.getByText('Record only', { exact: true })).toHaveCount(2);
   for (const kind of ['Create a Jira issue', 'Move a Jira issue', 'Comment on a Jira issue', 'Push a factory branch', 'Open a pull request']) await expect(writing).toContainText(kind);
-  await expect(writing).toContainText('NooblyJS has no write that merges, deletes or changes a setting.');
+  await expect(writing).toContainText('Kraal has no write that merges, deletes or changes a setting.');
   // Switching to Send is two steps, and Cancel leaves it as it was.
   await writing.getByRole('button', { name: 'Switch to Send' }).first().click();
-  await expect(writing).toContainText('Let NooblyJS write to Jira?');
+  await expect(writing).toContainText('Let Kraal write to Jira?');
   await expectNoAxeViolations(page, 'Integrations, confirming Send');
   await writing.getByRole('button', { name: 'Cancel' }).click();
-  await expect(writing).not.toContainText('Let NooblyJS write to Jira?');
+  await expect(writing).not.toContainText('Let Kraal write to Jira?');
   await expect(writing.getByText('Record only', { exact: true })).toHaveCount(2);
 
   await page.setViewportSize({ width: 375, height: 812 });

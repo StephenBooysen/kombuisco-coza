@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "NooblyJS",
-  "short_name": "NooblyJS",
+  "name": "Kraal",
+  "short_name": "Kraal",
   "version": "0.1.0",
-  "description": "NooblyJS beside the page you're on: ask a NooblyJS teammate about the Jira issue in front of you. You review everything before it goes anywhere.",
+  "description": "Kraal beside the page you're on: ask a Kraal teammate about the Jira issue in front of you. You review everything before it goes anywhere.",
   "author": "Acme Retail",
   "minimum_chrome_version": "116",
   "icons": {
@@ -13,7 +13,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Open NooblyJS",
+    "default_title": "Open Kraal",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"

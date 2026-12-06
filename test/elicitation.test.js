@@ -145,7 +145,7 @@ test('step 6: meeting notes posted from the Teams simulator to PRD-033 appear as
 test('the Business analyst: the onboarding card, and a home of candidates to decide, open questions, specs with no session and walks to finish', async () => {
   const onboarding = (await priya.json('/api/v1/me/onboarding')).body;
   assert.ok(onboarding.roles.some((r) => r.key === 'business-analyst' && r.name === 'Business analyst'), 'the onboarding card');
-  await env.store.updateDoc(['people', 'priya-s', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'business-analyst' } }));
+  await env.store.updateDoc(['teams', 'people', 'priya-s', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'business-analyst' } }));
   // One more candidate, from the Teams session, for her to decide.
   await post(lerato, `${product}/elicitation/PRD-033/candidates/draft`);
   const home = (await priya.json('/api/v1/home/for-you?scope=all')).body;

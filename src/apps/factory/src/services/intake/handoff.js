@@ -62,14 +62,14 @@ export function createIntake({ store, env, host, development = false, log = cons
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const lines = [
       '---', `title: ${JSON.stringify(workItem.title)}`, 'labels: [noobly]', '---',
-      `Work item ${workItem.id} for ${handoff.itemId}${spec?.title ? ` · ${spec.title}` : ''}, handed over from UI design in NooblyJS.`,
+      `Work item ${workItem.id} for ${handoff.itemId}${spec?.title ? ` · ${spec.title}` : ''}, handed over from UI design in Kraal.`,
       '',
       `Repository: ${workItem.repo}`,
     ];
     if (spec?.summary) lines.push('', 'From the spec:', '', clip(spec.summary, 4000));
     // Knowledge the architect linked (NooblyJS Architecture · Knowledge): what each is for, where it is, and its text.
     if (knowledge.length) {
-      lines.push('', 'Knowledge to use (linked in NooblyJS Architecture):');
+      lines.push('', 'Knowledge to use (linked in Kraal Architecture):');
       for (const k of knowledge) {
         lines.push('', `## ${k.title ?? k.path}${k.note ? ` — ${k.note}` : ''}`, `Where: [${k.space}]\\${String(k.path).split('/').join('\\')} (${k.kind})`);
         if (k.readable === false) lines.push('(Could not be read when this work item was made: it may have moved.)');
@@ -167,7 +167,7 @@ export function createIntake({ store, env, host, development = false, log = cons
       }, { key });
       if (runId) log.info?.(`factory intake: ${workItem.id} "${workItem.title}" → run ${runId} on ${workItem.repo}`);
       if (runId && asked === 'L3') {
-        store.append(`run:${runId}`, 'merge.refused', { runId, autonomy: 'L3', reason: 'autonomy L3 (agent merges) is configured, but hosted in NooblyJS an agent never merges: the run stops at a ready PR and a person merges' }, { key: `${key}:merge-refused` });
+        store.append(`run:${runId}`, 'merge.refused', { runId, autonomy: 'L3', reason: 'autonomy L3 (agent merges) is configured, but hosted in Kraal an agent never merges: the run stops at a ready PR and a person merges' }, { key: `${key}:merge-refused` });
       }
       out.push({ workItemId: workItem.id, runId });
     }

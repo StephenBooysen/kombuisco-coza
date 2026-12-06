@@ -200,7 +200,7 @@ function knowledgeTab(k, ctx, state) {
  * person removes the ones it doesn't touch and adds others, found by searching Platform's catalogue (NooblyJS's list of
  * repositories, imported from Bitbucket). Each change is saved at once. The handoff only sends work to these.
  */
-const repoMeta = (r) => [r.source === 'bitbucket' ? 'Bitbucket' : r.sampleData ? 'Sample' : 'NooblyJS record', r.project, r.stack, r.branch].filter(Boolean).join(' · ');
+const repoMeta = (r) => [r.source === 'bitbucket' ? 'Bitbucket' : r.sampleData ? 'Sample' : 'Kraal record', r.project, r.stack, r.branch].filter(Boolean).join(' · ');
 
 function repoRow(r, { action, canChoose }) {
   const name = r.url ? html`<a href="${r.url}" target="_blank" rel="noopener">${r.name}</a>` : r.name;

@@ -13,7 +13,7 @@ export async function render(view, { ctx }) {
     const [{ secrets }, { repositories }] = await Promise.all([api.get('platform/secrets'), api.get('platform/repositories')]);
     if (!ctx.isCurrent()) return;
     const canChange = ctx.can('change-repo-access');
-    view.innerHTML = String(html`${head('Secrets', 'References to the vault, mapped to repositories. NooblyJS never stores a secret\'s value.')}
+    view.innerHTML = String(html`${head('Secrets', 'References to the vault, mapped to repositories. Kraal never stores a secret\'s value.')}
     <p class="note">Agents never see production secrets. Preview environments get staging values only.</p>
     ${flash(message)}
     ${canChange ? html`<section class="card" aria-label="Map a secret">

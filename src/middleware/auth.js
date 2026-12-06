@@ -34,7 +34,7 @@ export function requireSignIn({ people, onNewPerson }) {
     // Signed in to nooblyjs-core, but NooblyJS has this person switched off: say so instead of sending them back to
     // /login, which would loop.
     if (req.user?.email) {
-      const message = `You are signed in as ${req.user.email}, but your NooblyJS access is switched off. Ask an Owner to turn it back on.`;
+      const message = `You are signed in as ${req.user.email}, but your Kraal access is switched off. Ask an Owner to turn it back on.`;
       if (wantsJson(req)) return sendError(res, 403, 'person_inactive', message);
       return res.status(403).type('text').send(message);
     }

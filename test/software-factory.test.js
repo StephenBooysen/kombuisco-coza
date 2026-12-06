@@ -35,7 +35,7 @@ before(async () => {
 after(async () => { await env?.stop(); });
 
 test('a fresh Factory has its demo repository, no database, and nothing running; the item has no runs yet', async () => {
-  const dir = path.join(env.dataDir, 'factory');
+  const dir = path.join(env.dataDir, 'build');
   const names = await fs.readdir(dir);
   assert.ok(names.includes('repos.yaml') && names.includes('repos') && names.includes('scripts'));
   assert.ok(!names.includes('factory.db'), 'the log is files, not SQLite');
@@ -48,7 +48,7 @@ test('a fresh Factory has its demo repository, no database, and nothing running;
 
 test('step 1: the Design handoff and the Engineering sign-off; two work items become runs on the demo repo, and four wait for a repository', async () => {
   // Someone tries to configure an agent merge first (step 4): the operator's config asks for autonomy L3.
-  await fs.writeFile(path.join(env.dataDir, 'factory', 'config.json'), JSON.stringify({ autonomy: 'L3' }));
+  await fs.writeFile(path.join(env.dataDir, 'build', 'config.json'), JSON.stringify({ autonomy: 'L3' }));
   const res = await post(stevie, '/workflows/api/v1/approvals/apr_slotpickerdesign/decision', { decision: 'approve' });
   assert.equal(res.status, 200);
   // Lifecycle v3 (Phase 16b): nothing is built before the Engineering sign-off.
@@ -81,7 +81,7 @@ test('step 2: the runs execute; one ends with a ready PR file that carries its g
   const done = await run('SlotChip, HoldTimer');
   assert.deepEqual([done.statusText, done.gates], ['PR ready', 'test passed']);
   assert.ok(done.pr);
-  const forge = path.join(env.dataDir, 'factory', 'forge');
+  const forge = path.join(env.dataDir, 'build', 'forge');
   const files = (await fs.readdir(forge, { recursive: true })).filter((f) => f.endsWith('.md'));
   const texts = await Promise.all(files.map((f) => fs.readFile(path.join(forge, f), 'utf8')));
   const pr = texts.find((t) => /SlotChip, HoldTimer/.test(t) && /test/i.test(t));

@@ -13,11 +13,11 @@ Guidance for Claude Code in this repository.
 
 This repo is hosted by **NooblyJS** (`../../..`) at `/wiki` (the root `index.mjs` exports `register()`). Before changing how it starts, serves
 pages, signs people in, stores data, emits events or calls models, read
-`.claude/steering/nooblyjs-ai.md` (the shared rules, imported below: noobly owns them, and the full contract is `../../../.claude/steering/structure.md` §2a), `.claude/steering/tech.md` (this repo's values and how it differs) and
+`.claude/steering/kraal.md` (the shared rules, imported below: the solution root owns them, with the hosted-app contract), `.claude/steering/tech.md` (this repo's values and how it differs) and
 `.claude/steering/structure.md` (this repo's layout as a hosted app). The source of truth is
-`../../../.claude/steering/structure.md` §2a. Where anything below conflicts with those, they win.
+the hosted-app contract in `.claude/steering/kraal.md`. Where anything below conflicts with those, they win.
 
-@.claude/steering/nooblyjs-ai.md
+@.claude/steering/kraal.md
 
 ## Knowledge on top of the wiki (NooblyJS Phase 8)
 

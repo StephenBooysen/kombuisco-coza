@@ -180,7 +180,7 @@ export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, n
       progress: 0,
       teammate,
       requestedBy: actor.id,
-      // What is kept on disk is redacted (nooblyjs-ai.md); the teammate gets the brief as written (briefs map below).
+      // What is kept on disk is redacted (the shared rules, kraal.md); the teammate gets the brief as written (briefs map below).
       brief: redact(fields.brief) ?? null,
       questionId: fields.questionId ?? null,
       baseVersion,

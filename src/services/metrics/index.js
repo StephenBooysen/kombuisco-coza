@@ -25,8 +25,8 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 export function createMetrics({ store, activity, clock = Date, log, services = null }) {
   // Phase 17: spend placed by value stream and portfolio, and per item (the business case's estimate).
   const places = createPlaces({ services, log });
-  const eventFile = (day) => ['events', ...daySegments(day)];
-  const rollupFile = (day) => ['metrics', 'rollups', `${day}.yaml`];
+  const eventFile = (day) => ['system', 'events', ...daySegments(day)];
+  const rollupFile = (day) => ['system', 'metrics', 'rollups', `${day}.yaml`];
 
   /** "<modified>:<size>" of a day's event file, or null when the day has no events. */
   async function stampOf(day) {

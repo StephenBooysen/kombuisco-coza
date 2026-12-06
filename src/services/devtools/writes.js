@@ -29,7 +29,7 @@ const ASKERS = Object.freeze({
   'jira.fix-version': ['operations'],
   'bitbucket.tag': ['operations'],
 });
-const OUTBOX = ['devtools', 'outbox'];
+const OUTBOX = ['system', 'devtools', 'outbox'];
 const STATES = new Set(['recorded', 'waiting-approval', 'sent', 'failed', 'refused', 'discarded']);
 const KEY = /^[A-Za-z0-9][A-Za-z0-9:._\/#-]{0,199}$/;
 const STATE_WORDS = { recorded: 'Recorded, not sent', 'waiting-approval': 'Waiting for approval', sent: 'Sent', failed: 'Failed', refused: 'Refused', discarded: 'Discarded' };
@@ -74,7 +74,7 @@ export function createWrites({ store, enabled = false, settings, saveSettings, p
   }).catch((err) => log?.warn?.(`devtools: audit of a write failed: ${err.message}`));
   const tell = (type, entry, extra = {}) => events?.emit?.(type, {
     writeId: entry.id, kind: entry.kind, system: 'platform', tool: KINDS[entry.kind]?.system ?? null, itemId: entry.itemId ?? null, target: entry.target ?? null,
-    summary: extra.summary ?? entry.summary, actorName: 'NooblyJS', ...extra,
+    summary: extra.summary ?? entry.summary, actorName: 'Kraal', ...extra,
   }, { actor: 'system' }).catch((err) => log?.warn?.(`devtools: event for a write failed: ${err.message}`));
 
   /** The three locks for one system, and which one is closed (in words, for people). */
@@ -83,7 +83,7 @@ export function createWrites({ store, enabled = false, settings, saveSettings, p
     const mode = modes[system] === 'send' ? 'send' : 'record';
     const hasCredential = Boolean(credential(system));
     const open = enabled && mode === 'send' && hasCredential;
-    const why = !enabled ? 'This NooblyJS is not allowed to write (DEVTOOLS_WRITES is not set).'
+    const why = !enabled ? 'This Kraal is not allowed to write (DEVTOOLS_WRITES is not set).'
       : mode !== 'send' ? `${system === 'jira' ? 'Jira' : 'Bitbucket'} is set to Record only.`
         : !hasCredential ? `No write credential is set for ${system === 'jira' ? 'Jira (JIRA_WRITE_API_TOKEN)' : 'Bitbucket (BITBUCKET_WRITE_API_TOKEN)'}.` : null;
     return { open, enabled, mode, hasCredential, why };
@@ -145,7 +145,7 @@ export function createWrites({ store, enabled = false, settings, saveSettings, p
       id: newId('wr'), key: KEY.test(String(key ?? '')) ? String(key) : null, kind: String(kind), itemId, target: clip(target, 200), summary: clip(summary, 300) ?? String(kind),
       payload, cause, actor: { type: actor?.type ?? 'unknown', id: clip(actor?.id, 80) ?? 'unknown' }, at: now(), attempts: 0,
     };
-    if (!KINDS[kind]) return refuse({ ...base, kind: clip(kind, 60) }, `NooblyJS has no write called "${clip(kind, 60)}".`, 'unknown_kind');
+    if (!KINDS[kind]) return refuse({ ...base, kind: clip(kind, 60) }, `Kraal has no write called "${clip(kind, 60)}".`, 'unknown_kind');
     if (!base.key) return refuse(base, 'A write needs a key, so the same one is never sent twice.', 'no_key');
     // Agents propose, people decide: an agent never writes to Jira or Bitbucket, and nothing may pose as NooblyJS.
     if (base.actor.type !== 'system' || !ASKERS[kind].includes(base.actor.id)) {
@@ -171,7 +171,7 @@ export function createWrites({ store, enabled = false, settings, saveSettings, p
         const asked = await workflows.requestAppApproval({
           type: 'devtools-write', itemId, title: saved.summary, subject: `${KINDS[kind].label}: ${saved.target ?? ''}`.trim(),
           ref: { app: 'devtools', designId: saved.id, kind, kindLabel: KINDS[kind].system === 'jira' ? 'Jira' : 'Bitbucket' },
-          link: '/platform/settings/integrations', context: `NooblyJS will ${saved.summary}. Nothing is sent until you approve.`,
+          link: '/platform/settings/integrations', context: `Kraal will ${saved.summary}. Nothing is sent until you approve.`,
         });
         const waiting = await save({ ...saved, approvalId: asked.approvalId });
         await audit('devtools.write_waiting', waiting, { status: 'waiting-approval', approvalId: asked.approvalId });
@@ -278,7 +278,7 @@ export function createWrites({ store, enabled = false, settings, saveSettings, p
     /** An Owner switches a system between Record only and Send (the route checks the permission; audited). */
     async setMode(system, mode, person) {
       if (!SYSTEMS.includes(system) || !MODES.includes(mode)) throw new HttpError(400, 'invalid_mode', 'A system is jira or bitbucket, and its mode is record or send.');
-      if (!person?.id || person.kind === 'agent') throw new HttpError(403, 'forbidden', 'Only a person may change whether NooblyJS writes.');
+      if (!person?.id || person.kind === 'agent') throw new HttpError(403, 'forbidden', 'Only a person may change whether Kraal writes.');
       const before = (await settings()).modes[system] ?? 'record';
       await saveSettings({ modes: { [system]: mode } });
       await auditLog?.record?.({ actor: person.id, action: 'devtools.write_mode_changed', target: system, system: 'devtools', before, after: mode, status: 'ok' });
@@ -286,7 +286,7 @@ export function createWrites({ store, enabled = false, settings, saveSettings, p
       return api.status();
     },
     async setRule(kind, rule, person) {
-      if (!KINDS[kind] || !RULES.includes(rule)) throw new HttpError(400, 'invalid_rule', 'A rule is automatic, approval or off, for a kind of write NooblyJS has.');
+      if (!KINDS[kind] || !RULES.includes(rule)) throw new HttpError(400, 'invalid_rule', 'A rule is automatic, approval or off, for a kind of write Kraal has.');
       if (!person?.id || person.kind === 'agent') throw new HttpError(403, 'forbidden', 'Only a person may change a write rule.');
       const before = (await settings()).rules[kind] ?? 'automatic';
       await saveSettings({ rules: { [kind]: rule } });

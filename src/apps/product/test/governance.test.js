@@ -1,4 +1,4 @@
-// Agents propose, people decide (product.md §1, nooblyjs-ai.md). Every rule has a test that proves it refuses, and
+// Agents propose, people decide (product.md §1, the shared rules, kraal.md). Every rule has a test that proves it refuses, and
 // every refusal is audited. P3 adds drafting over budget; P4 accepting an ADR; P6 sending to the Factory.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -249,9 +249,9 @@ async function stageEntries(store, now) {
   const front = (text) => yaml.load(/^---\r?\n([\s\S]*?)\r?\n---/.exec(text ?? '')?.[1] ?? '', { schema: yaml.CORE_SCHEMA }) ?? {};
   let items;
   let shift = 0;
-  const live = await store.list(['workflows', 'items']);
+  const live = await store.list(['system', 'workflows', 'items']);
   if (live.length) {
-    items = await Promise.all(live.map(async (name) => front(await store.readText(['workflows', 'items', name]))));
+    items = await Promise.all(live.map(async (name) => front(await store.readText(['system', 'workflows', 'items', name]))));
   } else {
     shift = new Date(now).getTime() - new Date(STORY_ANCHOR).getTime();
     // A checkout without the sample story's items has no stage history to add.
@@ -277,7 +277,7 @@ async function stageEntries(store, now) {
  * @param {import('nooblyjs-core/src/store/fs-store.js').FsStore} store  rooted at DATA_DIR
  */
 export async function seedMetricsHistory(store, { now = new Date().toISOString() } = {}) {
-  const marker = ['metrics', 'sample-history.yaml'];
+  const marker = ['system', 'metrics', 'sample-history.yaml'];
   if (await store.exists(marker)) return [];
   const events = [...sampleHistory(now), ...await stageEntries(store, now)].sort((a, b) => a.at.localeCompare(b.at));
   const days = new Map();
@@ -289,7 +289,7 @@ export async function seedMetricsHistory(store, { now = new Date().toISOString()
   // A day's sample events are appended in one write. A day may already have events (the seed story's, or real ones
   // in a data folder from before Phase 10): readers sort by time, so the order in the file does not matter.
   for (const [key, records] of days) {
-    const segments = ['events', ...key.split('/')];
+    const segments = ['system', 'events', ...key.split('/')];
     const text = records.map((record) => `---
 ${yaml.dump(record, { lineWidth: 120, noRefs: true })}`).join('');
     await store.writeText(segments, `${(await store.readText(segments)) ?? ''}${text}`);

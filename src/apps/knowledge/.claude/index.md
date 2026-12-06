@@ -15,7 +15,7 @@ okf_version: "0.2"
 
 ## Steering
 
-* [NooblyJS: the shared rules (read this first)](steering/nooblyjs-ai.md) - This project is part of NooblyJS AI, an engineering-lifecycle platform (idea → spec → architecture → design → build → ship, where AI agents draft and people decide).
+* [Kraal: the shared rules](steering/kraal.md) - The rules every part of the Kraal solution follows (the host, src/kraal/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kraal.md by npm run steering:sync.
 * [Knowledge Repository: what NooblyJS needs from this repo](steering/product.md) - Extracted from the NooblyJS product definition (`../../../.claude/steering/product.md`, the source of truth) and the design mockups in the design brief (not in this repo) (`noobl…
 * [Knowledge Repository: where things live as a NooblyJS hosted app](steering/structure.md) - As built (2026-10-09), which differs from the plan below.
 * [Knowledge Repository (the Wiki Platform): this repo in NooblyJS](steering/tech.md) - Read `NOOBLY.md` first (in this folder; generated from noobly).

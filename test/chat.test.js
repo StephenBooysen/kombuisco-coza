@@ -223,23 +223,23 @@ test('step 6: Summarise thread posts what was said and what changed; the other c
   assert.equal(adrs.message.cards[0].rows[0].label, 'ADR-014');
   assert.equal((await post(lerato, '/api/v1/chat/threads/thr_PRD-031/actions', { action: 'gate-failed' })).status, 400, 'not a chip on an item thread');
   const gate = await (await post(lerato, '/api/v1/chat/threads/thr_repo-acme__slots-api/actions', { action: 'gate-failed' })).json();
-  assert.match(gate.message.text, /Software Factory, which joins NooblyJS in Phase 7/);
+  assert.match(gate.message.text, /Software Factory, which joins Kraal in Phase 7/);
 });
 
 test('step 7: every message is in data/chat/messages/thr_PRD-031/<today>.yaml with author, mentions and cost, and never edited', async () => {
   const day = await clockDay(env.store);
-  const records = await env.store.readYamlStream(['chat', 'messages', 'thr_PRD-031', `${day}.yaml`]);
+  const records = await env.store.readYamlStream(['system', 'chat', 'messages', 'thr_PRD-031', `${day}.yaml`]);
   const shown = (await threadOf(lerato)).messages;
   assert.deepEqual(records.map((m) => m.id), shown.map((m) => m.id));
   assert.ok(records.every((m) => m.author?.id && m.author.kind && m.at && typeof m.text === 'string'));
   assert.deepEqual(records[0].mentions, [{ id: 'ada-quill', name: 'Ada Quill', kind: 'agent' }]);
   assert.equal(records[1].costUsd, 0.42);
   assert.equal(records[1].cards[0].status, 'open', 'the stream keeps the card as it was posted; its state lives in the card file');
-  const thread = await env.store.readDoc(['chat', 'threads', 'thr_PRD-031.md']);
+  const thread = await env.store.readDoc(['system', 'chat', 'threads', 'thr_PRD-031.md']);
   assert.deepEqual(thread.data.scope, { kind: 'item', id: 'PRD-031' });
   assert.ok(['lerato-m', 'ada-quill', 'rhea-voss', 'system'].every((p) => thread.data.participants.includes(p)));
   assert.equal(thread.data.teamsChannel, '[PLACEHOLDER]');
-  assert.ok((await fs.readdir(path.join(env.dataDir, 'chat', 'cards'))).length >= 4);
+  assert.ok((await fs.readdir(path.join(env.dataDir, 'system', 'chat', 'cards'))).length >= 4);
 });
 
 test('mentions: first names when unique, ids always; an unknown name is just text; an unscripted question gets the honest fallback', async () => {
@@ -295,7 +295,7 @@ test('a paused teammate does not answer: NooblyJS says why, nothing is billed, a
   await settled();
   const { messages, working } = await threadOf(lerato);
   const line = messages.at(-1);
-  assert.deepEqual(line.author, { id: 'system', name: 'NooblyJS', kind: 'system' });
+  assert.deepEqual(line.author, { id: 'system', name: 'Kraal', kind: 'system' });
   assert.equal(line.text, "Sable Reyes didn't pick this up. Sable Reyes is paused. Resume them to assign work. Nothing was billed.");
   assert.equal(line.replyTo, message.id);
   assert.equal(line.costUsd, undefined);

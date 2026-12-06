@@ -74,7 +74,7 @@ test('step 3: "Redact personal data on ingest" off needs an Owner and a reason; 
   assert.deepEqual([changed.actor, changed.target, changed.reason], ['stevie', 'guardrail:redact-on-ingest', 'Importing the contacts export for the pilot']);
 
   // The wiki asks Platform at its next import.
-  const drop = path.join(env.dataDir, 'wiki', 'imports', 'contacts-export', 'Contacts Space');
+  const drop = path.join(env.dataDir, 'system', 'wiki', 'imports', 'contacts-export', 'Contacts Space');
   await fs.mkdir(drop, { recursive: true });
   await fs.writeFile(path.join(drop, 'Duty.md'), '# Duty\n\nCall +27 21 555 0199.\n');
   const imported = await post(stevie, '/wiki/api/v1/knowledge/import', { name: 'contacts-export' });

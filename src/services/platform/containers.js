@@ -11,8 +11,8 @@
 import { HttpError } from '../../util/errors.js';
 import { newId } from '../../util/ids.js';
 
-const POOLS = ['platform', 'pools.yaml'];
-const IMAGES = ['platform', 'base-images.yaml'];
+const POOLS = ['system', 'platform', 'pools.yaml'];
+const IMAGES = ['system', 'platform', 'base-images.yaml'];
 const KIND_TEXT = { factory: 'Factory station', teammate: 'Teammate sandbox', preview: 'Preview environment', indexer: 'Knowledge indexer' };
 // What a real workload is assumed to use until a runtime reports it.
 const SIZE = { factory: { cpu: 2, memoryGb: 4, image: 'node-22:22.11' }, teammate: { cpu: 1, memoryGb: 2, image: 'node-22:22.11' } };
@@ -178,7 +178,7 @@ export function createContainers({ files, clock, events, services, log }) {
     let factoryStopped = false;
     if (factory?.stopAll) {
       try {
-        factoryStopped = Boolean((await factory.stopAll({ by: by?.name ?? 'NooblyJS', reason }))?.stopped);
+        factoryStopped = Boolean((await factory.stopAll({ by: by?.name ?? 'Kraal', reason }))?.stopped);
       } catch (err) {
         log?.warn?.(`containers: the Software Factory did not stop: ${err.message}`);
       }

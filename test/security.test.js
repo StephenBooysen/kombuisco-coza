@@ -89,7 +89,7 @@ test('step 2: a Factory run on web-storefront fails the SCA gate (chart.js); the
   assert.match(text, /not a real scan/);
   // The PR file under data/factory/forge shows the finding and the SBOM.
   await eventually(async () => {
-    const forge = path.join(env.dataDir, 'factory', 'forge');
+    const forge = path.join(env.dataDir, 'build', 'forge');
     const files = (await fs.readdir(forge, { recursive: true })).filter((f) => f.endsWith('.md'));
     const texts = await Promise.all(files.map((f) => fs.readFile(path.join(forge, f), 'utf8')));
     const pr = texts.find((t) => /Slot chart on the store console/.test(t));
@@ -152,7 +152,7 @@ test('step 6: the scanner is the mock and Security · Policies says so', async (
 test('the Security engineer: the onboarding card, and a home of findings near or past fix-by, threat models waiting, risks ending and items with none', async () => {
   const onboarding = (await thabo.json('/api/v1/me/onboarding')).body;
   assert.ok(onboarding.roles.some((r) => r.key === 'security-engineer' && r.name === 'Security engineer'), 'the onboarding card');
-  await env.store.updateDoc(['people', 'thabo-n', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'security-engineer' } }));
+  await env.store.updateDoc(['teams', 'people', 'thabo-n', 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole: 'security-engineer' } }));
   const home = (await thabo.json('/api/v1/home/for-you?scope=all')).body;
   assert.equal(home.layout, 'security-engineer');
   assert.deepEqual(home.tiles.map((t) => t.key), ['late', 'open', 'threat-models', 'risks']);

@@ -41,7 +41,7 @@ export async function render(view, { params, ctx }) {
           <dt>Plan</dt><dd>${run.planText || '—'}</dd>
         </dl>` })}
         ${card({ title: 'Who', body: html`<dl class="inf-facts">
-          <dt>Started by</dt><dd>${run.requestedBy?.name ?? 'NooblyJS'}${run.requestedBy?.kind === 'agent' ? ' (agent)' : ''}</dd>
+          <dt>Started by</dt><dd>${run.requestedBy?.name ?? 'Kraal'}${run.requestedBy?.kind === 'agent' ? ' (agent)' : ''}</dd>
           <dt>Approved by</dt><dd>${run.approvedBy?.name ?? 'No approval needed for this kind'}</dd>
         </dl>` })}
       </div>

@@ -102,7 +102,7 @@ export function createEngine({ repos, host, log, clock }) {
       throw forbidden('people_only', `Agents propose and people decide: ${actor.name ?? actor.id} can't ${doing.what}.`);
     }
     const person = await host.people.get(actor.id);
-    if (!person?.active) throw forbidden('unknown_person', 'Only people with a NooblyJS record can take decisions.');
+    if (!person?.active) throw forbidden('unknown_person', 'Only people with a Kraal record can take decisions.');
     return { id: person.id, name: person.name, accessRole: person.accessRole, kind: 'person' };
   }
 
@@ -439,7 +439,7 @@ export function createEngine({ repos, host, log, clock }) {
       workItems, repoCount, estimate: plan.estimate ?? null, openChecks: plan.openChecks ?? [],
       // Where the item may be built (Phase 11): the Software Factory starts runs only in these. None: any.
       ...(plan.repositories?.length ? { repositories: plan.repositories } : {}),
-      body: `Signed off for the Software Factory by ${actor.name}. The work items sync to Jira in NooblyJS Phase 13.`,
+      body: `Signed off for the Software Factory by ${actor.name}. The work items sync to Jira through the write gate (Phase 13).`,
     });
     await emit('handoff.created', {
       handoffId: id, itemId: item.id, system: item.system, from: 'engineer', to: 'build', workItemIds: workItems.map((w) => w.id),

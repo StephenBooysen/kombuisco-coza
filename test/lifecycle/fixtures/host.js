@@ -28,7 +28,7 @@ export const MATRIX = {
   'accept-decisions': ['Architect', 'Owner'],
   merge: ['Approver', 'Architect', 'Owner'],
   'change-repo-access': ['Owner'],
-  // The nine stages (Phase 16a), as in src/seed/data/access/roles.yaml.
+  // The nine stages (Phase 16a), as in src/seed/data/system/access/roles.yaml.
   'accept-requirement': ['Approver', 'Architect', 'Owner'],
   'accept-threat-model': ['Architect', 'Owner'],
   'accept-risk': ['Architect', 'Owner'],

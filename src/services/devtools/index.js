@@ -15,10 +15,10 @@ import { createWrites, MODES, RULES } from './writes.js';
 import { createSync } from './sync.js';
 import { KINDS } from './writer.js';
 
-const FILE = ['config', 'devtools.yaml'];
+const FILE = ['system', 'config', 'devtools.yaml'];
 // Which Jira issues are linked to what in NooblyJS: an item (PRD-031), an idea (IDEA-020) or a work item
 // (WI-PRD-031-1). NooblyJS points at Jira; nothing is stored in Jira. { <target>: [{ key, by, at }] }
-const LINKS = ['devtools', 'links.yaml'];
+const LINKS = ['system', 'devtools', 'links.yaml'];
 const TARGET = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$/;
 const ISSUE_KEY = /^[A-Z][A-Z0-9_]{1,19}-\d{1,9}$/;
 const CACHE_MS = 5 * 60_000;
@@ -220,7 +220,7 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
     const r = await api.jira.issues(keys, options);
     if (!r.ok) return { ok: true, target, issues: keys.map((key) => ({ key, unreadable: r.message })), jira: { ok: false, reason: r.reason, message: r.message } };
     const by = new Map(r.issues.map((i) => [i.key, i]));
-    return { ok: true, target, issues: keys.map((key) => by.get(key) ?? { key, unreadable: 'Jira did not return it (moved, deleted, or in a project NooblyJS does not read).' }) };
+    return { ok: true, target, issues: keys.map((key) => by.get(key) ?? { key, unreadable: 'Jira did not return it (moved, deleted, or in a project Kraal does not read).' }) };
   }
 
   /** Links an issue to a target. The issue must be readable in a project NooblyJS reads. Returns { added, issue }. */
@@ -313,7 +313,7 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
   async function repositoryFact(payload, toggle, what) {
     const slug = String(payload?.slug ?? '');
     const seen = (await repositories()).repositories?.find((r) => r.slug === slug) ?? null;
-    if (!seen) return no(`NooblyJS does not work on the repository ${slug.slice(0, 60) || '(none)'}.`);
+    if (!seen) return no(`Kraal does not work on the repository ${slug.slice(0, 60) || '(none)'}.`);
     const record = await services?.get?.('platform')?.repository?.(seen.name);
     if (!record) return no(`${seen.name} is not connected in Platform · Repositories.`);
     // Platform keeps the agent toggles under `may`: what the access level and the switches allow together.
@@ -326,17 +326,17 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
       const handoff = cause?.handoffId ? await services?.get?.('workflows')?.handoffOf?.({ handoffId: cause.handoffId }) : null;
       if (!handoff || (itemId && handoff.itemId !== itemId)) return no('There is no approved handoff behind this issue.');
       if (!(handoff.workItems ?? []).some((w) => w.id === cause.workItemId)) return no(`${cause.workItemId ?? 'That work item'} is not part of the handoff.`);
-      if (!(await config()).jira.projects.includes(String(payload?.project ?? '').toUpperCase())) return no(`NooblyJS does not create issues in the Jira project ${String(payload?.project ?? '').slice(0, 20)}.`);
+      if (!(await config()).jira.projects.includes(String(payload?.project ?? '').toUpperCase())) return no(`Kraal does not create issues in the Jira project ${String(payload?.project ?? '').slice(0, 20)}.`);
       return { ok: true };
     },
-    'jira.transition': async ({ payload }) => ((await isLinked(payload?.key)) ? { ok: true } : no(`${String(payload?.key ?? 'That issue').slice(0, 30)} is not linked to anything in NooblyJS, so NooblyJS does not move it.`)),
-    'jira.comment': async ({ payload }) => ((await isLinked(payload?.key)) ? { ok: true } : no(`${String(payload?.key ?? 'That issue').slice(0, 30)} is not linked to anything in NooblyJS, so NooblyJS does not comment on it.`)),
+    'jira.transition': async ({ payload }) => ((await isLinked(payload?.key)) ? { ok: true } : no(`${String(payload?.key ?? 'That issue').slice(0, 30)} is not linked to anything in Kraal, so Kraal does not move it.`)),
+    'jira.comment': async ({ payload }) => ((await isLinked(payload?.key)) ? { ok: true } : no(`${String(payload?.key ?? 'That issue').slice(0, 30)} is not linked to anything in Kraal, so Kraal does not comment on it.`)),
     async 'bitbucket.push-branch'({ payload }) {
-      if (!FACTORY_BRANCH.test(String(payload?.toBranch ?? ''))) return no('NooblyJS only pushes branches called factory/….');
+      if (!FACTORY_BRANCH.test(String(payload?.toBranch ?? ''))) return no('Kraal only pushes branches called factory/….');
       return repositoryFact(payload, 'pushAgentBranches', 'push branches');
     },
     async 'bitbucket.open-pr'({ payload }) {
-      if (!FACTORY_BRANCH.test(String(payload?.source ?? ''))) return no('A pull request from NooblyJS comes from a factory/… branch.');
+      if (!FACTORY_BRANCH.test(String(payload?.source ?? ''))) return no('A pull request from Kraal comes from a factory/… branch.');
       const fact = await repositoryFact(payload, 'openPrs', 'open pull requests');
       if (!fact.ok) return fact;
       if (fact.repository.branch && payload.destination !== fact.repository.branch) return no(`A pull request on ${fact.repository.name} goes to ${fact.repository.branch}, not ${String(payload.destination).slice(0, 60)}.`);
@@ -347,7 +347,7 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
       if (!fact.ok) return fact;
       const pr = await bitbucket.pullRequest(payload.slug, payload.id);
       if (!pr.ok) return no(pr.message);
-      if (!FACTORY_BRANCH.test(String(pr.pullRequest.source ?? '')) || pr.pullRequest.state !== 'OPEN') return no('NooblyJS only updates an open pull request from a factory/… branch.');
+      if (!FACTORY_BRANCH.test(String(pr.pullRequest.source ?? '')) || pr.pullRequest.state !== 'OPEN') return no('Kraal only updates an open pull request from a factory/… branch.');
       return { ok: true };
     },
   };
@@ -361,7 +361,7 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
   facts['jira.fix-version'] = async (request) => {
     const fact = await releaseFact(request);
     if (!fact.ok) return fact;
-    if (!(await config()).jira.projects.includes(String(request.payload?.project ?? '').toUpperCase())) return no(`NooblyJS does not make versions in the Jira project ${String(request.payload?.project ?? '').slice(0, 20)}.`);
+    if (!(await config()).jira.projects.includes(String(request.payload?.project ?? '').toUpperCase())) return no(`Kraal does not make versions in the Jira project ${String(request.payload?.project ?? '').slice(0, 20)}.`);
     return { ok: true };
   };
   facts['bitbucket.tag'] = releaseFact;
@@ -437,7 +437,7 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
       const base = { actor: { type: 'system', id: 'operations' }, itemId, cause: { releaseId } };
       const out = [];
       if (project) {
-        const r = await writes.send({ ...base, kind: 'jira.fix-version', key: `release:${releaseId}:fix-version`, target: String(project).toUpperCase(), summary: `create the fix version ${name} in ${String(project).toUpperCase()}`, payload: { releaseId, project, name, description: `NooblyJS release ${releaseId}` } });
+        const r = await writes.send({ ...base, kind: 'jira.fix-version', key: `release:${releaseId}:fix-version`, target: String(project).toUpperCase(), summary: `create the fix version ${name} in ${String(project).toUpperCase()}`, payload: { releaseId, project, name, description: `Kraal release ${releaseId}` } });
         out.push({ kind: 'jira.fix-version', target: String(project).toUpperCase(), state: r.state, sent: r.sent === true, message: r.message ?? null, writeId: r.entry?.id ?? null });
       }
       for (const t of tags) {
@@ -473,7 +473,7 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
         out.lines.push(...readable.map((i) => `Jira ${i.key} · ${i.summary}: ${i.type}, ${i.status}, ${i.assignee ?? 'unassigned'}${i.sprint ? `, ${i.sprint.name}` : ''}`));
         out.citations.push(...readable.map((i) => ({ title: `${i.key} · ${i.summary}`, type: 'Jira issue', where: `${i.status}${i.assignee ? ` · ${i.assignee}` : ''}`, freshness: 'read just now', url: i.url })));
       } else {
-        out.lines.push(`Jira: no issue is linked to ${itemId} in NooblyJS.`);
+        out.lines.push(`Jira: no issue is linked to ${itemId} in Kraal.`);
       }
       await audit(`jira:${itemId}`, { issues: readable.map((i) => i.key) });
     }
@@ -485,7 +485,7 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
       if (!check.ok) {
         out.lines.push(`Bitbucket: ${check.message}`);
       } else {
-        const r = await (await sees(slug) ? repository(slug) : Promise.resolve({ ok: false, message: `NooblyJS does not read ${repo}.` }));
+        const r = await (await sees(slug) ? repository(slug) : Promise.resolve({ ok: false, message: `Kraal does not read ${repo}.` }));
         if (r.ok) {
           out.repository = r;
           const last = r.commits[0];
@@ -506,9 +506,9 @@ export function createDevtools({ store, settings = {}, fetch, clock = Date, log,
     setConfig,
     status,
     repositories,
-    repository: async (slug, options) => ((await sees(String(slug))) ? repository(String(slug), options) : { ok: false, reason: 'not-found', message: `NooblyJS does not read the repository ${String(slug).slice(0, 60)}.` }),
+    repository: async (slug, options) => ((await sees(String(slug))) ? repository(String(slug), options) : { ok: false, reason: 'not-found', message: `Kraal does not read the repository ${String(slug).slice(0, 60)}.` }),
     /** A file or folder of a repository NooblyJS sees, at a branch or commit. */
-    file: async (slug, filePath, { ref } = {}) => ((await sees(String(slug))) ? bitbucket.file(String(slug), filePath, { ref }) : { ok: false, reason: 'not-found', message: `NooblyJS does not read the repository ${String(slug).slice(0, 60)}.` }),
+    file: async (slug, filePath, { ref } = {}) => ((await sees(String(slug))) ? bitbucket.file(String(slug), filePath, { ref }) : { ok: false, reason: 'not-found', message: `Kraal does not read the repository ${String(slug).slice(0, 60)}.` }),
     jira: {
       configured: jira.configured,
       search: (filter = {}, options) => cached(`jira:search:${JSON.stringify(filter)}`, () => jira.search(filter), options),

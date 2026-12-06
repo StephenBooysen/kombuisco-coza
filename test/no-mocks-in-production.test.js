@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { startApp } from './helpers.js';
 import { activeModel } from '../src/routes/platform.js';
 
-const PRODUCTION = { NODE_ENV: 'production', NOOBLY_DEV_LOGIN: 'false', SESSION_SECRET: 'p'.repeat(48), AI_PROVIDER: '' };
+const PRODUCTION = { NODE_ENV: 'production', NOOBLY_DEV_LOGIN: 'false', SESSION_SECRET: 'p'.repeat(48), KRAAL_TOKEN_SECRET: 'k'.repeat(48), AI_PROVIDER: '' };
 
 let app;
 before(async () => { app = await startApp({ env: PRODUCTION }); });
@@ -21,7 +21,7 @@ test('app.js refuses to start in production with AI_PROVIDER=mock, and says what
     timeout: 20_000,
   });
   assert.equal(run.status, 1);
-  assert.match(run.stderr, /NooblyJS refused to start: AI_PROVIDER=mock gives scripted answers and is not allowed when NODE_ENV=production/);
+  assert.match(run.stderr, /Kraal refused to start: AI_PROVIDER=mock gives scripted answers and is not allowed when NODE_ENV=production/);
   assert.match(run.stderr, /bedrock, vertex or azure/);
 });
 

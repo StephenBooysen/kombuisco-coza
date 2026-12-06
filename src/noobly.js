@@ -51,6 +51,8 @@ import { meRoutes } from './routes/me.js';
 import { chatRoutes } from './routes/chat.js';
 import { platformRoutes } from './routes/platform.js';
 import { createMembers, createAuditQuery } from './services/platform/governance.js';
+import { createKraal } from './kraal/index.js';
+import { BRAND } from './brand.js';
 
 const require = createRequire(import.meta.url);
 const { FsStore } = require('nooblyjs-core/src/store/fs-store.js');
@@ -114,7 +116,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     if (created) {
       await auditLog.record({ actor: person.id, action: 'person.created', target: person.id, accessRole, source: 'sign-in' });
       await events.emit('person.created', { personId: person.id, email: person.email, accessRole, source: 'sign-in' }, { actor: person.id });
-      log.info(`created the NooblyJS record for ${person.email} (${person.id}, ${accessRole}) on first sign-in`);
+      log.info(`created the Kraal record for ${person.email} (${person.id}, ${accessRole}) on first sign-in`);
     }
     return person;
   };
@@ -126,7 +128,13 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   app.use(who);
   app.use(auditRequests({ auditLog, log }));
   // The Teams bot endpoint is called by Teams, not by a signed-in person: it checks the caller itself (routes/teams.js).
-  app.use(csrf({ secure: config.cookieSecure, skip: (req) => req.path === TEAMS_ENDPOINT }));
+  // Also skipped: the factory API's sign-in routes and any request with a factory token (K03-11). Neither uses the
+  // session cookie (a Bearer request never falls back to it), so there is nothing for a forged request to ride on.
+  const KRAAL_PUBLIC = /^\/v1\/auth\/(session|refresh|token)$/;
+  app.use(csrf({
+    secure: config.cookieSecure,
+    skip: (req) => req.path === TEAMS_ENDPOINT || (req.path.startsWith('/v1/') && (KRAAL_PUBLIC.test(req.path) || /^Bearer\s/i.test(req.get('authorization') ?? ''))),
+  }));
   app.use(sessionRoutes({ express, config, people, authservice, events, identify: who, requireSignIn: signedIn }));
 
   // The shell (nooblyjs-core): the frame page, GET /api/v1/shell and /status. Home comes first on the rail, then the
@@ -146,7 +154,8 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // apps ask host.service('devtools'); none holds a token.
   const devtools = createDevtools({ store, settings: config.devtools, fetch: devtoolsFetch, gitRemote: devtoolsGitRemote, clock, log, services, auditLog, events, publicBaseUrl: config.publicBaseUrl });
   services.set('devtools', devtools);
-  const shell = createShell({ express, auth: signedIn, can: roles.can, permissionsFor: roles.permissionsFor, features: { events: true, chat: true }, log });
+  // The frame says Kraal (D2): what people see is renamed now; code identifiers keep their nooblyjs names until K17.
+  const shell = createShell({ express, auth: signedIn, can: roles.can, permissionsFor: roles.permissionsFor, features: { events: true, chat: true }, brand: BRAND, log });
   shell.builtIn({ ...HOME, status: statusFor('home', { shell, services, activity, profiles }) });
   shell.builtIn({ ...PLATFORM, status: statusFor('platform', { shell, services }) }, { position: 'end' });
   if (config.devLogin) shell.builtIn(DEV, { position: 'end' });
@@ -177,6 +186,35 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   }
   app.use(devtoolsRoutes({ express, devtools, auditLog, events, requireSignIn: signedIn, requireRole: roles.requireRole }));
   app.use(platformRoutes({ express, platform, services, devtools, notify: { status: () => notify.status() }, teamsConfig: config.teams, members, auditQuery, events, store, clock, roles, requireSignIn: signedIn, requireRole: roles.requireRole }));
+  // Kraal's factory core (K02): the files store, the index and the /v1 API over config.kraalDir. Until K03 the caller is
+  // the person signed in here; the API's abstract permissions map to today's access roles (K02-11).
+  // Kraal's factory core at /v1 (K02). Who may do what comes from its own settings/access.yaml (K03): a factory token
+  // from /v1/auth/session, or the portal's session (D3) for a signed-in person, whose host access role gives nothing.
+  const kraalBlank = await isBlank(store);
+  const personOf = (p) => (p ? { id: p.id, name: p.name, email: p.email, active: p.active !== false } : null);
+  const kraal = await createKraal({
+    root: config.kraalDir,
+    clock,
+    log,
+    sampleData: !kraalBlank,
+    tokenSecret: config.kraalTokenSecret,
+    // A blank install's Owners are the factory's first Admins, or nobody could change access.yaml through the API.
+    admins: kraalBlank ? (await people.list()).filter((p) => p.active !== false && p.accessRole === 'Owner').map((p) => p.id) : [],
+    personByEmail: async (email) => personOf(await people.getByEmail(email)),
+    // Local sign-in (D4) checks the same accounts as the host's own sign-in page.
+    verifyLocal: async (email, password) => {
+      try {
+        await authservice.authenticateUser(email, password);
+      } catch {
+        return null;
+      }
+      const person = await people.getByEmail(email);
+      return person && person.active !== false ? { id: person.id, name: person.name, email: person.email } : null;
+    },
+    auth: async (req) => personOf(req.person),
+    audit: (entry) => { auditLog.record({ ...entry, system: 'kraal' }).catch((err) => log.warn(`kraal audit: ${err.message}`)); },
+  });
+  app.use('/v1', (req, res) => kraal.handle(req, res));
   // A signed-in person who hasn't been through onboarding (no profile.md) is sent there from any page. Skip for
   // now writes a profile too, so this happens once.
   const frame = (req, res, next) => signedIn(req, res, (err) => {
@@ -251,7 +289,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // The lifecycle engine (src/lifecycle/, the hosted app nooblyjs-ai-workflows until 2026-10-10) is part of NooblyJS: mounted
   // here, before any hosted app, so host.service('workflows') is there for all of them from their first line. Its
   // API stays at /workflows/api/v1 and its files in data/workflows/. On a first start it writes its seed story.
-  const lifecycleDir = path.join(config.dataDir, 'workflows');
+  const lifecycleDir = path.join(config.dataDir, 'system', 'workflows');
   await fs.mkdir(lifecycleDir, { recursive: true });
   const lifecycleIsNew = await isEmptyDir(lifecycleDir);
   const lifecycle = await registerLifecycle(app, serverManager, { mountPath: '/workflows', dataDir: lifecycleDir, host: hostFor(lifecycleDir) });
@@ -311,13 +349,14 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   app.use(errorHandler({ log }));
 
   return {
-    events, auditLog, people, roles, shell, hosted, clock, activity, metrics, checks, trace, devtools, backups, backupNow, entra, notify, profiles, chat, agents, platform, lifecycle, sessions, simulator, teamsBot, devKey,
+    events, auditLog, people, roles, shell, hosted, clock, kraal, activity, metrics, checks, trace, devtools, backups, backupNow, entra, notify, profiles, chat, agents, platform, lifecycle, sessions, simulator, teamsBot, devKey,
     /** Resolves when the sync work started by events so far is done (tests). */
     syncSettled: async () => { while (syncing.size) await Promise.allSettled([...syncing]); },
     async close() {
       if (syncTimer) clearInterval(syncTimer);
       if (backupTimer) clearInterval(backupTimer);
       stream.closeAll();
+      await kraal.close();
       platform.close();
       chat.close();
       await hosted.close();

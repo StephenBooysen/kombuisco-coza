@@ -17,7 +17,7 @@ async function showStatus() {
   const status = $('status');
   const result = await checkNoobly();
   status.className = `pill ${result.ok ? 'pill-ok' : 'pill-danger'}`;
-  status.textContent = result.ok ? 'Connected to NooblyJS' : result.reason || 'Not connected';
+  status.textContent = result.ok ? 'Connected to Kraal' : result.reason || 'Not connected';
   status.title = result.url;
   $('open-noobly').href = result.url;
 }
@@ -36,13 +36,13 @@ async function showWho() {
     return;
   }
   if (me.onboarding) {
-    const link = el('a', { text: 'Finish onboarding in NooblyJS' });
+    const link = el('a', { text: 'Finish onboarding in Kraal' });
     link.href = `${url}/onboarding`; link.target = '_blank'; link.rel = 'noopener';
     who.replaceChildren(link);
     return;
   }
   if (me.reason) { who.replaceChildren(el('span', { className: 'muted-inline', text: me.reason })); return; }
-  const link = el('a', { text: 'Sign in to NooblyJS' });
+  const link = el('a', { text: 'Sign in to Kraal' });
   link.href = `${url}/login`; link.target = '_blank'; link.rel = 'noopener';
   who.replaceChildren(link, el('span', { className: 'muted-inline', text: ' (in a tab, with your Microsoft account)' }));
 }
@@ -74,7 +74,7 @@ async function showPage() {
     .flatMap(([label, value]) => [el('dt', { text: label }), el('dd', { text: value })]);
   page.replaceChildren(
     el('dl', { className: 'facts' }, ...rows),
-    el('p', { className: 'muted', text: 'Read from the page you have open. Nothing has been sent to NooblyJS.' }),
+    el('p', { className: 'muted', text: 'Read from the page you have open. Nothing has been sent to Kraal.' }),
   );
 }
 

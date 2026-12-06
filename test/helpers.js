@@ -53,7 +53,7 @@ export async function startApp({ env = {}, hostedApps = [], devtoolsFetch, devto
   const dataDir = await tempDir();
   const store = new FsStore(dataDir);
   await seedFiles(store, { now: await pinClock(store) });
-  await store.writeYaml(['config', 'hosted-apps.yaml'], { apps: hostedApps });
+  await store.writeYaml(['system', 'config', 'hosted-apps.yaml'], { apps: hostedApps });
   const noobly = await createApp({ config: testConfig(dataDir, env), devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch });
   const server = noobly.app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.on('listening', resolve));
@@ -129,7 +129,7 @@ export async function clockNow(store) {
 export const clockDay = async (store) => new Date(await clockNow(store)).toISOString().slice(0, 10);
 
 export async function today(store, kind) {
-  return store.readYamlStream([kind, ...dayParts(new Date(await clockNow(store)).toISOString())]);
+  return store.readYamlStream(['system', kind, ...dayParts(new Date(await clockNow(store)).toISOString())]);
 }
 
 const dayParts = (iso) => [iso.slice(0, 4), iso.slice(5, 7), `${iso.slice(0, 10)}.yaml`];

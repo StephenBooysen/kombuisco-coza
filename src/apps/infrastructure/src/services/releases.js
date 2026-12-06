@@ -73,7 +73,7 @@ export function createReleases({ repos, host, now }) {
     const what = `apply to ${name} without a release`;
     await host.audit.record({ actor: person?.id ?? null, action: 'deploy.refused', target: name, reason: env.kind === 'production' ? 'Production changes only through a release' : 'other environments change through promotion' });
     await emit('environment.deploy_refused', { environment: name, kind: env.kind, summary: `refused to ${what}` }, person?.id);
-    if (env.kind === 'production') throw new HttpError(422, 'release_only', `${name} is Production: it changes only through a release with two approvers (NooblyJS Operations). Nothing was applied.`);
+    if (env.kind === 'production') throw new HttpError(422, 'release_only', `${name} is Production: it changes only through a release with two approvers (Kraal Operations). Nothing was applied.`);
     throw new HttpError(422, 'promote_instead', `${name} changes through promotion along its path, not by applying a version to it.`);
   }
 

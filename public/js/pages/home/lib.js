@@ -31,7 +31,7 @@ export function onChange(ctx, fn, { types = null, wait = 300, every = 2000 } = {
 export function engineMissing(view, head) {
   view.innerHTML = String(html`${pageHead(head)}${notice({
     title: 'The lifecycle engine is not running',
-    text: 'Items, stages and approvals come from the lifecycle engine, which is part of NooblyJS. It did not start: check the NooblyJS log. The rest of NooblyJS works.',
+    text: 'Items, stages and approvals come from the lifecycle engine, which is part of Kraal. It did not start: check the Kraal log. The rest of Kraal works.',
     tone: 'error',
   })}`);
 }

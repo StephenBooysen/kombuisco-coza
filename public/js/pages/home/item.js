@@ -66,7 +66,7 @@ const CATEGORY_TONES = { new: 'neutral', indeterminate: 'info', done: 'success' 
 /** How a pull request's checks stand, in words. */
 function checksText(c) {
   if (!c) return null;
-  if (c.readable === false) return 'checks not readable with NooblyJS\'s token';
+  if (c.readable === false) return 'checks not readable with Kraal\'s token';
   if (!c.total) return 'no checks reported yet';
   return [`${c.passed} of ${c.total} checks passed`, c.failed ? `${c.failed} failed` : null, c.running ? `${c.running} running` : null].filter(Boolean).join(' · ');
 }
@@ -85,7 +85,7 @@ function workCard(work, canRefresh) {
       <div class="wait__main"><span class="wait__title">${w.id}${w.title ? ` · ${w.title}` : ''}</span>
         <span class="row__meta">${w.issue
           ? html`<a href="${w.issue.url}" target="_blank" rel="noopener">${w.issue.key}</a> in Jira${w.issue.assignee ? ` · ${w.issue.assignee}` : ''}`
-          : w.issueWrite?.state === 'recorded' ? 'Its Jira issue is recorded, not created: NooblyJS is not sending to Jira.' : w.issueWrite?.state === 'waiting-approval' ? 'Its Jira issue waits for an approval.' : w.issueWrite?.reason ?? 'No Jira issue.'}</span>
+          : w.issueWrite?.state === 'recorded' ? 'Its Jira issue is recorded, not created: Kraal is not sending to Jira.' : w.issueWrite?.state === 'waiting-approval' ? 'Its Jira issue waits for an approval.' : w.issueWrite?.reason ?? 'No Jira issue.'}</span>
         ${w.pr ? html`<span class="row__meta">Pull request: ${w.pr.url ? html`<a href="${w.pr.url}" target="_blank" rel="noopener">#${w.pr.id} on ${w.pr.slug}</a>` : `on ${w.pr.slug}`} · ${PR_TEXT[w.pr.state] ?? w.pr.state}${w.pr.mergedBy ? ` by ${w.pr.mergedBy}` : ''}${w.pr.state === 'OPEN' && checksText(w.pr.checks) ? ` · ${checksText(w.pr.checks)}` : ''}${w.pr.state === 'OPEN' && reviewers ? ` · ${reviewers}` : ''}</span>` : ''}
         ${w.pr?.mergeIgnored ? html`<span class="row__meta">This merge does not count: ${w.pr.mergeIgnored}.</span>` : ''}
       </div>
@@ -96,7 +96,7 @@ function workCard(work, canRefresh) {
     meta: `${work.workItems.length} work item${work.workItems.length === 1 ? '' : 's'}${recorded ? ` · ${recorded} write${recorded === 1 ? '' : 's'} recorded, not sent` : ''}`,
     body: html`<ul class="waits" role="list">${rows}</ul>
       ${work.allDoneInJira ? html`<p class="row__meta" role="status">All work items are done in Jira. The item moves to Verify when its pull requests are merged in Bitbucket, or when a person approves the merge.</p>` : ''}
-      <p class="row__meta">Jira owns each issue's status; NooblyJS reads it every few minutes. A person merges a pull request in Bitbucket: NooblyJS never merges.</p>
+      <p class="row__meta">Jira owns each issue's status; Kraal reads it every few minutes. A person merges a pull request in Bitbucket: Kraal never merges.</p>
       ${canRefresh ? html`<div class="actions">${button({ label: 'Read Jira and Bitbucket now', kind: 'secondary', attrs: { 'data-action': 'work-refresh' } })}</div>` : ''}`,
   });
 }
@@ -130,7 +130,7 @@ const history = (rows, now) => html`<ol class="history">${rows.map((h) => html`<
 export async function render(view, { ctx, params, query }) {
   const api = workflowsApi(ctx);
   let tab = TABS.some(([k]) => k === query?.get?.('tab')) ? query.get('tab') : 'overview';
-  const head = { eyebrow: 'NooblyJS · Lifecycle', title: params.id };
+  const head = { eyebrow: 'Kraal · Lifecycle', title: params.id };
   // The item's team chat thread (shared with its Spec and Architecture pages in the Product Factory).
   ctx.chat.scope({ kind: 'item', id: params.id });
   let message = null;
@@ -154,7 +154,7 @@ export async function render(view, { ctx, params, query }) {
       const more = tab === 'checks' ? await ctx.hostApi.get(`home/items/${id}/checks`).catch(() => null) : await ctx.hostApi.get(`home/items/${id}/trace`).catch(() => null);
       if (!ctx.isCurrent()) return;
       ctx.setTitle(`${data.item.ref} · ${data.item.title}`);
-      view.innerHTML = String(html`${pageHead({ eyebrow: 'NooblyJS · Lifecycle', title: data.item.title, lead: `${data.item.ref} · ${data.item.status === 'completed' ? 'Completed' : `in ${data.item.stageLabel}`}` })}
+      view.innerHTML = String(html`${pageHead({ eyebrow: 'Kraal · Lifecycle', title: data.item.title, lead: `${data.item.ref} · ${data.item.status === 'completed' ? 'Completed' : `in ${data.item.stageLabel}`}` })}
         ${message ? html`<p class="flash flash--${message.tone}" role="${message.tone === 'error' ? 'alert' : 'status'}">${message.text}</p>` : ''}
         ${tabsBar(tab)}
         ${tab === 'checks' ? checksView(more, ctx.can('draft')) : traceView(more)}`);
@@ -241,7 +241,7 @@ export async function render(view, { ctx, params, query }) {
     const nothing = !advance && !sendBack && !perPr ? html`<p class="row__meta">${item.status === 'completed' ? 'This item is complete.' : 'Moving an item on or sending it back needs the approve permission.'}</p>` : '';
 
     view.innerHTML = String(html`${pageHead({
-      eyebrow: 'NooblyJS · Lifecycle', title: item.title,
+      eyebrow: 'Kraal · Lifecycle', title: item.title,
       lead: `${item.ref} · ${item.status === 'completed' ? 'Completed' : `in ${item.stageLabel}`} · owned by ${item.ownerName} · ${item.age} old`,
       actions: html`${item.specHref ? button({ label: 'Open the spec', kind: 'secondary', href: item.specHref }) : ''}${item.pullRequest ? button({ label: 'Open the pull request', kind: 'secondary', href: item.pullRequest.href }) : ''}${item.parent ? button({ label: item.parent.ref, kind: 'secondary', href: item.parent.href }) : ''}${button({ label: 'All items', kind: 'secondary', href: '/home/lifecycle' })}`,
     })}

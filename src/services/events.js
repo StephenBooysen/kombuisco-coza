@@ -14,7 +14,7 @@ export function createEvents({ store, clock = Date }) {
       if (!TYPE.test(type)) throw new Error(`Event types look like "entity.past_tense_verb", not "${type}".`);
       const at = now(clock);
       const record = { id: newId('evt'), type, at, actor, payload };
-      await store.appendYaml(['events', ...daySegments(at)], record);
+      await store.appendYaml(['system', 'events', ...daySegments(at)], record);
       bus.emit(type, record);
       bus.emit('*', record);
       return record;
@@ -25,6 +25,6 @@ export function createEvents({ store, clock = Date }) {
       return () => bus.off(type, fn);
     },
     /** The events of one day (YYYY-MM-DD), oldest first. */
-    day: (date) => store.readYamlStream(['events', ...daySegments(date)]),
+    day: (date) => store.readYamlStream(['system', 'events', ...daySegments(date)]),
   };
 }

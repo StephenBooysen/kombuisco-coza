@@ -382,7 +382,7 @@ test('a data folder from before gets the new rules, words and permissions; retir
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-old-roles-'));
   dirs.push(dir);
   const store = new FsStore(dir);
-  await store.writeYaml(['access', 'roles.yaml'], { roles: ['Viewer', 'Contributor', 'Approver', 'Architect', 'Owner'], permissions: { approve: ['Approver', 'Owner'], 'deploy-production': ['Owner'] } });
+  await store.writeYaml(['system', 'access', 'roles.yaml'], { roles: ['Viewer', 'Contributor', 'Approver', 'Architect', 'Owner'], permissions: { approve: ['Approver', 'Owner'], 'deploy-production': ['Owner'] } });
   const roles = createRoles({ store });
   assert.equal(await roles.can('Approver', 'sign-off-tests'), true, 'built in when the file is silent');
   assert.equal(await roles.can('Viewer', 'sign-off-tests'), false);

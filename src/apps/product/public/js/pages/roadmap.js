@@ -95,7 +95,7 @@ export async function render(view, { ctx, query, params, route }) {
   }) : ''}
       ${readOnly ? '' : card({
     title: 'Saved views',
-    meta: 'Each has a read-only page you can send to anyone signed in to NooblyJS.',
+    meta: 'Each has a read-only page you can send to anyone signed in to Kraal.',
     body: html`${views.length ? html`<ul class="pf-list">${views.map((v) => html`<li><a href="${hrefFor(ctx, `/roadmap/views/${v.id}`)}">${v.name}</a></li>`)}</ul>` : html`<p class="muted">No saved views yet.</p>`}
       ${editable ? html`<form class="pf-inline" data-form="save-view"><label>Save this view as <input name="name" maxlength="80" required autocomplete="off" placeholder="Delivery squad by objective"></label>${button({ label: 'Save view', kind: 'secondary', small: true, type: 'submit' })}</form>` : ''}`,
   })}`);

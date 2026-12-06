@@ -36,7 +36,7 @@ test('steps 1 and 2: Naledi goes straight to onboarding, Product manager is pre-
   await expectNoAxeViolations(page, 'onboarding step 1');
 
   await main.getByRole('button', { name: 'Continue' }).click();
-  await expect(main.locator('h1')).toHaveText("Here's what you'll do in NooblyJS");
+  await expect(main.locator('h1')).toHaveText("Here's what you'll do in Kraal");
   await expect(main.locator('h1')).toBeFocused();
   await expect(main).toContainText('Agents research and draft; you shape the problem and approve what moves on.');
   await expect(main).toContainText('Shape ideas from signals');
@@ -52,7 +52,7 @@ test('steps 1 and 2: Naledi goes straight to onboarding, Product manager is pre-
   await expectNoAxeViolations(page, 'onboarding step 3');
   // Back keeps what was chosen, and the browser's Back button works too.
   await main.getByRole('button', { name: 'Back' }).click();
-  await expect(main.locator('h1')).toHaveText("Here's what you'll do in NooblyJS");
+  await expect(main.locator('h1')).toHaveText("Here's what you'll do in Kraal");
   await page.goBack();
   await expect(main.locator('h1')).toHaveText('Your teams and tools');
   await expect(main.getByRole('checkbox', { name: /Delivery squad/ })).toBeChecked();
@@ -213,7 +213,7 @@ test('Teams & roles: teams, the matrix and members; an Owner invites a person, w
   await expect(page.locator('#onboarding').getByRole('radio', { name: /Designer/ })).toBeChecked();
   await page.locator('#onboarding').getByRole('button', { name: 'Skip for now' }).click();
   await expect(content(page).locator('h1')).toBeVisible();
-  await expect(content(page)).toContainText('Finish setting up NooblyJS');
+  await expect(content(page)).toContainText('Finish setting up Kraal');
   await expect(page.locator('#noobly-sidebar .status-card')).toContainText('Next: pick your role and teams');
   await content(page).getByRole('link', { name: 'Pick your role and teams' }).click();
   await expect(page).toHaveURL(/\/onboarding/);

@@ -39,7 +39,7 @@ async function delivered(prId, { not = null } = {}) {
   }, RUN_MS);
   return d;
 }
-const demoRepo = () => path.join(env.dataDir, 'factory', 'repos', 'web-storefront');
+const demoRepo = () => path.join(env.dataDir, 'build', 'repos', 'web-storefront');
 const git = (...args) => spawnSync('git', ['-c', 'user.name=Priya S.', '-c', 'user.email=priya-s@noobly.invalid', ...args], { cwd: demoRepo(), encoding: 'utf8' });
 
 let prId;
@@ -87,8 +87,8 @@ test('step 1: the run delivers a pull request for STORY-031-1; its evidence says
   assert.match(JSON.stringify(mine), /9 of 10 required tests present \(TC-031-1-4 missing\)/);
   assert.match(JSON.stringify(mine), /\/factory\/pull-requests\/PR-031-1-1/);
   // The PR's evidence in the Factory says so too.
-  const prFile = fs.readdirSync(path.join(env.dataDir, 'factory', 'forge'), { recursive: true }).map(String).find((f) => /prs\/.+\.md$/.test(f));
-  assert.match(fs.readFileSync(path.join(env.dataDir, 'factory', 'forge', prFile), 'utf8'), /## Required tests \(from the test analysis\)[\s\S]*TC-031-1-4 \| contract[\s\S]*⛔ missing/);
+  const prFile = fs.readdirSync(path.join(env.dataDir, 'build', 'forge'), { recursive: true }).map(String).find((f) => /prs\/.+\.md$/.test(f));
+  assert.match(fs.readFileSync(path.join(env.dataDir, 'build', 'forge', prFile), 'utf8'), /## Required tests \(from the test analysis\)[\s\S]*TC-031-1-4 \| contract[\s\S]*⛔ missing/);
   // Nothing merges yet.
   const merge = await post(lerato, `${factory}/pull-requests/${prId}/merge`);
   assert.deepEqual([merge.status, (await merge.json()).error.code], [422, 'not_mergeable']);

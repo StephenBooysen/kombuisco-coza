@@ -1,13 +1,14 @@
-// Every NooblyJS document follows the Open Knowledge Format (OKF) v0.2: YAML frontmatter with a type (and a title,
+// Every Kraal document follows the Open Knowledge Format (OKF) v0.2: YAML frontmatter with a type (and a title,
 // description and tags), and each documentation bundle has an up-to-date index.md declaring okf_version.
-// A new document fails here until `npm run docs:okf` (in nooblyjs-ai-host) has given it frontmatter.
+// A new document fails here until `npm run docs:okf` has given it frontmatter. (Fewer than before D1: the old steering
+// docs and specs were removed on 2026-12-05.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { check, conform, typeFor, OKF_VERSION } from '../scripts/okf.js';
 
 test('every document and every bundle index follows OKF', async () => {
   const { problems, documents, bundles } = await check();
-  assert.ok(documents > 300 && bundles >= 10, `only ${documents} documents in ${bundles} bundles found`);
+  assert.ok(documents > 200 && bundles >= 10, `only ${documents} documents in ${bundles} bundles found`);
   assert.deepEqual(problems, [], `not OKF (run npm run docs:okf):\n${problems.join('\n')}`);
 });
 

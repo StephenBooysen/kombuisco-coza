@@ -46,9 +46,10 @@ export const DEV = {
   icon: 'settings',
   mountPath: '/dev',
   rail: false,
-  ui: { entry: '/js/modules/dev.js', styles: ['/css/styleguide.css', '/css/teams-simulator.css'] },
+  ui: { entry: '/js/modules/dev.js', styles: ['/css/styleguide.css', '/css/kraal-gallery.css', '/css/teams-simulator.css'] },
   nav: [
     { key: 'styleguide', label: 'Styleguide', path: '/styleguide', icon: 'grid' },
+    { key: 'kraal', label: 'Kraal components', path: '/kraal', icon: 'grid' },
     { key: 'clock', label: 'Dev clock', path: '/clock', icon: 'clock' },
     { key: 'teams', label: 'Teams simulator', path: '/teams', icon: 'chat' },
   ],

@@ -6,8 +6,8 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { SEED_DIR } from '../seed/index.js';
 
-const FILE = ['config', 'work-roles.yaml'];
-const TITLES = ['access', 'job-title-roles.yaml'];
+const FILE = ['system', 'config', 'work-roles.yaml'];
+const TITLES = ['system', 'access', 'job-title-roles.yaml'];
 
 export function createWorkRoles({ store }) {
   async function config() {

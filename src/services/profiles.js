@@ -13,7 +13,7 @@ export const toolKey = (name) => String(name).toLowerCase().replace(/\[.*?\]/g, 
 const invalid = (message, details) => new HttpError(422, 'invalid', message, details);
 
 export function createProfiles({ store, workRoles, events, clock = Date }) {
-  const file = (personId) => ['people', personId, 'profile.md'];
+  const file = (personId) => ['teams', 'people', personId, 'profile.md'];
   const now = () => new Date(clock.now()).toISOString();
 
   async function teamIds() {

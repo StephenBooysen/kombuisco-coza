@@ -51,7 +51,7 @@ test('checklist 1, 2, 4 and 5: mounted at /infrastructure, on the rail as Infra 
 });
 
 test('checklist 7: the seed story is written under data/infrastructure/ on the first start, and nowhere else', async () => {
-  const designs = await fs.readdir(path.join(env.dataDir, 'infrastructure', 'designs'));
+  const designs = await fs.readdir(path.join(env.dataDir, 'operations', 'infrastructure', 'designs'));
   assert.ok(designs.includes('INF-031.md'));
   const { body } = await stevie.json(`${API}/environments`);
   assert.ok(body.environments.some((e) => e.name === 'dev-slots'));

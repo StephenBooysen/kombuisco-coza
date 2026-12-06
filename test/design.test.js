@@ -166,7 +166,7 @@ test('the design is a readable file in the Design app\'s folder, and the lists s
 });
 
 test('homes: the Solution Architect sees the stories still to hand off; the Functional Analyst the interfaces and stories to finish', async () => {
-  const role = (id, workRole) => env.store.updateDoc(['people', id, 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole } }));
+  const role = (id, workRole) => env.store.updateDoc(['teams', 'people', id, 'profile.md'], (doc) => ({ ...doc, data: { ...doc.data, workRole } }));
   await role('thabo-n', 'solution-architect');
   const sa = (await thabo.json('/api/v1/home/for-you?scope=all')).body;
   assert.equal(sa.layout, 'solution-architect');

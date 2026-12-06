@@ -25,7 +25,7 @@ export function createBitbucket({ workspace, email, token, writeToken = '', fetc
   const configured = Boolean(workspace && SLUG.test(workspace) && email && token);
   const canWrite = Boolean(configured && writeToken);
   const writer = canWrite ? createWriter({ origin: ORIGIN, authorization: basicAuth(email, writeToken), system: 'bitbucket', fetch }) : null;
-  const noWriter = () => failure('not-configured', 'Set BITBUCKET_WRITE_API_TOKEN to let NooblyJS open pull requests.');
+  const noWriter = () => failure('not-configured', 'Set BITBUCKET_WRITE_API_TOKEN to let Kraal open pull requests.');
   const reader = configured ? createReader({ origin: ORIGIN, authorization: basicAuth(email, token), fetch }) : null;
   const notConfigured = () => failure('not-configured', 'Set BITBUCKET_WORKSPACE, BITBUCKET_API_TOKEN and the Atlassian account email (BITBUCKET_EMAIL) to read Bitbucket.');
   const read = (path, query) => (configured ? reader.read(path, query) : Promise.resolve(notConfigured()));
@@ -243,7 +243,7 @@ export function createBitbucket({ workspace, email, token, writeToken = '', fetc
       // A folder answers with JSON (a listing); a file with its text.
       if (r.body && Array.isArray(r.body.values) && typeof r.body.pagelen === 'number') return { ok: true, kind: 'folder', entries: r.body.values.map((e) => ({ path: e.path, type: e.type === 'commit_directory' ? 'folder' : 'file', size: e.size ?? null })) };
       const text = r.text ?? '';
-      if (text.length > MAX_FILE_BYTES) return failure('failed', `${parts.join('/')} is larger than NooblyJS reads (${MAX_FILE_BYTES / 1000} kB).`);
+      if (text.length > MAX_FILE_BYTES) return failure('failed', `${parts.join('/')} is larger than Kraal reads (${MAX_FILE_BYTES / 1000} kB).`);
       if (text.includes('\u0000')) return failure('failed', `${parts.join('/')} is not a text file.`);
       return { ok: true, kind: 'file', path: parts.join('/'), ref: String(ref), text };
     },

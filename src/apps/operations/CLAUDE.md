@@ -18,18 +18,16 @@ the item's quality attributes become **SLOs** with error budgets once its first 
 adapter**, only the mock until a platform is chosen), alerts go to on call in Teams (NooblyJS's `oncall`), **incidents**
 raise a signal on the Product board and get the SRE agent's post-incident review, accepted into Knowledge, and the
 **outcome review**, due 30 days after the first release, closes the item through the lifecycle's approval. Progress is
-tracked in NooblyJS's one roadmap, `../../../.claude/steering/roadmap.md`; the specs are
-`../../../.claude/specs/phase-22-release/` and `phase-23-operate-and-learn/`.
+tracked in the one roadmap, `../../../.claude/specs/kraal-roadmap.md`; how they were built is in `../../../.claude/phases/phase-22-summary.md` and `phase-23-summary.md` (their specs went with the old documents, D1).
 
 ## Part of NooblyJS (read first)
 
 This repo is hosted by **NooblyJS** (`../../..`) at `/operations` (rail label Ops, icon `upload`). Before
 changing how it starts, serves pages, signs people in, stores data, emits events or deploys anything, read
-`.claude/steering/nooblyjs-ai.md` (the shared rules, imported below: noobly owns them, and the full contract is
-`../../../.claude/steering/structure.md` §2a) and `.claude/steering/structure.md` (this repo's layout).
+`.claude/steering/kraal.md` (the shared rules, imported below: noobly owns them, and the hosted-app contract is in `.claude/steering/kraal.md`) and `.claude/steering/structure.md` (this repo's layout).
 Where anything here conflicts with NooblyJS, NooblyJS wins.
 
-@.claude/steering/nooblyjs-ai.md
+@.claude/steering/kraal.md
 
 ## Commands
 

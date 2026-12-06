@@ -30,5 +30,5 @@ form.addEventListener('submit', async (event) => {
   }
   await setNooblyUrl(url.origin);
   const check = await checkNoobly();
-  result.textContent = check.ok ? `Saved. Connected to NooblyJS at ${check.url}.` : `Saved, but ${check.reason?.toLowerCase() || 'NooblyJS is not reachable'} at ${check.url}.`;
+  result.textContent = check.ok ? `Saved. Connected to Kraal at ${check.url}.` : `Saved, but ${check.reason?.toLowerCase() || 'Kraal is not reachable'} at ${check.url}.`;
 });

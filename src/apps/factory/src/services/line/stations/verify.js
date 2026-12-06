@@ -106,12 +106,12 @@ async function securityScan(ctx, dir, changed, sha) {
     const r = await scan({ repo: noobly.repoName ?? ctx.request.repo, itemId: noobly.itemId ?? null, runId: ctx.runId, sha, findingId: noobly.findingId ?? null, files });
     if (!r) return null;
     const results = r.results.map((g) => ({
-      name: g.name, command: `NooblyJS Security · ${g.label} (${r.scanner}${r.real ? '' : ' scanner: not a real scan'})`, status: g.status,
+      name: g.name, command: `Kraal Security · ${g.label} (${r.scanner}${r.real ? '' : ' scanner: not a real scan'})`, status: g.status,
       exitCode: null, durationMs: Date.now() - started, excerpt: g.status === 'passed' ? '' : g.excerpt,
     }));
     return { results, scanId: r.scanId, scanner: r.scanner, real: r.real, sbom: r.sbom };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { results: [{ name: 'security', command: 'NooblyJS Security', status: 'error', exitCode: null, durationMs: Date.now() - started, excerpt: `The scan could not be made: ${message}` }], scanId: null, scanner: null, real: false, sbom: null };
+    return { results: [{ name: 'security', command: 'Kraal Security', status: 'error', exitCode: null, durationMs: Date.now() - started, excerpt: `The scan could not be made: ${message}` }], scanId: null, scanner: null, real: false, sbom: null };
   }
 }

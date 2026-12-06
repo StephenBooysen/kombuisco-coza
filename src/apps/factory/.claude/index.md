@@ -45,7 +45,7 @@ okf_version: "0.2"
 * [PRD — Noobly Learn Factory](steering/PRD.md) - A harness runs one agent, in one conversation, with a human at the keyboard.
 * [Roadmap — Noobly Learn Factory](steering/Roadmap.md) - The build is split into 6 milestones and 26 phases (`F00`…`F25`), plus a harness track of 7 small phases in `nooblyjs-learn-harness` (proposed harness Phases 31–37) that the factory needs.
 * [Design Brief: Factory — People Management for AI Agents](steering/design/factory-design-brief.md) - Hand-off brief for implementation in Claude Code.
-* [NooblyJS: the shared rules (read this first)](steering/nooblyjs-ai.md) - This project is part of NooblyJS AI, an engineering-lifecycle platform (idea → spec → architecture → design → build → ship, where AI agents draft and people decide).
+* [Kraal: the shared rules](steering/kraal.md) - The rules every part of the Kraal solution follows (the host, src/kraal/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kraal.md by npm run steering:sync.
 * [Software Factory: what NooblyJS needs from this repo](steering/product.md) - The Software Factory is one app, `/factory`: the line (this file), Engineering, and its Test section (`quality/`, Phase 16d; Quality is the Test section, decided 2026-10-20).
 * [Software Factory: where things live as a NooblyJS hosted app](steering/structure.md) - `tech.md` has the platform rules and the `register()` contract.
 * [Software Factory: this repo in NooblyJS](steering/tech.md) - Read `NOOBLY.md` first (in this folder; generated from noobly).

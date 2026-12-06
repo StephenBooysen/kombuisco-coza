@@ -65,7 +65,7 @@ test('every Home screen is built: Metrics, the last placeholder, is a real page'
   await page.locator('#noobly-sidebar [data-nav="metrics"]').click();
   await expect(page.locator('#noobly-content h1')).toHaveText('Metrics');
   await expect(page.locator('#noobly-content')).not.toContainText('Not built yet');
-  await expect(page).toHaveTitle('Metrics · Home · NooblyJS');
+  await expect(page).toHaveTitle('Metrics · Home · Kraal');
 });
 
 test('switching apps never reloads the page, and the sidebar follows', async ({ page }) => {

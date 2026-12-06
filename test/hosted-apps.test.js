@@ -123,14 +123,14 @@ test('apps that are part of another now: only nooblyjs-ai-workflows; a data/prod
 test('Product and Design are apps of their own again (CHG-009): their data moves out of the Factory once, listed before it', async () => {
   const quiet = { info: () => {}, warn: () => {} };
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-unfold-'));
-  const listing = path.join(dir, 'config', 'hosted-apps.yaml');
+  const listing = path.join(dir, 'system', 'config', 'hosted-apps.yaml');
   try {
     // An install seeded while both were sections of the Software Factory: their data there, no entries for them.
     await fs.mkdir(path.join(dir, 'factory', 'product', 'specs'), { recursive: true });
     await fs.writeFile(path.join(dir, 'factory', 'product', 'specs', 'PRD-031.md'), '---\nid: PRD-031\n---\n');
     await fs.mkdir(path.join(dir, 'factory', 'design', 'items'), { recursive: true });
     await fs.writeFile(path.join(dir, 'factory', 'design', 'nfr-catalogue.yaml'), 'categories: []\n');
-    await fs.mkdir(path.join(dir, 'config'));
+    await fs.mkdir(path.join(dir, 'system', 'config'), { recursive: true });
     await fs.writeFile(listing, '# Our apps.\napps:\n  # The line.\n  - { package: nooblyjs-ai-factory, mountPath: /factory, enabled: true }\n  - { package: nooblyjs-ai-teammate, mountPath: /teammates, enabled: true }\n');
     const moved = await foldData(dir, quiet);
     assert.deepEqual(moved.map((m) => m.name), ['nooblyjs-ai-product', 'nooblyjs-ai-design']);
@@ -149,24 +149,24 @@ test('Product and Design are apps of their own again (CHG-009): their data moves
 test('an app that is its own again (Infrastructure, CHG-007): its data moves back out once, and an install that had it lists it again', async () => {
   const quiet = { info: () => {}, warn: () => {} };
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-unfold-'));
-  const listing = path.join(dir, 'config', 'hosted-apps.yaml');
+  const listing = path.join(dir, 'system', 'config', 'hosted-apps.yaml');
   try {
     // An install seeded while Infrastructure was a section of the Software Factory: its data there, no entry for it.
     await fs.mkdir(path.join(dir, 'factory', 'infrastructure', 'designs'), { recursive: true });
     await fs.writeFile(path.join(dir, 'factory', 'infrastructure', 'designs', 'INF-031.md'), '---\nid: INF-031\n---\n');
-    await fs.mkdir(path.join(dir, 'infrastructure')); // empty: may be replaced
-    await fs.mkdir(path.join(dir, 'config'));
+    await fs.mkdir(path.join(dir, 'operations', 'infrastructure'), { recursive: true }); // empty: may be replaced
+    await fs.mkdir(path.join(dir, 'system', 'config'), { recursive: true });
     await fs.writeFile(listing, '# Our apps.\napps:\n  - { package: nooblyjs-ai-factory, mountPath: /factory, enabled: true }');
     const moved = await foldData(dir, quiet);
     assert.deepEqual(moved.map((m) => m.name), ['nooblyjs-ai-infrastructure']);
-    assert.equal(await fs.readFile(path.join(dir, 'infrastructure', 'designs', 'INF-031.md'), 'utf8'), '---\nid: INF-031\n---\n');
+    assert.equal(await fs.readFile(path.join(dir, 'operations', 'infrastructure', 'designs', 'INF-031.md'), 'utf8'), '---\nid: INF-031\n---\n');
     await assert.rejects(fs.stat(path.join(dir, 'factory', 'infrastructure')), 'the section folder is gone');
     // Its entry is a line added at the end: what was there, comments too, stays as it was.
     assert.equal(await fs.readFile(listing, 'utf8'), '# Our apps.\napps:\n  - { package: nooblyjs-ai-factory, mountPath: /factory, enabled: true }\n  - { package: nooblyjs-ai-infrastructure, mountPath: /infrastructure, enabled: true }\n');
     // A second start finds nothing to move and adds nothing.
     assert.deepEqual(await foldData(dir, quiet), []);
     // Both there: nothing is moved, and the log says so.
-    await fs.mkdir(path.join(dir, 'factory', 'infrastructure'));
+    await fs.mkdir(path.join(dir, 'factory', 'infrastructure'), { recursive: true });
     await fs.writeFile(path.join(dir, 'factory', 'infrastructure', 'stray.md'), 'x');
     const warned = [];
     assert.deepEqual(await foldData(dir, { info: () => {}, warn: (m) => warned.push(m) }), []);
@@ -179,11 +179,11 @@ test('an app that is its own again (Infrastructure, CHG-007): its data moves bac
   try {
     await fs.mkdir(path.join(kept, 'factory', 'infrastructure'), { recursive: true });
     await fs.writeFile(path.join(kept, 'factory', 'infrastructure', 'seed.yaml'), 'story: INF-031\n');
-    await fs.mkdir(path.join(kept, 'config'));
+    await fs.mkdir(path.join(kept, 'system', 'config'), { recursive: true });
     const before = 'apps:\n  - { package: nooblyjs-ai-infrastructure, mountPath: /infrastructure, enabled: false }\n';
-    await fs.writeFile(path.join(kept, 'config', 'hosted-apps.yaml'), before);
+    await fs.writeFile(path.join(kept, 'system', 'config', 'hosted-apps.yaml'), before);
     assert.equal((await foldData(kept, quiet)).length, 1);
-    assert.equal(await fs.readFile(path.join(kept, 'config', 'hosted-apps.yaml'), 'utf8'), before);
+    assert.equal(await fs.readFile(path.join(kept, 'system', 'config', 'hosted-apps.yaml'), 'utf8'), before);
   } finally {
     await fs.rm(kept, { recursive: true, force: true });
   }

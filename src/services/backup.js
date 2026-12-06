@@ -17,7 +17,7 @@ import yaml from 'js-yaml';
 
 const NAME = /^noobly-\d{8}-\d{6}$/;
 /** Folders and files not backed up, as paths under data/ (forward slashes). */
-export const LEFT_OUT = Object.freeze(['logs', 'factory/workspaces', 'factory/cache', 'factory/secret', 'factory/dashboard-token', 'core/auth/INITIAL_ADMIN_PASSWORD.txt']);
+export const LEFT_OUT = Object.freeze(['system/logs', 'build/workspaces', 'build/cache', 'build/secret', 'build/dashboard-token', 'system/core/auth/INITIAL_ADMIN_PASSWORD.txt']);
 const TRANSIENT = /\.tmp-[0-9a-f]{8}$|\.lock$/;
 
 const stamp = (at) => new Date(at).toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
@@ -44,11 +44,11 @@ async function walk(root, rel = '') {
 
 /** The audit log of a data folder: how many records each day's stream holds. A day that does not parse is an error. */
 export async function auditCount(dataDir) {
-  const days = (await walk(path.join(dataDir, 'audit'))).filter((f) => f.endsWith('.yaml'));
+  const days = (await walk(path.join(dataDir, 'system', 'audit'))).filter((f) => f.endsWith('.yaml'));
   const perDay = {};
   let records = 0;
   for (const day of days) {
-    const text = await fs.readFile(path.join(dataDir, 'audit', day), 'utf8');
+    const text = await fs.readFile(path.join(dataDir, 'system', 'audit', day), 'utf8');
     const docs = yaml.loadAll(text, null, { schema: yaml.CORE_SCHEMA }).flat().filter((r) => r && typeof r === 'object');
     for (const r of docs) if (!r.id || !r.at || !r.action) throw new Error(`audit/${day} holds a record with no id, time or action.`);
     perDay[day] = docs.length;

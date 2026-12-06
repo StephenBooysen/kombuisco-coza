@@ -43,6 +43,7 @@
     "backup": "node --env-file-if-exists=.env scripts/backup.js",
     "restore": "node --env-file-if-exists=.env scripts/restore.js",
     "perf": "node scripts/perf.js",
+    "perf:kraal": "node scripts/kraal-scale.js",
     "port:ui": "node src/apps/knowledge/scripts/port-wiki-ui.mjs",
     "factory": "node src/apps/factory/bin/factory.js",
     "check:examples": "src/apps/factory/scripts/check-examples.sh",

@@ -97,7 +97,7 @@ test('step 2: "How is slot capacity calculated?" is answered with 3 citations; A
 
   const actions = messages.locator('.ai-answer-actions').last();
   await actions.getByRole('button', { name: 'Add to item' }).click();
-  await actions.getByRole('textbox', { name: 'NooblyJS item' }).fill('PRD-031');
+  await actions.getByRole('textbox', { name: 'Kraal item' }).fill('PRD-031');
   await expectNoAxeViolations(lerato, '.ai-answer-actions', 'Wiki · answer actions (form open)');
   await actions.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(actions.getByRole('status')).toHaveText("Added 3 sources to PRD-031's linked knowledge.");
@@ -133,9 +133,9 @@ test('step 3: This is wrong puts the documents on Needs review and marks them on
 test('step 4: Enterprise Space → L0 draws three bands from the imported pages; Supply drills down; Used across NooblyJS lists PRD-031 and ADR-014', async () => {
   await openWiki(lerato, L0);
   const model = lerato.locator('.kr-process-model');
-  await expect(model.getByRole('heading', { level: 3 })).toHaveText(['Enterprise', 'Value chain', 'Support', 'Used across NooblyJS'], { timeout: 20_000 });
+  await expect(model.getByRole('heading', { level: 3 })).toHaveText(['Enterprise', 'Value chain', 'Support', 'Used across Kraal'], { timeout: 20_000 });
   await expect(model.locator('.kr-pm-band').nth(1).getByRole('link')).toHaveCount(4);
-  const used = model.getByRole('region', { name: 'Used across NooblyJS' });
+  const used = model.getByRole('region', { name: 'Used across Kraal' });
   await expect(used.getByRole('link', { name: 'PRD-031' })).toHaveAttribute('href', '/home/lifecycle/PRD-031');
   await expect(used).toContainText('ADR-014');
   await expectNoAxeViolations(lerato, '.kr-process-model', 'Wiki · L0 process model');

@@ -41,8 +41,8 @@ test('YAML uses CORE_SCHEMA: ISO dates stay strings', async () => {
 
 test('appends to a YAML stream are serialised and read back whole', async () => {
   const store = new FsStore(await tempDir());
-  await Promise.all(Array.from({ length: 50 }, (_, i) => store.appendYaml(['events', 'day.yaml'], { i, text: 'line\nwith: colon' })));
-  const records = await store.readYamlStream(['events', 'day.yaml']);
+  await Promise.all(Array.from({ length: 50 }, (_, i) => store.appendYaml(['system', 'events', 'day.yaml'], { i, text: 'line\nwith: colon' })));
+  const records = await store.readYamlStream(['system', 'events', 'day.yaml']);
   assert.equal(records.length, 50);
   assert.deepEqual(records.map((r) => r.i).sort((a, b) => a - b), Array.from({ length: 50 }, (_, i) => i));
   assert.ok(records.every((r) => r.text === 'line\nwith: colon'));
@@ -51,6 +51,6 @@ test('appends to a YAML stream are serialised and read back whole', async () => 
 test('readYaml and writeYaml round-trip config files', async () => {
   const store = new FsStore(await tempDir());
   assert.equal(await store.readYaml(['missing.yaml']), null);
-  await store.writeYaml(['config', 'x.yaml'], { apps: [{ mountPath: '/a', enabled: false }] });
-  assert.deepEqual(await store.readYaml(['config', 'x.yaml']), { apps: [{ mountPath: '/a', enabled: false }] });
+  await store.writeYaml(['system', 'config', 'x.yaml'], { apps: [{ mountPath: '/a', enabled: false }] });
+  assert.deepEqual(await store.readYaml(['system', 'config', 'x.yaml']), { apps: [{ mountPath: '/a', enabled: false }] });
 });

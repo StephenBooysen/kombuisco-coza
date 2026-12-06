@@ -225,7 +225,7 @@ test('the status card and badge come from the log, and new log events reach the 
     // A person answers in NooblyJS: recorded under their name.
     const answer = await t.post('/factory/api/v1/inbox/i1', { as: 'lerato-m', body: { decision: 'approved' } });
     assert.equal(answer.status, 200);
-    assert.equal(answer.json.entry.by, 'Lerato M. (NooblyJS)');
+    assert.equal(answer.json.entry.by, 'Lerato M. (Kraal)');
   } finally {
     await t.close();
   }

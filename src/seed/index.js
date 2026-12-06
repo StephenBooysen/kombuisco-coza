@@ -14,20 +14,20 @@ import { seedMetricsHistory } from './metrics-history.js';
 
 export const SEED_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data');
 /** Where a data folder says what it was seeded with: { content: false } for a blank one (system files only). */
-export const SEED_MARKER = ['config', 'seed.yaml'];
+export const SEED_MARKER = ['system', 'config', 'seed.yaml'];
 /** The system files, copied as they are. */
 export const SYSTEM_FILES = Object.freeze([
-  'access/roles.yaml', 'access/job-title-roles.yaml',
-  'config/hosted-apps.yaml', 'config/organisation.yaml', 'config/settings.yaml',
-  'platform/budgets.yaml', 'platform/guardrails.yaml', 'platform/model-routes.yaml',
+  'system/access/roles.yaml', 'system/access/job-title-roles.yaml',
+  'system/config/hosted-apps.yaml', 'system/config/organisation.yaml', 'system/config/settings.yaml',
+  'system/platform/budgets.yaml', 'system/platform/guardrails.yaml', 'system/platform/model-routes.yaml',
 ]);
 /** System files whose seed copy carries samples: what a blank data folder gets instead. */
 export const BLANK_FILES = Object.freeze({
   // The seed's image list has made-up repository counts and CVE numbers. Nothing is listed until a registry is connected.
-  'platform/base-images.yaml': '# Base images agents\' sandboxes are built from. Listed here once an image registry is connected.\nregistry: "[PLACEHOLDER image registry]"\nimages: []\n',
-  'platform/environments.yaml': 'cloud: "[PLACEHOLDER cloud]"\nregion: "[PLACEHOLDER region]"\n# Environments are owned by Infrastructure; this list is what Platform shows when Infrastructure is not running.\nenvironments: []\n',
-  'platform/secrets.yaml': '# Secrets are references only (vault:scope/NAME), never values.\nsecrets: []\n',
-  'platform/pools.yaml': [
+  'system/platform/base-images.yaml': '# Base images agents\' sandboxes are built from. Listed here once an image registry is connected.\nregistry: "[PLACEHOLDER image registry]"\nimages: []\n',
+  'system/platform/environments.yaml': 'cloud: "[PLACEHOLDER cloud]"\nregion: "[PLACEHOLDER region]"\n# Environments are owned by Infrastructure; this list is what Platform shows when Infrastructure is not running.\nenvironments: []\n',
+  'system/platform/secrets.yaml': '# Secrets are references only (vault:scope/NAME), never values.\nsecrets: []\n',
+  'system/platform/pools.yaml': [
     'cluster: { name: "[PLACEHOLDER cluster]", region: "[PLACEHOLDER region]", vcpu: 96, memoryGb: 256, computeDailyCap: 120, computeToday: 0 }',
     'pools:',
     '  - { id: factory, name: Factory stations, slots: 3, queued: 0, note: One per run }',
@@ -37,7 +37,7 @@ export const BLANK_FILES = Object.freeze({
     'samples: []', '',
   ].join('\n'),
   // With no model configured an agent answers from a script. A blank folder has only the answer for "no script".
-  'chat/scripts.yaml': 'fallback:\n  text: "No model is configured, and there is no scripted answer for that."\n  costUsd: 0\nreplies: []\n',
+  'system/chat/scripts.yaml': 'fallback:\n  text: "No model is configured, and there is no scripted answer for that."\n  costUsd: 0\nreplies: []\n',
   'teams/scripts.yaml': 'intros: []\nfallback:\n  text: "No model is configured, and there is no scripted answer for that."\n  costUsd: 0\nanswers: []\n',
   'teams/links.yaml': 'conversations: {}\n',
 });
@@ -80,11 +80,11 @@ export async function seedFiles(store, { reset = false, now, content = true } = 
     }
     // The work roles (onboarding and the For you homes) are system copy, but each role's "first week" tasks name the
     // sample story's items. A blank folder keeps the roles and drops those tasks.
-    if (!(await store.exists(['config', 'work-roles.yaml']))) {
-      const roles = yaml.load(await fs.readFile(path.join(SEED_DIR, 'config', 'work-roles.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA });
+    if (!(await store.exists(['system', 'config', 'work-roles.yaml']))) {
+      const roles = yaml.load(await fs.readFile(path.join(SEED_DIR, 'system', 'config', 'work-roles.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA });
       for (const role of roles.roles ?? []) role.firstWeek = [];
-      await store.writeText(['config', 'work-roles.yaml'], `# The work roles: onboarding copy and the layout of each "For you" home. Made by npm run seed:blank from the seed's\n# copy, without the first-week tasks that name sample items. See src/seed/data/config/work-roles.yaml for the fields.\n${yaml.dump(roles, { lineWidth: 200, noRefs: true })}`);
-      written.push('config/work-roles.yaml');
+      await store.writeText(['system', 'config', 'work-roles.yaml'], `# The work roles: onboarding copy and the layout of each "For you" home. Made by npm run seed:blank from the seed's\n# copy, without the first-week tasks that name sample items. See src/seed/data/config/work-roles.yaml for the fields.\n${yaml.dump(roles, { lineWidth: 200, noRefs: true })}`);
+      written.push('system/config/work-roles.yaml');
     }
     for (const [rel, text] of Object.entries(BLANK_FILES)) {
       const segments = rel.split('/');
@@ -118,7 +118,7 @@ const SAMPLE_SPEND = { teammates: 1816, product: 412, factory: 366, knowledge: 9
  * ledger yet. Returns the files it wrote.
  */
 export async function seedSpend(store, { now = new Date().toISOString() } = {}) {
-  if (await store.exists(['platform', 'spend'])) return [];
+  if (await store.exists(['system', 'platform', 'spend'])) return [];
   const month = now.slice(0, 7);
   const today = Number(now.slice(8, 10));
   const earlier = Array.from({ length: today - 1 }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
@@ -135,7 +135,7 @@ export async function seedSpend(store, { now = new Date().toISOString() } = {}) 
       days[day].systems[system] = value;
     });
   }
-  const segments = ['platform', 'spend', `${month}.yaml`];
+  const segments = ['system', 'platform', 'spend', `${month}.yaml`];
   await store.writeYaml(segments, { month, sampleData: true, days, reached: {} });
   return [segments.join('/')];
 }
@@ -150,24 +150,24 @@ export async function seedMissing(store, { now } = {}) {
   // A blank data folder stays blank: only system files a later phase added, and new permissions.
   const blank = await isBlank(store);
   if (blank) added.push(...(await seedFiles(store, { now, content: false })));
-  if (!blank && !(await store.exists(['platform']))) {
-    for await (const segments of walk(path.join(SEED_DIR, 'platform'), ['platform'])) {
+  if (!blank && !(await store.exists(['system', 'platform']))) {
+    for await (const segments of walk(path.join(SEED_DIR, 'system', 'platform'), ['system', 'platform'])) {
       await store.writeText(segments, await fs.readFile(path.join(SEED_DIR, ...segments), 'utf8'));
       added.push(segments.join('/'));
     }
     added.push(...await seedSpend(store, { now }));
   }
   if (!blank) added.push(...await seedMetricsHistory(store, { now }));
-  const roles = await store.readYaml(['access', 'roles.yaml']);
+  const roles = await store.readYaml(['system', 'access', 'roles.yaml']);
   if (roles?.permissions) {
-    const seed = yaml.load(await fs.readFile(path.join(SEED_DIR, 'access', 'roles.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA });
+    const seed = yaml.load(await fs.readFile(path.join(SEED_DIR, 'system', 'access', 'roles.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA });
     const missing = Object.keys(seed.permissions).filter((p) => !(p in roles.permissions));
     if (missing.length) {
       // Appended as text, so the file's comments stay.
-      const text = await store.readText(['access', 'roles.yaml']);
+      const text = await store.readText(['system', 'access', 'roles.yaml']);
       const lines = missing.map((p) => `  ${p}: [${seed.permissions[p].join(', ')}]`);
-      await store.writeText(['access', 'roles.yaml'], insertPermissions(text, lines));
-      added.push(...missing.map((p) => `access/roles.yaml#${p}`));
+      await store.writeText(['system', 'access', 'roles.yaml'], insertPermissions(text, lines));
+      added.push(...missing.map((p) => `system/access/roles.yaml#${p}`));
     }
   }
   return added;
@@ -190,13 +190,13 @@ function insertPermissions(text, lines) {
  * times are moved so the story's "now" is the moment of seeding. Returns the day files it wrote.
  */
 export async function seedActivity(store, { now = new Date().toISOString() } = {}) {
-  if (await store.exists(['events'])) return [];
+  if (await store.exists(['system', 'events'])) return [];
   const story = yaml.load(await fs.readFile(ACTIVITY_FILE, 'utf8'), { schema: yaml.CORE_SCHEMA });
   const shift = new Date(now).getTime() - new Date(story.anchor).getTime();
   const days = new Set();
   for (const [i, event] of story.events.entries()) {
     const at = new Date(new Date(event.at).getTime() + shift).toISOString();
-    const segments = ['events', ...daySegments(at)];
+    const segments = ['system', 'events', ...daySegments(at)];
     await store.appendYaml(segments, { id: `evt_seed${String(i + 1).padStart(2, '0')}`, type: event.type, at, actor: event.actor ?? null, payload: { ...event.payload, sampleData: true } });
     days.add(segments.join('/'));
   }

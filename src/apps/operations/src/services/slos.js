@@ -71,7 +71,7 @@ export function createSlos({ repos, host, log, monitor, now, mountPath }) {
       if (ratio < l.at || (slo.alerts ?? []).some((a) => a.level === l.level)) continue;
       const title = `${slo.name} SLO of ${slo.itemId}: ${l.words}`;
       const text = `${shaped.budgetText}. ${slo.release}, ${slo.environment}.`;
-      const sent = await Promise.resolve(svc('oncall')?.alert?.({ title, text, link: `${mountPath}/slos/${id}`, itemId: slo.itemId, source: 'operations' })).catch((err) => ({ sent: false, why: err.message })) ?? { sent: false, why: 'NooblyJS on-call alerts are not available here' };
+      const sent = await Promise.resolve(svc('oncall')?.alert?.({ title, text, link: `${mountPath}/slos/${id}`, itemId: slo.itemId, source: 'operations' })).catch((err) => ({ sent: false, why: err.message })) ?? { sent: false, why: 'Kraal on-call alerts are not available here' };
       const alert = { at: iso(), level: l.level, burnedMinutes: shaped.burnedMinutes, teams: sent.sent === true, where: sent.where ?? null, ...(sent.why ? { why: sent.why } : {}) };
       await repos.slos.update(id, (cur) => ({ ...cur, alerts: [...(cur.alerts ?? []), alert] }));
       await emit('slo.alert', { sloId: id, itemId: slo.itemId, releaseId: slo.releaseId, level: l.level, teams: alert.teams, summary: `alert: ${title}` });

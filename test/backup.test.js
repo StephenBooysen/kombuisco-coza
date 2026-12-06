@@ -26,11 +26,11 @@ test('step 3: a backup of a used NooblyJS restores into a fresh install: every f
     assert.equal((await post(stevie, '/workflows/api/v1/items/PRD-028/advance', {})).status, 200, 'the Engineering sign-off');
     await first.noobly.syncSettled();
     // Things a backup leaves out: a log, a secret made at start, a write caught half way.
-    await fs.mkdir(path.join(first.dataDir, 'logs'), { recursive: true });
-    await fs.writeFile(path.join(first.dataDir, 'logs', 'noobly.log'), 'noise\n');
-    await fs.mkdir(path.join(first.dataDir, 'factory'), { recursive: true });
-    await fs.writeFile(path.join(first.dataDir, 'factory', 'secret'), 'made-at-start');
-    await fs.writeFile(path.join(first.dataDir, 'people', 'stevie.md.tmp-0a1b2c3d'), 'half a write');
+    await fs.mkdir(path.join(first.dataDir, 'system', 'logs'), { recursive: true });
+    await fs.writeFile(path.join(first.dataDir, 'system', 'logs', 'noobly.log'), 'noise\n');
+    await fs.mkdir(path.join(first.dataDir, 'build'), { recursive: true });
+    await fs.writeFile(path.join(first.dataDir, 'build', 'secret'), 'made-at-start');
+    await fs.writeFile(path.join(first.dataDir, 'teams', 'people', 'stevie.md.tmp-0a1b2c3d'), 'half a write');
 
     const backups = createBackups({ dataDir: first.dataDir, backupDir, keep: 3 });
     made = await backups.create();
@@ -43,8 +43,8 @@ test('step 3: a backup of a used NooblyJS restores into a fresh install: every f
     assert.ok(made.files > 100 && made.audit.records === before.audit.records && before.audit.records > 3);
     const manifest = JSON.parse(await fs.readFile(path.join(made.path, 'manifest.json'), 'utf8'));
     const paths = manifest.files.map((f) => f.path);
-    assert.ok(paths.includes('workflows/items/PRD-028.md') || paths.some((p) => p.startsWith('workflows/')), 'the lifecycle is in it');
-    assert.ok(!paths.some((p) => p.startsWith('logs/') || p === 'factory/secret' || p.includes('.tmp-')), 'logs, generated secrets and half-written files are left out');
+    assert.ok(paths.includes('system/workflows/items/PRD-028.md') || paths.some((p) => p.startsWith('system/workflows/')), 'the lifecycle is in it');
+    assert.ok(!paths.some((p) => p.startsWith('system/logs/') || p === 'factory/secret' || p.includes('.tmp-')), 'logs, generated secrets and half-written files are left out');
     assert.deepEqual(manifest.leftOut, LEFT_OUT);
     assert.deepEqual((await verifyBackup(made.path)).problems, []);
   } finally { await first.stop(); }
@@ -75,27 +75,27 @@ test('step 3: a backup of a used NooblyJS restores into a fresh install: every f
 test('refuses: a restore never overwrites, a damaged backup is not restored, and a backup may not go inside data/', async () => {
   const dataDir = await tmp('data');
   const backupDir = await tmp('backups');
-  await fs.mkdir(path.join(dataDir, 'audit', '2026', '10'), { recursive: true });
-  await fs.writeFile(path.join(dataDir, 'audit', '2026', '10', '2026-10-11.yaml'), '---\nid: aud_1\nat: "2026-10-11T08:00:00.000Z"\naction: session.started\n---\nid: aud_2\nat: "2026-10-11T08:01:00.000Z"\naction: approval.decided\n');
-  await fs.mkdir(path.join(dataDir, 'people'));
-  await fs.writeFile(path.join(dataDir, 'people', 'stevie.md'), '---\nname: Stevie\n---\n');
+  await fs.mkdir(path.join(dataDir, 'system', 'audit', '2026', '10'), { recursive: true });
+  await fs.writeFile(path.join(dataDir, 'system', 'audit', '2026', '10', '2026-10-11.yaml'), '---\nid: aud_1\nat: "2026-10-11T08:00:00.000Z"\naction: session.started\n---\nid: aud_2\nat: "2026-10-11T08:01:00.000Z"\naction: approval.decided\n');
+  await fs.mkdir(path.join(dataDir, 'teams', 'people'), { recursive: true });
+  await fs.writeFile(path.join(dataDir, 'teams', 'people', 'stevie.md'), '---\nname: Stevie\n---\n');
   const made = await createBackups({ dataDir, backupDir }).create();
 
   await assert.rejects(() => restoreBackup(made.path, dataDir), /is not empty .*A restore never overwrites/);
-  assert.equal(await fs.readFile(path.join(dataDir, 'people', 'stevie.md'), 'utf8'), '---\nname: Stevie\n---\n', 'the folder was not touched');
+  assert.equal(await fs.readFile(path.join(dataDir, 'teams', 'people', 'stevie.md'), 'utf8'), '---\nname: Stevie\n---\n', 'the folder was not touched');
   const elsewhere = await tmp('x');
   await assert.rejects(() => restoreBackup(path.join(backupDir, 'nothing-here'), elsewhere), /is not a backup/);
 
   // Someone edits a file in the backup, or removes an audit record: it is found, and nothing is restored.
-  await fs.writeFile(path.join(made.path, 'data', 'people', 'stevie.md'), '---\nname: Mallory\n---\n');
+  await fs.writeFile(path.join(made.path, 'data', 'teams', 'people', 'stevie.md'), '---\nname: Mallory\n---\n');
   const target = path.join(await tmp('restore'), 'data');
-  await assert.rejects(() => restoreBackup(made.path, target), /damaged and was not restored: changed: people\/stevie\.md/);
+  await assert.rejects(() => restoreBackup(made.path, target), /damaged and was not restored: changed: teams\/people\/stevie\.md/);
   assert.equal(await fs.stat(target).catch(() => null), null);
-  await fs.writeFile(path.join(made.path, 'data', 'people', 'stevie.md'), '---\nname: Stevie\n---\n');
-  await fs.writeFile(path.join(made.path, 'data', 'audit', '2026', '10', '2026-10-11.yaml'), '---\nid: aud_1\nat: "2026-10-11T08:00:00.000Z"\naction: session.started\n');
+  await fs.writeFile(path.join(made.path, 'data', 'teams', 'people', 'stevie.md'), '---\nname: Stevie\n---\n');
+  await fs.writeFile(path.join(made.path, 'data', 'system', 'audit', '2026', '10', '2026-10-11.yaml'), '---\nid: aud_1\nat: "2026-10-11T08:00:00.000Z"\naction: session.started\n');
   const damaged = await verifyBackup(made.path);
   assert.equal(damaged.ok, false);
-  assert.ok(damaged.problems.some((p) => /changed: audit/.test(p)) && damaged.problems.some((p) => /audit log holds 1 records/.test(p)));
+  assert.ok(damaged.problems.some((p) => /changed: system\/audit/.test(p)) && damaged.problems.some((p) => /audit log holds 1 records/.test(p)));
   await fs.writeFile(path.join(made.path, 'data', 'extra.md'), 'slipped in');
   assert.ok((await verifyBackup(made.path)).problems.includes('not in the backup: extra.md'));
 

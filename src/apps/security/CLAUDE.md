@@ -12,18 +12,16 @@ Guidance for Claude Code in this repository.
 `nooblyjs-ai-security` is NooblyJS's **Security** app (root roadmap Phase 19, root `product.md` §3.5): its screens (a UI
 module in the NooblyJS frame), its API at `/security/api/v1`, **threat models**, **findings**, the **risk register** and
 **policies**. It scans every Software Factory run through its **scanner adapter** (only the mock exists until a scanner
-is approved, root `stack.md` §6). Progress is tracked in NooblyJS's one roadmap, `../../../.claude/steering/roadmap.md`; the
-Phase 19 spec is `../../../.claude/specs/phase-19-security-by-design/`.
+is approved, root `stack.md` §6). Progress is tracked in the one roadmap, `../../../.claude/specs/kraal-roadmap.md`; How it was built: `../../../.claude/phases/phase-19-summary.md` (the spec went with the old documents, D1).
 
 ## Part of NooblyJS (read first)
 
 This repo is hosted by **NooblyJS** (`../../..`) at `/security` (rail label Security, icon `key`, between
 Factory and Infra). Before changing how it starts, serves pages, signs people in, stores data, emits events or scans
-anything, read `.claude/steering/nooblyjs-ai.md` (the shared rules, imported below: noobly owns them, and the full
-contract is `../../../.claude/steering/structure.md` §2a) and `.claude/steering/structure.md` (this repo's
+anything, read `.claude/steering/kraal.md` (the shared rules, imported below: the solution root owns them, with the hosted-app contract) and `.claude/steering/structure.md` (this repo's
 layout). Where anything here conflicts with NooblyJS, NooblyJS wins.
 
-@.claude/steering/nooblyjs-ai.md
+@.claude/steering/kraal.md
 
 ## Commands
 

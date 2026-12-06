@@ -188,7 +188,7 @@ function tiles(prs, items, { start, end, previousStart }) {
   const lead = ideaToMerge(merged, items);
   const before = ideaToMerge(mergedIn(prs, previousStart, start - 1), items);
   const change = lead.days != null && before.days != null ? r1(before.days - lead.days) : null;
-  const leadText = lead.days == null ? (n ? 'No merged PR belongs to an item opened in NooblyJS' : none)
+  const leadText = lead.days == null ? (n ? 'No merged PR belongs to an item opened in Kraal' : none)
     : change == null ? 'Nothing merged in the period before to compare'
       : change > 0 ? `${change.toFixed(1)} d faster than last period`
         : change < 0 ? `${(-change).toFixed(1)} d slower than last period` : 'The same as last period';

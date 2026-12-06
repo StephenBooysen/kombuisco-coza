@@ -50,7 +50,7 @@ export function createTeams({ store, people }) {
 
   /** The roles × permissions matrix, read from roles.yaml. */
   async function matrix() {
-    const doc = (await store.readYaml(['access', 'roles.yaml'])) ?? {};
+    const doc = (await store.readYaml(['system', 'access', 'roles.yaml'])) ?? {};
     const all = doc.roles ?? [];
     const permissions = { ...BUILT_IN_PERMISSIONS, ...(doc.permissions ?? {}) };
     return {
@@ -92,10 +92,10 @@ export function createTeams({ store, people }) {
     if (team && !teams.some((t) => t.id === team)) details.team = 'A team from the list';
     const title = String(jobTitle ?? '').trim().slice(0, 80) || null;
     if (Object.keys(details).length) throw new HttpError(422, 'invalid', 'Check the highlighted fields.', details);
-    if (await people.getByEmail(mail)) throw new HttpError(409, 'exists', `${mail} already has a NooblyJS record.`);
+    if (await people.getByEmail(mail)) throw new HttpError(409, 'exists', `${mail} already has a Kraal record.`);
 
     const { person } = await people.provision({ email: mail, fullName }, { accessRole, source: 'invite', now });
-    if (title) await store.updateDoc(['people', person.id, 'PERSON.md'], (doc) => (doc ? { ...doc, data: { ...doc.data, jobTitle: title } } : null));
+    if (title) await store.updateDoc(['teams', 'people', person.id, 'PERSON.md'], (doc) => (doc ? { ...doc, data: { ...doc.data, jobTitle: title } } : null));
     if (team && ID.test(team)) {
       await store.updateDoc(['teams', `${team}.md`], (doc) => (doc ? { ...doc, data: { ...doc.data, people: [...new Set([...(doc.data.people ?? []), person.id])] } } : null));
     }

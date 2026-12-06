@@ -3,7 +3,7 @@
 // history is the audit log's guardrail.changed records, so the two can never disagree.
 import { HttpError } from '../../util/errors.js';
 
-const FILE = ['platform', 'guardrails.yaml'];
+const FILE = ['system', 'platform', 'guardrails.yaml'];
 
 // What applies when the file is missing or doesn't name a guardrail: the safe side of each rule.
 export const DEFAULTS = {

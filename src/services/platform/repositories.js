@@ -8,7 +8,7 @@ export const ACCESS_TEXT = { none: 'No agent access', read: 'Read only', 'read-p
 export const TOGGLES = ['readCode', 'pushAgentBranches', 'openPrs', 'merge', 'indexKnowledge'];
 const NAME = /^[a-z0-9][a-z0-9._-]{0,62}\/[a-z0-9][a-z0-9._-]{0,99}$/i;
 const SHORT = /^[a-z0-9][a-z0-9._-]{0,99}$/i;
-const DIR = ['platform', 'repositories'];
+const DIR = ['system', 'platform', 'repositories'];
 
 /** acme/slots-api → acme__slots-api (the file name and the id in URLs). */
 export const idOf = (name) => String(name).replace('/', '__');
@@ -168,7 +168,7 @@ export function createRepositories({ store }) {
           name, stack: text(repo.language, 60), notes: text(repo.description, 120), access: 'read', readCode: true, indexKnowledge: false,
           build: { install: '', test: '', image: '' }, gates: '', connectedAt: now, ...fromBitbucket,
         });
-        await store.writeDoc([...DIR, fileName], data, 'Imported from Bitbucket. Agent access is NooblyJS\'s own record: Platform · Repositories.');
+        await store.writeDoc([...DIR, fileName], data, 'Imported from Bitbucket. Agent access is Kraal\'s own record: Platform · Repositories.');
         result.added.push(name);
       }
     }

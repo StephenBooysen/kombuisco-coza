@@ -104,7 +104,7 @@ export const answerActions = {
         // Add to item
         const itemInput = el('input', { id: `ai-answer-item-${n}`, type: 'text', value: remembered(), placeholder: 'PRD-031', required: true, maxlength: 20, autocomplete: 'off' });
         const linkForm = el('form', { className: 'ai-answer-form' },
-            el('label', { for: itemInput.id, text: 'NooblyJS item' }), itemInput,
+            el('label', { for: itemInput.id, text: 'Kraal item' }), itemInput,
             el('button', { type: 'submit', className: 'ai-answer-send', text: 'Add' }));
         linkForm.addEventListener('submit', submit(linkForm, async () => {
             const itemId = itemInput.value.trim().toUpperCase();

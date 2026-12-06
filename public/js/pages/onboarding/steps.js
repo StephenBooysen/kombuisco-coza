@@ -41,7 +41,7 @@ function stepRole() {
 
 function stepWork() {
   const r = role();
-  return html`${head(`Step 2 of 4 · ${r.name}`, "Here's what you'll do in NooblyJS", r.promise)}
+  return html`${head(`Step 2 of 4 · ${r.name}`, "Here's what you'll do in Kraal", r.promise)}
     <ol class="ob-cards">${r.tasks.map((t, i) => html`<li class="ob-card">
       <span class="ob-card__n" aria-hidden="true">${i + 1}</span>
       <span class="ob-card__title">${t.title}</span>
@@ -108,7 +108,7 @@ function draw({ focus = true } = {}) {
       ${state.step > 1 ? button({ label: 'Back', kind: 'secondary', attrs: { 'data-action': 'back' } }) : returning ? html`<a href="/">Cancel</a>` : button({ label: 'Skip for now', kind: 'secondary', attrs: { 'data-action': 'skip' } })}
       ${state.step < 4 ? button({ label: 'Continue', attrs: { 'data-action': 'next' } }) : button({ label: 'Open my home', attrs: { 'data-action': 'finish' } })}
     </footer>`);
-  document.title = `${STEPS[state.step - 1].label} · Getting started · NooblyJS`;
+  document.title = `${STEPS[state.step - 1].label} · Getting started · Kraal`;
   if (focus) root.querySelector('h1')?.focus();
 }
 

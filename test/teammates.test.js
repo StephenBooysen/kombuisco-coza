@@ -107,9 +107,9 @@ test('the status card is in the shell shape, with the approvals badge', async ()
 });
 
 test('it writes only under data/teammates/', async () => {
-  const entries = await fs.readdir(path.join(env.dataDir, 'teammates'));
+  const entries = await fs.readdir(path.join(env.dataDir, 'teams', 'teammates'));
   assert.ok(entries.includes('teammates'), 'its seed is in its own folder');
-  assert.equal(await fs.stat(path.join(env.dataDir, 'system')).catch(() => null), null, 'nothing at the data root');
+  assert.equal(await fs.stat(path.join(env.dataDir, 'teammates')).catch(() => null), null, 'nothing at the data root');
 });
 
 // ------------------------------------------------------------------ Phase 6: the source of agents across NooblyJS
@@ -164,5 +164,5 @@ test('a task run for NooblyJS reaches the event log and the audit log with its c
     const audited = (await today(env.store, 'audit')).find((r) => r.target === result.workId);
     assert.deepEqual([audited.actor, audited.action, audited.requestedBy], ['pip-okafor', 'agent.meeting.answer', 'stevie']);
   });
-  assert.equal(await fs.stat(path.join(env.dataDir, 'system')).catch(() => null), null);
+  assert.equal(await fs.stat(path.join(env.dataDir, 'teammates')).catch(() => null), null);
 });

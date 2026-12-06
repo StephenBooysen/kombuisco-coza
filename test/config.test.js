@@ -27,11 +27,11 @@ test('refuses NOOBLY_DEV_LOGIN=true when NODE_ENV=production, and says why', () 
 test('refuses the direct Anthropic API in production, and bad ports', () => {
   assert.throws(() => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40), AI_PROVIDER: 'anthropic' }), /AI_PROVIDER=anthropic/);
   assert.throws(() => loadConfig({ PORT: 'eighty' }), /PORT must be/);
-  assert.equal(loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40) }).cookieSecure, true);
+  assert.equal(loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40), KRAAL_TOKEN_SECRET: 'k'.repeat(40) }).cookieSecure, true);
 });
 
 test('refuses the mock and echo providers in production, naming what is allowed (Phase 27)', () => {
-  const production = { NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40) };
+  const production = { NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40), KRAAL_TOKEN_SECRET: 'k'.repeat(40) };
   for (const value of ['mock', 'MOCK', 'echo']) {
     assert.throws(() => loadConfig({ ...production, AI_PROVIDER: value }), (err) => {
       assert.ok(err instanceof ConfigError);
@@ -41,6 +41,14 @@ test('refuses the mock and echo providers in production, naming what is allowed 
     });
   }
   assert.equal(loadConfig(production).aiProvider, null);
+});
+
+test('production needs a strong KRAAL_TOKEN_SECRET, which signs the factory API\'s tokens (K03)', () => {
+  const production = { NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(40) };
+  assert.throws(() => loadConfig(production), /KRAAL_TOKEN_SECRET must be set to a strong value \(at least 32 characters\)/);
+  assert.throws(() => loadConfig({ ...production, KRAAL_TOKEN_SECRET: 'short' }), /KRAAL_TOKEN_SECRET/);
+  assert.equal(loadConfig({ ...production, KRAAL_TOKEN_SECRET: 'k'.repeat(40) }).kraalTokenSecret, 'k'.repeat(40));
+  assert.equal(loadConfig({}).kraalTokenSecret, null, 'development makes one per process');
 });
 
 test('production needs a strong SESSION_SECRET', () => {
@@ -78,5 +86,5 @@ test('app.js refuses to start with dev login in production', () => {
     timeout: 20_000,
   });
   assert.equal(run.status, 1);
-  assert.match(run.stderr, /NooblyJS refused to start: NOOBLY_DEV_LOGIN=true is not allowed/);
+  assert.match(run.stderr, /Kraal refused to start: NOOBLY_DEV_LOGIN=true is not allowed/);
 });

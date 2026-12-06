@@ -81,7 +81,7 @@ test('step 1: Integrations shows Jira and Bitbucket connected, read only, with w
   assert.deepEqual([jira.label, jira.state], ['Jira', 'connected']);
   assert.equal(jira.detail, 'example.atlassian.net; projects DTE (TSS - Engineering)');
   assert.deepEqual([jira.reads, jira.cannotRead], [['issues'], ['boards and sprints']]);
-  assert.match(jira.warning, /NooblyJS never writes with it: writing has its own token and is off until an Owner switches it on/);
+  assert.match(jira.warning, /Kraal never writes with it: writing has its own token and is off until an Owner switches it on/);
 
   // A token is never part of an answer.
   const text = JSON.stringify([body, (await priya.json('/api/v1/devtools/status')).body]);
@@ -124,7 +124,7 @@ test('an Owner chooses what NooblyJS may see; a repository that leaves Bitbucket
   assert.equal((await send(stevie, 'PATCH', '/api/v1/devtools/config', { bitbucket: { repositories: ['../other'] } })).status, 400);
   const changed = await (await send(stevie, 'PATCH', '/api/v1/devtools/config', { bitbucket: { projects: ['stec'], repositories: ['nooblyjs-ai-harness', 'no-such-repo'] } })).json();
   assert.deepEqual(changed.config, { bitbucket: { projects: ['STEC'], repositories: ['nooblyjs-ai-harness', 'no-such-repo'] }, jira: { projects: ['DTE'] } });
-  assert.deepEqual(await env.store.readYaml(['config', 'devtools.yaml']), changed.config);
+  assert.deepEqual(await env.store.readYaml(['system', 'config', 'devtools.yaml']), changed.config);
 
   const imported = await (await send(stevie, 'POST', '/api/v1/platform/repositories/import')).json();
   assert.deepEqual([imported.added, imported.missing], [['acme/knowledge-repository-enterprise-standards'], ['no-such-repo']]);
@@ -173,7 +173,7 @@ test('step 5: a Jira issue is linked to an item; its status and assignee show, a
   const body = await linked.json();
   assert.deepEqual([linked.status, body.added, body.issues.map((i) => [i.key, i.status, i.assignee])], [201, true, [['DTE-60', 'In Progress', 'Sample Engineer']]]);
   assert.equal((await send(priya, 'POST', '/api/v1/devtools/links/PRD-031', { key: 'DTE-60' })).status, 200, 'linking twice keeps one link');
-  assert.deepEqual(await env.store.readYaml(['devtools', 'links.yaml']).then((d) => d['PRD-031'].map((l) => [l.key, l.by])), [['DTE-60', 'priya-s']]);
+  assert.deepEqual(await env.store.readYaml(['system', 'devtools', 'links.yaml']).then((d) => d['PRD-031'].map((l) => [l.key, l.by])), [['DTE-60', 'priya-s']]);
 
   state.issueStatus = 'Done';
   assert.equal((await priya.json('/api/v1/devtools/links/PRD-031?fresh=1')).body.issues[0].status, 'Done');
@@ -203,7 +203,7 @@ test('step 6: asked in chat what is open in Jira, a teammate answers from the li
   const { messages } = (await priya.json('/api/v1/chat/thread?kind=item&id=PRD-031')).body;
   const reply = messages.at(-1);
   assert.equal(reply.author.id, 'ada-quill');
-  assert.equal(reply.text, '2 of the 2 Jira issues linked to PRD-031 are open. I read them from Jira just now; NooblyJS only reads Jira.');
+  assert.equal(reply.text, '2 of the 2 Jira issues linked to PRD-031 are open. I read them from Jira just now; Kraal only reads Jira.');
   assert.deepEqual(reply.cards[0].rows.map((r) => r.label), ['DTE-60', 'DTE-61']);
   assert.deepEqual(reply.citations.map((c) => [c.n, c.title, c.type]), [[1, 'DTE-60 · Summary of DTE-60', 'Jira issue'], [2, 'DTE-61 · Summary of DTE-61', 'Jira issue']]);
   await eventually(async () => {

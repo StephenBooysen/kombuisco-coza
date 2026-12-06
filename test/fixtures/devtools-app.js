@@ -17,7 +17,7 @@ export const issuePosts = (fetch) => fetch.writes().filter((c) => c.path.endsWit
 export async function start(env = {}) {
   const fetch = fakeAtlassian({ repositories: REPOS });
   const app = await startApp({ devtoolsFetch: fetch, env: { ...TOKENS, ...env } });
-  await app.store.writeYaml(['config', 'devtools.yaml'], { bitbucket: { projects: [], repositories: REPOS }, jira: { projects: ['DTE'] } });
+  await app.store.writeYaml(['system', 'config', 'devtools.yaml'], { bitbucket: { projects: [], repositories: REPOS }, jira: { projects: ['DTE'] } });
   const [stevie, priya, viewer] = [app.client(), app.client(), app.client()];
   await stevie.signIn('stevie');
   await priya.signIn('priya-s');

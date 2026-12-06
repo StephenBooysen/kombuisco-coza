@@ -65,7 +65,7 @@ test('the lifecycle engine is part of NooblyJS: not an app on the list, signed i
   assert.equal((await env.client().get(`${api}/overview`)).status, 401);
   assert.equal((await stevie.json(`${api}/about`)).body.mountPath, '/workflows');
   assert.equal((await stevie.get('/workflows/anything')).status, 404, 'it has no pages');
-  const seedConfig = await fs.readFile(new URL('../src/seed/data/config/hosted-apps.yaml', import.meta.url), 'utf8');
+  const seedConfig = await fs.readFile(new URL('../src/seed/data/system/config/hosted-apps.yaml', import.meta.url), 'utf8');
   assert.doesNotMatch(seedConfig, /nooblyjs-ai-workflows/);
 });
 
@@ -125,7 +125,7 @@ test('steps 3 to 5: refused without an override; with one PRD-031 moves to Desig
   assert.equal(activity.today.humanDecisions >= 2, true);
 
   // Step 5: the files.
-  const item = await fs.readFile(path.join(env.dataDir, 'workflows', 'items', 'PRD-031.md'), 'utf8');
+  const item = await fs.readFile(path.join(env.dataDir, 'system', 'workflows', 'items', 'PRD-031.md'), 'utf8');
   assert.match(item, /^stage: design$/m);
   await eventually(async () => {
     const audit = await today(env.store, 'audit');
@@ -169,7 +169,7 @@ test('an ADR accepted in Approvals is accepted in the Product Factory too, and i
 });
 
 test('the work role never grants permission: Naledi (Viewer) as an "architect" is still refused', async () => {
-  await env.store.updateDoc(['people', 'naledi-k', 'profile.md'], (doc) => ({ ...doc, data: { ...doc?.data, workRole: 'architect' } }));
+  await env.store.updateDoc(['teams', 'people', 'naledi-k', 'profile.md'], (doc) => ({ ...doc, data: { ...doc?.data, workRole: 'architect' } }));
   const res = await post(naledi, `${api}/approvals/apr_adr015/decision`, { decision: 'approve' });
   assert.equal(res.status, 403);
 });
@@ -194,7 +194,7 @@ test('step 7: the dev clock moves working days on; ADR-015 is reminded, PRD-029 
   assert.ok(rows.find((r) => r.id === 'PRD-029').late, 'Lifecycle marks it waiting too long');
   const events = (await stevie.json('/api/v1/activity?limit=20')).body.rows.filter((r) => r.itemId === 'PRD-029').map((r) => r.type);
   assert.ok(events.indexOf('approval.escalated') < events.indexOf('approval.reminded'), 'reminded first, then escalated (newest first)');
-  const audit = await fs.readdir(path.join(env.dataDir, 'audit'), { recursive: true });
+  const audit = await fs.readdir(path.join(env.dataDir, 'system', 'audit'), { recursive: true });
   assert.ok(audit.length >= 2, 'records after the move are stamped with the moved time, in a later day file');
   assert.equal((await env.client().get('/api/v1/dev/clock')).status, 401);
 });
@@ -229,7 +229,7 @@ test('activity filters by kind and system, pages back, and leaves out sign-ins',
 });
 
 test('it wrote only under data/workflows/, and the pages are served', async () => {
-  assert.deepEqual((await fs.readdir(path.join(env.dataDir, 'workflows'))).sort(), ['approval-rules.yaml', 'approvals', 'handoffs', 'items', 'readiness.yaml', 'seed.yaml'].filter((n) => n !== 'handoffs'));
+  assert.deepEqual((await fs.readdir(path.join(env.dataDir, 'system', 'workflows'))).sort(), ['approval-rules.yaml', 'approvals', 'handoffs', 'items', 'readiness.yaml', 'seed.yaml'].filter((n) => n !== 'handoffs'));
   for (const page of ['/home/overview', '/home/lifecycle', '/home/lifecycle/PRD-031', '/home/approvals?id=apr_adr015', '/home/activity', '/dev/clock']) {
     assert.equal((await stevie.get(page)).status, 200, page);
   }

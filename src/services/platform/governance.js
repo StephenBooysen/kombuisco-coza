@@ -63,7 +63,7 @@ export function createAuditQuery({ store, clock }) {
     const needle = String(text).trim().toLowerCase();
     const matches = [];
     for (const day of days) {
-      const records = await store.readYamlStream(['audit', ...daySegments(day)]);
+      const records = await store.readYamlStream(['system', 'audit', ...daySegments(day)]);
       for (let i = records.length - 1; i >= 0; i--) {
         const r = records[i];
         if (actor && r.actor !== actor) continue;

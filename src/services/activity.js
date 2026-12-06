@@ -41,7 +41,7 @@ export function createActivity({ store, people, clock = Date }) {
     if (event.actor && event.actor !== 'system' && (dir.agents.has(event.actor) || p.actorKind === 'agent')) {
       return { id: event.actor, name: p.actorName ?? titleCase(event.actor), kind: 'agent' };
     }
-    return { id: event.actor ?? 'system', name: p.actorName ?? 'NooblyJS', kind: 'system' };
+    return { id: event.actor ?? 'system', name: p.actorName ?? 'Kraal', kind: 'system' };
   }
 
   /** A sentence for an event that carries no summary: "spec.updated" on PRD-031 → "updated spec PRD-031". */
@@ -69,7 +69,7 @@ export function createActivity({ store, people, clock = Date }) {
   }
 
   const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
-  const readDay = (day) => store.readYamlStream(['events', ...daySegments(day)]);
+  const readDay = (day) => store.readYamlStream(['system', 'events', ...daySegments(day)]);
 
   function matches(row, filter, q) {
     if (filter === 'people' && row.actor.kind !== 'person') return false;

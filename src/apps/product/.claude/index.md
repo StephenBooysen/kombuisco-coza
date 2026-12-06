@@ -8,7 +8,7 @@ okf_version: "0.2"
 
 ## Steering
 
-* [NooblyJS: the shared rules (read this first)](steering/nooblyjs-ai.md) - This project is part of NooblyJS AI, an engineering-lifecycle platform (idea → spec → architecture → design → build → ship, where AI agents draft and people decide).
+* [Kraal: the shared rules](steering/kraal.md) - The rules every part of the Kraal solution follows (the host, src/kraal/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kraal.md by npm run steering:sync.
 * [Product Factory engine (`nooblyjs-ai-product`)](steering/product.md) - An app of its own again since CHG-009 (2026-10-21), hosted at `/product` with its data in `data/product/`.
 * [Product Factory engine: roadmap](steering/roadmap-history.md) - History, not a plan (2026-10-11).
 * [Product Factory engine: where things live](steering/structure.md) - An app of its own again since CHG-009 (2026-10-21), hosted at `/product` with its data in `data/product/`.

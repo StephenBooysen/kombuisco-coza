@@ -6,9 +6,9 @@ import { ID } from '../util/ids.js';
 export function createPeople({ store }) {
   async function get(id) {
     if (typeof id !== 'string' || !ID.test(id)) return null;
-    const doc = await store.readDoc(['people', id, 'PERSON.md']);
+    const doc = await store.readDoc(['teams', 'people', id, 'PERSON.md']);
     if (!doc) return null;
-    const profile = (await store.readDoc(['people', id, 'profile.md']))?.data ?? null;
+    const profile = (await store.readDoc(['teams', 'people', id, 'profile.md']))?.data ?? null;
     const p = doc.data;
     return {
       id: p.id ?? id,
@@ -26,7 +26,7 @@ export function createPeople({ store }) {
   }
 
   async function list() {
-    const ids = await store.list(['people'], { dirs: true });
+    const ids = await store.list(['teams', 'people'], { dirs: true });
     return (await Promise.all(ids.map(get))).filter(Boolean);
   }
 
@@ -43,7 +43,7 @@ export function createPeople({ store }) {
   async function setFromEntra(id, { entraId = null, jobTitle = null } = {}) {
     if (typeof id !== 'string' || !ID.test(id)) return null;
     let changed = false;
-    await store.updateDoc(['people', id, 'PERSON.md'], (doc) => {
+    await store.updateDoc(['teams', 'people', id, 'PERSON.md'], (doc) => {
       if (!doc) return null;
       const data = { ...doc.data };
       if (entraId && data.entraId !== entraId) { data.entraId = entraId; changed = true; }
@@ -75,8 +75,8 @@ export function createPeople({ store }) {
       if (existing) return { person: existing, created: false };
       const base = wanted.split('@')[0].replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 56) || 'person';
       let id = base;
-      for (let n = 2; await store.exists(['people', id]); n++) id = `${base}-${n}`;
-      await store.writeDoc(['people', id, 'PERSON.md'], {
+      for (let n = 2; await store.exists(['teams', 'people', id]); n++) id = `${base}-${n}`;
+      await store.writeDoc(['teams', 'people', id, 'PERSON.md'], {
         id,
         name: String(fullName ?? '').trim() || wanted.split('@')[0],
         email: wanted,
@@ -96,7 +96,7 @@ export function createPeople({ store }) {
   async function setAccessRole(id, accessRole) {
     if (typeof id !== 'string' || !ID.test(id)) return null;
     let before = null;
-    const updated = await store.updateDoc(['people', id, 'PERSON.md'], (doc) => {
+    const updated = await store.updateDoc(['teams', 'people', id, 'PERSON.md'], (doc) => {
       if (!doc) return null;
       before = doc.data.accessRole;
       return { data: { ...doc.data, accessRole }, body: doc.body };

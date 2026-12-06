@@ -73,7 +73,7 @@ test('step 1: the sample wiki export is imported; Sources shows its state and do
 });
 
 test('step 5: a document that arrived with a phone number, an email address and an ID number is stored with them redacted', async () => {
-  const dir = path.join(env.dataDir, 'wiki');
+  const dir = path.join(env.dataDir, 'system', 'wiki');
   const files = (await fs.readdir(dir, { recursive: true })).map(String).filter((f) => f.endsWith('September support themes.md'));
   assert.equal(files.length, 1);
   const stored = await fs.readFile(path.join(dir, files[0]), 'utf8');

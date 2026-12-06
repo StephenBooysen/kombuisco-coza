@@ -25,7 +25,7 @@ async function writeOwner(store, email, name) {
   const id = address.split('@')[0].replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63);
   if (!id) throw new ConfigError(`An id could not be made from "${email}".`);
   const display = String(name ?? '').replace(/[\r\n]+/g, ' ').trim() || address.split('@')[0];
-  await store.writeDoc(['people', id, 'PERSON.md'], { id, name: display, email: address, accessRole: 'Owner', active: true }, '\nThe first Owner, made by npm run seed:blank.\n');
+  await store.writeDoc(['teams', 'people', id, 'PERSON.md'], { id, name: display, email: address, accessRole: 'Owner', active: true }, '\nThe first Owner, made by npm run seed:blank.\n');
   return { id, name: display, email: address };
 }
 
@@ -42,7 +42,7 @@ try {
   } else {
     if (!remove && !(await isEmptyDir(config.dataDir))) {
       if (!reset) {
-        throw new ConfigError(`${config.dataDir} is not empty. To start blank, stop NooblyJS and run: npm run seed:blank -- --reset\n(the folder is moved aside, not deleted), npm run seed:clear (it is deleted), or point DATA_DIR at a new folder.`);
+        throw new ConfigError(`${config.dataDir} is not empty. To start blank, stop Kraal and run: npm run seed:blank -- --reset\n(the folder is moved aside, not deleted), npm run seed:clear (it is deleted), or point DATA_DIR at a new folder.`);
       }
       // Without --delete, never deleted: the whole folder is moved next to itself, with the time in its name.
       const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
@@ -50,7 +50,7 @@ try {
       try {
         await fs.rename(config.dataDir, aside);
       } catch (err) {
-        throw new ConfigError(`${config.dataDir} could not be moved aside (${err.code ?? err.message}). Stop NooblyJS and anything else that has it open, then try again. Nothing was changed.`);
+        throw new ConfigError(`${config.dataDir} could not be moved aside (${err.code ?? err.message}). Stop Kraal and anything else that has it open, then try again. Nothing was changed.`);
       }
       await fs.mkdir(config.dataDir, { recursive: true });
       console.log(`Moved what was there to ${aside}.`);
@@ -68,7 +68,7 @@ try {
     } else {
       console.log('No Owner yet. With Microsoft sign-in, put your email in NOOBLY_OWNERS so your first sign-in makes you one;\nor run again with: npm run seed:blank -- --reset --owner you@example.com --name "Your Name"');
     }
-    console.log('Each app writes its own system files into its folder the first time NooblyJS starts. Start it with: npm start');
+    console.log('Each app writes its own system files into its folder the first time Kraal starts. Start it with: npm start');
   }
 } catch (err) {
   console.error(err instanceof ConfigError ? `Refused: ${err.message}` : err);

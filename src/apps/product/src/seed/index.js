@@ -13,7 +13,7 @@ const MARKER = ['seed.yaml'];
 /** What the app needs to run with no sample content (NooblyJS: host.sampleData is false). */
 const SYSTEM = ['accessibility.yaml', 'standards.yaml', 'templates/portfolio.md', 'templates/value-stream.md'];
 const BLANK = {
-  'budget.yaml': "# The Product Factory's monthly agent budget when it runs on its own. Hosted in NooblyJS, Platform's budget is used.\nmonthlyUsd: 1500\n",
+  'budget.yaml': "# The Product Factory's monthly agent budget when it runs on its own. Hosted in Kraal, Platform's budget is used.\nmonthlyUsd: 1500\n",
   'catalogue.yaml': '# Strategic themes, portfolios, value streams and products. Add them on the Portfolios page.\nthemes: []\nportfolios: []\nvalueStreams: []\nproducts: []\n',
 };
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data');
