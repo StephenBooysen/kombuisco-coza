@@ -17,10 +17,13 @@ export const FOLDERS = Object.freeze({
   products: { type: 'product', list: '/v1/products' },
   'work-items': { type: 'story', list: '/v1/work-items' }, // any work type: the route is the same for all of them
   teammates: { type: 'teammate', list: '/v1/teammates' },
+  artifacts: { type: 'artifact', list: '/v1/artifacts' }, // PRDs, ADRs and technical designs (K07.6, "open the technical design")
 });
 
-const FILE = /^\/(products|work-items|teammates)\/([^/]+)\.md$/;
-const FOLDER = /^\/(products|work-items|teammates)\/?$/;
+// The patterns follow FOLDERS, so a folder added there opens here too.
+const NAMES = Object.keys(FOLDERS).join('|');
+const FILE = new RegExp(`^/(${NAMES})/([^/]+)\\.md$`);
+const FOLDER = new RegExp(`^/(${NAMES})/?$`);
 
 /** Where a path points: `{ kind: 'root' | 'folder' | 'file', folder?, id? }`, or null when the path names nothing. */
 export function parsePath(path) {

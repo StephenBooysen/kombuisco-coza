@@ -7,7 +7,7 @@ tags: [kraal, phases, kraal-05-approvals-and-gates]
 
 # Kraal K05: Approvals, gates and assigned approvers, summary
 
-> **Built 2026-12-06, waiting for the owner's review.** Spec: `.claude/specs/kraal-05-approvals-and-gates/`. Roadmap:
+> **Built 2026-12-06, verified by the owner on 2026-12-07.** The `<kr-approval-gate>` wiring and the inbox screen were built in the clients in K07. Spec: `.claude/specs/kraal-05-approvals-and-gates/`. Roadmap:
 > `.claude/specs/kraal-roadmap.md` K05. K04 was verified by the owner on 2026-12-06.
 
 ## What was built

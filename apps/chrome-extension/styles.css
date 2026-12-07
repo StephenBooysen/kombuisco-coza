@@ -104,3 +104,55 @@ button:disabled, textarea:disabled { opacity: .55; cursor: not-allowed; }
 .gate__state { font-size: 12px; font-weight: 600; color: var(--ok, #067647); }
 .gate__state-blocked { color: var(--danger, #b42318); }
 .chat .composer[hidden] { display: none; }
+
+/* K07 (2026-12-07): the 44 px header, the compact gate and the record in the side panel, and the full-tab pages. The
+   K01 tokens (../kraal/tokens.css) are loaded first; these rules read them where they can. */
+body { font-family: var(--kr-font-body, Figtree, system-ui, sans-serif); }
+.panel { min-width: 320px; }
+.bar { height: 44px; padding: 0 10px; gap: 8px; }
+.bar h1 { color: #fff; font-size: 15px; }
+.bar .search { flex: 1; min-width: 0; }
+.bar .search input { width: 100%; height: 28px; border-radius: 999px; border: 0; padding: 0 10px; font: inherit; font-size: 13px; }
+.bar .pill { margin-left: 0; }
+.icon-btn { min-height: 28px; height: 28px; width: 28px; padding: 0; background: rgba(255,255,255,.15); font-size: 14px; }
+.avatar { display: inline-flex; }
+.strip { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.strip .who { padding: 0; border: 0; background: none; }
+.gate__open { all: unset; display: grid; gap: 2px; width: 100%; cursor: pointer; }
+.gate__open:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 6px; }
+.gate-on { border-color: var(--kr-accent, #C2471F); background: var(--kr-accent-tint, #FFF4EE); }
+#gate-detail:not(:empty) { margin-top: 10px; }
+.note { margin-top: 6px; }
+.sub { margin-top: 12px; display: grid; gap: 8px; }
+.sub h3 { font-size: 12px; margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.link { display: grid; gap: 6px; margin-top: 8px; }
+.link label { font-weight: 600; }
+.link .row { display: flex; gap: 8px; }
+input[type="text"], input[type="search"], select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+.link-btn, .result { all: unset; cursor: pointer; color: var(--link); }
+.link-btn:focus-visible, .result:focus-visible { outline: 2px solid var(--link); }
+.results { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 400 !important; }
+
+/* The full-tab pages */
+.tab .bar .tabs { display: flex; gap: 4px; margin-left: 16px; }
+.tab .bar .tabs a { color: #fff; text-decoration: none; padding: 4px 10px; border-radius: 999px; }
+.tab .bar .tabs a[aria-current] { background: rgba(255,255,255,.18); font-weight: 600; }
+.who-bar { margin-left: auto; color: #fff; font-size: 13px; }
+.view { padding: 20px 24px; display: grid; gap: 12px; align-content: start; }
+.page-title { font: var(--kr-type-page-sm, 800 28px/1.1 sans-serif); color: var(--ink); text-transform: none; letter-spacing: -.02em; margin: 0; }
+.split { display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 20px; align-items: start; }
+.inbox { display: grid; gap: 16px; }
+.inbox h3, .detail h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.detail { display: grid; gap: 12px; }
+.channels { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.channels a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.channels a.on { background: var(--kr-accent-tint, #FFF4EE); font-weight: 600; }
+.posts { display: grid; gap: 10px; }
+.post-form { display: grid; gap: 6px; max-width: 640px; }
+.post-form label { font-weight: 600; }
+.post-form button { justify-self: start; }
+.table { border-collapse: collapse; width: 100%; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+.table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.btn-small { min-height: 30px; padding: 0 12px; font-size: 13px; }
+@media (max-width: 760px) { .split { grid-template-columns: 1fr; } }

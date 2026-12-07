@@ -4,68 +4,21 @@
 // sends a factory token, not a test header.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import Module, { createRequire } from 'node:module';
 import { startKraal } from './helpers.js';
+import { createStub, loadExtension, contextFor } from './vscode-stub.js';
 
 let k;
 let base;
 let token = null;
 const realFetch = globalThis.fetch;
-const captured = { tree: null, commands: {}, opened: [], config: {} };
-
-class Emitter {
-  constructor() { this.listeners = []; this.event = (fn) => { this.listeners.push(fn); return { dispose() {} }; }; }
-  fire(v) { for (const fn of this.listeners) fn(v); }
-}
-const Disposable = class { constructor(fn) { this.fn = fn; } dispose() { this.fn?.(); } };
-class TreeItem { constructor(label, collapsibleState) { this.label = label; this.collapsibleState = collapsibleState; } }
-class ThemeIcon { constructor(id) { this.id = id; } }
-const stub = {
-  EventEmitter: Emitter,
-  Disposable,
-  TreeItem,
-  ThemeIcon,
-  TreeItemCollapsibleState: { None: 0, Collapsed: 1 },
-  FileChangeType: { Changed: 1 },
-  FileSystemError: {
-    Unavailable: (m) => new Error(m), NoPermissions: (m) => new Error(m), FileNotFound: (p) => new Error(p),
-  },
-  Uri: { parse: (s) => ({ toString: () => s, path: s.replace(/^kraal:/, '') }) },
-  workspace: {
-    getConfiguration: () => ({ get: (k) => captured.config[k] }),
-    registerFileSystemProvider: () => new Disposable(),
-    onDidChangeConfiguration: () => new Disposable(),
-    openTextDocument: async (o) => { captured.opened.push(o); return { uri: 'untitled' }; },
-  },
-  window: {
-    registerTreeDataProvider: (id, p) => { captured.tree = p; return new Disposable(); },
-    showWarningMessage: async () => undefined,
-    showInformationMessage: () => undefined,
-    showErrorMessage: () => undefined,
-    showInputBox: async () => undefined,
-    showTextDocument: async () => undefined,
-  },
-  commands: {
-    registerCommand: (id, fn) => { captured.commands[id] = fn; return new Disposable(); },
-    executeCommand: async () => undefined,
-  },
-};
-
-const require = createRequire(import.meta.url);
-const realLoad = Module._load;
-Module._load = function load(request, ...rest) {
-  return request === 'vscode' ? stub : realLoad.call(this, request, ...rest);
-};
-const extension = require('../../apps/vscode-extension/extension.js');
-Module._load = realLoad;
-
-function contextWith(secret) {
-  return { subscriptions: [], secrets: { get: async () => secret, store: async () => undefined } };
-}
+const { vscode, captured } = createStub();
+const extension = loadExtension(vscode);
 
 async function activate(secret) {
   captured.tree = null;
-  await extension.activate(contextWith(secret));
+  captured.secrets.clear();
+  if (secret) captured.secrets.set('kraal.token', secret);
+  await extension.activate(contextFor(captured));
   return captured.tree;
 }
 
@@ -98,7 +51,7 @@ test('with the address and a token, the Kraal view shows its sections in order',
   token = 'test-person';
   const tree = await activate('test-person');
   const roots = await tree.getChildren();
-  assert.deepEqual(labelsOf(roots), ['Waiting for me', 'My work', 'Work items', 'Products', 'Teammates', 'Commons']);
+  assert.deepEqual(labelsOf(roots), ['Waiting for me', 'My tasks', 'My work', 'Pull requests to review', 'Work items', 'Products', 'Teammates', 'Runs', 'Commons']);
 });
 
 test('Work items shows the types; a story opens its record from work-items/ in the kraal: file system', async () => {
@@ -137,13 +90,13 @@ test('a Commons channel opens as a read-only, untitled document, never written t
   assert.match(doc.content, /### question · bo/, 'the posts are read into the document');
 });
 
-test('without a token, the view says to sign in, and offers the token command', async () => {
+test('without a token, the view offers to sign in (K03), or to set a token', async () => {
   token = null;
   const tree = await activate(undefined);
   const roots = await tree.getChildren();
-  assert.equal(roots.length, 1);
-  assert.equal(roots[0].label, 'Sign in: set the factory token');
-  assert.equal(roots[0].command.command, 'kraal.setToken');
+  assert.deepEqual(labelsOf(roots), ['Sign in to Kraal', 'Or set a factory token']);
+  assert.equal(roots[0].command.command, 'kraal.signIn');
+  assert.equal(roots[1].command.command, 'kraal.setToken');
 });
 
 test('without an address, the view says so instead of failing', async () => {

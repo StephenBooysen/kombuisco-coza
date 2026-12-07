@@ -139,6 +139,10 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
   /** The folder an epic's children go in: the epic file's folder. */
   const epicDir = (epic) => epic.path.replace(/\/epic\.md$/, '');
 
+  /** A work item's external keys, lower case: `external` (one key or a list) and its pull request's key (K07.2). */
+  const externalKeys = (data) => [...(Array.isArray(data.external) ? data.external : data.external ? [data.external] : []), data.pull_request?.key]
+    .filter((k) => typeof k === 'string' && k).map((k) => k.toLowerCase());
+
   const numberOf = (id) => /-(\d+)$/.exec(String(id))?.[1] ?? null;
 
   // ---------- the contract and its problem types (no sign-in) ----------
@@ -171,7 +175,18 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
 
   // ---------- work items: ideas, epics, features, stories, tasks, defects ----------
 
-  router.add('GET', '/work-items', async ({ query }) => page(query, listOf(query, filterOf(query, WORK_TYPES))), { permission: 'read' });
+  router.add('GET', '/work-items', async ({ query, actor }) => {
+    // K07.2: `external` finds the record linked to a Jira key, a Bitbucket pull request or a Target Process card.
+    // K07.6: `assignee` and `review` (open pull requests naming a reviewer) take `me` for the caller.
+    const who = (name) => (name === 'me' ? actor.id : name);
+    const external = query.get('external')?.trim().toLowerCase() || null;
+    const assignee = query.get('assignee') ? who(query.get('assignee')) : null;
+    const reviewer = query.get('review') ? who(query.get('review')) : null;
+    const where = (external || assignee || reviewer) ? (e) => (!external || externalKeys(e.data).includes(external))
+      && (!assignee || e.data.assignee === assignee)
+      && (!reviewer || (e.data.pull_request?.state === 'open' && (e.data.pull_request.reviewers ?? []).includes(reviewer))) : null;
+    return page(query, listOf(query, { ...filterOf(query, WORK_TYPES), where }));
+  }, { permission: 'read' });
   router.add('POST', '/work-items', async ({ req, actor }) => {
     const input = await readJson(req);
     const type = oneOf(input.type, WORK_TYPES, 'type');
@@ -495,6 +510,29 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     return created(record, `/v1/commons/channels/${id}`);
   }, { permission: 'write' });
   router.add('GET', '/commons/channels/{id}', async ({ req, params, actor }) => readOne(req, await channelOf(actor, params.id)), { permission: 'read' });
+
+  // K07.4: the posts addressed to a person across every channel they may see, newest first, for notifications.
+  // `notify=me` (or a person's id) matches the post's notify and mentions lists; `since` keeps the later ones.
+  router.add('GET', '/commons/posts', async ({ query, actor }) => {
+    const raw = query.get('notify');
+    if (!raw) throw new Problem('bad-request', 'notify is required: me, or the id of the person the posts are addressed to.');
+    const person = raw === 'me' ? actor.id : raw;
+    if (person !== actor.id && !actor.can('admin')) throw new Problem('not-found', 'Only your own notifications can be read.');
+    const since = query.get('since');
+    if (since && Number.isNaN(Date.parse(since))) throw new Problem('bad-request', 'since is a date and time, ISO 8601.');
+    const kind = query.get('kind');
+    if (kind) oneOf(kind, POST_KINDS, 'kind');
+    const newest = (a, b) => String(b.data.created_at ?? '').localeCompare(String(a.data.created_at ?? '')) || naturalCompare(b.id, a.id);
+    const rows = index.list({
+      types: ['post'],
+      where: (e) => [...(e.data.notify ?? []), ...(e.data.mentions ?? [])].includes(person) && e.data.author !== person
+        && (!since || String(e.data.created_at ?? '') > since) && (!kind || e.data.kind === kind),
+      sort: newest,
+    });
+    const visible = [];
+    for (const e of rows) if (await canSeeChannel(actor, e.channel)) visible.push(e);
+    return page(query, visible);
+  }, { permission: 'read' });
 
   router.add('GET', '/commons/channels/{id}/posts', async ({ query, params, actor }) => {
     await channelOf(actor, params.id);

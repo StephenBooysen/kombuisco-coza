@@ -125,6 +125,7 @@ const PLAN = [
   ['GET /commons/channels/{id}', () => ({ url: '/v1/commons/channels/story-ST-311' })],
   ['POST /commons/channels/{id}/posts', () => ({ url: '/v1/commons/channels/story-ST-311/posts', json: { kind: 'working-on', body: 'Adding keyboard support to the slot picker.' } })],
   ['GET /commons/channels/{id}/posts', () => ({ url: '/v1/commons/channels/epic-EP-031/posts' })],
+  ['GET /commons/posts', () => ({ url: '/v1/commons/posts?notify=me' })],
   ['GET /settings', () => ({ url: '/v1/settings' })],
   ['GET /settings/{name}', () => ({ url: '/v1/settings/quality-gates' })],
   ['PATCH /settings/{name}', () => ({ url: '/v1/settings/factory', etag: '"1"', json: { instance_name: 'Acme Retail factory (test)' } })],

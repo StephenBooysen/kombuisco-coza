@@ -1,8 +1,8 @@
 {
   "name": "kraal-vscode",
   "displayName": "Kraal",
-  "description": "Kraal factory records as markdown in the editor (K07.8), and a read-only Kraal view in the Explorer (K07.6).",
-  "version": "0.1.0",
+  "description": "Kraal in the editor: factory records as markdown (K07.8), the Kraal view, task commands, approvals and run detail (K07.6), and the status bar item (K07.7).",
+  "version": "0.2.0",
   "publisher": "kraal",
   "private": true,
   "type": "commonjs",
@@ -13,28 +13,50 @@
   "activationEvents": [
     "onFileSystem:kraal",
     "onView:kraal.tree",
-    "onCommand:kraal.open",
-    "onCommand:kraal.setToken"
+    "onStartupFinished"
   ],
   "contributes": {
-    "commands": [
-      {
-        "command": "kraal.open",
-        "title": "Kraal: Open a record"
-      },
-      {
-        "command": "kraal.setToken",
-        "title": "Kraal: Set factory token"
-      },
-      {
-        "command": "kraal.refresh",
-        "title": "Kraal: Refresh",
-        "icon": "$(refresh)"
-      },
-      {
-        "command": "kraal.openChannel",
-        "title": "Kraal: Open a Commons channel"
+    "icons": {
+      "kraal-mark": {
+        "description": "The one-colour Kraal mark",
+        "default": {
+          "fontPath": "./media/kraal-icons.ttf",
+          "fontCharacter": "\\E001"
+        }
       }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "kraal",
+          "title": "Kraal",
+          "icon": "media/kraal/brand/kraal-mark-mono.svg"
+        }
+      ]
+    },
+    "views": {
+      "kraal": [
+        {
+          "id": "kraal.tree",
+          "name": "Kraal",
+          "icon": "media/kraal/brand/kraal-mark-mono.svg"
+        }
+      ]
+    },
+    "commands": [
+      { "command": "kraal.signIn", "title": "Kraal: Sign in" },
+      { "command": "kraal.setToken", "title": "Kraal: Set factory token" },
+      { "command": "kraal.open", "title": "Kraal: Open a record" },
+      { "command": "kraal.refresh", "title": "Kraal: Refresh", "icon": "$(refresh)" },
+      { "command": "kraal.openApprovals", "title": "Kraal: Open approvals", "icon": "$(kraal-mark)" },
+      { "command": "kraal.openRun", "title": "Kraal: Open a run" },
+      { "command": "kraal.pickUp", "title": "Kraal: Pick up a task" },
+      { "command": "kraal.handToTeammate", "title": "Kraal: Hand a task to a coding teammate" },
+      { "command": "kraal.takeBack", "title": "Kraal: Take a task back" },
+      { "command": "kraal.openDesign", "title": "Kraal: Open the technical design" },
+      { "command": "kraal.postToCommons", "title": "Kraal: Post to the Commons" },
+      { "command": "kraal.openRecord", "title": "Kraal: Open the record" },
+      { "command": "kraal.openChannel", "title": "Kraal: Open a Commons channel" }
     ],
     "configuration": {
       "title": "Kraal",
@@ -46,27 +68,22 @@
         }
       }
     },
-    "views": {
-      "explorer": [
-        {
-          "id": "kraal.tree",
-          "name": "Kraal"
-        }
-      ]
-    },
     "menus": {
       "view/title": [
-        {
-          "command": "kraal.refresh",
-          "when": "view == kraal.tree",
-          "group": "navigation"
-        }
+        { "command": "kraal.openApprovals", "when": "view == kraal.tree", "group": "navigation@1" },
+        { "command": "kraal.refresh", "when": "view == kraal.tree", "group": "navigation@2" }
+      ],
+      "view/item/context": [
+        { "command": "kraal.pickUp", "when": "view == kraal.tree && viewItem == kraal.task", "group": "1_task@1" },
+        { "command": "kraal.handToTeammate", "when": "view == kraal.tree && viewItem == kraal.task", "group": "1_task@2" },
+        { "command": "kraal.takeBack", "when": "view == kraal.tree && viewItem == kraal.task", "group": "1_task@3" },
+        { "command": "kraal.openDesign", "when": "view == kraal.tree && viewItem =~ /^kraal\\.(task|workItem)$/", "group": "2_open@1" },
+        { "command": "kraal.openRecord", "when": "view == kraal.tree && viewItem == kraal.gate", "group": "2_open@1" },
+        { "command": "kraal.postToCommons", "when": "view == kraal.tree && viewItem =~ /^kraal\\.(task|workItem|channel)$/", "group": "3_commons@1" }
       ],
       "commandPalette": [
-        {
-          "command": "kraal.openChannel",
-          "when": "false"
-        }
+        { "command": "kraal.openChannel", "when": "false" },
+        { "command": "kraal.openRecord", "when": "false" }
       ]
     }
   }

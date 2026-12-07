@@ -7,7 +7,7 @@ tags: [kraal, specs, kraal-07-clients]
 
 # Kraal K07 — Clients: Chrome extension and VS Code extension: requirements
 
-> **Status: spec written 2026-12-05, not started.** Roadmap item K07 in `../kraal-roadmap.md`. D3 decided: Electron and the Teams app are removed (K17). Sources:
+> **Status: spec written 2026-12-05; built 2026-12-07, waiting for the owner's review.** Roadmap item K07 in `../kraal-roadmap.md`. D3 decided: Electron and the Teams app are removed (K17). Sources:
 > `../../steering/kraal-application-architecture.md` ("Clients", APP-3); `../../steering/design/KRAAL-DESIGN-BRIEF.md` §2, §6
 > (Side panel, VS Code), §9.12, §9.13; `../../steering/kraal-ui-brief.md` ("Extension surfaces").
 

@@ -30,9 +30,11 @@ test('paths: the three folders, a record file, and nothing else', () => {
   assert.equal(parsePath('/work-items/a/b.md'), null, 'no nested paths');
 });
 
-test('the root lists the three folders, and a work-items folder lists every work item as a markdown file', async () => {
+test('the root lists the four folders, and a work-items folder lists every work item as a markdown file', async () => {
   const root = await files().readDirectory('/');
-  assert.deepEqual(root, [['products', 'directory'], ['work-items', 'directory'], ['teammates', 'directory']]);
+  assert.deepEqual(root, [['products', 'directory'], ['work-items', 'directory'], ['teammates', 'directory'], ['artifacts', 'directory']]);
+  const artifacts = await files().readDirectory('/artifacts');
+  assert.ok(artifacts.some(([name]) => name === 'AR-002.md'), 'the technical design opens from artifacts/ (K07.6)');
   const items = await files().readDirectory('/work-items');
   assert.ok(items.some(([name]) => name === 'ST-309.md'));
   assert.ok(items.every(([name, type]) => name.endsWith('.md') && type === 'file'));

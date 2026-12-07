@@ -1,9 +1,30 @@
-// The Kraal connection, shared by the side panel, the options page and the service worker (K07.1, K07.5).
+// The Kraal connection, shared by the side panel, the extension pages, the options page and the service worker (K07).
 // The extension calls only the Factory API (`/v1`, the OpenAPI contract in src/kraal/api/openapi.yaml) and the host's
 // `/healthz`. It holds no secret and no Jira or Bitbucket credentials: the person's Kraal session (the portal's cookie)
 // is what identifies them, so the panel shows only what that session may see.
 
+import { FactoryClient } from './kraal-client/actions.js';
+
 export const DEFAULT_KRAAL_URL = 'https://localhost:11001';
+
+/** The record events the factory's stream sends (GET /v1/events): any of them may change what the panel shows. */
+export const RECORD_EVENTS = ['record.created', 'record.updated', 'record.changed', 'record.removed'];
+
+/** A client for the Factory API that sends the person's Kraal session cookie, never a token (R6.2). */
+export async function factory() {
+  return new FactoryClient({ base: await kraalUrl(), credentials: 'include' });
+}
+
+/** Opens one of the full-tab extension pages (K07.3): roadmap, approvals, commons or teammates. */
+export function openPage(page = 'approvals', extra = '') {
+  return chrome.tabs.create({ url: chrome.runtime.getURL(`pages/app.html#${page}${extra}`) });
+}
+
+/** Whether the person wants notifications (the options page). On unless they turned it off. */
+export async function notificationsOn() {
+  const { notify } = await chrome.storage.sync.get({ notify: true });
+  return notify !== false;
+}
 
 /** The Kraal address the person set on the options page (no trailing slash). */
 export async function kraalUrl() {

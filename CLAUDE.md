@@ -53,9 +53,12 @@ The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `r
 - **NooblyJS phases 0 to 27 are built** (summaries in `.claude/phases/`): the host and its frame, the lifecycle engine,
   people and onboarding, team chat, the apps, Digital Teammates, the Software Factory, Platform, Metrics,
   read and gated write access to Jira and Bitbucket, Microsoft 365, Security, Quality, Release and Operate.
-- **Kraal K01 (brand, tokens, `kr-` components), K02 (the Factory API and the files store) and K03 (identity and
-  access) are built**, waiting for the owner's review: `.claude/phases/kraal-01-summary.md`, `kraal-02-summary.md`,
-  `kraal-03-summary.md`. **K04 (the Commons and teammates) is next.**
+- **Kraal K01 to K05 are built and verified** (brand and components, the Factory API and files store, identity, the
+  Commons and teammates, approvals and gates). **K06 (git sync) is deferred** by the owner. **K07 (the Chrome and VS Code
+  clients, `apps/`) is built, waiting for the owner's review**: `.claude/phases/kraal-07-summary.md`. K08 (Product
+  Studio) is next.
+- **The clients** (`apps/chrome-extension/`, `apps/vscode-extension/`) share `apps/kraal-client/` and the K01
+  components through copies: change the source, then run `npm run clients:sync` (a test fails on a stale copy).
 - Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** Kraal reads them and writes to them
   only through the write gate (`src/services/devtools/writes.js`): nothing is sent unless `DEVTOOLS_WRITES=true`, an
   Owner switched that system to Send, and a write token is set; otherwise it is recorded in the outbox. There is no
@@ -189,7 +192,7 @@ node --test --test-force-exit test/kraal/*.test.js   # the factory core (K01 to 
 node --test test/services/onboarding.test.js         # a single test file
 node --test --test-name-pattern="refuses" "test/**/*.test.js"   # tests matching a name
 npm run test:e2e                            # Playwright + axe (specs, then the stories; ~15 min); failures in .temp/test-results/e2e*
-npm run test:chrome                         # the Chrome side panel (apps/chrome-extension) in Playwright's Chromium
+npm run test:chrome                         # the Chrome extension in Playwright's Chromium, against a real factory core
 npm run seed -- --reset                     # wipe data/ and rewrite the seed story
 npm run seed:blank -- --owner you@x.com     # start from scratch: system files only (--reset moves data/ aside, never deletes)
 npm run seed:clear -- --owner you@x.com     # the same, but DELETES everything in data/ first
@@ -201,6 +204,8 @@ npm run metrics:reconcile                   # recompute Metrics from the raw eve
 npm run trace:rebuild                       # build the trace again from every app; exit 1 on a difference
 npm run docs:okf                            # give documents their OKF front matter and rewrite the indexes
 npm run steering:sync                       # copy the shared rules into each app (--check to compare only)
+npm run clients:sync                        # copy public/kraal/ and apps/kraal-client/ into both extensions (--check)
+node scripts/make-vscode-icon-font.js       # rebuild the VS Code status bar's mark font from the mark's shapes
 npm run factory -- --help                   # the Software Factory's CLI
 npm run electron                            # the app in a desktop window (to be removed, D3)
 npm run test:live                           # LIVE: one real model call (needs ANTHROPIC_API_KEY)

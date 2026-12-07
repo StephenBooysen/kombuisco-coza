@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kraal</title>
+  <link rel="stylesheet" href="../kraal/tokens.css">
+  <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../kraal/components/index.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body class="tab">
+  <header class="bar">
+    <kr-mark size="24" label="Kraal"></kr-mark>
+    <h1>Kraal</h1>
+    <nav class="tabs" aria-label="Kraal pages">
+      <a href="#roadmap" data-page="roadmap">Roadmap</a>
+      <a href="#approvals" data-page="approvals">Approvals</a>
+      <a href="#commons" data-page="commons">Commons</a>
+      <a href="#teammates" data-page="teammates">Teammates</a>
+    </nav>
+    <span id="who" class="who-bar" aria-live="polite"></span>
+  </header>
+  <main id="view" class="view" tabindex="-1" aria-live="polite">
+    <p class="muted">Loading…</p>
+  </main>
+</body>
+</html>

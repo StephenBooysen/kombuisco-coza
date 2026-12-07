@@ -38,6 +38,7 @@
     "metrics:reconcile": "node --env-file-if-exists=.env scripts/metrics-reconcile.js",
     "trace:rebuild": "node --env-file-if-exists=.env scripts/trace-rebuild.js",
     "steering:sync": "node scripts/sync-steering.js",
+    "clients:sync": "node scripts/sync-clients.js",
     "docs:okf": "node scripts/okf.js",
     "backup": "node --env-file-if-exists=.env scripts/backup.js",
     "restore": "node --env-file-if-exists=.env scripts/restore.js",
@@ -110,5 +111,10 @@
     "nodemon": "^3.1.14",
     "prismjs": "1.30.0",
     "supertest": "^7.2.2"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "core-js-pure@3.51.0": true,
+    "core-js@3.51.0": true
   }
 }

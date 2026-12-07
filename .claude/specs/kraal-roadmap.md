@@ -204,12 +204,12 @@ notes) and L3 auto-merges.
 - [x] K05.1 Approvers named per work item in its front matter; each must hold the Approver role. *Built: approvers must hold Approver; work items inherit their epic's approvers; assigned_approver checked. Top-level items without an epic still have none.*
 - [x] K05.2 Gate record `gates/PP-042.md` with checks (must-pass flag), votes, route and target hours (data shape in
       `KRAAL-DESIGN-BRIEF.md` §11).
-- [~] K05.3 Four gates as `<kr-approval-gate>` with states review, send-back, approved, sent-back, blocked (Approve
-      disabled with a reason: "Can't approve until ADR-020 is accepted"). *Built: the states and the reasons in the API (`state`, `blocked_by`). The `<kr-approval-gate>` component is not wired to them yet.*
+- [x] K05.3 Four gates as `<kr-approval-gate>` with states review, send-back, approved, sent-back, blocked (Approve
+      disabled with a reason: "Can't approve until ADR-020 is accepted"). *Built: the states and the reasons in the API (`state`, `blocked_by`); the component is wired to them in the clients (K07, 2026-12-07): the side panel's compact gate, the extension's approvals page and the VS Code approvals webview, through `apps/kraal-client/views.js`.*
 - [x] K05.4 Delegate while away, recorded and visible in the audit log. *Built: delegation records; the vote names the delegator and the delegate.*
 - [x] K05.5 Teammates never merge and never approve; the Merge button does not exist for them. *Built: teammates are refused at the approve permission, audited. No Merge button exists in the API; the screens are not built.*
 - [x] K05.6 Remove L3 auto-merge (per D10). *Built: the factory's L3 no longer auto-merges (src/apps/factory, tests updated).*
-- [~] K05.7 Approvals inbox (`Approvals.html`) with studio filters, saved views and Board or List. *Built: the inbox API (mine, over target, oldest first, wait, blocked, votes). The screen, its saved views and the Board view are not built.*
+- [~] K05.7 Approvals inbox (`Approvals.html`) with studio filters, saved views and Board or List. *Built: the inbox API (mine, over target, oldest first, wait, blocked, votes), and the inbox screen in the Chrome extension's approvals page (K07: waiting for you, waiting for others, approved lately). Studio filters, saved views and the Board view are not built.*
 - [x] K05.8 Go-live gate: two approvers, one of them the item's assigned approver (today's `deploy` rule). *Built: go-live needs two distinct approvers, the assigned one among them.*
 
 **Test script.** An item with an unaccepted ADR shows Approve disabled with its reason. A send-back without a reason is
@@ -243,17 +243,17 @@ Goal: the two clients of APP-3, both thin, both on the same components. Depends 
 in the side panel. Today: `apps/edge` is a Manifest V3 side panel for Edge with a Jira reader, named NooblyJS; there is
 no VS Code extension; `apps/electron` and `apps/msteams` exist and are removed (D3, K17).
 
-- [x] K07.1 Chrome extension (one MV3 build for Chrome and Edge), renamed from `apps/edge`, side panel as the main surface. *Built 2026-12-06 in `apps/chrome-extension/` (Kraal names, the factory's `/healthz`, `/v1/auth/me` and `/v1/approvals`). Tested in Playwright's Chromium (`npm run test:chrome`, 10 checks); not yet loaded in Edge.*
-- [ ] K07.2 Context awareness: on a Jira issue, a Bitbucket pull request or a Target Process card, the side panel shows
-      the linked factory record, its approvals, its Commons thread and teammate activity.
-- [ ] K07.3 Extension pages for roadmap, approvals inbox, Commons and teammate management.
-- [ ] K07.4 Notifications for approvals waiting, blockers and replies (`chrome.notifications`).
-- [~] K07.5 Side panel screens: For you, approval gate (compact), record card and Needs you counter (`SidePanelForYou.html`,
-      `SidePanelGate.html`, `SP-Approvals.html`, `X-Notifications.html`, `X-SignIn.html`). *Built in part: For you (the gates waiting, oldest first, with the blocker), the Needs you counter, the Jira issue card and the sign-in link. The other screens are not built.*
-- [~] K07.6 VS Code extension: tree views (my work items, tasks, pull requests waiting, teammates, Commons channels), *Built in part 2026-12-06: one Kraal view in the Explorer with Waiting for me, My work, Work items by type, Products, Teammates and Commons; a channel opens read only. Not built: pull requests waiting (no route in the Factory API), the commands for tasks and teammates, and the webviews.*
+- [x] K07.1 Chrome extension (one MV3 build for Chrome and Edge), renamed from `apps/edge`, side panel as the main surface. *Built 2026-12-06 in `apps/chrome-extension/`; 2026-12-07 the 44 px header (mark, Kraal, search, Needs you, full tab, avatar). Tested in Playwright's Chromium against a real factory core (`npm run test:chrome`, 27 checks); not yet loaded in Edge.*
+- [x] K07.2 Context awareness: on a Jira issue, a Bitbucket pull request or a Target Process card, the side panel shows
+      the linked factory record, its approvals, its Commons thread and teammate activity. *Built 2026-12-07: `GET /v1/work-items?external=<key>` (a work item's `external` list and its `pull_request.key`); the page reader sends only the key; with none linked the panel offers to link one (a PATCH adding the key).*
+- [x] K07.3 Extension pages for roadmap, approvals inbox, Commons and teammate management. *Built 2026-12-07: `pages/app.html` (roadmap board by studio, the inbox with the full gate and its votes, channels with posting, the teammates with pause and resume).*
+- [x] K07.4 Notifications for approvals waiting, blockers and replies (`chrome.notifications`). *Built 2026-12-07: the service worker checks every minute (`chrome.alarms`) and when the open panel hears the event stream; `GET /v1/commons/posts?notify=me` is the new route. A notification names the record and the person, never what a post says; the toolbar badge counts what needs you.*
+- [x] K07.5 Side panel screens: For you, approval gate (compact), record card and Needs you counter (`SidePanelForYou.html`,
+      `SidePanelGate.html`, `SP-Approvals.html`, `X-Notifications.html`, `X-SignIn.html`). *Built: For you with the compact `<kr-approval-gate>` (Approve and Send back through the API), the record card, the Needs you counter, notifications and the sign-in link.*
+- [x] K07.6 VS Code extension: tree views (my work items, tasks, pull requests waiting, teammates, Commons channels),
       commands (pick up a task, hand to a coding teammate, take back, open the technical design, post to the Commons),
-      webviews for run detail and approvals (`VS-Code.html`, `VS-Webview.html`, `VS-Markdown.html`).
-- [ ] K07.7 Status bar item (16 px, one colour) and activity-bar icon (`kraal-mark-mono.svg`).
+      webviews for run detail and approvals (`VS-Code.html`, `VS-Webview.html`, `VS-Markdown.html`). *Built 2026-12-07: the Kraal view in its own activity-bar container (Waiting for me, My tasks, My work, Pull requests to review, Work items, Products, Teammates, Runs, Commons), the five commands on the tree's context menu, and the two webviews from the K01 components. Sign-in through K03 (local accounts) with the refresh token in SecretStorage. Not yet run in VS Code's Extension Development Host.*
+- [x] K07.7 Status bar item (16 px, one colour) and activity-bar icon (`kraal-mark-mono.svg`). *Built 2026-12-07: the activity bar uses the SVG; the status bar shows `$(kraal-mark)` and the count waiting, from a one-glyph font built from the mark (`scripts/make-vscode-icon-font.js`), since VS Code's status bar draws only font glyphs.*
 - [x] K07.8 Virtual file system: factory records open as markdown in the editor, saved through the API with its revision check. *Built 2026-12-06 in `apps/vscode/` (the `kraal:` file system) over `apps/kraal-client/vfs.js`; not yet run inside VS Code.*
 - [x] K07.9 Both clients use only the OpenAPI contract (K02.1); no private routes. *Built: the records client calls only `/v1`, and a test checks every route against the contract.*
 
@@ -488,9 +488,9 @@ Retired only when D3 and K17 are done, never before:
 | K02 | `.claude/specs/kraal-02-api-and-store/` | [v] built 2026-12-05, verified 2026-12-06 |
 | K03 | `.claude/specs/kraal-03-identity-and-access/` | [v] built 2026-12-06, verified 2026-12-06 |
 | K04 | `.claude/specs/kraal-04-commons-and-teammates/` | [v] built 2026-12-06, verified 2026-12-06 |
-| K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [~] built 2026-12-06, waiting for review |
+| K05 | `.claude/specs/kraal-05-approvals-and-gates/` | [v] built 2026-12-06, verified 2026-12-07 (inbox studio filters, saved views and Board open, K05.7) |
 | K06 | `.claude/specs/kraal-06-integration-services/` | [-] deferred by the owner, 2026-12-06: the local folder first; git sync later |
-| K07 | `.claude/specs/kraal-07-clients/` | [~] built 2026-12-06: the records client, the VS Code file system and tree views (K07.6 in part, K07.8, K07.9 done), and the Chrome side panel (K07.1 done; K07.5 in part); K07.2, K07.3, K07.4 and the rest of K07.6 not started |
+| K07 | `.claude/specs/kraal-07-clients/` | [x] built 2026-12-07, waiting for review (not yet loaded in Edge or run in VS Code's Extension Development Host) |
 | K08 | `.claude/specs/kraal-08-product-studio/` | [x] spec written 2026-12-05 |
 | K09 | `.claude/specs/kraal-09-design-studio/` | [x] spec written 2026-12-05 |
 | K10 | `.claude/specs/kraal-10-build-studio/` | [x] spec written 2026-12-05 |
@@ -543,3 +543,4 @@ starts with the ID, and a change updates the document it alters. Only the owner 
 - **2026-12-06.** K07.1 and part of K07.5 built: the Chrome side panel in `apps/chrome-extension/` (renamed from `apps/edge`), with the factory's health, sign-in, and the gates waiting for the person; the Jira reader renamed to Kraal's message names. `npm run test:chrome` checks it in Playwright's Chromium. K07.2 (a factory record linked to a Jira issue) waits for the Factory API to look a record up by an external key; K07.3 and K07.4 not started.
 - **2026-12-06.** K07.6 in part: the VS Code tree views (`apps/vscode-extension/extension.js`, `apps/kraal-client/tree.js`). One Kraal view in the Explorer, read only: Waiting for me, My work (filtered here, as the list has no mine filter), Work items by type, Products, Teammates and Commons. A record opens through the `kraal:` file system; a channel opens its posts as an untitled read-only document. Tested against a live Kraal (`test/kraal/client-tree.test.js`, 8 checks) and with a stub `vscode` (`test/kraal/vscode-tree.test.js`, 6 checks). Not built: pull requests waiting (no route in the Factory API yet), the task and teammate commands, and the webviews. Not loaded in VS Code's Extension Development Host yet.
 - **2026-12-06.** BUG-001: the Kraal view said it could not reach Kraal, with "fetch failed", when kraal.url used https for a Kraal that serves plain http. The view now names the address it tried, says to check the scheme, and gives a missing address its own message. Test: `test/kraal/vscode-tree.test.js` (BUG-001 case). The Kraal itself was healthy; the address was the cause.
+- **2026-12-07.** K05 verified by the owner (K05.3 is now done through the clients; K05.7's studio filters, saved views and Board stay open). K07 built in full: the lookup by external key and the link from the side panel (K07.2), the extension pages (K07.3), notifications with the new `GET /v1/commons/posts` (K07.4), the side panel's compact gate and record card (K07.5), the VS Code commands, webviews, review and run views and sign-in (K07.6), and the status bar and activity-bar mark (K07.7). The Factory API gained `external`, `assignee` and `review` on `GET /work-items`, and `GET /commons/posts`; the seed links ST-311 to DEL-311, gives TK-118 an open pull request, and adds AR-002 (a technical design). Both extensions carry copies of `public/kraal/` and `apps/kraal-client/` (`npm run clients:sync`, checked by a test). Decisions in `.claude/phases/kraal-07-summary.md`.

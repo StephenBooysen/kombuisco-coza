@@ -18,7 +18,7 @@ export class FactoryTree {
    * @param {object} [o.headers] extra headers on every call
    * @param {Function} [o.fetch] the fetch to use (defaults to the global one; tests pass one that records calls)
    */
-  constructor({ base, token, headers = {}, fetch: fetchImpl = globalThis.fetch }) {
+  constructor({ base, token, headers = {}, fetch: fetchImpl = (...args) => globalThis.fetch(...args) }) {
     if (!base) throw new Error('FactoryTree needs the factory address.');
     this.base = base.replace(/\/+$/, '');
     this.token = token;
@@ -68,6 +68,25 @@ export class FactoryTree {
       blockedBy: row.blocked_by ?? [],
       overTarget: Boolean(row.over_target),
     }));
+  }
+
+  /** The work items with an open pull request waiting for this person's review (`review=me`), with the pull request. */
+  async reviews() {
+    const rows = await this.#all('/v1/work-items', { review: 'me' });
+    return rows.map((item) => ({ ...summary(item), pullRequest: item.pull_request ?? null }));
+  }
+
+  /** The tasks assigned to this person (`assignee=me`). */
+  async myTasks() {
+    return (await this.#all('/v1/work-items', { type: 'task', assignee: 'me' })).map((t) => ({ ...summary(t), assignee: t.assignee }));
+  }
+
+  /** The latest runs, newest first (one page): teammate activity. */
+  async runs({ limit = 20 } = {}) {
+    const url = new URL('/v1/runs', this.base);
+    url.searchParams.set('limit', String(limit));
+    const page = await this.#get(url);
+    return (page.items ?? []).map((r) => ({ id: r.id, title: `${r.kind}${r.record ? ` · ${r.record}` : ''}`, type: 'run', status: r.status ?? null, record: r.record ?? null, teammate: r.teammate ?? null }));
   }
 
   /** The teammates, every page. */

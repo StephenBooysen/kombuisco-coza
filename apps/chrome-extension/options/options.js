@@ -6,7 +6,13 @@ const form = document.getElementById('settings');
 const input = document.getElementById('kraal-url');
 const result = document.getElementById('result');
 
+const notify = document.getElementById('notify');
 input.value = await kraalUrl();
+notify.checked = (await chrome.storage.sync.get({ notify: true })).notify !== false;
+notify.addEventListener('change', async () => {
+  await chrome.storage.sync.set({ notify: notify.checked });
+  result.textContent = notify.checked ? 'Notifications on.' : 'Notifications off. The toolbar still counts what needs you.';
+});
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();

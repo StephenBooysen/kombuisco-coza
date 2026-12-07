@@ -4,25 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kraal</title>
+  <link rel="stylesheet" href="../kraal/tokens.css">
   <link rel="stylesheet" href="../styles.css">
+  <script type="module" src="../kraal/components/index.js"></script>
   <script type="module" src="sidepanel.js"></script>
 </head>
-<body>
+<body class="panel">
   <header class="bar">
-    <img src="../icons/icon-32.png" width="24" height="24" alt="">
+    <kr-mark size="24" label="Kraal"></kr-mark>
     <h1>Kraal</h1>
+    <form id="search" class="search" role="search">
+      <label for="q" class="visually-hidden">Search Kraal</label>
+      <input id="q" type="search" placeholder="Search" autocomplete="off">
+    </form>
     <span id="needs" class="pill pill-muted" role="status" hidden></span>
-    <span id="status" class="pill pill-muted" role="status">Checking Kraal…</span>
+    <button id="full-tab" class="icon-btn" type="button" title="Open in a full tab" aria-label="Open in a full tab">&#x2197;</button>
+    <span id="avatar" class="avatar" hidden></span>
   </header>
 
-  <p id="who" class="who" aria-live="polite">Checking who you are…</p>
+  <div class="strip">
+    <span id="status" class="pill pill-muted" role="status">Checking Kraal…</span>
+    <p id="who" class="who" aria-live="polite">Checking who you are…</p>
+  </div>
 
   <main>
+    <section id="results-card" class="card" aria-labelledby="results-title" hidden>
+      <h2 id="results-title">Search</h2>
+      <div id="results" aria-live="polite"></div>
+    </section>
+
     <section class="card" aria-labelledby="for-you-title">
       <h2 id="for-you-title">For you</h2>
       <div id="for-you" aria-live="polite">
         <p class="muted">Checking what waits for you…</p>
       </div>
+      <div id="gate-detail"></div>
     </section>
 
     <section class="card" aria-labelledby="page-title">
@@ -45,6 +61,8 @@
 
   <footer class="foot">
     <a id="open-kraal" href="#" target="_blank" rel="noopener">Open Kraal</a>
+    <a href="../pages/app.html#approvals" target="_blank">Approvals</a>
+    <a href="../pages/app.html#commons" target="_blank">Commons</a>
     <a href="../options/options.html" target="_blank">Settings</a>
   </footer>
 </body>

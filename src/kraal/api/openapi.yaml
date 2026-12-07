@@ -270,6 +270,21 @@ paths:
         - $ref: '#/components/parameters/product'
         - $ref: '#/components/parameters/epic'
         - $ref: '#/components/parameters/status'
+        - name: external
+          in: query
+          description: |
+            The work item linked to a key from another system (K07.2): a Jira key (`DEL-311`), a Bitbucket pull request
+            (`bitbucket:acme/checkout-web#42`) or a Target Process card (`tp:1234`). Matches the record's `external` list
+            and its `pull_request.key`, ignoring case. Link a record by adding the key to `external` with a PATCH.
+          schema: { type: string }
+        - name: assignee
+          in: query
+          description: The work items assigned to this person or teammate; `me` for the caller (K07.6).
+          schema: { type: string }
+        - name: review
+          in: query
+          description: The work items with an open pull request naming this reviewer; `me` for the caller (K07.6).
+          schema: { type: string }
         - $ref: '#/components/parameters/q'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
@@ -771,6 +786,38 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/Record' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /commons/posts:
+    get:
+      tags: [Commons]
+      operationId: listPostsForPerson
+      summary: The posts addressed to a person across the channels they may see, newest first (K07.4, notifications).
+      description: |
+        A post is addressed to a person when its `notify` or `mentions` list names them; their own posts are left out.
+        Only your own notifications can be read (an Admin may name anyone). A restricted channel's posts are left out
+        for anyone who cannot see it.
+      x-permission: read
+      parameters:
+        - name: notify
+          in: query
+          required: true
+          description: '`me`, or the id of the person.'
+          schema: { type: string }
+        - name: since
+          in: query
+          description: Only posts created after this date and time (ISO 8601).
+          schema: { type: string, format: date-time }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [working-on, question, advice, proposal, decision, blocker, handover] }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /commons/channels/{id}/posts:

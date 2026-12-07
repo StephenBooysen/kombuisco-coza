@@ -133,6 +133,9 @@ for (const t of TEMPLATES) {
 }
 
 
+/** A seed row with extra front matter fields. */
+const linked = ([rel, data, body], extra) => [rel, { ...data, ...extra }, body];
+
 function sample(now) {
   const at = now;
   const by = (who) => ({ created_at: at, created_by: who, updated_at: at, updated_by: who });
@@ -156,14 +159,22 @@ function sample(now) {
     [`${E}/features/FT-118-slot-picker-at-checkout.md`, { id: 'FT-118', type: 'feature', title: 'Slot picker at checkout', status: 'draft', product: 'delivery', epic: 'EP-031', ...by('ada') }, ''],
     story('ST-309', 'See the slots left today', ['Given it is before 12:00, the checkout shows today\'s two-hour slots with places left', 'A full slot shows as full and cannot be picked']),
     story('ST-310', 'Hold a slot while paying', ['A picked slot is held for 10 minutes', 'The hold is released when payment fails']),
-    story('ST-311', 'Pick a slot at checkout', ['The shopper can pick any open slot', 'The order confirmation names the slot']),
+    // K07.2: ST-311 is linked to its Jira issue, so the side panel finds it from the issue page.
+    linked(story('ST-311', 'Pick a slot at checkout', ['The shopper can pick any open slot', 'The order confirmation names the slot']), { external: ['DEL-311'] }),
     story('ST-312', 'Change the slot after ordering', ['The shopper can move to another open slot until 2 hours before it starts']),
     [`${E}/tasks/TK-117-slot-api-contract.md`, { id: 'TK-117', type: 'task', title: 'Slot API contract', status: 'done', product: 'delivery', epic: 'EP-031', story: 'ST-311', assignee: 'bo', ...by('priya-s') }, ''],
-    [`${E}/tasks/TK-118-slot-picker-component.md`, { id: 'TK-118', type: 'task', title: 'Slot picker component', status: 'in-progress', product: 'delivery', epic: 'EP-031', story: 'ST-311', assignee: 'bo', ...by('priya-s') }, ''],
+    [`${E}/tasks/TK-118-slot-picker-component.md`, {
+      id: 'TK-118', type: 'task', title: 'Slot picker component', status: 'in-progress', product: 'delivery', epic: 'EP-031', story: 'ST-311', assignee: 'bo',
+      // K07.6: Bo's pull request, waiting for two people's review (Kraal never merges it, D10).
+      pull_request: { key: 'bitbucket:acme/checkout-web#42', url: 'https://bitbucket.org/acme/checkout-web/pull-requests/42', title: 'TK-118 Slot picker component', state: 'open', author: 'bo', reviewers: ['priya-s', 'stevie'] },
+      ...by('priya-s'),
+    }, ''],
     [`${E}/tasks/TK-119-slot-hold-in-the-order-service.md`, { id: 'TK-119', type: 'task', title: 'Slot hold in the order service', status: 'draft', product: 'delivery', epic: 'EP-031', story: 'ST-310', ...by('priya-s') }, ''],
     [`${E}/tasks/TK-120-tests-from-the-acceptance-criteria.md`, { id: 'TK-120', type: 'task', title: 'Tests from the acceptance criteria', status: 'draft', product: 'delivery', epic: 'EP-031', story: 'ST-311', assignee: 'tess', ...by('priya-s') }, ''],
     [`${E}/artifacts/AR-001-prd-same-day-delivery-slots.md`, { id: 'AR-001', type: 'artifact', kind: 'prd', title: 'PRD-031 Same-day delivery slots', status: 'approved', product: 'delivery', epic: 'EP-031', ...by('ada') },
       'The full PRD lives in the epic (epic.md). This artifact records its approval for the product package.\n'],
+    [`${E}/artifacts/AR-002-technical-design-slot-picker-and-hold.md`, { id: 'AR-002', type: 'artifact', kind: 'design', title: 'Technical design: slot picker and hold', status: 'draft', product: 'delivery', epic: 'EP-031', stories: ['ST-310', 'ST-311'], ...by('rafa') },
+      '## Slot picker\n\nThe checkout reads `GET /slots?date=today` (TK-117) and shows each two-hour slot with its places left.\n\n## Hold\n\nPicking a slot holds it for 10 minutes in the order service (ADR-020).\n'],
     [`${E}/artifacts/ADR-020-hold-slots-in-the-order-service.md`, { id: 'ADR-020', type: 'artifact', kind: 'adr', title: 'Hold slots in the order service, not a cache', status: 'proposed', product: 'delivery', epic: 'EP-031', ...by('rafa') },
       '## Context\n\nA slot hold must survive a restart of the checkout.\n\n## Decision\n\nProposed: the order service holds slots in its own table.\n'],
     [`${P}/defects/DEF-061-slot-count-wrong-after-midnight.md`, { id: 'DEF-061', type: 'defect', title: 'Slot count wrong after midnight', status: 'draft', product: 'delivery', severity: 'high', ...by('priya-s') }, ''],

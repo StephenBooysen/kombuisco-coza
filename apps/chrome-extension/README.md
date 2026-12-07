@@ -1,23 +1,30 @@
 # Kraal for Chrome and Edge
 
-A browser extension that puts Kraal beside the page you're on (K07.1). It is one Manifest V3 build for Chrome and Edge,
+A browser extension that puts Kraal beside the page you're on (K07). It is one Manifest V3 build for Chrome and Edge,
 with no build step and no dependencies, like the rest of Kraal.
 
-**What the side panel shows**
+**The side panel**
 
-- **Connected or not:** whether Kraal answers (`GET /healthz`, which needs no sign-in).
-- **Who you are:** your Kraal session in this browser (`GET /v1/auth/me`). With no session, the panel links to Kraal's
-  sign-in in a tab.
-- **For you:** the gates waiting for you, oldest first, each with its wait and any blocker
-  (`GET /v1/approvals?mine=true`). The header counts them as "Needs you".
-- **This page:** on a Jira issue, its key, summary, type and status, read from the page. A factory record linked to the
-  issue is not shown yet (K07.2), because the Factory API has no lookup by an external key.
+- **The header (44 px):** the mark, search, the "Needs you" count, open in a full tab, and your avatar.
+- **Connected or not:** whether Kraal answers (`GET /healthz`, which needs no sign-in), and who you are
+  (`GET /v1/auth/me` with your Kraal session). With no session, it links to Kraal's sign-in in a tab.
+- **For you:** the gates waiting for you, oldest first. Choose one to open its compact gate and approve it or send it
+  back with a reason. The factory decides: a vote needs the Approver role, and the gate's checks must pass.
+- **This page:** on a Jira issue, a Bitbucket pull request or a Target Process card, the factory record linked to it,
+  with its gate, its Commons thread and its teammates' runs. With none linked, it offers to link one.
+  Only the item's key (`DEL-311`, `bitbucket:acme/checkout-web#42`, `tp:1234`) goes to Kraal.
 
-The chat box is there but switched off until Phase 14. Nothing on the Jira page is changed, and nothing from the page
-is sent to Kraal.
+**The full-tab pages** (`pages/app.html`): roadmap, approvals, Commons (with posting) and teammates (pause and resume).
 
-The extension calls only the Factory API (`/v1`, the contract in `src/kraal/api/openapi.yaml`) and `/healthz`. It holds
-no secret and no Jira or Bitbucket credentials.
+**Notifications:** approvals waiting, blockers and replies addressed to you, checked every minute and whenever the open
+panel hears a change. A notification names the record and the person, never what a post says. The toolbar badge counts
+what needs you. Turn notifications off in **Settings**.
+
+The extension calls only the Factory API (`/v1`, the contract in `src/kraal/api/openapi.yaml`) and `/healthz`, with your
+Kraal session cookie. It holds no secret and no Jira or Bitbucket credentials, and it never changes the page.
+
+`kraal/` and `kraal-client/` are copies of `public/kraal/` and `apps/kraal-client/`, made by `npm run clients:sync`.
+Never edit them: change the source and run it again.
 
 ## Try it
 
@@ -25,13 +32,12 @@ no secret and no Jira or Bitbucket credentials.
 2. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked**, and pick
    this folder (`apps/chrome-extension`).
 3. Click the Kraal button in the toolbar. The side panel should say **Connected to Kraal**.
-4. Open a Jira issue (`https://<site>.atlassian.net/browse/DTE-123`). The panel shows its key, summary, type and status.
+4. Open a Jira issue linked to a story (the seed links `DEL-311` to ST-311), or link one from the panel.
 
 To point it at another Kraal, use **Settings** in the panel. An address other than localhost asks for your permission
 for that one site.
 
 ## Tests
 
-`npm run test:chrome` loads the extension into Playwright's Chromium, runs it against a stand-in Kraal that answers the
-four routes above, and checks the panel and the Jira reader (10 checks). It is not yet loaded in Edge, and it has not
-been run against a live Kraal.
+`npm run test:chrome` loads the extension into Playwright's Chromium against a real factory core (a temp folder with the
+seed story), with fake Jira and Bitbucket pages, and runs the K07 test script (27 checks). It has not been loaded in Edge.

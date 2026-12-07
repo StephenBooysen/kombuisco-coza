@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Kraal",
   "short_name": "Kraal",
-  "version": "0.1.0",
-  "description": "Kraal beside the page you're on: ask a Kraal teammate about the Jira issue in front of you. You review everything before it goes anywhere.",
+  "version": "0.2.0",
+  "description": "Kraal beside the page you're on: the factory record linked to a Jira issue, a Bitbucket pull request or a Target Process card, the gates waiting for you, and notifications. People decide; Kraal never acts on the page.",
   "author": "Acme Retail",
   "minimum_chrome_version": "116",
   "icons": {
@@ -26,13 +26,30 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": ["sidePanel", "storage"],
-  "host_permissions": ["https://localhost/*", "http://localhost/*"],
-  "optional_host_permissions": ["https://*/*"],
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://localhost/*",
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
   "content_scripts": [
     {
-      "matches": ["https://*.atlassian.net/browse/*", "https://*.atlassian.net/jira/*"],
-      "js": ["content/jira.js"],
+      "matches": [
+        "https://*.atlassian.net/browse/*",
+        "https://*.atlassian.net/jira/*",
+        "https://bitbucket.org/*/pull-requests/*",
+        "https://*.tpondemand.com/*"
+      ],
+      "js": [
+        "content/context.js"
+      ],
       "run_at": "document_idle"
     }
   ],

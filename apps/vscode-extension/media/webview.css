@@ -1,0 +1,19 @@
+/* The Kraal webviews (K07.6). The K01 tokens (kraal/tokens.css) follow VS Code's theme through body.vscode-dark. */
+body { margin: 0; padding: 16px 20px; font-family: var(--kr-font-body); color: var(--kr-ink); background: var(--kr-bg); }
+h2 { font: var(--kr-type-eyebrow); letter-spacing: var(--kr-track-eyebrow); text-transform: uppercase; color: var(--kr-muted); margin: 16px 0 8px; }
+.muted { color: var(--kr-muted); margin: 0; }
+.error { color: var(--kr-danger); }
+.split { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 20px; align-items: start; }
+.gates { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gate { all: unset; box-sizing: border-box; display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid var(--kr-border); border-radius: 10px; background: var(--kr-surface); cursor: pointer; }
+.gate:focus-visible { outline: 2px solid var(--kr-accent-link); outline-offset: 2px; }
+.gate.on { border-color: var(--kr-accent); background: var(--kr-accent-tint); }
+.gate .title { font-weight: 600; }
+.gate .meta { font-size: 12px; color: var(--kr-muted); }
+.gate .state { font-size: 12px; font-weight: 600; color: var(--kr-teal-soft-text); }
+.gate .state.blocked { color: var(--kr-danger); }
+.notice { margin-top: 8px; }
+.run { display: grid; gap: 8px; max-width: 900px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.log { font: var(--kr-type-mono); background: var(--kr-term); color: var(--kr-term-text); padding: 12px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+@media (max-width: 700px) { .split { grid-template-columns: 1fr; } }

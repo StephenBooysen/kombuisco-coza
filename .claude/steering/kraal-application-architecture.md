@@ -140,6 +140,15 @@ For application architects, engineers, testers and DevOps engineers: anyone who 
 - Opens factory records as markdown in the editor through a virtual file system backed by the API, so people edit specs and designs as text while the API still checks revisions and permissions.
 - Pairs with coding teammates on the task's branch in the local repository (BLD-COD-05).
 
+### Shared code, context keys and sign-in (built in K07)
+
+- Both clients use one library, `apps/kraal-client/`, and the K01 components; `npm run clients:sync` copies both into
+  each extension, since an extension cannot load files from outside its folder. A test fails when a copy differs.
+- A work item names the items it is linked to in other systems in its `external` list (`DEL-311`,
+  `bitbucket:acme/checkout-web#42`, `tp:1234`); `GET /v1/work-items?external=<key>` finds it. Only the key leaves the page.
+- The Chrome extension uses the person's Kraal session cookie; the VS Code extension signs in through `/v1/auth/session`
+  and keeps its token in SecretStorage. Neither holds a secret.
+
 ## Authentication and access
 
 Two editions share one code base; `settings/auth.yaml` chooses which identity provider is on.

@@ -1,36 +1,71 @@
-// The Kraal VS Code extension (K07.6, K07.8): the `kraal:` file system, so factory records open and save as markdown in
-// the editor. Thin: every call goes through apps/kraal-client/vfs.js, which calls the Factory API only (K07.9).
+// The Kraal VS Code extension (K07.6 to K07.8). Thin: every call goes through the clients' shared library
+// (media/kraal-client/, copied from apps/kraal-client/ by npm run clients:sync), which calls the Factory API only (K07.9).
 //
-// Settings: `kraal.url` (the factory's address). The factory token is kept in VS Code's SecretStorage, set with the
-// command "Kraal: Set factory token". No secret is in settings or in this file.
+//   The `kraal:` file system   factory records open and save as markdown, with the revision check (K07.8).
+//   The Kraal view             in its own activity-bar container (the one-colour mark): Waiting for me, My tasks, My
+//                              work, Pull requests to review, Work items, Products, Teammates, Runs and Commons.
+//   Commands                   pick up a task, hand it to a coding teammate, take it back, open the technical design,
+//                              post to the Commons; open the approvals and a run's detail in a webview (R4.2, R4.3).
+//   The status bar item        the one-colour mark and the count of gates waiting for you (K07.7).
 //
-// The tree views (K07.6): one Kraal view in the Explorer, read only. A record opens through the `kraal:` file system;
-// a Commons channel opens its posts as an untitled document that is never saved to the factory.
-//
-// Not yet built: commands for tasks and teammates, the webviews, the status bar item (K07.6, K07.7), the pull requests
-// waiting (no route in the Factory API yet), and sign-in through the browser (K03).
+// Sign-in (K03, R6.2): "Kraal: Sign in" signs in with the factory's local accounts and keeps the factory token and its
+// refresh token in VS Code's SecretStorage; an expired token is refreshed once, then the person is asked to sign in.
+// "Kraal: Set factory token" stays for a token from elsewhere. No secret is in settings or in this file.
 
 const vscode = require('vscode');
 
-// The client modules are ES modules (the root package is "type": "module"); VS Code loads this file as CommonJS,
-// so they are loaded with import() in activate().
-let FactoryFiles, FOLDERS, StaleRevision, resolveStale, FactoryTree, WORK_TYPES;
+// The client modules are ES modules; VS Code loads this file as CommonJS, so they are loaded with import() in activate().
+let FactoryFiles, FOLDERS, StaleRevision, resolveStale, FactoryTree, WORK_TYPES, FactoryClient, isCodingTeammate, signIn, refreshToken, views;
 
 const SCHEME = 'kraal';
 const TREE_VIEW = 'kraal.tree';
 const TOKEN_KEY = 'kraal.token';
+const REFRESH_KEY = 'kraal.refresh';
+const STATUS_EVERY_MS = 60_000;
+const WORK_ID = /^[A-Z]{2,3}-\d+$/;
+const POST_KINDS = ['working-on', 'question', 'advice', 'proposal', 'decision', 'blocker', 'handover'];
 
 async function activate(context) {
-  ({ FactoryFiles, FOLDERS } = await import('../kraal-client/vfs.js'));
-  ({ StaleRevision, resolveStale } = await import('../kraal-client/records.js'));
-  ({ FactoryTree, WORK_TYPES } = await import('../kraal-client/tree.js'));
+  ({ FactoryFiles, FOLDERS } = await import('./media/kraal-client/vfs.js'));
+  ({ StaleRevision, resolveStale } = await import('./media/kraal-client/records.js'));
+  ({ FactoryTree, WORK_TYPES } = await import('./media/kraal-client/tree.js'));
+  ({ FactoryClient, isCodingTeammate, signIn, refreshToken } = await import('./media/kraal-client/actions.js'));
+  views = await import('./media/kraal-client/views.js');
   const emitter = new vscode.EventEmitter();
   let files = null;
+
+  const address = () => vscode.workspace.getConfiguration().get('kraal.url');
+  function needAddress() {
+    const base = address();
+    if (!base) throw new Error('Set kraal.url in the settings to your factory address.');
+    return base;
+  }
+
+  /**
+   * fetch with the factory token from SecretStorage. A 401 with a refresh token kept is refreshed once (K03: each
+   * refresh token works once, so the new one is kept) and the call is made again.
+   */
+  async function authFetch(url, init = {}) {
+    const withToken = (t) => ({ ...init, headers: { ...(init.headers ?? {}), ...(t ? { authorization: `Bearer ${t}` } : {}) } });
+    const res = await globalThis.fetch(url, withToken(await context.secrets.get(TOKEN_KEY)));
+    if (res.status !== 401) return res;
+    const refresh = await context.secrets.get(REFRESH_KEY);
+    if (!refresh) return res;
+    try {
+      const out = await refreshToken(needAddress(), refresh);
+      await context.secrets.store(TOKEN_KEY, out.access_token);
+      if (out.refresh_token) await context.secrets.store(REFRESH_KEY, out.refresh_token);
+      files = null;
+      return globalThis.fetch(url, withToken(out.access_token));
+    } catch {
+      return res;
+    }
+  }
 
   /** The file layer for the current settings and token. Rebuilt when either changes. */
   async function filesFor() {
     if (files) return files;
-    const base = vscode.workspace.getConfiguration().get('kraal.url');
+    const base = address();
     if (!base) throw vscode.FileSystemError.Unavailable('Set kraal.url in the settings to your factory address.');
     const token = await context.secrets.get(TOKEN_KEY);
     files = new FactoryFiles({ base, token, errors: vscode.FileSystemError });
@@ -38,12 +73,9 @@ async function activate(context) {
   }
 
   /** A client for the tree views: the same address and token as the file system, read only. */
-  async function treeClient() {
-    const base = vscode.workspace.getConfiguration().get('kraal.url');
-    if (!base) throw new Error('Set kraal.url in the settings to your factory address.');
-    const token = await context.secrets.get(TOKEN_KEY);
-    return new FactoryTree({ base, token });
-  }
+  const treeClient = async () => new FactoryTree({ base: needAddress(), fetch: authFetch });
+  /** A client for the commands and webviews: writes go through the API with their revision check. */
+  const client = async () => new FactoryClient({ base: needAddress(), fetch: authFetch });
 
   const provider = {
     onDidChangeFile: emitter.event,
@@ -112,7 +144,7 @@ async function activate(context) {
     throw vscode.FileSystemError.Unavailable('Not saved: the record changed in the factory.');
   }
 
-  // ---------- the tree views (K07.6) ----------
+  // ---------- the tree view (K07.6) ----------
   const treeEmitter = new vscode.EventEmitter();
   const treeProvider = {
     onDidChangeTreeData: treeEmitter.event,
@@ -121,7 +153,7 @@ async function activate(context) {
   };
 
   /** A tree item. `load` makes it a section whose children are read when it is opened. */
-  function node(label, { description, tooltip, uri, icon, command, load } = {}) {
+  function node(label, { description, tooltip, uri, icon, command, load, contextValue, recordId } = {}) {
     const n = new vscode.TreeItem(label, load ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
     if (description) n.description = description;
     if (tooltip) n.tooltip = tooltip;
@@ -132,6 +164,8 @@ async function activate(context) {
     }
     if (command) n.command = command;
     if (load) n.load = load;
+    if (contextValue) n.contextValue = contextValue;
+    if (recordId) n.recordId = recordId;
     return n;
   }
 
@@ -140,20 +174,33 @@ async function activate(context) {
   const ICON = { epic: 'rocket', feature: 'symbol-method', story: 'bookmark', task: 'checklist', defect: 'bug', idea: 'lightbulb', product: 'package' };
   const GATE = { 'product-package': 'Product package', 'design-package': 'Design package', 'build-package': 'Build package', 'go-live': 'Go-live' };
 
-  /** A product opens from products/, anything else from work-items/. */
+  /** A product opens from products/, anything else from work-items/. A task carries the task commands. */
   const recordNode = (r) => node(r.title, {
     description: [r.id, r.status].filter(Boolean).join(' · '),
     icon: ICON[r.type] ?? 'file',
     uri: recordUri(r.type === 'product' ? 'products' : 'work-items', r.id),
+    contextValue: r.type === 'task' ? 'kraal.task' : r.type === 'product' ? 'kraal.product' : 'kraal.workItem',
+    recordId: r.id,
   });
   const gateNode = (g) => node(g.title, {
     description: `${GATE[g.gate] ?? g.gate} · ${g.blockedBy.length ? 'blocked' : 'ready for your vote'}`,
     tooltip: [g.blockedBy.length ? g.blockedBy.join('; ') : 'Ready for your vote', `Waiting ${Math.round(g.waitHours)} h`].join('\n'),
     icon: g.blockedBy.length ? 'error' : 'check',
-    uri: recordUri(/^[A-Z]{2,3}-\d+$/.test(g.record) ? 'work-items' : 'products', g.record),
+    command: { command: 'kraal.openApprovals', title: 'Open the gate', arguments: [g.id] },
+    contextValue: 'kraal.gate',
+    recordId: g.record,
   });
+  const reviewNode = (r) => node(r.pullRequest?.title ?? r.title, {
+    description: `${r.id} · pull request ${r.pullRequest?.state ?? ''}`.trim(),
+    tooltip: r.pullRequest?.url ?? '',
+    icon: 'git-pull-request',
+    ...(r.pullRequest?.url ? { command: { command: 'vscode.open', title: 'Open the pull request', arguments: [vscode.Uri.parse(r.pullRequest.url)] } } : { uri: recordUri('work-items', r.id) }),
+    contextValue: 'kraal.workItem',
+    recordId: r.id,
+  });
+  const runNode = (r) => node(r.title, { description: [r.id, r.status].filter(Boolean).join(' · '), icon: 'pulse', command: { command: 'kraal.openRun', title: 'Open the run', arguments: [r.id] }, contextValue: 'kraal.run' });
   const teammateNode = (t) => node(t.title, { description: t.status ?? '', icon: 'hubot', uri: recordUri('teammates', t.id) });
-  const channelNode = (c) => node(c.title, { icon: 'comment', tooltip: c.id, command: { command: 'kraal.openChannel', title: 'Open', arguments: [c.id, c.title] } });
+  const channelNode = (c) => node(c.title, { icon: 'comment', tooltip: c.id, command: { command: 'kraal.openChannel', title: 'Open', arguments: [c.id, c.title] }, contextValue: 'kraal.channel', recordId: c.id });
 
   /** Reads one list; a failure is one line in the view, so the other sections still show. */
   async function listOf(fetchRows, empty) {
@@ -180,18 +227,25 @@ async function activate(context) {
     try {
       me = await (await treeClient()).me();
     } catch (err) {
-      if (err.status === 401) return [node('Sign in: set the factory token', { icon: 'key', command: { command: 'kraal.setToken', title: 'Set factory token' } })];
+      if (!address()) return [message('Set kraal.url in the settings to your factory address.', 'warning')];
+      if (err.status === 401) {
+        return [
+          node('Sign in to Kraal', { icon: 'account', command: { command: 'kraal.signIn', title: 'Sign in' } }),
+          node('Or set a factory token', { icon: 'key', command: { command: 'kraal.setToken', title: 'Set factory token' } }),
+        ];
+      }
       // A network failure (fetch failed, a TLS error) means the address does not answer as Kraal: say which address and what to check.
-      const address = vscode.workspace.getConfiguration().get('kraal.url');
-      if (!address) return [message('Set kraal.url in the settings to your factory address.', 'warning')];
-      return [message(`Kraal did not answer at ${address}. Check kraal.url: it must use the scheme Kraal serves (http for a local Kraal). ${err.cause?.code ?? err.message}`, 'warning')];
+      return [message(`Kraal did not answer at ${address()}. Check kraal.url: it must use the scheme Kraal serves (http for a local Kraal). ${err.cause?.code ?? err.message}`, 'warning')];
     }
     return [
       node('Waiting for me', { icon: 'bell', load: () => listOf(async (c) => (await c.waitingForMe()).map(gateNode), 'Nothing waits for you.') }),
+      node('My tasks', { icon: 'checklist', load: () => listOf(async (c) => (await c.myTasks()).map(recordNode), 'No task is assigned to you.') }),
       node('My work', { icon: 'person', load: () => listOf(async (c) => (await c.myWork(me.id)).map(recordNode), 'Nothing is assigned to you.') }),
+      node('Pull requests to review', { icon: 'git-pull-request', load: () => listOf(async (c) => (await c.reviews()).map(reviewNode), 'No pull request waits for your review.') }),
       node('Work items', { icon: 'list-tree', load: () => workTypes() }),
       node('Products', { icon: 'package', load: () => listOf(async (c) => (await c.products()).map(recordNode), 'No products.') }),
       node('Teammates', { icon: 'hubot', load: () => listOf(async (c) => (await c.teammates()).map(teammateNode), 'No teammates.') }),
+      node('Runs', { icon: 'pulse', load: () => listOf(async (c) => (await c.runs()).map(runNode), 'No runs yet.') }),
       node('Commons', { icon: 'comment-discussion', load: () => listOf(async (c) => (await c.channels()).map(channelNode), 'No channels you can see.') }),
     ];
   }
@@ -211,30 +265,277 @@ async function activate(context) {
     }
   }
 
+  // ---------- the commands (R4.2) ----------
+
+  /** The work item a command is for: the tree item's, or one the person names. */
+  async function workItemId(arg, prompt) {
+    const fromNode = typeof arg === 'string' ? arg : arg?.recordId;
+    if (fromNode && WORK_ID.test(fromNode)) return fromNode;
+    const id = (await vscode.window.showInputBox({ prompt, placeHolder: 'TK-119' }))?.trim().toUpperCase();
+    if (!id) return null;
+    if (!WORK_ID.test(id)) { vscode.window.showErrorMessage(`${id} is not a work item id.`); return null; }
+    return id;
+  }
+
+  /** Runs a command's call; a refusal from the factory is shown in its own words. */
+  async function attempt(work, done) {
+    try {
+      const out = await work();
+      if (done) vscode.window.showInformationMessage(typeof done === 'function' ? done(out) : done);
+      treeEmitter.fire();
+      updateStatus();
+      return out;
+    } catch (err) {
+      vscode.window.showErrorMessage(`Kraal: ${err.message}`);
+      return null;
+    }
+  }
+
+  async function pickUp(arg) {
+    const id = await workItemId(arg, 'The task to pick up');
+    if (id) await attempt(async () => (await client()).pickUp(id), `${id} is yours, in progress.`);
+  }
+
+  async function handToTeammate(arg) {
+    const id = await workItemId(arg, 'The task to hand to a coding teammate');
+    if (!id) return;
+    const c = await client();
+    let coding;
+    try {
+      coding = (await c.teammates()).filter(isCodingTeammate);
+    } catch (err) {
+      vscode.window.showErrorMessage(`Kraal: ${err.message}`);
+      return;
+    }
+    if (!coding.length) { vscode.window.showWarningMessage('No coding teammate is active. Hire one in Kraal first.'); return; }
+    const pick = await vscode.window.showQuickPick(coding.map((t) => ({ label: t.name ?? t.id, description: t.job_title ?? '', detail: t.model ? `Model: ${t.model}` : undefined, id: t.id })), { placeHolder: `Hand ${id} to` });
+    if (!pick) return;
+    await attempt(() => c.handToTeammate(id, pick.id), `${id} handed to ${pick.label}. It proposes; you decide what is merged.`);
+  }
+
+  async function takeBack(arg) {
+    const id = await workItemId(arg, 'The task to take back');
+    if (id) await attempt(async () => (await client()).takeBack(id), `${id} is back with you.`);
+  }
+
+  async function openDesign(arg) {
+    const id = await workItemId(arg, 'The work item whose technical design to open');
+    if (!id) return;
+    // attempt() answers null when the factory refused (and has said so); a found nothing is { design: null }.
+    const found = await attempt(async () => {
+      const c = await client();
+      const { record } = await c.record('work-items', id);
+      return { design: await c.technicalDesign(record) };
+    });
+    if (!found) return;
+    if (!found.design) { vscode.window.showInformationMessage(`${id} has no technical design yet.`); return; }
+    await vscode.window.showTextDocument(recordUri('artifacts', found.design.id));
+  }
+
+  async function postToCommons(arg) {
+    const c = await client();
+    let channel = arg?.contextValue === 'kraal.channel' ? arg.recordId : null;
+    let record = null;
+    if (!channel && arg?.recordId && WORK_ID.test(arg.recordId)) {
+      try { record = (await c.record('work-items', arg.recordId)).record; } catch (err) { vscode.window.showErrorMessage(`Kraal: ${err.message}`); return; }
+    }
+    if (!channel && !record) {
+      let channels;
+      try { channels = await c.channels(); } catch (err) { vscode.window.showErrorMessage(`Kraal: ${err.message}`); return; }
+      const pick = await vscode.window.showQuickPick(channels.map((ch) => ({ label: ch.title ?? ch.id, description: ch.id, id: ch.id })), { placeHolder: 'Post to which channel?' });
+      if (!pick) return;
+      channel = pick.id;
+    }
+    const kind = await vscode.window.showQuickPick(POST_KINDS.map((k) => ({ label: k })), { placeHolder: 'What kind of post?' });
+    if (!kind) return;
+    const body = await vscode.window.showInputBox({ prompt: `Your ${kind.label} post${record ? ` on ${record.id}` : ''}`, placeHolder: 'Name people or teammates with @id to notify them' });
+    if (!body?.trim()) return;
+    const mentions = [...body.matchAll(/@([a-z0-9][a-z0-9-]*)/g)].map((m) => m[1]);
+    await attempt(() => c.post({ channel, record, kind: kind.label, body: body.trim(), mentions }), 'Posted to the Commons.');
+  }
+
+  // ---------- the webviews (R4.3): approvals and run detail ----------
+
+  function webviewHtml(webview, title) {
+    const media = (...p) => webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri, 'media', ...p));
+    const nonce = [...Array(24)].map(() => Math.floor(Math.random() * 36).toString(36)).join('');
+    const csp = [
+      "default-src 'none'",
+      `style-src ${webview.cspSource} 'unsafe-inline'`,
+      `font-src ${webview.cspSource}`,
+      `img-src ${webview.cspSource} data:`,
+      `script-src 'nonce-${nonce}' ${webview.cspSource}`,
+    ].join('; ');
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
+<link rel="stylesheet" href="${media('kraal', 'tokens.css')}"><link rel="stylesheet" href="${media('webview.css')}">
+<script type="module" nonce="${nonce}" src="${media('kraal', 'components', 'index.js')}"></script>
+<script type="module" nonce="${nonce}" src="${media('webview.js')}"></script></head>
+<body><main id="root"><p>Loading…</p></main></body></html>`;
+  }
+
+  let approvalsPanel = null;
+  async function openApprovals(gateId) {
+    if (approvalsPanel) {
+      approvalsPanel.reveal();
+    } else {
+      approvalsPanel = vscode.window.createWebviewPanel('kraal.approvals', 'Kraal: Approvals', vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
+      approvalsPanel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'media', 'kraal', 'brand', 'kraal-mark-mono.svg');
+      approvalsPanel.webview.html = webviewHtml(approvalsPanel.webview, 'Kraal: Approvals');
+      approvalsPanel.onDidDispose(() => { approvalsPanel = null; });
+      approvalsPanel.webview.onDidReceiveMessage((msg) => approvalsMessage(msg));
+    }
+    approvalsPanel.selected = typeof gateId === 'string' ? gateId : approvalsPanel.selected;
+    await renderApprovals();
+  }
+
+  async function renderApprovals(notice = '') {
+    const panel = approvalsPanel;
+    if (!panel) return;
+    try {
+      const c = await client();
+      const me = await c.me();
+      const inbox = (await c.inbox()).items ?? [];
+      const selected = panel.selected ?? inbox[0]?.id ?? null;
+      panel.selected = selected;
+      let gate = null;
+      if (selected) gate = (await c.record('approvals', selected)).record;
+      panel.webview.postMessage({
+        type: 'approvals', selected, notice,
+        inbox: inbox.map((g) => ({ id: g.id, title: g.title, record: g.record, gateLabel: views.GATE_LABEL[g.gate] ?? g.gate, blocked: (g.blocked_by ?? [])[0] ?? '' })),
+        gate: gate ? views.gateView(gate, { me: me.id }) : null,
+        state: gate ? views.gateState(gate) : null,
+      });
+    } catch (err) {
+      panel.webview.postMessage({ type: 'error', text: `Could not read Kraal: ${err.message}` });
+    }
+  }
+
+  async function approvalsMessage(msg) {
+    if (msg?.type === 'ready') return renderApprovals();
+    if (msg?.type === 'select') { approvalsPanel.selected = msg.id; return renderApprovals(); }
+    if (msg?.type === 'delegate') return approvalsPanel?.webview.postMessage({ type: 'notice', text: 'Set a delegate in Kraal\'s approvals settings: it votes for you between two dates.' });
+    if (msg?.type === 'vote') {
+      try {
+        const saved = await (await client()).vote(msg.id, msg.vote, msg.reason);
+        const text = saved.status === 'approved' ? `${msg.id} approved.` : saved.status === 'sent-back' ? `${msg.id} sent back. The reason is on the record's thread.` : 'Your vote is in. It waits for the other approvers.';
+        treeEmitter.fire();
+        updateStatus();
+        return renderApprovals(text);
+      } catch (err) {
+        return renderApprovals(`Not saved: ${err.message}`);
+      }
+    }
+    return undefined;
+  }
+
+  async function openRun(runId) {
+    const id = typeof runId === 'string' ? runId : (await vscode.window.showInputBox({ prompt: 'Run id', placeHolder: 'RUN-0001' }))?.trim();
+    if (!id) return;
+    const panel = vscode.window.createWebviewPanel('kraal.run', `Kraal: ${id}`, vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
+    panel.webview.html = webviewHtml(panel.webview, `Kraal: ${id}`);
+    panel.webview.onDidReceiveMessage(async (msg) => {
+      if (msg?.type !== 'ready') return;
+      try {
+        const c = await client();
+        const { record: run } = await c.record('runs', id);
+        const teammates = Object.fromEntries((await c.teammates()).map((t) => [t.id, t]));
+        panel.webview.postMessage({
+          type: 'run', card: views.runView(run, { teammates }),
+          steps: (run.steps ?? []).map((s) => ({ name: s.name, status: s.status ?? 'done', at: s.at ? String(s.at).slice(0, 19).replace('T', ' ') : '' })),
+          log: run.body ?? '', error: run.error ?? '',
+        });
+      } catch (err) {
+        panel.webview.postMessage({ type: 'error', text: `Could not read ${id}: ${err.message}` });
+      }
+    });
+  }
+
+  // ---------- the status bar item (K07.7): the mark and what waits for the person ----------
+
+  const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
+  status.name = 'Kraal';
+  status.command = 'kraal.openApprovals';
+  async function updateStatus() {
+    if (!address()) { status.hide(); return; }
+    try {
+      const waiting = await (await treeClient()).waitingForMe();
+      status.text = waiting.length ? `$(kraal-mark) ${waiting.length}` : '$(kraal-mark)';
+      status.tooltip = waiting.length ? `Kraal: ${waiting.length} gate${waiting.length === 1 ? '' : 's'} wait${waiting.length === 1 ? 's' : ''} for you` : 'Kraal: nothing waits for you';
+      status.command = 'kraal.openApprovals';
+    } catch (err) {
+      status.text = '$(kraal-mark)';
+      status.tooltip = err.status === 401 ? 'Kraal: sign in' : `Kraal did not answer at ${address()}`;
+      status.command = err.status === 401 ? 'kraal.signIn' : 'kraal.refresh';
+    }
+    status.show();
+  }
+  const timer = setInterval(updateStatus, STATUS_EVERY_MS);
+  timer.unref?.();
+
+  // ---------- sign-in (K03) ----------
+
+  async function doSignIn() {
+    let base;
+    try { base = needAddress(); } catch (err) { vscode.window.showErrorMessage(err.message); return; }
+    const email = await vscode.window.showInputBox({ prompt: 'Your Kraal email address', ignoreFocusOut: true });
+    if (!email) return;
+    const password = await vscode.window.showInputBox({ prompt: 'Your Kraal password (sent to Kraal only, never kept)', password: true, ignoreFocusOut: true });
+    if (!password) return;
+    try {
+      const out = await signIn(base, { email: email.trim(), password });
+      await context.secrets.store(TOKEN_KEY, out.access_token);
+      if (out.refresh_token) await context.secrets.store(REFRESH_KEY, out.refresh_token);
+      files = null;
+      treeEmitter.fire();
+      updateStatus();
+      vscode.window.showInformationMessage(`Signed in to Kraal${out.person?.name ? ` as ${out.person.name}` : ''}.`);
+    } catch (err) {
+      vscode.window.showErrorMessage(`Kraal sign-in: ${err.message}`);
+    }
+  }
+
+  const refresh = () => { files = null; treeEmitter.fire(); updateStatus(); };
+
   context.subscriptions.push(
     vscode.workspace.registerFileSystemProvider(SCHEME, provider, { isCaseSensitive: true }),
     vscode.window.registerTreeDataProvider(TREE_VIEW, treeProvider),
-    vscode.commands.registerCommand('kraal.refresh', () => treeEmitter.fire()),
+    status,
+    new vscode.Disposable(() => clearInterval(timer)),
+    vscode.commands.registerCommand('kraal.refresh', refresh),
     vscode.commands.registerCommand('kraal.openChannel', (channelId, title) => openChannel(channelId, title)),
+    vscode.commands.registerCommand('kraal.pickUp', pickUp),
+    vscode.commands.registerCommand('kraal.handToTeammate', handToTeammate),
+    vscode.commands.registerCommand('kraal.takeBack', takeBack),
+    vscode.commands.registerCommand('kraal.openDesign', openDesign),
+    vscode.commands.registerCommand('kraal.postToCommons', postToCommons),
+    vscode.commands.registerCommand('kraal.openApprovals', openApprovals),
+    vscode.commands.registerCommand('kraal.openRun', openRun),
+    vscode.commands.registerCommand('kraal.openRecord', (arg) => {
+      if (arg?.recordId) return vscode.window.showTextDocument(recordUri(WORK_ID.test(arg.recordId) ? 'work-items' : 'products', arg.recordId));
+      return undefined;
+    }),
+    vscode.commands.registerCommand('kraal.signIn', doSignIn),
     vscode.commands.registerCommand('kraal.open', async () => {
-      const id = await vscode.window.showInputBox({ prompt: 'Record id, for example PRD-031 or ST-309' });
+      const id = await vscode.window.showInputBox({ prompt: 'Record id, for example EP-031, ST-309 or delivery' });
       if (!id) return;
       // Work items are two or three capitals and a number (ST-309, EP-031); a product is a slug (delivery).
-      const folder = /^[A-Z]{2,3}-\d+$/.test(id.trim()) ? 'work-items' : 'products';
+      const folder = WORK_ID.test(id.trim()) ? 'work-items' : 'products';
       await vscode.window.showTextDocument(vscode.Uri.parse(`${SCHEME}:/${folder}/${encodeURIComponent(id)}.md`));
     }),
     vscode.commands.registerCommand('kraal.setToken', async () => {
       const token = await vscode.window.showInputBox({ prompt: 'Factory token (kept in SecretStorage)', password: true });
       if (!token) return;
       await context.secrets.store(TOKEN_KEY, token);
-      files = null;
-      treeEmitter.fire();
+      await context.secrets.delete?.(REFRESH_KEY);
+      refresh();
       vscode.window.showInformationMessage('Kraal token saved.');
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('kraal.url')) { files = null; treeEmitter.fire(); }
+      if (e.affectsConfiguration('kraal.url')) refresh();
     }),
   );
+  updateStatus();
 }
 
 function deactivate() {}
