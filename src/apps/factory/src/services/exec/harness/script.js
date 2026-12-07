@@ -16,14 +16,20 @@ import { createMockProvider } from '../../harness.js';
 
 const CHUNK = 3; // characters per text_delta (the mock provider's default)
 
+/** A test run: NODE_ENV=test or node --test, and never production (CHG-007). */
+export const isTestRun = (env = process.env) => env.NODE_ENV !== 'production' && (env.NODE_ENV === 'test' || Boolean(env.NODE_TEST_CONTEXT));
+
 /**
- * Scripted models are for offline demos and tests. A production Factory never plays one (NooblyJS Phase 27): a work
- * item with a script, `factory agent --script`, `factory init --script` and the bench's oracle and null agents are all
- * refused when NODE_ENV=production.
+ * Scripted models are for tests only (CHG-009; NooblyJS Phase 27 refused them in production). A work item with a script,
+ * `factory agent --script`, `factory init --script` and the bench's oracle and null agents are refused outside a test
+ * run (NODE_ENV=test or node --test), and always when NODE_ENV=production.
  */
 export function refuseScriptInProduction(what = 'A scripted model', env = process.env) {
   if (env.NODE_ENV === 'production') {
     throw new Error(`${what} plays replies from a file instead of a model, and is refused when NODE_ENV=production. Use a real provider.`);
+  }
+  if (!isTestRun(env) && !isTestRun(process.env)) {
+    throw new Error(`${what} plays replies from a file instead of a model, and is for tests only (NODE_ENV=test). Use a real provider.`);
   }
 }
 

@@ -127,6 +127,10 @@
 [data-module="product"] .pf-edges { list-style: none; padding: 8px 0 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--text-small); }
 [data-module="product"] .pf-edge__label { color: var(--text-muted); font-size: var(--text-caption); }
 [data-module="product"] .pf-details summary { cursor: pointer; font-size: var(--text-small); color: var(--navy-900); min-height: var(--control-min); display: flex; align-items: center; }
+/* A fold-out whose summary is a button (Set an objective, CHG-018): no marker, the button's own size, the form below */
+[data-module="product"] .pf-details--button > summary.btn { display: inline-flex; width: auto; list-style: none; }
+[data-module="product"] .pf-details--button > summary.btn::-webkit-details-marker { display: none; }
+[data-module="product"] .pf-details--button[open] > summary.btn { margin-bottom: 12px; }
 [data-module="product"] .pf-provenance { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: var(--text-caption); color: var(--text-muted); }
 [data-module="product"] .pf-code textarea { font-family: var(--font-mono); font-size: var(--text-caption); line-height: 1.5; }
 [data-module="product"] .pf-adrs { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
@@ -193,6 +197,8 @@
 [data-module="product"] .pf-label-add input:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 /* CHG-010: a portfolio's value streams, each with its products, on the Portfolios page. */
 [data-module="product"] .pf-stream { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--divider); }
+/* A portfolio's work (portfolio epics, epics, features) inside its card, under its value streams and products */
+[data-module="product"] .pf-work { padding-top: 16px; border-top: 1px solid var(--divider); }
 [data-module="product"] .pf-stream__name { margin: 0; font-size: var(--text-body, 1rem); font-weight: 600; color: var(--text); }
 [data-module="product"] .pf-stream__name .muted { font-size: var(--text-small); font-weight: 400; }
 [data-module="product"] .pf-portfolio__name { margin: 0; font-size: var(--text-small); font-weight: 600; color: var(--navy-900); }
@@ -257,15 +263,26 @@
 [data-module="product"] .pf-lane__name { margin: 8px 0 0; font-size: var(--text-small); font-weight: 600; color: var(--text); }
 [data-module="product"] .pf-features { font-size: var(--text-small); margin: 4px 0 0; }
 [data-module="product"] .pf-objective h2.card__title { margin: 0; }
+/* CHG-018: objectives inside a portfolio's card: each a bordered row, Now first */
+[data-module="product"] .pf-objectives { list-style: none; margin: 0; padding: 0; }
+[data-module="product"] .pf-objectives .pf-objective { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--divider); border-radius: var(--radius-tile); background: var(--surface-inset); }
+[data-module="product"] .pf-objective__title { margin: 0; font-size: var(--text-body); font-weight: 600; }
+[data-module="product"] .pf-objective__label { margin: 4px 0 0; font-size: var(--text-small); font-weight: 600; }
 [data-module="product"] .pf-kr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 [data-module="product"] .pf-radio { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-small); margin-right: 12px; }
+/* Inside a .pf-form (whose labels stack), a radio or checkbox still sits beside its words, at its own size */
+[data-module="product"] .pf-form label.pf-radio { flex-direction: row; align-items: center; font-weight: 400; }
+[data-module="product"] .pf-form .pf-radio input { min-height: 0; padding: 0; width: auto; margin: 0; }
 /* A feedback link's address wraps rather than pushing the page sideways at phone width. */
 [data-module="product"] :is(.row__meta code, .pf-message) { overflow-wrap: anywhere; }
 [data-module="product"] .row__meta code { word-break: break-all; }
 
 /* CHG-004: a portfolio's or product's description, and the add-a-portfolio form with one. */
 [data-module="product"] .pf-about { margin: 0; font-size: var(--text-small); color: var(--text-body, inherit); max-width: 72ch; }
-[data-module="product"] .pf-adder--described { display: grid; gap: var(--space-2, 8px); max-width: 520px; }
-[data-module="product"] .pf-adder--described label { display: grid; gap: 4px; font-weight: 600; }
-[data-module="product"] .pf-adder--described input { width: 100%; }
-[data-module="product"] .pf-adder--described .btn, [data-module="product"] .pf-adder--described button { justify-self: start; }
+/* Add a portfolio (CHG-004): a name and a description, its fields drawn as the Product forms' fields (.pf-form) */
+[data-module="product"] .pf-adder--described { display: grid; gap: 12px; max-width: 520px; }
+[data-module="product"] .pf-adder--described label { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-small); color: var(--text); font-weight: 500; }
+[data-module="product"] .pf-adder--described input { width: 100%; box-sizing: border-box; font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-row); background: var(--surface-card); color: var(--text); min-height: var(--control-min); }
+[data-module="product"] .pf-adder--described input::placeholder { color: var(--text-muted); }
+[data-module="product"] .pf-adder--described input:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+[data-module="product"] .pf-adder--described .btn, [data-module="product"] .pf-adder--described button { justify-self: start; margin-top: 4px; }

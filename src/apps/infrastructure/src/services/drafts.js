@@ -66,7 +66,7 @@ export function createDrafts({ repos, host, log, approvals, now, mountPath }) {
   async function teammate() {
     const t = host.service?.('teammates');
     if (typeof t?.roster !== 'function') {
-      if (process.env.NODE_ENV === 'production') throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft.');
+      if (!(process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT)))) throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft.');
       return { agent: { ...AGENT, kind: 'agent' }, t: null };
     }
     const roster = (await t.roster().catch(() => [])) ?? [];

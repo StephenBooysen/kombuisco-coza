@@ -29,13 +29,17 @@ export const invoiceSummary = (i) => ({
   dueLabel: i.dueDate ? `due ${shortDay(i.dueDate).split(' ').slice(1).join(' ')}` : '',
 });
 
+/** A teammate with no model to run on (no provider configured for its model) is Offline: shown so, and given no work. */
+export const OFFLINE_TASK = 'Offline: no model is configured';
+
 const modelSummary = (models, id) => {
   const m = models[id] ?? { name: id, tier: '', symbol: '', color: '#8F837C' };
   return { id, name: m.name, tier: m.tier, symbol: m.symbol, color: m.color };
 };
 
 export class TeamService {
-  constructor(repos, { now = () => isoDate(), events = null, tools = null } = {}) {
+  constructor(repos, { now = () => isoDate(), events = null, tools = null, providers = null } = {}) {
+    this.providers = providers;
     this.repos = repos;
     this.today = now;
     this.events = events;
@@ -109,6 +113,23 @@ export class TeamService {
     };
   }
 
+  /** Whether no provider can run this teammate's model (AI_PROVIDER and its credentials): it shows as Offline. */
+  isOffline(t, models) {
+    if (!this.providers || t.retiredAt) return false;
+    const model = models[t.model];
+    if (!model) return false; // a missing model is reported where it is chosen
+    try {
+      return this.providers.get(model) === null;
+    } catch {
+      return true; // a provider refused here (a public API in production): nothing can run it
+    }
+  }
+
+  /** The status a person sees: Offline overrides the stored one while no model is configured. */
+  shownStatus(t, models) {
+    return this.isOffline(t, models) ? { status: 'offline', currentTask: OFFLINE_TASK, offline: true, shiftStatus: t.status } : { status: t.status, currentTask: t.currentTask };
+  }
+
   // ---------- Roster ----------
 
   async roster() {
@@ -127,7 +148,7 @@ export class TeamService {
         ]);
         const billed = sumEntries(entries);
         return {
-          id: t.id, name: t.name, role: t.role, avatar: t.avatar, status: t.status, currentTask: t.currentTask,
+          id: t.id, name: t.name, role: t.role, avatar: t.avatar, ...this.shownStatus(t, models),
           skills: (t.skills ?? []).map((s) => s.name),
           model: modelSummary(models, t.model),
           rate: t.rate,
@@ -147,6 +168,30 @@ export class TeamService {
         billed30d: { amount: round2(billed.amount), hours: round1(billed.hours), teammates: cards.filter((c) => c.billed30d.hours > 0).length },
         budget: { ...monthBudget, label: `${monthName(today)} budget` },
       },
+    };
+  }
+
+  // ---------- Conversations (the profile's chat, CHG-008) ----------
+
+  /** The conversations `personId` started with a teammate, newest first. */
+  async conversations(id, personId) {
+    const t = await this.teammateOr404(id);
+    const threads = (await this.repos.threads.list(t.id)).filter((th) => th.startedBy && th.startedBy === personId);
+    return threads.slice(0, 30).map((th) => ({ id: th.id, title: th.title, turns: (th.turns ?? []).length, createdAt: th.createdAt, updatedAt: th.updatedAt }));
+  }
+
+  /** One conversation: each turn's question and answer, with what served it. Only the person who started it reads it. */
+  async conversation(id, threadId, personId) {
+    const t = await this.teammateOr404(id);
+    const th = await this.repos.threads.get(t.id, threadId);
+    if (!th || !th.startedBy || th.startedBy !== personId) throw new HttpError(404, 'thread_not_found', `No conversation ${threadId} with ${t.name}`);
+    const items = await Promise.all((th.turns ?? []).map((w) => this.repos.work.get(t.id, w)));
+    return {
+      id: th.id, title: th.title, teammate: { id: t.id, name: t.name },
+      turns: items.filter(Boolean).map((w) => ({
+        workId: w.id, at: w.startedAt, status: w.status, request: w.request ?? '', response: w.response ?? '', error: w.error,
+        provider: w.provider, modelId: w.modelId, cost: w.apiCost ?? 0, durationMs: w.durationMs,
+      })),
     };
   }
 
@@ -187,6 +232,7 @@ export class TeamService {
 
     return {
       ...t,
+      ...this.shownStatus(t, models),
       reportsToName: settings.owner?.id === t.reportsTo ? settings.owner.name : t.reportsTo,
       hiredLabel: t.hiredAt ? longDate(t.hiredAt) : '',
       retiredLabel: t.retiredAt ? longDate(t.retiredAt.slice(0, 10)) : '',

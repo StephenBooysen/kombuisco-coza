@@ -11,6 +11,7 @@
 import { HttpError, badRequest, notFound, conflict } from '../util/errors.js';
 import { atLeast, isFeatureId, isItemId } from '../util/ids.js';
 import { needs, peopleOnly } from '../util/http.js';
+import { UNAVAILABLE_TEXT as DEPLOY_UNAVAILABLE } from '../deployers/index.js';
 
 const STATUS_TEXT = {
   draft: 'Draft: ask for the deploy approval', 'waiting-approval': 'Waiting for two approvers', 'changes-requested': 'Changes asked for',
@@ -173,6 +174,7 @@ export function createReleases({ repos, host, log, policies, evidence, notes, de
   async function deployStep(id, index, person) {
     const release = await getOr404(id);
     const step = release.rollout.steps[index];
+    if (!deployer) throw new HttpError(503, 'deployer_unavailable', DEPLOY_UNAVAILABLE);
     const done = await deployer.deploy(release, { percent: step.percent, by: who(person) });
     const at = iso();
     const last = index >= release.rollout.steps.length - 1;
@@ -208,6 +210,7 @@ export function createReleases({ repos, host, log, policies, evidence, notes, de
     if (!IN_PRODUCTION.has(release.status)) throw conflict(`${id} is ${STATUS_TEXT[release.status].toLowerCase()}: it isn't in production.`);
     const reason = clean(body.reason, 500);
     if (!reason) throw badRequest('Say why it is rolled back.', { reason: 'required' });
+    if (!deployer) throw new HttpError(503, 'deployer_unavailable', DEPLOY_UNAVAILABLE);
     const done = await deployer.rollback(release, { reason, by: who(person) });
     const at = iso();
     const updated = await repos.releases.update(id, (cur) => ({

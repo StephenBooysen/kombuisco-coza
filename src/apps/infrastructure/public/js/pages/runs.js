@@ -2,7 +2,7 @@
 // Data: GET /runs?status=.
 import { html } from '/ui/js/html.js';
 import { pageHead, dataTable, statusPill, chips } from '/ui/js/components/index.js';
-import { errorCard, isAbort, reloadable, progressBar, REFRESH_MS } from '../lib.js';
+import { errorCard, isAbort, reloadable, progressBar, REFRESH_MS, provisioningNote } from '../lib.js';
 
 const FILTERS = [{ value: 'all', label: 'All' }, { value: 'active', label: 'In progress' }, { value: 'done', label: 'Provisioned' }, { value: 'failed', label: 'Failed' }];
 
@@ -10,8 +10,9 @@ export async function render(view, { ctx }) {
   let filter = 'all';
   const redraw = await reloadable(view, ctx, async () => {
     let runs;
+    let about = null;
     try {
-      ({ runs } = await ctx.api.get('runs', { query: filter === 'all' ? undefined : { status: filter } }));
+      [{ runs }, about] = await Promise.all([ctx.api.get('runs', { query: filter === 'all' ? undefined : { status: filter } }), ctx.api.get('about').catch(() => null)]);
     } catch (err) {
       if (!isAbort(err)) view.innerHTML = String(errorCard(err, 'the provisioning runs'));
       return 0;
@@ -19,6 +20,7 @@ export async function render(view, { ctx }) {
     if (!ctx.isCurrent()) return 0;
     const pressed = view.querySelector('[data-status]:focus')?.dataset.status;
     view.innerHTML = String(html`${pageHead({ eyebrow: 'Kraal · Infrastructure', title: 'Provisioning runs', lead: 'Each run applies one design version to one environment. Preview and Dev runs start by themselves; Test and Staging runs start when a person approves.' })}
+      ${provisioningNote(about)}
       ${chips({ label: 'Show', name: 'status', items: FILTERS, current: filter, small: true })}
       <section class="card" aria-label="Provisioning runs">${dataTable({
         caption: 'Provisioning runs',

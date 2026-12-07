@@ -104,7 +104,8 @@ async function securityScan(ctx, dir, changed, sha) {
   }
   try {
     const r = await scan({ repo: noobly.repoName ?? ctx.request.repo, itemId: noobly.itemId ?? null, runId: ctx.runId, sha, findingId: noobly.findingId ?? null, files });
-    if (!r) return null;
+    // No scanner configured (CHG-009): scanning is Unavailable, so there are no security gates to show.
+    if (!r || r.unavailable) return null;
     const results = r.results.map((g) => ({
       name: g.name, command: `Kraal Security · ${g.label} (${r.scanner}${r.real ? '' : ' scanner: not a real scan'})`, status: g.status,
       exitCode: null, durationMs: Date.now() - started, excerpt: g.status === 'passed' ? '' : g.excerpt,

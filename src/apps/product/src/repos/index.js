@@ -65,7 +65,7 @@ function docs(store, folder, log) {
 /** The templates (templates/<kind>.md) that portfolios' and value streams' documents start from. */
 function templates(store) {
   const path = (kind) => {
-    if (!['portfolio', 'value-stream', 'portfolio-epic', 'epic', 'feature', 'vision', 'positioning', 'persona', 'competitor'].includes(kind)) throw new Error(`not a template: ${kind}`);
+    if (!['portfolio', 'value-stream', 'portfolio-epic', 'epic', 'feature'].includes(kind)) throw new Error(`not a template: ${kind}`);
     return ['templates', `${kind}.md`];
   };
   const read = async (kind) => {
@@ -100,9 +100,8 @@ export function createRepos(store, { log }) {
     businessCases: docs(store, 'business-cases', log),
     /** NooblyJS Phase 18: each spec's elicitation (stakeholders, sessions, candidates, requirements, the NFR walk, questions). */
     elicitation: docs(store, 'elicitation', log),
-    /** NooblyJS Phase 25b: objectives (OBJ-04) with their key results, and the strategy documents (strategy/<id>.md). */
+    /** NooblyJS Phase 25b: objectives (OBJ-04) with their key results. */
     objectives: docs(store, 'objectives', log),
-    strategyDocs: docs(store, 'strategy', log),
     /** NooblyJS Phase 25b: the roadmap's saved views (roadmap-views.yaml). `update(fn)`: fn(views) returns { views, answer }. */
     roadmapViews: {
       list: async () => (await store.readYaml(['roadmap-views.yaml']))?.views ?? [],

@@ -21,7 +21,7 @@ export default defineConfig({
     reuseExistingServer: false,
     timeout: 60_000,
     env: {
-      PORT: String(PORT), HOST: '127.0.0.1', NODE_ENV: 'development', NOOBLY_DEV_LOGIN: 'true', HTTPS_ENABLED: 'false',
+      PORT: String(PORT), HOST: '127.0.0.1', NODE_ENV: 'test', NOOBLY_DEV_LOGIN: 'true', HTTPS_ENABLED: 'false',
       AUTH_METHOD: 'local', LOG_LEVEL: 'warn', CACHING_SERVICE: 'memory', SEARCH_SERVICE: 'memory', QUEUE_SERVICE: 'memory',
       NOOBLY_OWNERS: '', AI_PROVIDER: 'mock', API_RATE_LIMIT: '20000', SIGN_IN_RATE_LIMIT: '200', CHAT_MOCK_REPLY_MS: '700',
     },

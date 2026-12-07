@@ -145,7 +145,11 @@ export function createAnalysis({ host, log }) {
   /** The test agent's teammate: Ada Quill when hired, else the only hired one; the usual name without Teammates. */
   async function drafter() {
     const t = host.service?.('teammates');
-    if (typeof t?.roster !== 'function') return { teammate: { ...USUAL, kind: 'agent' }, standalone: true };
+    if (typeof t?.roster !== 'function') {
+      // The scripted draft alone is for test runs only (CHG-007/009): elsewhere no Teammates means no draft.
+      if (!(process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT)))) throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft test analysis.');
+      return { teammate: { ...USUAL, kind: 'agent' }, standalone: true };
+    }
     const roster = (await t.roster().catch(() => [])) ?? [];
     const pick = roster.find((a) => a.id === USUAL.id) ?? (roster.length === 1 ? roster[0] : null);
     if (!pick) throw new HttpError(409, 'no_teammate', `${USUAL.name} drafts test analysis and isn't hired here. Hire them in Teammates, or write the cases yourself.`);

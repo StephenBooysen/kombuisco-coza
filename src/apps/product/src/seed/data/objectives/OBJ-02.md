@@ -2,6 +2,7 @@
 id: OBJ-02
 title: Orders arrive the way customers expect
 horizon: next
+portfolio: Digital
 themes: [Solve the every day]
 links: [IDEA-018]
 keyResults: []

@@ -58,11 +58,21 @@ export function loadConfig(env = process.env, { cwd = process.cwd() } = {}) {
 
   // No default (Phase 27): unset means no model is configured, so agents say they can't draft rather than play a script.
   const aiProvider = String(env.AI_PROVIDER ?? '').trim().toLowerCase() || null;
+  // The offline mock (scripted answers) is for test runs only (CHG-007): NODE_ENV=test or a `node --test` file.
+  // (A test may hand in an env of its own: this process being a `node --test` run counts too.)
+  const testRun = !production && (env.NODE_ENV === 'test' || Boolean(env.NODE_TEST_CONTEXT) || Boolean(process.env.NODE_TEST_CONTEXT));
   if (production && (aiProvider === 'mock' || aiProvider === 'echo')) {
-    throw new ConfigError(`AI_PROVIDER=${aiProvider} gives scripted answers and is not allowed when NODE_ENV=production. Use bedrock, vertex or azure, or leave AI_PROVIDER unset to run with no model.`);
+    throw new ConfigError(`AI_PROVIDER=${aiProvider} gives scripted answers and is not allowed when NODE_ENV=production. Use bedrock, vertex or azure, or leave AI_PROVIDER unset: teammates then show as Offline.`);
+  }
+  if ((aiProvider === 'mock' || aiProvider === 'echo') && !testRun) {
+    throw new ConfigError(`AI_PROVIDER=${aiProvider} gives scripted answers and is for tests only (NODE_ENV=test). Use claude-code (this computer's Claude Code, development), anthropic, bedrock, vertex or azure, or leave AI_PROVIDER unset: teammates then show as Offline.`);
   }
   if (production && aiProvider === 'anthropic') {
     throw new ConfigError('AI_PROVIDER=anthropic is for development only. In production use bedrock, vertex or azure.');
+  }
+  // Claude Code on this computer (the local `claude` command, through nooblyjs-core's AI service): development only.
+  if (production && aiProvider === 'claude-code') {
+    throw new ConfigError('AI_PROVIDER=claude-code (the local claude command) is for development only. In production use bedrock, vertex or azure.');
   }
 
   const apiRateLimit = env.API_RATE_LIMIT === undefined || env.API_RATE_LIMIT === '' ? 500 : Number(env.API_RATE_LIMIT);

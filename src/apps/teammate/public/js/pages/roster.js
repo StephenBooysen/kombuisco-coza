@@ -14,6 +14,7 @@ const FILTERS = [
   { key: 'available', label: 'Available' },
   { key: 'paused', label: 'Paused' },
   { key: 'off', label: 'Off shift' },
+  { key: 'offline', label: 'Offline' },
 ];
 /** A status in words, with a tone as the second signal. */
 const STATUS = {
@@ -21,6 +22,8 @@ const STATUS = {
   available: { text: 'Available', tone: 'success' },
   paused: { text: 'Paused', tone: 'warning' },
   off: { text: 'Off shift', tone: 'neutral' },
+  // No model is configured for this teammate's model (CHG-007): it can't take work until an Owner sets one.
+  offline: { text: 'Offline', tone: 'danger' },
 };
 
 function subline(summary) {

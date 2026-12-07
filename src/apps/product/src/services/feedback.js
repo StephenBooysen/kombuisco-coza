@@ -257,7 +257,7 @@ export function createFeedback({ repos, host, log }) {
   async function triager() {
     const t = host.service?.('teammates');
     if (typeof t?.roster !== 'function') {
-      if (process.env.NODE_ENV === 'production') throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can suggest links.');
+      if (!(process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT)))) throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can suggest links.');
       return { agent: { ...ADA, kind: 'agent' }, t: null };
     }
     const roster = (await t.roster().catch(() => [])) ?? [];

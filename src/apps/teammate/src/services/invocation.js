@@ -22,7 +22,7 @@ const clip = (text, max) => { const s = String(text ?? ''); return s.length > ma
 const ZERO_USAGE = () => ({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 });
 
 /** The refusal when no model is configured for a task: said in words, nothing billed. */
-export const noModel = (teammate) => new HttpError(409, 'no_model', `No model is configured, so ${teammate.name} can't do this. An Owner sets one in Kraal Platform · Settings. Nothing was billed.`);
+export const noModel = (teammate) => new HttpError(409, 'no_model', `${teammate.name} is offline. No model is configured, so ${teammate.name} can't do this. An Owner sets one in Kraal Platform · Settings. Nothing was billed.`);
 
 export class InvocationService {
   constructor(repos, providers, { now = () => isoDate(), log = console, events = null, alerts = null, tools = null, webhooks = null, metrics = null } = {}) {
@@ -373,7 +373,7 @@ export class InvocationService {
         timesheetEntry: entry.id, memoriesAdded: memoriesAdded.map((m) => m.id), caller: callerInfo, ...used,
         toolCalls, delegations, startedAt, durationMs: Date.now() - started, request: task, response: result.text,
       });
-      await this.repos.threads.append(teammate.id, thr, { workId, title, project });
+      await this.repos.threads.append(teammate.id, thr, { workId, title, project, startedBy: callerInfo?.id });
       await this.boardAuto?.taskFinished({
         teammateId: teammate.id, workId, status: result.stopReason === 'refusal' ? 'declined' : 'succeeded', amount, apiCost, output: result.text,
         modelRoute: script ? 'mock/scripted' : `${provider.name}/${model.modelId}`,

@@ -280,6 +280,20 @@ test('outside production, unset AI_PROVIDER with no key is no model, not the moc
   assert.equal(createProviders({ mode: 'mock', env: {} }).get({ provider: 'anthropic', modelId: 'x' }).name, 'mock');
 });
 
+test('the mock is for test runs only (CHG-007): asked for in development, it is refused at start', () => {
+  const saved = { NODE_ENV: process.env.NODE_ENV, NODE_TEST_CONTEXT: process.env.NODE_TEST_CONTEXT };
+  delete process.env.NODE_ENV;
+  delete process.env.NODE_TEST_CONTEXT;
+  try {
+    for (const mode of ['mock', 'echo']) {
+      assert.throws(() => createProviders({ mode, env: { NODE_ENV: 'development' } }), /for tests only/);
+    }
+    assert.equal(createProviders({ mode: 'mock', env: { NODE_ENV: 'test' } }).get({ provider: 'anthropic', modelId: 'x' }).name, 'mock');
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});
+
 test('with no model configured a task is refused before it starts: 409 no_model, nothing billed, no timesheet, NooblyJS told why', async () => {
   const offline = new HostTaskService({ ...tasks, providers: createProviders({ mode: '', env: {} }) });
   const before = (await entriesFor('ada-quill')).length;

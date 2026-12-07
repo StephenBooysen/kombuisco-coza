@@ -6,15 +6,16 @@ import { errorCard, isAbort, reloadable, mockNote, hrefFor, versions } from '../
 export async function render(view, { ctx }) {
   await reloadable(view, ctx, async () => {
     let deployments;
+    let about = null;
     try {
-      ({ deployments } = await ctx.api.get('deployments'));
+      [{ deployments }, about] = await Promise.all([ctx.api.get('deployments'), ctx.api.get('about').catch(() => null)]);
     } catch (err) {
       if (!isAbort(err)) view.innerHTML = String(errorCard(err, 'the deployments'));
       return 0;
     }
     if (!ctx.isCurrent()) return 0;
     view.innerHTML = String(html`${pageHead({ eyebrow: 'Operations', title: 'Deployments', lead: 'Each step of a release into production (a pilot, then everyone) and each rollback. Production changes only through a release.' })}
-      ${mockNote()}
+      ${mockNote(about)}
       <section class="card" aria-label="Deployments">${dataTable({
         caption: 'Deployments', empty: 'Nothing has been deployed through a release yet.', rows: deployments,
         columns: [

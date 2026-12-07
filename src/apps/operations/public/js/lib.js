@@ -31,8 +31,10 @@ export const messageRegion = () => html`<p class="ops-message" data-message role
 const STATUS_TONE = { draft: 'neutral', 'waiting-approval': 'warning', 'changes-requested': 'danger', approved: 'info', piloting: 'info', complete: 'success', 'rolled-back': 'danger' };
 export const statusOf = (r) => statusPill({ text: r.statusText, tone: STATUS_TONE[r.status] ?? 'neutral' });
 
-/** The line every page shows while the deployer is the mock: nothing pretends to be a real deployment. */
-export const mockNote = () => html`<p class="ops-mock">Deployments go through the mock deployer: Infrastructure's records change, nothing real is deployed.</p>`;
+/** CHG-009: the line a page shows while no deployer is configured: deploying is Unavailable; nothing pretends to deploy. */
+export const mockNote = (about) => (about && about.deploying === false
+  ? html`<p class="ops-mock" role="status"><strong>Deploying unavailable.</strong> No deployer is configured yet, so a release can be prepared and approved but not deployed.</p>`
+  : '');
 
 /** Versions in words: "api 0.9.4 · web 4.12.0". */
 export const versions = (list) => (list ?? []).map((d) => `${d.service} ${d.version}`).join(' · ') || 'nothing';

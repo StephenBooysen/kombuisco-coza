@@ -8,7 +8,7 @@
 import { HttpError, badRequest } from '../utils/errors.js';
 import { noModel } from './invocation.js';
 
-const STATUS_TEXT = { task: 'On a task', available: 'Available', paused: 'Paused', off: 'Off shift' };
+const STATUS_TEXT = { task: 'On a task', available: 'Available', paused: 'Paused', off: 'Off shift', offline: 'Offline' };
 const MAX_CONTEXT = 24000;
 const clip = (text, max) => { const s = String(text ?? ''); return s.length > max ? `${s.slice(0, max - 1)}…` : s; };
 
@@ -30,7 +30,12 @@ export class HostTaskService {
   /** Whether a teammate can take work right now, and if not, why, in words a person can read. */
   async availability(slug) {
     try {
-      await this.invocation.preflight(String(slug ?? ''));
+      const teammate = await this.invocation.preflight(String(slug ?? ''));
+      // No model configured for it: Offline, and refused before anything starts.
+      if (teammate && await this.providerFor(teammate, null) === null) {
+        const refusal = noModel(teammate);
+        return { ok: false, code: refusal.code, message: refusal.message };
+      }
       return { ok: true };
     } catch (err) {
       if (err instanceof HttpError) return { ok: false, code: err.code, message: err.message };

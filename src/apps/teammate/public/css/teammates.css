@@ -939,6 +939,9 @@
 [data-module="teammates"] .status-pill.status-off,
 [data-module="teammates"] .status-pill.status-retired { background: var(--neutral-soft); color: var(--neutral-text); }
 [data-module="teammates"] .status-dot-retired { background-color: #C9BEB7; }
+/* Offline (CHG-007): no model is configured for this teammate. */
+[data-module="teammates"] .status-pill.status-offline { background: var(--danger-soft); color: var(--danger-ink); }
+[data-module="teammates"] .status-dot-offline { background-color: var(--danger); }
 [data-module="teammates"] .status-pill.live { animation: tm-pulse 1.6s ease-in-out 2; }
 @keyframes tm-pulse { 50% { box-shadow: 0 0 0 6px rgba(43, 127, 134, 0.18); } }
 
@@ -1731,3 +1734,25 @@
 
 /* Team memory · Suggested from the board */
 [data-module="teammates"] .board-suggestions { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+
+/* The profile's chat (CHG-008) */
+[data-module="teammates"] .tm-chat__tools { align-items: center; }
+[data-module="teammates"] .tm-chat__select { max-width: 260px; font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--divider); border-radius: var(--radius-sm); background: var(--surface); }
+[data-module="teammates"] .tm-chat__log { display: flex; flex-direction: column; gap: 12px; max-height: 460px; min-height: 120px; overflow-y: auto; padding: 12px; background: var(--surface-sunken); border: 1px solid var(--divider); border-radius: var(--radius-md); }
+[data-module="teammates"] .tm-chat__empty { margin: auto 0; text-align: center; }
+[data-module="teammates"] .tm-chat__msg { display: flex; flex-direction: column; max-width: 85%; }
+[data-module="teammates"] .tm-chat__msg--me { align-self: flex-end; align-items: flex-end; }
+[data-module="teammates"] .tm-chat__msg--them { align-self: flex-start; align-items: flex-start; }
+[data-module="teammates"] .tm-chat__bubble { padding: 8px 12px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--divider); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+[data-module="teammates"] .tm-chat__msg--me .tm-chat__bubble { background: var(--accent-soft); border-color: transparent; white-space: pre-wrap; }
+[data-module="teammates"] .tm-chat__md > :first-child { margin-top: 0; }
+[data-module="teammates"] .tm-chat__md > :last-child { margin-bottom: 0; }
+[data-module="teammates"] .tm-chat__md pre { overflow-x: auto; }
+[data-module="teammates"] .tm-chat__bubble--error { background: var(--danger-soft); color: var(--danger-ink); border-color: transparent; }
+[data-module="teammates"] .tm-chat__typing { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+[data-module="teammates"] .tm-chat__meta { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+[data-module="teammates"] .tm-chat__form { margin-top: 12px; }
+[data-module="teammates"] .tm-chat__input { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--divider); border-radius: var(--radius-md); resize: vertical; background: var(--surface); }
+[data-module="teammates"] .tm-chat__actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+[data-module="teammates"] .tm-chat__note { margin-right: auto; }
+[data-module="teammates"] .tm-chat__note--warn { color: var(--danger-ink); }

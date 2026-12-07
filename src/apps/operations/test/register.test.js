@@ -94,9 +94,9 @@ test('a bad start throws before anything is mounted; an unknown deployer is refu
   }
   process.env.OPERATIONS_DEPLOYER = 'argo';
   try {
-    const t = await startApp();
+    const t = await startApp({ deployer: null });
     try {
-      assert.match(t.registerError.message, /only "mock" exists until one is approved/);
+      assert.match(t.registerError.message, /none is built yet/);
     } finally {
       await t.close();
     }
@@ -125,6 +125,22 @@ test('seeding is idempotent, and a reset rewrites it; with no content only the p
     assert.doesNotMatch(await fs.readFile(policies, 'utf8'), /edited by hand/);
     await t.hosted.seed({ reset: true, content: false });
     assert.deepEqual(await filesUnder(t.dataDir), ['policies.yaml', 'seed.yaml']);
+  } finally {
+    await t.close();
+  }
+});
+
+test('CHG-009: with no deployer and no monitor, deploying and monitoring are Unavailable, and say so', async () => {
+  const t = await startApp({ seed: true, deployer: null, monitor: null });
+  try {
+    const about = (await t.get('/operations/api/v1/about', { as: 'stevie' })).json;
+    assert.deepEqual([about.deploying, about.monitoring], [false, false]);
+    const p = (await t.get('/operations/api/v1/policies', { as: 'stevie' })).json;
+    assert.deepEqual([p.deployer.available, p.monitor.available], [false, false]);
+    assert.match(p.deployer.text, /Deploying is unavailable/);
+    assert.match(p.monitor.text, /Monitoring is unavailable/);
+    const m = await t.hosted.services.measure({ measure: 'conversion', today: '2%', target: '3%' });
+    assert.deepEqual([m.value, m.unavailable], [null, true]);
   } finally {
     await t.close();
   }

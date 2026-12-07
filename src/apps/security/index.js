@@ -4,7 +4,7 @@
 // with test/fixtures/host.js. Nothing here listens on a port.
 //
 // The app owns threat models, findings, risk acceptances and policies, and scans every Software Factory run through its
-// scanner adapter (mock until a scanner is approved). Its UI is a module (public/js/module.js) the frame loads.
+// scanner adapter (none until one is built, roadmap CHG-010: scanning shows as Unavailable). Its UI is a module (public/js/module.js) the frame loads.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,10 +41,10 @@ export const NAV = [
  * @param {object} serverManager            nooblyjs-core ServiceRegistry, already initialised by the host
  * @param {{ mountPath?: string, dataDir: string, host: object, sweepEveryMs?: number }} options
  *   sweepEveryMs: how often to look for risk acceptances that have expired (0: only when findings are read; tests).
- *   SECURITY_SWEEP_MS sets it too (default one minute). SECURITY_SCANNER names the scanner (only `mock` exists).
+ *   SECURITY_SWEEP_MS sets it too (default one minute). SECURITY_SCANNER names the scanner (none is built yet: unset, scanning is Unavailable). Tests pass `scanner`.
  * @returns {Promise<object>} the HostedApp description
  */
-export async function register(app, serverManager, { mountPath = '/security', dataDir, host, sweepEveryMs = Number(process.env.SECURITY_SWEEP_MS) || 60_000 } = {}) {
+export async function register(app, serverManager, { mountPath = '/security', dataDir, host, sweepEveryMs = Number(process.env.SECURITY_SWEEP_MS) || 60_000, scanner: givenScanner = null } = {}) {
   // Check everything before mounting anything, so a failed start leaves nothing half-mounted.
   if (typeof app?.use !== 'function') throw new Error("nooblyjs-ai-security needs the host's Express app.");
   if (!serverManager?.initialized) throw new Error('nooblyjs-ai-security needs an initialised serverManager (the host initialises it).');
@@ -52,7 +52,8 @@ export async function register(app, serverManager, { mountPath = '/security', da
   if (!dataDir) throw new Error('nooblyjs-ai-security needs a dataDir.');
   const missing = NEEDS.filter((key) => !host?.[key]);
   if (missing.length) throw new Error(`nooblyjs-ai-security needs host.${missing.join(', host.')} from the host.`);
-  const scanner = createScanner({ name: process.env.SECURITY_SCANNER || 'mock' });
+  // CHG-009: a scanner from the host's integrations (host.adapters), SECURITY_SCANNER, or none: scanning is Unavailable.
+  const scanner = givenScanner ?? host.adapters?.scanner ?? createScanner({ name: process.env.SECURITY_SCANNER || '' });
   // Every event from here on carries `system: 'security'` and the sentence Activity shows (event-words.js).
   host = { ...host, events: withWords(host.events) };
 
@@ -68,7 +69,7 @@ export async function register(app, serverManager, { mountPath = '/security', da
   const scans = createScans({ repos, host, scanner, policies, findings, now });
   const approvals = createApprovals({ host, log, mountPath });
   const threatModels = createThreatModels({ repos, host, log, policies, approvals, now, mountPath });
-  const summary = createSummary({ host, findings, threatModels, now });
+  const summary = createSummary({ host, findings, threatModels, now, scanner });
   const checksTrace = createChecksTrace({ findings, threatModels, mountPath });
 
   // An accepted risk whose expiry passed is open again; a timer only looks, on the business clock.
@@ -80,7 +81,7 @@ export async function register(app, serverManager, { mountPath = '/security', da
   });
 
   const router = host.express.Router();
-  router.use('/api/v1', createApi({ host, log, seed, threatModels, findings, scans, policies, summary, about: { name: NAME, version: VERSION, mountPath, scanner: scanner.name, realScanner: scanner.real } }));
+  router.use('/api/v1', createApi({ host, log, seed, threatModels, findings, scans, policies, summary, about: { name: NAME, version: VERSION, mountPath, scanner: scanner?.name ?? null, realScanner: scanner?.real === true, scanning: Boolean(scanner) } }));
   // The browser files (module, pages, CSS). redirect: false, or /security would 301 to /security/.
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   // Every other GET without a file extension is a page: the host's frame answers it, so deep links and refresh work.

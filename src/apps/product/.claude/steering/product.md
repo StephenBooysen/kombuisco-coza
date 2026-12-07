@@ -251,8 +251,8 @@ Build these in the same patterns.
   removes it (approve); an Approver renames, describes or removes a portfolio with **Change**. Since CHG-004
   (2026-12-07) a portfolio and a product each have an optional one-line description (at most 300 characters): given
   in **Add a portfolio** or when a product is added, changed or cleared in its Change form (approve), and shown under
-  the portfolio's name and on the product's label. The board's
-  **Portfolios & products** is a link here.
+  the portfolio's name and on the product's label. The page is reached from the sidebar's **Portfolios** row (the
+  board's own **Portfolios & products** button went on 2026-12-07: it repeated the sidebar).
 - **A portfolio's or value stream's document** (`/product/portfolios/:id`, `/product/value-streams/:id`): "n of m
   sections filled in · Version v · who, when"; each section of the template with its text, or "Not filled in yet"
   and the hint; **Edit** (a text box per section, saved with `If-Match`). Side rail: the strategic themes; a
@@ -265,11 +265,14 @@ Build these in the same patterns.
 The **Portfolio template** and **Value stream template**: each section listed with its hint, and for an Approver the
 template as Markdown with **Save**. Everyone signed in can read them.
 
-### 5.10 Objectives, the roadmap, capacity and strategy documents (Strategy; NooblyJS Phase 25b, no mockup)
+### 5.10 Objectives, the roadmap and capacity (Strategy; NooblyJS Phase 25b, no mockup)
 
 - **Horizons**: Now is today to three months on, Next the three months after, Later anything beyond (decided
   2026-10-22), on the business clock.
-- **Objectives** (`/product/objectives`, `OBJ-04`): by horizon, each with its strategic themes, key results (measure,
+- **Objectives** (`OBJ-04`), in their **portfolio's card** on the Portfolios page, above its work (CHG-018, 2026-12-07; the
+  Objectives page and its sidebar row are gone). An objective names its portfolio (`portfolio`, checked against the
+  catalogue, carried along when the portfolio is renamed); one with none, or whose portfolio is gone, shows in
+  **Objectives in no portfolio** with a way to put it in one. Now first, then Next and Later, each with its strategic themes, key results (measure,
   start → now, target; read from the monitor or typed in; met, on the way, behind or not measured, in words) and what
   serves it (epics, features, ideas, specs; an item serves one objective). A key result is behind when an outcome
   review of an item serving it measured it short. An item placed earlier than its objective is pointed out. `draft`
@@ -282,8 +285,10 @@ template as Markdown with **Save**. Everyone signed in can read them.
   read-only page (`/product/roadmap/views/:id`).
 - **Capacity in Now**: each team's people-days (Teams & roles) against its items' days in Now, said in words
   ("Delivery squad: 64 of 50 days planned in Now, 14 over"). Next and Later aren't checked.
-- **Strategy documents** on the Portfolios page: vision, positioning, personas, competitors, each from its template in
-  Settings; the drafting agents read them (spec and business-case drafts, `designInputs`).
+- **No standalone product strategy** (CHG-017, 2026-12-07). Phase 25b's strategy documents (vision, positioning,
+  personas, competitors, one set for the whole workspace on the Portfolios page) are removed, with their templates,
+  their API (`/strategy-docs`) and what the drafting agents read from them. A product's vision and positioning belong
+  to the product itself (Kraal's PM-STR-01, in K08).
 - **Metrics** shows the Product reports: feedback by month and portfolio, planned days by objective and horizon, key
   results.
 

@@ -32,7 +32,7 @@ export function createThreatModels({ repos, host, log, policies, approvals, now,
     const t = host.service('teammates');
     const wanted = (await policies.read()).agent?.teammates ?? [STANDIN.id];
     if (typeof t?.runTask !== 'function') {
-      if (process.env.NODE_ENV === 'production') throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft a threat model.');
+      if (!(process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT)))) throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft a threat model.');
       return { agent: { ...STANDIN, kind: 'agent' }, t: null, why: null };
     }
     const roster = (await Promise.resolve(t.roster?.()).catch(() => [])) ?? [];

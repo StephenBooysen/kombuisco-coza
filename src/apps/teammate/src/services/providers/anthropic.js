@@ -9,13 +9,16 @@ export class AnthropicProvider {
    * `host` serves the same Claude models through a cloud host instead: 'bedrock', 'vertex' or 'azure' (NooblyJS
    * governance; their credentials come from the environment, see nooblyjs-core/ai's CLOUD_HOSTS), or names another
    * provider: 'openai', 'grok', 'gemini', 'deepseek', 'ollama'.
+   * `provider` instead hands over one made elsewhere: a function that resolves to it, such as the host's AI service's
+   * `() => aiservice.provider()` (nooblyjs-core's AI service, registered in app.js), made on first use.
    * @param {object} [options]  passed to common's createProvider (tests pass `fetchImpl` and `env`)
    */
-  constructor({ host = 'anthropic', ...options } = {}) {
+  constructor({ host = 'anthropic', provider = null, ...options } = {}) {
     this.name = host;
+    this.source = provider;
     // Only the persona is marked for the prompt cache, as before: `context` (memory) changes every
     // task, and caching each task's messages would add a cache-write charge to one-shot work.
-    this.provider = createProvider(host, { caching: 'system', ...options });
+    this.provider = provider ? null : createProvider(host, { caching: 'system', ...options });
   }
 
   /**
@@ -27,6 +30,7 @@ export class AnthropicProvider {
    * @param {Array}  [opts.tools]   client tool definitions ({ name, description, input_schema }); the caller runs the loop
    */
   async run({ model, system, context, messages, tools, maxTokens, onText, signal }) {
+    this.provider ??= await this.source();
     const reply = await complete(
       this.provider,
       {

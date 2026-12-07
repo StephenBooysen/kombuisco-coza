@@ -8,6 +8,7 @@ import { loadConfig } from '../../src/config.js';
 import { createApp } from '../../app.js';
 import { seedFiles } from '../../src/seed/index.js';
 import { pinClock } from '../helpers.js';
+import { fakeAdapters } from '../fixtures/adapters.js';
 
 const require = createRequire(import.meta.url);
 const { FsStore } = require('nooblyjs-core/src/store/fs-store.js');
@@ -35,7 +36,8 @@ await store.writeYaml(['config', 'hosted-apps.yaml'], {
 });
 
 const config = loadConfig({ ...process.env, DATA_DIR: dataDir });
-const noobly = await createApp({ config });
+// CHG-009: the product has no mock integrations; the end-to-end stories run on the tests' fakes.
+const noobly = await createApp({ config, adapters: fakeAdapters({ provisionStepMs: Number(process.env.INFRA_MOCK_STEP_MS ?? 0) || 0 }) });
 const server = noobly.app.listen(config.port, config.host, () => console.log(`e2e NooblyJS on http://${config.host}:${config.port} (data: ${dataDir})`));
 const stop = async () => {
   server.close();

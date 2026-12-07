@@ -10,7 +10,6 @@ import { validator } from '../util/validate.js';
 import { HttpError, conflict } from '../util/errors.js';
 import { monthSpend } from './views.js';
 import { redact } from '../util/redact.js';
-import { strategyText } from './strategy-context.js';
 
 const QUEUE = 'product-drafts';
 const MAX_CONTEXT = 12000;
@@ -21,10 +20,8 @@ function taskFor(kind, draft) {
   return [`Draft ${kind.label} for ${about}.`, draft.brief ? `The brief: ${draft.brief}` : null].filter(Boolean).join('\n');
 }
 
-/** The shape the draft must come back in (this stage's scripted draft), and the product strategy. */
-function contextFor(shape, strategy = '') {
-  // NooblyJS Phase 25b: the product strategy people wrote (vision, positioning, personas, competitors).
-  const strategic = strategy ? `\n\nThe product strategy:\n${strategy}` : '';
+/** The shape the draft must come back in (this stage's scripted draft). */
+function contextFor(shape) {
   return [
     'Answer with one JSON object in a ```json block and nothing after it. Use exactly the keys of this example, with the same types.',
     'Its values show the content as it is now, or placeholders where there is none. Write real content from the brief and what you know.',
@@ -32,7 +29,7 @@ function contextFor(shape, strategy = '') {
     '```json',
     JSON.stringify(shape, null, 2).slice(0, MAX_CONTEXT),
     '```',
-  ].join('\n') + strategic;
+  ].join('\n');
 }
 
 /**
@@ -141,9 +138,21 @@ export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, n
     // Who drafts: a teammate actually hired (stage-agents.js), the one picked in the request or assigned to the stage.
     const teammate = stageAgents ? await stageAgents.resolve(kind.stage, { teammateId: fields.teammateId ?? null, actor }) : kind.agent;
     await checkBudget(kind, actor.id, itemId, teammate);
-    // In production a draft is real work by a teammate, or nothing: the scripted mock is for development and tests.
-    if (process.env.NODE_ENV === 'production' && typeof host.service('teammates')?.runTask !== 'function') {
-      throw new HttpError(503, 'teammates_unavailable', 'The Digital Teammates service is not running, so no agent can draft right now. Nothing was queued.');
+    // A draft is real work by a teammate, or nothing (CHG-007): the scripted draft is played only in test runs. Outside
+    // them, no Teammates service, a teammate nobody hired, or one that is Offline (no model) is refused before queueing.
+    const testRun = process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT));
+    const teammatesService = host.service('teammates');
+    if (!testRun) {
+      if (typeof teammatesService?.runTask !== 'function') {
+        throw new HttpError(503, 'teammates_unavailable', 'The Digital Teammates service is not running, so no agent can draft right now. Nothing was queued.');
+      }
+      const hired = typeof teammatesService.get === 'function' ? await teammatesService.get(teammate.id) : null;
+      if (typeof teammatesService.get === 'function' && !hired) {
+        throw new HttpError(409, 'teammate_not_hired', `${teammate.name} isn't on the team, so they can't draft. Hire them in Teammates, or pick another teammate. Nothing was queued.`);
+      }
+      if (hired && hired.canWork === false) {
+        throw new HttpError(409, hired.status === 'offline' ? 'teammate_offline' : 'teammate_unavailable', `${hired.unavailable ?? `${teammate.name} can't take work right now.`} Nothing was queued.`);
+      }
     }
 
     const draft = {
@@ -228,7 +237,7 @@ export function createDrafting({ repos, host, log, queue, kinds, stepMs = 400, n
         const task = await teammates.runTask({
           slug: draft.teammate.id, workType: draft.workType, itemId: draft.itemId, system: 'product',
           caller: await requester(draft.requestedBy), billTo: await billedTeam(draft.itemId),
-          input: { task: taskFor(kind, withBrief), context: contextFor(script.output, await strategyText(repos).catch(() => '')) },
+          input: { task: taskFor(kind, withBrief), context: contextFor(script.output) },
           scripted: async () => script,
         });
         result = { output: task.scripted ? task.output : readDraft(task.output, script.output), costUsd: Number(task.costUsd) || 0, modelRoute: task.modelRoute ?? draft.workType };

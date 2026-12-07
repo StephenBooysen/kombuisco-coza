@@ -38,7 +38,6 @@ import { formRoutes } from './src/routes/form.js';
 import { createObjectives } from './src/services/objectives.js';
 import { createPlanning } from './src/services/planning.js';
 import { viewContext } from './src/services/views.js';
-import { strategyDocs } from './src/services/strategy-context.js';
 
 const NAME = 'product';
 // One or more path segments (/product, or deeper for a host that nests it).
@@ -58,8 +57,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export const NAV = [
   { key: 'overview', label: 'Overview', path: '/', icon: 'grid' },
   { key: 'portfolios', label: 'Portfolios', path: '/portfolios', icon: 'layers', group: 'Strategy' },
-  // NooblyJS Phase 25b: objectives and key results, and the roadmap made from the items (Now · Next · Later).
-  { key: 'objectives', label: 'Objectives', path: '/objectives', icon: 'pulse', group: 'Strategy' },
+  // NooblyJS Phase 25b: the roadmap made from the items (Now · Next · Later). Objectives sit in Portfolios (CHG-018).
   { key: 'roadmap', label: 'Roadmap', path: '/roadmap', icon: 'flow', group: 'Strategy' },
   // NooblyJS Phase 25a: what colleagues say (and the feedback form's links), and the ideas they put forward.
   { key: 'feedback', label: 'Feedback', path: '/feedback', icon: 'chat', group: 'Customers' },
@@ -170,6 +168,8 @@ export async function register(app, serverManager, { mountPath = '/product', dat
     host.events.on('outcome_review.closed', (event) => loop.onOutcomeReviewed(event).catch((err) => log.warn(`product: telling who asked about ${event?.payload?.itemId}: ${err.message}`))),
     // NooblyJS Phase 25b: an outcome review's goals move the key results with the same measure.
     host.events.on('outcome_review.closed', (event) => objectives.onOutcomeReviewed(event).catch((err) => log.warn(`product: key results from ${event?.payload?.itemId}'s outcome review: ${err.message}`))),
+    // CHG-018: an objective belongs to a portfolio by name; a rename carries it along.
+    host.events.on('catalogue.portfolio_renamed', (event) => objectives.onPortfolioRenamed(event).catch((err) => log.warn(`product: objectives of a renamed portfolio: ${err.message}`))),
     // NooblyJS Phase 18: meeting notes a person had a teammate post to a spec become one of its elicitation sessions.
     host.events.on('teams.meeting_notes_posted', (event) => {
       const p = event?.payload ?? {};
@@ -293,8 +293,6 @@ export async function register(app, serverManager, { mountPath = '/product', dat
           relations: (diagram?.edges ?? []).map(({ from, to, label, tech }) => ({ from, to, label, tech })),
           qualityAttributes: qa?.attributes ?? [],
           adrs: adrs.map(({ id, title, status }) => ({ id, title, status })),
-          // NooblyJS Phase 25b: the product strategy (vision, positioning, personas, competitors), what people wrote.
-          strategy: await strategyDocs(repos).catch(() => []),
         };
       },
       /** The quality attributes that become Software Factory gates on every PR for this item. */

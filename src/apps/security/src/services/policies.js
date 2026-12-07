@@ -2,6 +2,7 @@
 // Software Factory run gets and when each blocks, who may accept which risk, the approved packages, the licences not
 // allowed, and who owns a finding by default. Every value is a Phase 19 default [CONFIRM]; a missing one falls back here.
 import { SEVERITIES, SEVERITY_LABEL, KIND_LABEL } from '../util/ids.js';
+import { UNAVAILABLE_TEXT } from '../scanners/index.js';
 
 const DEFAULTS = {
   fixByDays: { critical: 7, high: 14, medium: 30, low: 90 },
@@ -34,7 +35,9 @@ export function createPolicies({ repos, scanner }) {
   async function view() {
     const p = await read();
     return {
-      scanner: { name: scanner.name, real: scanner.real, text: scanner.real ? `Scanner: ${scanner.name}` : `Scanner: mock. ${scanner.text}` },
+      scanner: scanner
+        ? { name: scanner.name, real: scanner.real === true, available: true, text: `Scanner: ${scanner.name}` }
+        : { name: null, real: false, available: false, text: `Unavailable. ${UNAVAILABLE_TEXT}` },
       fixBy: SEVERITIES.map((s) => ({ severity: s, label: SEVERITY_LABEL[s], days: p.fixByDays[s], text: `${SEVERITY_LABEL[s]}: fix within ${p.fixByDays[s]} days` })),
       gates: p.gates.map((g) => ({ ...g, label: KIND_LABEL[g.kind] ?? g.kind, text: `${KIND_LABEL[g.kind] ?? g.kind}: fails the run at ${SEVERITY_LABEL[g.blockAt] ?? g.blockAt} or worse` })),
       riskAcceptance: {

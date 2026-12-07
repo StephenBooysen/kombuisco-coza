@@ -48,6 +48,8 @@ export function apiRouter({ express, team, invocation, repos, store, events, aut
   r.patch('/teammates/:id/skills/:skillId', teammates.setSkillLevel);
   r.delete('/teammates/:id/skills/:skillId', teammates.removeSkill);
   r.get('/teammates/:id/work/:workId', teammates.workItem);
+  r.get('/teammates/:id/conversations', teammates.conversations);
+  r.get('/teammates/:id/conversations/:threadId', teammates.conversation);
   r.post('/teammates/:id/timesheet/:entryId/approve', approvals.approveTimesheetEntry);
 
   // Memory, personal and shared

@@ -1,0 +1,122 @@
+// A portfolio's objectives, in its card on the Portfolios page (CHG-018; the Objectives page they had since NooblyJS
+// Phase 25b is gone). Each objective with its horizon, progress, strategic themes, key results (measure, start → now,
+// target, read from the monitor or typed in, status in words) and what serves it, with any item placed earlier than
+// its objective pointed out. A person with `draft` sets one up in the portfolio, adds key results and links items; a
+// Product lead (`approve`) moves one between horizons. Objectives in no portfolio get a card of their own.
+// Writes: POST /objectives { portfolio }, PATCH /objectives/:id, POST /objectives/:id/move,
+// /objectives/:id/key-results, /objectives/:id/key-results/:kr/readings.
+import { html } from '/ui/js/html.js';
+import { card, button, statusPill } from '/ui/js/components/index.js';
+import { hrefFor } from './lib.js';
+
+const HORIZONS = [['now', 'Now'], ['next', 'Next'], ['later', 'Later']];
+const KR_TONE = { met: 'success', behind: 'warning', 'on-the-way': 'info', 'not-measured': 'neutral' };
+const ORDER = { now: 0, next: 1, later: 2 };
+
+/** Where a linked item's page is. */
+const itemHref = (ctx, id) => hrefFor(ctx, /^PRD-/.test(id) ? `/specs/${id}` : /^IDEA-/.test(id) ? `/business-cases/${id}` : /^FEAT-/.test(id) ? `/features/${id}` : /^PEPIC-/.test(id) ? `/portfolio-epics/${id}` : `/epics/${id}`);
+
+/** The items an objective can be served by: specs, open ideas, features and epics. */
+export function linkableItems({ specs = [], ideas = [], catalogue = {}, hierarchy = {} }) {
+  return [
+    ...specs.map((s) => ({ id: s.id, title: s.title })),
+    ...ideas.filter((i) => !['merged', 'closed', 'suggested'].includes(i.status)).map((i) => ({ id: i.id, title: i.title })),
+    ...(hierarchy.features ?? catalogue.features ?? []).map((f) => ({ id: f.id, title: f.name })),
+    ...(hierarchy.epics ?? catalogue.epics ?? []).map((e) => ({ id: e.id, title: e.name })),
+  ];
+}
+
+function objectiveRow(o, { ctx, items }) {
+  const canDraft = ctx.can('draft');
+  const canMove = ctx.can('approve');
+  const linked = new Set(o.links.map((l) => l.id));
+  const krs = o.keyResults.length
+    ? html`<ul class="pf-list" aria-label="${o.id}'s key results">${o.keyResults.map((k) => html`<li class="pf-kr">${statusPill({ text: k.statusText, tone: KR_TONE[k.status] })} <span>${k.text}</span>
+        ${canDraft ? (k.source === 'monitor'
+    ? button({ label: 'Read again', kind: 'secondary', small: true, attrs: { 'data-obj-action': 'refresh', 'data-id': o.id, 'data-kr': k.id, 'aria-label': `Read again: ${k.measure}, from the monitor` } })
+    : html`<form class="pf-inline" data-obj-form="reading" data-id="${o.id}" data-kr="${k.id}"><label>Value today <input name="value" maxlength="40" autocomplete="off" required placeholder="${k.target}"></label>${button({ label: 'Record', type: 'submit', small: true, kind: 'secondary' })}</form>`) : ''}</li>`)}</ul>`
+    : html`<p class="muted">No key results yet.</p>`;
+  const krForm = canDraft ? html`<details class="pf-details"><summary>Add a key result</summary><form class="pf-form pf-form--inline" data-obj-form="kr" data-id="${o.id}">
+      <label>Measure <input name="measure" required maxlength="160" autocomplete="off" placeholder="Same-day slots still open at 12:00"></label>
+      <div class="pf-form__row"><label>Starts at <input name="start" required maxlength="40" autocomplete="off" placeholder="18%"></label><label>Target <input name="target" required maxlength="40" autocomplete="off" placeholder="30%"></label></div>
+      <label>Read from <select name="source"><option value="monitor">The monitor (Operations)</option><option value="typed">Typed in by a person</option></select></label>
+      <div class="actions">${button({ label: 'Add the key result', kind: 'secondary', type: 'submit', small: true })}</div></form></details>` : '';
+  const serves = html`<p class="pf-objective__label">What serves it</p>
+    ${o.links.length ? html`<ul class="pf-list">${o.links.map((l) => html`<li><a href="${itemHref(ctx, l.id)}">${l.id} ${l.title}</a>${l.horizonText ? html` <span class="muted">· in ${l.horizonText}</span>` : ''}${l.mismatch ? html` ${statusPill({ text: 'Earlier than its objective', tone: 'warning' })}` : ''}${canDraft ? html` ${button({ label: 'Unlink', kind: 'secondary', small: true, attrs: { 'data-obj-action': 'unlink', 'data-id': o.id, 'data-item': l.id, 'aria-label': `Unlink ${l.id} from ${o.id}` } })}` : ''}</li>`)}</ul>` : html`<p class="muted">Nothing serves it yet.</p>`}
+    ${o.mismatches.length ? html`<p class="pf-message pf-message--error">${o.mismatches.join('. ')}.</p>` : ''}
+    ${canDraft ? html`<form class="pf-inline" data-obj-form="link" data-id="${o.id}"><label>Link <select name="target" required><option value="">An idea, spec, feature or epic</option>${items.filter((i) => !linked.has(i.id)).map((i) => html`<option value="${i.id}">${i.id} · ${i.title}</option>`)}</select></label>${button({ label: 'Link', type: 'submit', small: true, kind: 'secondary' })}</form>` : ''}`;
+  const move = canMove ? html`<form class="pf-inline" data-obj-form="move" data-id="${o.id}"><label>Move to <select name="horizon">${HORIZONS.filter(([k]) => k !== o.horizon).map(([k, l]) => html`<option value="${k}">${l}</option>`)}</select></label>${button({ label: 'Move', type: 'submit', small: true, kind: 'secondary' })}</form>` : '';
+  return html`<li class="pf-objective" id="${o.id}">
+    <div class="pf-note__head"><h4 class="pf-objective__title">${o.id} · ${o.title}</h4>${statusPill({ text: o.horizonText, tone: 'info', dot: false })}${statusPill({ text: o.progressText, tone: o.keyResults.some((k) => k.status === 'behind') ? 'warning' : 'neutral', dot: false })}</div>
+    ${o.description ? html`<p>${o.description}</p>` : ''}
+    <p class="muted">${o.themes.length ? `Works towards ${o.themes.join(' and ')}` : 'No strategic theme'}</p>
+    ${krs}${krForm}${serves}${move}
+  </li>`;
+}
+
+function newForm(portfolio, themes) {
+  // The summary is drawn as a secondary button (the kit's classes); open, the form shows under it.
+  return html`<details class="pf-details pf-details--button"><summary class="btn btn--secondary btn--small">Set an objective for ${portfolio ?? 'no portfolio'}</summary>
+    <form class="pf-form pf-form--inline" data-obj-form="new" data-portfolio="${portfolio ?? ''}" aria-label="Set an objective for ${portfolio ?? 'no portfolio'}">
+    <label>Objective <input name="title" required maxlength="120" autocomplete="off" placeholder="More same-day orders"></label>
+    <label>What it means <span class="pf-hint">optional, a sentence or two</span><textarea name="description" rows="2" maxlength="2000"></textarea></label>
+    <fieldset class="pf-labels"><legend>Horizon</legend><div class="pf-labels__row">${HORIZONS.map(([k, l], i) => html`<label class="pf-radio"><input type="radio" name="horizon" value="${k}"${i === 0 ? html` checked` : ''}> ${l}</label>`)}</div></fieldset>
+    ${themes.length ? html`<fieldset class="pf-labels"><legend>Strategic themes</legend><div class="pf-labels__row">${themes.map((t) => html`<label class="pf-radio"><input type="checkbox" name="themes" value="${t}"> ${t}</label>`)}</div></fieldset>` : ''}
+    <div class="actions">${button({ label: 'Set it', kind: 'secondary', type: 'submit', small: true })}</div>
+  </form></details>`;
+}
+
+const sorted = (list) => [...list].sort((a, b) => ORDER[a.horizon] - ORDER[b.horizon] || a.id.localeCompare(b.id, 'en', { numeric: true }));
+
+/** A portfolio's objectives, Now first, and the form that sets one there. `themes`: the portfolio's (else all). */
+export function objectivesSection(p, objectives, { ctx, items, themes }) {
+  const mine = sorted(objectives.filter((o) => String(o.portfolio ?? '').toLowerCase() === p.name.toLowerCase()));
+  return html`<div class="pf-stack" aria-label="${p.name}'s objectives"><h3 class="card__title card__title--small">Objectives <span class="muted">${mine.length ? `${mine.length} · Now, Next and Later` : ''}</span></h3>
+    ${mine.length ? html`<ul class="pf-stack pf-objectives" role="list">${mine.map((o) => objectiveRow(o, { ctx, items }))}</ul>` : html`<p class="muted">No objectives yet. Say what ${p.name}'s work is for.</p>`}
+    ${ctx.can('draft') ? newForm(p.name, themes) : ''}</div>`;
+}
+
+/** Objectives that name no portfolio, or one that is gone: a card of their own, each with a way to file it. */
+export function unfiledObjectives(objectives, portfolios, { ctx, items }) {
+  const names = new Set(portfolios.map((p) => p.name.toLowerCase()));
+  const loose = sorted(objectives.filter((o) => !o.portfolio || !names.has(String(o.portfolio).toLowerCase())));
+  if (!loose.length) return '';
+  const file = (o) => (ctx.can('draft') && portfolios.length ? html`<form class="pf-inline" data-obj-form="file" data-id="${o.id}"><label>Put in <select name="portfolio">${portfolios.map((p) => html`<option>${p.name}</option>`)}</select></label>${button({ label: 'Put it there', type: 'submit', small: true, kind: 'secondary' })}</form>` : '');
+  return card({
+    title: 'Objectives in no portfolio',
+    body: html`<ul class="pf-stack pf-objectives" role="list">${loose.map((o) => html`${objectiveRow(o, { ctx, items })}${file(o)}`)}</ul>`,
+  });
+}
+
+/**
+ * Wires the objectives' buttons and forms on a page. `run(fn, text)` performs a write, draws the page again and says
+ * what happened (the page's own act()).
+ */
+export function wireObjectives(view, ctx, run) {
+  const current = async (id) => ctx.api.get(`objectives/${id}`);
+  view.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-obj-action]');
+    if (!el) return;
+    const { objAction: action, id, kr, item } = el.dataset;
+    if (action === 'refresh') run(() => ctx.api.post(`objectives/${id}/key-results/${kr}/readings`, { refresh: true }), `${kr} was read again from the monitor.`);
+    else if (action === 'unlink') run(async () => ctx.api.patch(`objectives/${id}`, { links: (await current(id)).links.map((l) => l.id).filter((x) => x !== item) }), `${item} no longer serves ${id}.`);
+  }, { signal: ctx.signal });
+
+  view.addEventListener('submit', (e) => {
+    const form = e.target.closest('[data-obj-form]');
+    if (!form) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const f = form.elements;
+    const id = form.dataset.id;
+    const kind = form.dataset.objForm;
+    const data = new FormData(form);
+    if (kind === 'new') run(() => ctx.api.post('objectives', { title: f.title.value, description: f.description.value, horizon: data.get('horizon'), themes: data.getAll('themes'), ...(form.dataset.portfolio ? { portfolio: form.dataset.portfolio } : {}) }), (o) => `${o.id} is set for ${o.portfolio ?? 'no portfolio'}, in ${o.horizonText}. Add its key results.`);
+    else if (kind === 'kr') run(() => ctx.api.post(`objectives/${id}/key-results`, { measure: f.measure.value, start: f.start.value, target: f.target.value, source: f.source.value }), `The key result is added to ${id}.`);
+    else if (kind === 'reading') run(() => ctx.api.post(`objectives/${id}/key-results/${form.dataset.kr}/readings`, { value: f.value.value }), `${form.dataset.kr} is recorded.`);
+    // Not `item`: form.elements.item is the collection's own method.
+    else if (kind === 'link') run(async () => ctx.api.patch(`objectives/${id}`, { links: [...(await current(id)).links.map((l) => l.id), f.target.value] }), `${f.target.value} serves ${id}.`);
+    else if (kind === 'move') run(() => ctx.api.post(`objectives/${id}/move`, { horizon: f.horizon.value }), (o) => `${o.id} is in ${o.horizonText} now.`);
+    else if (kind === 'file') run(() => ctx.api.patch(`objectives/${id}`, { portfolio: f.portfolio.value }), (o) => `${o.id} is in ${o.portfolio} now.`);
+  }, { signal: ctx.signal, capture: true });
+}

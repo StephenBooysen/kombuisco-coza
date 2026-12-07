@@ -52,7 +52,7 @@ and the Security Lead in D11.
 - [x] **D7. Live updates. Decided: server-sent events** (owner, 2026-12-05). `GET /v1/events` (K02-2); socket.io is not
       used by the Kraal API.
 - [x] **D8. Ideas portal. Decided: public, no sign-in.**
-- [~] **D9. Stack and sandboxes. Partly decided.** **Decided 2026-12-06: the models come from the `nooblyjs-core` AI service; its credentials are configured there and selected in the AI teams settings.**  Sandboxes are micro-VMs, as Heroku runs its apps, provided by
+- [~] **D9. Stack and sandboxes. Partly decided.** **Decided 2026-12-06: the models come from the `nooblyjs-core` AI service; its credentials are configured there and selected in the AI teams settings.** (CHG-006, 2026-12-07: `app.js` registers it from `AI_PROVIDER`; `claude-code`, the local Claude Code CLI, serves the teammates in development.)  Sandboxes are micro-VMs, as Heroku runs its apps, provided by
       `nooblyjs-accl-infrastructure` (`/home/stephen/Code/nooblyjs-accl/nooblyjs-accl-infrastructure`). Node.js only for now;
       Docker later. **Still open:** data residency, semantic search, compliance and audit retention.
 - [x] **D10. Autonomy. Decided: people merge.** Teammates never merge; L3 auto-merge is removed (K05.6).
@@ -521,6 +521,61 @@ starts with the ID, and a change updates the document it alters. Only the owner 
       `.claude/steering/kraal-shared-rules.md`, copied into each app as `.claude/steering/kraal.md` (the `nooblyjs-ai.md`
       copies are gone); `npm run docs:okf` and `npm run steering:sync` work again.
 
+- [x] **CHG-009. No mock integrations: a feature with no real adapter shows as Unavailable** (owner's request,
+      2026-12-07). The mock security scanner, test runner, infrastructure provisioner, deployer and monitor, and the
+      Teams meeting simulator, are out of the product and into the tests' fixtures (`*/test/fixtures/fake-*.js`,
+      `test/fixtures/teams-simulator.js`); the tests hand them in (`register(..., { scanner, testRunner, provisioner,
+      deployer, monitor })`, or `createApp({ adapters })` through `test/fixtures/adapters.js`, which the host passes to
+      each app as `host.adapters`). With none, each says **Unavailable** on its pages and in its API and does nothing
+      pretended: no scan, no test in an environment, no environment built or drift checked (503
+      `provisioner_unavailable`), no deploy (503 `deployer_unavailable`), no error budget read or goal measured, no
+      `/dev/teams`, and an on-call alert with no Teams channel is recorded as skipped. Scripted drafts (threat models,
+      architecture, test analysis, release notes, incident reviews, infrastructure drafts, elicitation, business cases,
+      feedback) are refused outside test runs (503 `teammates_unavailable`) when no teammate can draft. The Factory's
+      scripted coding agents stay in its run machinery but are refused outside test runs, and its demo repository,
+      scripted agents and sample test runs and defects are seeded only in test runs. The real adapters are CHG-010 to
+      CHG-016 below.
+- [ ] **CHG-010. A real security scanner** (Security). Choose the SAST, SCA, secrets and container/DAST tools
+      ([PLACEHOLDER]), add an adapter in `src/apps/security/src/scanners/` with the interface the fake keeps
+      (`scan`, `sbom`, `scanEnvironment`), select it with `SECURITY_SCANNER`, and keep every gate's text honest about
+      what it scanned. Until then scanning is Unavailable and a run's security gate is skipped, never passed.
+- [ ] **CHG-011. A real test runner in environments** (Factory · Test). Choose the runner for journeys, performance and
+      accessibility against a live environment ([PLACEHOLDER]); an adapter in `src/apps/factory/quality/src/runners/`
+      selected by `TEST_RUNNER`. Needs CHG-012 (an environment to test).
+- [ ] **CHG-012. A real infrastructure provisioner** (Infrastructure, I9). Choose the cloud and the
+      infrastructure-as-code tool ([PLACEHOLDER]); an adapter in `src/apps/infrastructure/src/provisioners/`
+      (`plan`, `estimateCost`, `apply`, `detectDrift`) selected by `INFRA_PROVISIONER`, with its credentials by name
+      (`*_ref`). Until then designs are drafted and approved but nothing is built.
+- [ ] **CHG-013. A real deployer** (Operations). Choose the deployment tool and the feature-flag tool for the rollout's
+      traffic share ([PLACEHOLDER]); an adapter in `src/apps/operations/src/deployers/` selected by
+      `OPERATIONS_DEPLOYER`. Needs CHG-012.
+- [ ] **CHG-014. A real monitoring platform** (Operations). Choose it ([PLACEHOLDER]); an adapter in
+      `src/apps/operations/src/monitors/` (`burned`, `measure`) selected by `OPERATIONS_MONITOR`, so SLO budgets, alerts
+      and outcome reviews read production.
+- [ ] **CHG-015. Microsoft Teams in a tenant** (the Phase 12 tenant run, which went under D1). Register the bot
+      (`TEAMS_BOT_APP_ID`) and the on-call channel (`TEAMS_ONCALL_CONVERSATION`) in a tenant; until then Teams is
+      Unavailable outside the tests and the Agents Playground. Decide with D3 whether the bot keeps the NooblyJS
+      registration.
+- [ ] **CHG-016. Real coding runs in the Factory** (with K10). The line's stations run on a real coding agent through
+      the AI module, on repositories from `build/repos.yaml` (or K06's git sync); the scripted agents and the demo
+      repository stay test fixtures. Decide which repositories the factory may work on first.
+
+- [x] **CHG-017. No standalone product strategy** (owner's request, 2026-12-07). Phase 25b's strategy documents
+      (vision, positioning, personas, competitors: one set for the whole workspace, on the Portfolios page) are removed:
+      the Product strategy card, the strategy document page (`/product/strategy/:id`), the API (`/strategy-docs`), the
+      four templates, the `strategy/` folder's repo, and what the drafting agents and `designInputs` read from them.
+      A product's vision and positioning belong to the product (PM-STR-01, K08). Files already in `product/strategy/`
+      are left on disk and no longer read. Also removed: the Product board's **Portfolios & products** button, which
+      repeated the sidebar's Portfolios row.
+
+- [x] **CHG-018. Objectives in their portfolio** (owner's request, 2026-12-07). An objective names the portfolio it
+      belongs to (`portfolio` on `POST` and `PATCH /product/api/v1/objectives`, checked against the catalogue, carried
+      along when the portfolio is renamed) and shows in that portfolio's card on the Portfolios page, above its work,
+      with its key results, what serves it and the forms that change them (`public/js/objectives-panel.js`). Objectives
+      with no portfolio show in **Objectives in no portfolio**. The Objectives page (`/product/objectives`) and its
+      sidebar row are removed. The seed story's three objectives are in Digital. Each portfolio's work also moved
+      inside its card (same day).
+
 ## Change log
 
 - **2026-12-05.** Created. Read the Kraal steering docs and the design brief, checked the code against them, and recorded
@@ -548,3 +603,9 @@ starts with the ID, and a change updates the document it alters. Only the owner 
 - **2026-12-07.** BUG-002: the rail showed the wiki (`nooblyjs-ai-knowledge`, `/wiki`) as missing. CHG-003 took it out of the seed, but a data folder made before kept its line in `system/config/hosted-apps.yaml`, and the loader treated it as an app that failed to start. `src/hosted-apps.js` now has `REMOVED`: at each start the line of a removed app is taken out of `hosted-apps.yaml` once (comments and other lines kept, its data folder left alone), and until then the entry is skipped and never shown. The owner's data folder's `work-roles.yaml` also lost its wiki steps (now the same as the seed). Tests: `test/hosted-apps.test.js` (BUG-002).
 - **2026-12-07.** BUG-003: two K07 display faults. A channel's post list (`GET /v1/commons/channels/{id}/posts`) gave each post without its words, since the index holds no bodies; each post on the page now comes with its `body`. A teammate's model is `{ default, escalate_to }` in its definition, and the client views passed the object to the model badge, which showed "[object Object]"; `modelOf()` in `apps/kraal-client/views.js` takes the default (copies synced). Tests: `test/kraal/api.test.js`, `test/kraal/clients-api.test.js` (BUG-003).
 - **2026-12-07.** CHG-005: the Commons, the team message board, in the web portal, in the rail place the wiki left (owner's suggestion). A built-in app at `/commons` after Home (`COMMONS` in `src/built-in-apps.js`, `public/js/modules/commons.js`, `public/js/pages/commons/`, `public/css/commons.css`): channels, a channel's threads and replies drawn with `<kr-commons-post>`, a box to post or reply with a type, notify by `@name` or by pressing a person or teammate, **For me** (`?notify=me`), starting a studio channel, and new posts over `GET /v1/events`. It calls `/v1/commons` with the portal's session and CSRF token, so the factory's attention rules apply. Documented in `kraal-teammates.md` (Where people use it). Tests: `test/commons-board.test.js`.
+- **2026-12-07.** CHG-006: nooblyjs-core's AI service is registered in `app.js` (D9) and the teammates can run on Claude Code on this computer (owner's request). `app.js` creates `serviceRegistry.aiservice(AI_PROVIDER)` for anthropic, bedrock, vertex, azure or the new `claude-code`, and the host offers it as `host.service('ai')` (with `host.aiProvider`). nooblyjs-core's AI module gained the `claude-code` provider (`src/aiservice/common/providers/claude-code.mjs`): each request runs `claude -p --output-format json` with every Claude Code tool off, no MCP servers and an empty working folder, the prompt on stdin; it signs in as Claude Code does, needs no key, and is refused in production (here and in `src/config.js`). With `AI_PROVIDER=claude-code` every teammate, whatever its model or route, is served through the AI service's provider, its model id passed as `--model`; replies are text only (no tool loop), and a conversation is sent as one prompt. Settings: `CLAUDE_CODE_COMMAND`, `CLAUDE_CODE_MODEL`, `CLAUDE_CODE_TIMEOUT_MS`. Also fixed in nooblyjs-core: the scheduler left an unhandled rejection when the working service's async `start()` failed (seen at shutdown). Tests: `test/ai-service.test.js` (a fake `claude`, `test/fixtures/fake-claude.mjs`), `src/apps/teammate/test/services/providers-claude-code.test.js`; in nooblyjs-core `tests/unit/aiservice/common/claude-code.test.js`, `tests/unit/scheduling/asyncWorkerStart.test.js`, and the live check `tests/app/aiservice/app-ai-claude-code.js`.
+- **2026-12-07.** CHG-007: no offline mock answers outside tests; a teammate with no model shows as **Offline** (owner's request). `AI_PROVIDER=mock` (and `echo`) is refused at start unless the process is a test run (`NODE_ENV=test`, or a `node --test` file, which sets `NODE_TEST_CONTEXT`), and always in production (`src/config.js`, the teammates' `createProviders`); the Playwright servers now run with `NODE_ENV=test`. A teammate whose model no provider can serve is shown as Offline (status `offline`, a derived status: the stored one is kept as `shiftStatus`) in the roster, the profile, the Team board and to other apps (`roster()`, `availability()`: `canWork: false`, `no_model`), and a task for it is refused with `no_model` ("Ada Quill is offline. No model is configured…"), nothing billed. Product's drafting no longer plays its scripted draft when Teammates is missing, the teammate isn't hired or is Offline: it refuses before queueing (`teammates_unavailable`, `teammate_not_hired`, `teammate_offline`); Design's drafter likewise. The scripted answers (`scripted`, `scripts.yaml`) are now played only in test runs. Tests: `src/apps/teammate/test/services/offline.test.js`, the mock tests in `host-tasks.test.js` and `test/no-mocks-in-production.test.js`.
+- **2026-12-07.** CHG-008: a chat on the teammate profile (owner's request). The profile opens on **Chat with <name>**: each message is a task on a conversation thread (`POST /teammates/api/v1/teammates/:id/tasks` with `thread`, streamed), so it is checked, billed and recorded like any other work and the teammate sees the earlier turns; the answer shows which model served it and its cost. `GET /teammates/:id/conversations` lists the conversations you started with that teammate and `GET /teammates/:id/conversations/:threadId` reads one back; nobody else can read them (a thread records `startedBy`). The chat is disabled, saying why, while the teammate is Offline, paused or off shift. Code: `src/apps/teammate/public/js/profile-chat.js`; test: `src/apps/teammate/test/routes/conversations.test.js`.
+- **2026-12-07.** CHG-009: no mock integrations; a feature with no real adapter shows as **Unavailable** (owner's request: "remove all the mocks … just show the feature as unavailable"; the mock code out of the product, the work to build the real ones as CHG-010 to CHG-016). Security scanning, testing in environments, provisioning and drift, deploying, monitoring and the Teams simulator each say Unavailable with nothing configured; the mocks are test fixtures the tests hand in (`test/fixtures/adapters.js`, `host.adapters`). Scripted drafts and the Factory's scripted coding agents are refused outside test runs; the Factory's demo repository and samples are seeded only in test runs. Tests: `src/apps/infrastructure/test/unavailable.test.js`, the CHG-009 tests in `src/apps/security/test/findings.test.js` and `src/apps/operations/test/register.test.js`, and `test/no-mocks-in-production.test.js`.
+- **2026-12-07.** CHG-017: no standalone product strategy (owner's request). The strategy documents (vision, positioning, personas, competitors) are gone from the Product app, its API, its templates, the drafting agents' context and the docs; per-product vision stays the K08 design (PM-STR-01). The Product board's Portfolios & products button went too (the sidebar has Portfolios). Tests: the CHG-017 tests in `src/apps/product/test/agents.test.js` and `test/routes/planning.test.js`.
+- **2026-12-07.** CHG-018: objectives sit in their portfolio's card on the Portfolios page, above its work, and the Objectives page is gone (owner's request). An objective names its portfolio; one with none shows in Objectives in no portfolio. Each portfolio's work moved inside its card too. Tests: the CHG-018 test in `src/apps/product/test/routes/planning.test.js` and the Objectives step of `test/e2e/customers.story.js`.

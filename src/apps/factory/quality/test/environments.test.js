@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import express from 'express';
 import { register } from '../index.js';
 import { createRunner } from '../src/runners/index.js';
-import { createMockRunner, targetMs } from '../src/runners/mock.js';
+import { createMockRunner, targetMs } from './fixtures/fake-runner.js';
 import { createHost, createTestServerManager, PEOPLE } from '../../test/fixtures/host.js';
 
 const require = createRequire(import.meta.url);
@@ -43,7 +43,7 @@ before(async () => {
   const host = { ...stand.host, store: new FsStore(dataDir), service: (name) => services[name] };
   const app = express();
   app.use(express.json());
-  const hosted = await register(app, createTestServerManager(), { mountPath: '/quality', dataDir, host });
+  const hosted = await register(app, createTestServerManager(), { mountPath: '/quality', dataDir, host, testRunner: createMockRunner() });
   await hosted.seed({ content: false });
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = `http://127.0.0.1:${server.address().port}/quality/api/v1`;
@@ -60,8 +60,9 @@ before(async () => {
 });
 after(async () => { await env?.close(); });
 
-test('the mock runner: e2e from the Build-level results and the baseline, load against the target; an unknown runner is refused', () => {
-  assert.throws(() => createRunner({ name: 'playwright' }), /only "mock" exists/);
+test('the fake runner: e2e from the Build-level results and the baseline, load against the target; no runner is null, an unknown one refused', () => {
+  assert.throws(() => createRunner({ name: 'playwright' }), /none is built yet/);
+  assert.equal(createRunner(), null);
   assert.deepEqual([targetMs('p95 < 300 ms'), targetMs('under 2 s'), targetMs('99.9%')], [300, 2000, null]);
   const r = createMockRunner();
   const cases = [{ id: 'TC-1', title: 'a', level: 'e2e', status: 'passing' }, { id: 'TC-2', title: 'b', level: 'integration', status: 'failing', criterionRef: 'AC-031-2-1' }, { id: 'TC-3', title: 'c', level: 'contract', status: 'passing' }, { id: 'TC-4', title: 'd', level: 'e2e', status: 'missing' }];

@@ -41,4 +41,9 @@ export const progressBar = (label, percent) => html`<span class="inf-progress"><
 /** Standalone only (no event stream): how often a page with a run in progress looks again. */
 export const REFRESH_MS = 2000;
 
+/** CHG-009: while no provisioner is configured, provisioning and drift checks are Unavailable; the page says so. */
+export const provisioningNote = (about) => (about && about.provisioning === false
+  ? notice({ title: 'Provisioning unavailable', text: 'No provisioner is configured yet, so designs can be drafted and approved but no environment is built, no preview opens and drift is not checked.', tone: 'warning' })
+  : '');
+
 export { html };

@@ -1,7 +1,7 @@
 // The mock deployer: it shifts no traffic and touches nothing outside NooblyJS. It applies the release through
 // Infrastructure (I10), which checks the release's deploy approval and keeps what was there for a rollback; the
 // percentage is recorded, not enforced. A real deployer (or the feature-flag tool [PLACEHOLDER]) does the shifting.
-import { HttpError } from '../util/errors.js';
+import { HttpError } from '../../src/util/errors.js';
 
 export function createMockDeployer({ host }) {
   const infra = () => {

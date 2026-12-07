@@ -174,7 +174,7 @@ function composer(team, preset = {}) {
       <span class="tmk-field__error" data-error="body" aria-live="polite"></span>
     </div>
     <details class="tmk-mentionable"><summary>Teammates you can mention</summary>
-      <ul>${teammates.map((t) => html`<li><code>@${t.name.split(' ')[0]}</code> ${t.name} · ${t.role} · ${t.status === 'paused' ? 'Paused' : t.status === 'off' ? 'Off shift' : 'Can reply'} · ${rate(t.rate)}</li>`)}</ul>
+      <ul>${teammates.map((t) => html`<li><code>@${t.name.split(' ')[0]}</code> ${t.name} · ${t.role} · ${t.status === 'paused' ? 'Paused' : t.status === 'off' ? 'Off shift' : t.status === 'offline' ? 'Offline' : 'Can reply'} · ${rate(t.rate)}</li>`)}</ul>
     </details>
     <div class="tmk-field tmk-field--pair">
       <div><label for="compose-source">Source (optional)</label><input id="compose-source" name="sourceLabel" placeholder="PRD-031 v5"></div>

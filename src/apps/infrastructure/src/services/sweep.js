@@ -33,7 +33,8 @@ export function createSweep({ repos, host, drift, now, log, everyHours = 6 }) {
 
   /** Checks every live environment now, whatever the time. */
   async function sweep(at = now()) {
-    const environments = (await repos.environments.list()).filter((env) => env.status === 'live' && env.designId);
+    // No provisioner (CHG-009): drift can't be read from a cloud, so nothing is checked.
+    const environments = drift.available?.() === false ? [] : (await repos.environments.list()).filter((env) => env.status === 'live' && env.designId);
     let found = 0;
     for (const env of environments) {
       try {

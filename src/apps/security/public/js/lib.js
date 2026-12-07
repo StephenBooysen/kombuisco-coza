@@ -35,7 +35,9 @@ export const statePill = (f) => statusPill({ text: f.stateText, tone: STATE_TONE
 const TM_TONE = { waiting: 'warning', accepted: 'success', 'changes-requested': 'danger' };
 export const threatModelPill = (tm) => statusPill({ text: tm.statusText, tone: TM_TONE[tm.status] ?? 'neutral' });
 
-/** The line every page shows while the scanner is the mock: nothing pretends to be a real scan. */
-export const mockNote = () => html`<p class="sec-mock">Findings come from the mock scanner: sample rules, not a real scan.</p>`;
+/** The line a page shows while no scanner is configured (CHG-009): scanning is Unavailable; nothing pretends to scan. */
+export const scannerNote = (about) => (about && about.scanning === false
+  ? html`<p class="sec-mock" role="status"><strong>Scanning unavailable.</strong> No scanner is configured yet, so Software Factory runs and environments are not scanned. Findings listed here came from earlier scans.</p>`
+  : '');
 
 export { html };

@@ -1,3 +1,7 @@
+// CHG-009: a test fixture. The product has no Teams simulator; Kraal's tests and the Playwright server hand it to the
+// host (createApp({ adapters: { teamsSimulator } })), and only then, with dev sign-in, is /dev/teams there.
+// Its meetings are test/fixtures/teams-simulator-meetings.yaml, written into the data folder when it starts.
+//
 // The Teams simulator (tech.md §7.3, development sign-in only): a stand-in meeting chat at /dev/teams, so every bot
 // flow can be tested in a browser before it goes near a tenant. It builds the activities Teams would send, hands
 // them to the same endpoint code as POST /api/teams/messages (with the dev key in place of Microsoft's signature),
@@ -5,10 +9,14 @@
 //
 // The simulator's own transcript is for drawing the page. A teammate never reads it: its context is the
 // MeetingSession's stream (sessions.js), which only holds what the bot received after the teammate joined.
-import { daySegments } from '../util/dates.js';
-import { newId } from '../util/ids.js';
-import { HttpError } from '../util/errors.js';
-import { BOT, conversationKey } from './activities.js';
+import fs from 'node:fs';
+import yaml from 'js-yaml';
+import { daySegments } from '../../src/util/dates.js';
+import { newId } from '../../src/util/ids.js';
+import { HttpError } from '../../src/util/errors.js';
+import { BOT, conversationKey } from '../../src/teams/activities.js';
+
+const MEETINGS = yaml.load(fs.readFileSync(new URL('./teams-simulator-meetings.yaml', import.meta.url), 'utf8'));
 
 const MAX_LINES = 200;
 const initials = (name) => String(name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
@@ -19,7 +27,7 @@ export function createSimulator({ store, events, people, sessions, clock = Date 
   const dir = (id) => ['teams', 'sim', conversationKey(id)];
 
   async function meetings() {
-    return (await store.readYaml(['teams', 'sim', 'meetings.yaml']))?.meetings ?? [];
+    return (await store.readYaml(['teams', 'sim', 'meetings.yaml']))?.meetings ?? MEETINGS.meetings ?? [];
   }
 
   async function meetingOr404(id) {

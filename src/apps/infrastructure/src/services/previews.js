@@ -26,6 +26,11 @@ export function createPreviews({ repos, host, log, designs, runs, now }) {
     if (!prId || payload.itemType !== 'pr') return null;
     const name = previewName(prId);
     if (await repos.environments.get(name)) return null;
+    // No provisioner (CHG-009): no preview is opened; the pull request is tested without one.
+    if (!runs.available()) {
+      log.info?.(`no preview for ${prId}: provisioning is unavailable`);
+      return null;
+    }
     const pr = await host.service?.('workflows')?.item?.({ itemId: prId }).catch(() => null);
     const repo = pr?.pr?.repo ?? null;
     const design = repo ? await designFor(repo) : null;

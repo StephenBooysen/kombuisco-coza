@@ -56,7 +56,8 @@ export function createDrafter({ host, log }) {
   async function run(part, { itemId, task, context, scripted, actor }) {
     const { teammate, standalone } = await teammateFor(part);
     if (standalone) {
-      if (process.env.NODE_ENV === 'production') throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft.');
+      // The scripted draft alone is for test runs only (CHG-007).
+      if (process.env.NODE_ENV === 'production' || (process.env.NODE_ENV !== 'test' && !process.env.NODE_TEST_CONTEXT)) throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft.');
       return { output: scripted, by: teammate, costUsd: 0, modelRoute: 'mock', scripted: true };
     }
     const result = await teammates().runTask({

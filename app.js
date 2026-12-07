@@ -81,7 +81,7 @@ function parseSynonyms(raw) {
  * Builds NooblyJS on a new Express app without listening.
  * @param {{ config: ReturnType<typeof loadConfig> }} options
  */
-export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch }) {
+export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters = {} }) {
   const serviceRegistry = require('nooblyjs-core');
   if (serviceRegistry.initialized) {
     throw new Error('nooblyjs-core is already initialised in this process. Kraal runs one app per process.');
@@ -270,6 +270,25 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
     serviceRegistry.queue('memory');
   }
 
+  // AI: nooblyjs-core's AI service (D9: the models come from it). AI_PROVIDER names its provider: anthropic, bedrock,
+  // vertex, azure, or claude-code (the local `claude` command, development only). It is the host's service 'ai', and
+  // with claude-code every teammate's model calls go through it (src/apps/teammate/src/services/providers/). Unset:
+  // no model, so there is no AI service. mock: the teammates keep their own scripted answers (offline mode).
+  const AI_SERVICE_TYPES = ['anthropic', 'bedrock', 'vertex', 'azure', 'claude-code'];
+  const aiservice = AI_SERVICE_TYPES.includes(config.aiProvider)
+    ? serviceRegistry.aiservice(config.aiProvider, {
+      instanceName: 'kraal',
+      ...(config.aiProvider === 'claude-code' ? {
+        model: process.env.CLAUDE_CODE_MODEL || undefined,
+        command: process.env.CLAUDE_CODE_COMMAND || undefined,
+        timeoutMs: Number(process.env.CLAUDE_CODE_TIMEOUT_MS) || 10 * 60_000,
+      } : {}),
+      // The teammates set their own output limits (models.md), above the AI service's default of 8,192 tokens.
+      budgets: { maxTokensPerRequest: 64_000 },
+    })
+    : null;
+  if (aiservice) log.info(`AI service: ${config.aiProvider}${config.aiProvider === 'claude-code' ? ` (the ${process.env.CLAUDE_CODE_COMMAND || 'claude'} command on this computer)` : ''}`);
+
   // ==========================================================================
   // STEP 6: Sign-in (nooblyjs-core authservice; Microsoft Entra ID when AUTH_METHOD=azure, Google when google)
   // ==========================================================================
@@ -394,7 +413,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   // ==========================================================================
   // STEP 7: NooblyJS (seeded people, logs, CSRF, roles, sign-in routes, shell API, hosted apps, frame)
   // ==========================================================================
-  const noobly = await startup.track('noobly:mount', () => mountNoobly({ app, express, config, store, serverManager: serviceRegistry, authservice, log, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, coreEvents: eventEmitter }));
+  const noobly = await startup.track('noobly:mount', () => mountNoobly({ app, express, config, store, serverManager: serviceRegistry, authservice, aiservice, adapters, log, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, coreEvents: eventEmitter }));
 
   let closed = false;
   return {

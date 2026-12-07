@@ -21,7 +21,7 @@ export async function render(view, { ctx, params }) {
       actions: html`${r.status === 'due' && r.approvalId ? button({ label: 'Decide it in Approvals', href: `/home/approvals?id=${r.approvalId}` }) : ''}${ctx.can('draft') && r.goals.some((g) => g.met === false) ? button({ label: 'Open an idea for a missed goal', kind: 'secondary', attrs: { 'data-action': 'idea' } }) : ''}`,
     })}
       <p class="ops-meta">${statusPill({ text: r.statusText, tone: r.status === 'due' ? 'warning' : r.status === 'closed' ? 'success' : 'neutral' })} <span>Due ${String(r.dueAt).slice(0, 10)}</span></p>
-      ${r.monitor.real ? '' : html`<p class="ops-mock">Today's measures come from the mock monitor: sample values, not production's.</p>`}
+      ${r.monitor.available === false ? html`<p class="ops-mock" role="status"><strong>Monitoring unavailable.</strong> No monitoring platform is connected yet, so today's measures are not read.</p>` : ''}
       ${messageRegion()}
       <section class="card" aria-label="Goals">${dataTable({
         caption: 'Goals', empty: 'The spec has no goals.', rows: r.goals,

@@ -31,7 +31,7 @@ function models(data, pending, canEdit) {
       ],
     })}
     ${m.active ? html`<p class="note card__pad" data-model-state="${m.active.name}">${statusPill({ text: m.active.configured ? 'Model configured' : (m.active.name === 'mock' ? 'Offline mode' : 'No model configured'), tone: m.active.configured ? 'success' : 'warning' })} ${m.active.text}</p>` : ''}
-    <p class="note card__pad">Until a provider's credentials are set, development uses the Anthropic API when its key is set; otherwise there is no model and agents say so. The offline mock runs only when AI_PROVIDER=mock, never in production. In production only Bedrock, Vertex AI and Azure are allowed.</p>
+    <p class="note card__pad">Until a provider's credentials are set, development uses the Anthropic API when its key is set; otherwise there is no model and teammates show as Offline. AI_PROVIDER=claude-code runs every teammate on this computer's Claude Code (development only). The offline mock runs only in test runs. In production only Bedrock, Vertex AI and Azure are allowed.</p>
   </section>`;
 }
 

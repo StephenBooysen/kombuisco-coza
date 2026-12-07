@@ -110,16 +110,17 @@ test('the ideas portal: put an idea forward, vote, vote on behalf of a colleague
   await phoneWidth(page, 'Ideas portal');
 });
 
-test('Objectives: Lerato sets OBJ-04 with a typed key result, and PRD-031 serves it', async ({ page }) => {
+test('Objectives (in the portfolio, CHG-018): Lerato sets OBJ-04 in Digital with a typed key result, and PRD-031 serves it', async ({ page }) => {
   await signIn(page, 'lerato-m');
-  await page.goto('/product/objectives');
-  await expect(content(page).locator('h1')).toHaveText('Objectives');
-  await content(page).getByRole('button', { name: 'Set an objective' }).click();
-  const form = content(page).getByRole('form', { name: 'Set an objective' });
+  await page.goto('/product/portfolios');
+  await expect(content(page).locator('h1')).toHaveText('Portfolios');
+  const digital = content(page).getByRole('region', { name: 'Digital', exact: true });
+  await digital.getByText('Set an objective for Digital').click();
+  const form = content(page).getByRole('form', { name: 'Set an objective for Digital' });
   await form.getByLabel('Objective').fill('More same-day orders');
   await form.getByLabel('Solve the every day').check();
   await form.getByRole('button', { name: 'Set it' }).click();
-  await expect(status(page)).toHaveText('OBJ-04 is set, in Now. Add its key results.');
+  await expect(status(page)).toHaveText('OBJ-04 is set for Digital, in Now. Add its key results.');
   const card = content(page).locator('#OBJ-04');
   await card.getByText('Add a key result').click();
   await card.getByLabel('Measure').fill('Same-day slots still open at 12:00');
@@ -128,12 +129,12 @@ test('Objectives: Lerato sets OBJ-04 with a typed key result, and PRD-031 serves
   await card.getByLabel('Read from').selectOption('typed');
   await card.getByRole('button', { name: 'Add the key result' }).click();
   await expect(status(page)).toHaveText('The key result is added to OBJ-04.');
-  await content(page).locator('#OBJ-04 [data-form="link"] select').selectOption('PRD-031');
-  await content(page).locator('#OBJ-04 [data-form="link"]').getByRole('button', { name: 'Link' }).click();
+  await content(page).locator('#OBJ-04 [data-obj-form="link"] select').selectOption('PRD-031');
+  await content(page).locator('#OBJ-04 [data-obj-form="link"]').getByRole('button', { name: 'Link' }).click();
   await expect(status(page)).toHaveText('PRD-031 serves OBJ-04.');
   await expect(content(page).locator('#OBJ-04')).toContainText('PRD-031 Same-day delivery slots');
-  await axe(page, 'Objectives');
-  await phoneWidth(page, 'Objectives');
+  await axe(page, 'Portfolios with objectives');
+  await phoneWidth(page, 'Portfolios with objectives');
 });
 
 test('the board: PRD-031\'s card says why it is there', async ({ page }) => {

@@ -1,5 +1,7 @@
 // Operations' policies (policies.yaml, root product.md §3.7 and §9). Every value is a Phase 22 default [CONFIRM]; a
 // missing one falls back here.
+import { UNAVAILABLE_TEXT as DEPLOY_UNAVAILABLE } from '../deployers/index.js';
+import { UNAVAILABLE_TEXT as MONITOR_UNAVAILABLE } from '../monitors/index.js';
 const DEFAULTS = {
   // The rollout every release follows unless its plan says otherwise: a pilot, then everyone.
   rollout: { strategy: 'pilot', steps: [{ percent: 10, label: '10% pilot' }, { percent: 100, label: 'Everyone' }] },
@@ -22,8 +24,8 @@ export function createPolicies({ repos, deployer, monitor = null }) {
   async function view() {
     const p = await read();
     return {
-      ...(monitor ? { monitor: { name: monitor.name, real: monitor.real, text: monitor.real ? `SLOs are read from ${monitor.name}.` : 'The mock monitor: SLO budgets burn only when a person burns them, and goal measures are sample values. Nothing is watched.' } } : {}),
-      deployer: { name: deployer.name, real: deployer.real, text: deployer.real ? `Deploys through the ${deployer.name} deployer.` : 'The mock deployer: it applies a release through Infrastructure\'s records. Nothing is deployed anywhere real.' },
+      monitor: monitor ? { name: monitor.name, real: monitor.real === true, available: true, text: `SLOs and goal measures are read from ${monitor.name}.` } : { name: null, real: false, available: false, text: MONITOR_UNAVAILABLE },
+      deployer: deployer ? { name: deployer.name, real: deployer.real === true, available: true, text: `Deploys through the ${deployer.name} deployer.` } : { name: null, real: false, available: false, text: DEPLOY_UNAVAILABLE },
       rollout: { ...p.rollout, text: p.rollout.steps.map((s) => s.label).join(', then ') },
       riskThreshold: p.riskThreshold,
       riskText: `A release can't go to production with an open ${p.riskThreshold} or worse finding unless its risk is accepted (Security).`,

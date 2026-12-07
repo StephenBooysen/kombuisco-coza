@@ -20,6 +20,14 @@ export function teammatesController({ team, repos, audit }) {
     async profile(req, res) {
       res.json(await team.profile(req.params.id));
     },
+    // The profile's chat (CHG-008): your conversations with this teammate, and one of them turn by turn.
+    async conversations(req, res) {
+      res.json({ conversations: await team.conversations(req.params.id, req.actor.id) });
+    },
+    async conversation(req, res) {
+      if (!/^thr_[\w]+$/.test(req.params.threadId)) throw badRequest('Invalid conversation id');
+      res.json(await team.conversation(req.params.id, req.params.threadId, req.actor.id));
+    },
     async update(req, res) {
       const t = await team.update(req.params.id, req.body ?? {});
       const fields = Object.keys(req.body ?? {});

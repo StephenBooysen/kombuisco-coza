@@ -92,6 +92,10 @@ export function createIncidents({ repos, host, log, policies, slos, now, mountPa
     const wanted = (await policies.read()).sre?.teammates ?? [STANDIN.id];
     let agent = { ...STANDIN, kind: 'agent' };
     let text = scripted;
+    const testRun = process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT));
+    if (typeof t?.runTask !== 'function' && !testRun) {
+      throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft the post-incident review.');
+    }
     if (typeof t?.runTask === 'function') {
       const roster = (await Promise.resolve(t.roster?.()).catch(() => [])) ?? [];
       const pick = wanted.map((slug) => roster.find((a) => a.id === slug)).find(Boolean);
@@ -101,7 +105,12 @@ export function createIncidents({ repos, host, log, policies, slos, now, mountPa
         caller: person?.id ? { type: 'user', id: person.id, name: person.name ?? person.id } : null,
         input: { task: `Write the post-incident review of ${incident.id} (${incident.title}): what happened, the impact, the timeline, the cause as far as it is known, and follow-ups. Blameless, in plain words.`, context: JSON.stringify({ incident, slo }).slice(0, 20_000) },
         scripted: async () => ({ output: scripted, costUsd: 0 }),
-      }).catch((err) => { log.warn(`incident ${incident.id}: the review draft failed: ${err.message}`); return { scripted: true }; });
+      }).catch((err) => {
+        // Outside test runs a failed draft is said, not replaced by the scripted one (CHG-009).
+        if (!testRun) throw err;
+        log.warn(`incident ${incident.id}: the review draft failed: ${err.message}`);
+        return { scripted: true };
+      });
       if (!result.scripted && typeof result.output === 'string' && result.output.trim()) text = result.output.trim().slice(0, 12_000);
     }
     return { text, draftedBy: agent, at: iso() };

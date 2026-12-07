@@ -165,7 +165,8 @@ export async function render(view, { query, ctx }) {
       return;
     }
     if (!ctx.isCurrent()) return;
-    const actions = html`${button({ label: 'Portfolios & products', kind: 'secondary', href: hrefFor(ctx, '/portfolios') })}${ctx.can('draft') ? button({ label: 'New idea', icon: 'plus', attrs: { 'data-action': 'new-idea' } }) : ''}`;
+    // Portfolios has its own row in the sidebar, so the page head keeps only New idea.
+    const actions = html`${ctx.can('draft') ? button({ label: 'New idea', icon: 'plus', attrs: { 'data-action': 'new-idea' } }) : ''}`;
     const tabs = html`<div class="pf-tabs" role="tablist" aria-label="Product views">${TABS.map(([k, l]) => html`<button type="button" role="tab" class="pf-tab" id="pf-tab-${k}" aria-selected="${k === tab}" aria-controls="pf-panel" data-tab="${k}">${l}</button>`)}</div>`;
     let panel;
     if (tab === 'board') {

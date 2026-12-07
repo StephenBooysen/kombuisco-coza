@@ -157,7 +157,7 @@ export function createDesigns({ repos, host, provisioner, cost, runs, approvals 
 
     // Provision what was approved, then bring the automatic kinds up to this version.
     const started = [];
-    const environments = (await repos.environments.list()).filter((env) => env.designId === id);
+    const environments = (await repos.environments.list()).filter((env) => env.designId === id && runs.available());
     for (const env of environments.filter((e) => e.kind === kind && e.status !== 'provisioning')) {
       started.push(await runs.start({ environment: env, design, reason: `Design ${id} v${design.version} approved for ${KIND_LABEL[kind]}`, actor: person, approvedBy: person }));
     }
@@ -167,7 +167,7 @@ export function createDesigns({ repos, host, provisioner, cost, runs, approvals 
     return {
       design: summary(design, person),
       runs: started.map(runs.view),
-      text: `Approved for ${KIND_LABEL[kind]}.${names.length ? ` Provisioning ${names.join(', ')}.` : ''}`,
+      text: `Approved for ${KIND_LABEL[kind]}.${names.length ? ` Provisioning ${names.join(', ')}.` : ''}${runs.available() ? '' : ' Provisioning is unavailable, so nothing was built.'}`,
     };
   }
 
@@ -188,6 +188,7 @@ export function createDesigns({ repos, host, provisioner, cost, runs, approvals 
     const drifted = new Set(drifts.filter((d) => d.status === 'open' || d.status === 'restoring').map((d) => d.environment));
     const started = [];
     const passes = new Map();
+    if (!runs.available()) return started;
     for (const env of environments) {
       if (env.designId !== design.id || rules.kinds?.[env.kind] !== 'automatic') continue;
       if (env.status === 'provisioning' || env.designVersion === design.version || drifted.has(env.name)) continue;

@@ -116,13 +116,12 @@ test('a risk acceptance: an Architect for a medium one, an Owner for a high one,
   }
 });
 
-test('the policies say the scanner is the mock, and the Security engineer\'s home has what needs them', async () => {
+test('the policies name the scanner in use, and the Security engineer\'s home has what needs them', async () => {
   const f = fakes();
   const t = await startApp({ seed: true, services: f.services });
   try {
     const p = (await t.get(`${API}/policies`, { as: 'naledi-k' })).json;
-    assert.equal(p.scanner.name, 'mock');
-    assert.match(p.scanner.text, /^Scanner: mock\. .*It is not a real scan/);
+    assert.deepEqual([p.scanner.name, p.scanner.available, p.scanner.text], ['mock', true, 'Scanner: mock']);
     assert.deepEqual(p.fixBy.map((x) => x.days), [7, 14, 30, 90]);
     assert.match(p.riskAcceptance.text, /low or medium risk; a critical or high one needs an Owner/);
     const home = await t.hosted.services.home();
@@ -149,6 +148,27 @@ test('Phase 21: an environment\'s DAST finds a missing CSP on a web preview, lin
     const image = await t.hosted.services.scanEnvironment({ kind: 'image', environment: 'test-slots', repo: 'slots-api' });
     assert.match(image.text, /^Container image: no image to scan/);
     await assert.rejects(t.hosted.services.scanEnvironment({ kind: 'sast', environment: 'x' }), /dast or image/);
+  } finally {
+    await t.close();
+  }
+});
+
+test('CHG-009: with no scanner, scanning is Unavailable: policies, about and the status card say so, and a scan records nothing', async () => {
+  const f = fakes();
+  const t = await startApp({ seed: true, services: f.services, scanner: null });
+  try {
+    const p = (await t.get(`${API}/policies`, { as: 'naledi-k' })).json;
+    assert.deepEqual([p.scanner.available, p.scanner.name], [false, null]);
+    assert.match(p.scanner.text, /^Unavailable\. Security scanning is unavailable/);
+    assert.equal((await t.get(`${API}/about`, { as: 'naledi-k' })).json.scanning, false);
+    const card = await t.hosted.status();
+    assert.ok(JSON.stringify(card).includes('Unavailable'));
+    const before = (await t.get(`${API}/findings`, { as: 'naledi-k' })).json.findings.length;
+    const scan = await t.hosted.services.scanChange({ repo: 'web-storefront', files: [{ path: 'a.js', text: 'eval(x)' }] });
+    assert.deepEqual([scan.unavailable, scan.passed, scan.results], [true, null, []]);
+    const env = await t.hosted.services.scanEnvironment({ kind: 'dast', environment: 'preview-1' });
+    assert.deepEqual([env.skipped, env.unavailable], [true, true]);
+    assert.equal((await t.get(`${API}/findings`, { as: 'naledi-k' })).json.findings.length, before);
   } finally {
     await t.close();
   }

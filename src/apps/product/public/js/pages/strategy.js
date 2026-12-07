@@ -11,6 +11,7 @@ import { html } from '/ui/js/html.js';
 import { pageHead, card, button, listRow } from '/ui/js/components/index.js';
 import { hrefFor, errorCard, isAbort, reloadable, say } from '../lib.js';
 import { catalogueLabel, productAdder, labelEditForm, wirePortfolios } from './portfolios.js';
+import { objectivesSection, unfiledObjectives, wireObjectives, linkableItems } from '../objectives-panel.js';
 
 const enc = encodeURIComponent;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -47,22 +48,9 @@ function themesView(c, ctx, editing) {
   });
 }
 
-/** NooblyJS Phase 25b: the strategy documents (vision, positioning, personas, competitors), which the drafting agents read. */
-function strategyDocsView(s, ctx) {
-  if (!s) return '';
-  return card({
-    title: 'Product strategy',
-    meta: `${s.documents.length} document${s.documents.length === 1 ? '' : 's'}`,
-    body: html`<p class="muted">The vision, positioning, personas and competitors, each from its template in Settings. The drafting agents read what is written here when they draft specs and business cases.</p>
-      ${s.documents.length ? html`<div class="rows">${s.documents.map((d) => listRow({ title: d.name, meta: `${d.kindLabel} · ${d.text}`, href: hrefFor(ctx, `/strategy/${d.id}`) }))}</div>` : html`<p class="muted">None yet.</p>`}
-      ${ctx.can('draft') ? html`<form class="pf-form pf-form--inline" data-form="new-strategy-doc" aria-label="Start a strategy document">
-        <div class="pf-form__row"><label>Kind <select name="kind">${s.kinds.map((k) => html`<option value="${k.kind}">${k.label}</option>`)}</select></label>
-        <label>Name <input name="name" required maxlength="80" autocomplete="off" placeholder="After-work shopper"></label></div>
-        <div class="actions">${button({ label: 'Start it', type: 'submit', small: true })}</div></form>` : ''}`,
-  });
-}
-
-function portfolioView(p, c, ctx, editingThemes, editing) {
+// Buttons (2026-12-07, owner's rule): the portfolio's Change is the card's one primary (orange) button; every other
+// button in the card is secondary (clear), Remove stays danger.
+function portfolioView(p, c, ctx, editingThemes, editing, hierarchy = { epics: [], features: [] }, planning = { objectives: [], items: [] }) {
   const canChange = ctx.can('approve');
   const canAdd = ctx.can('draft');
   const looseProducts = p.products.filter((x) => !x.valueStream || !p.valueStreams.some((v) => v.name === x.valueStream));
@@ -72,13 +60,13 @@ function portfolioView(p, c, ctx, editingThemes, editing) {
   const themes = editingThemes
     ? html`<fieldset class="pf-labels" data-themes-of="${p.name}"><legend>Strategic themes <span class="muted">press the ones ${p.name} works towards</span></legend>
         <div class="pf-labels__row">${c.themes.map((t) => html`<button type="button" class="pf-chip pf-label${p.themes.includes(t.name) ? ' pf-chip--on' : ''}" data-pick-theme="${t.name}" aria-pressed="${p.themes.includes(t.name) ? 'true' : 'false'}">${t.name}</button>`)}</div>
-        <div class="actions">${button({ label: 'Save themes', small: true, attrs: { 'data-action': 'save-themes', 'data-portfolio': p.name } })}${button({ label: 'Cancel', kind: 'secondary', small: true, attrs: { 'data-action': 'cancel' } })}</div>
+        <div class="actions">${button({ label: 'Save themes', kind: 'secondary', small: true, attrs: { 'data-action': 'save-themes', 'data-portfolio': p.name } })}${button({ label: 'Cancel', kind: 'secondary', small: true, attrs: { 'data-action': 'cancel' } })}</div>
       </fieldset>`
     : html`<p class="pf-portfolio__name">Works towards: <span class="muted">${p.themes.length ? listed(p.themes) : 'no strategic theme yet'}</span>
         ${canChange && c.themes.length ? button({ label: 'Change themes', kind: 'secondary', small: true, attrs: { 'data-action': 'edit-themes', 'data-portfolio': p.name, 'aria-label': `Change themes: the ones ${p.name} works towards` } }) : ''}</p>`;
   return html`<section class="card pf-stack" aria-labelledby="pf-p-${p.id}">
     <div class="card__head"><h2 class="card__title" id="pf-p-${p.id}"><a href="${hrefFor(ctx, `/portfolios/${p.id}`)}">${p.name}</a></h2>
-      <span class="card__meta">${plural(p.valueStreams.length, 'value stream')} · ${plural(p.products.length, 'product')}${canChange ? html` ${button({ label: 'Change', kind: 'secondary', small: true, attrs: { 'data-edit': 'portfolio', 'data-value': p.name, 'aria-expanded': editing?.kind === 'portfolio' && editing.name === p.name ? 'true' : 'false', 'aria-label': `Change ${p.name}: rename it, describe it or remove it` } })}` : ''}</span></div>
+      <span class="card__meta">${plural(p.valueStreams.length, 'value stream')} · ${plural(p.products.length, 'product')}${canChange ? html` ${button({ label: 'Change', small: true, attrs: { 'data-edit': 'portfolio', 'data-value': p.name, 'aria-expanded': editing?.kind === 'portfolio' && editing.name === p.name ? 'true' : 'false', 'aria-label': `Change ${p.name}: rename it, describe it or remove it` } })}` : ''}</span></div>
     ${p.description ? html`<p class="pf-about">${p.description}</p>` : canChange ? html`<p class="pf-about muted">No description yet. Use Change to add one.</p>` : ''}
     ${themes}
     ${p.valueStreams.map((v) => html`<div class="pf-stream" aria-label="${v.name}">
@@ -93,6 +81,8 @@ function portfolioView(p, c, ctx, editingThemes, editing) {
     ${editingHere ? labelEditForm(c, ctx, editing) : ''}
     ${canAdd ? adder(`vs:${p.name}`, `Add a value stream to ${p.name}`) : ''}
     ${canChange || canAdd ? html`<p class="muted">${canChange ? 'Press a product to rename it, move it to another value stream or portfolio, remove it, or say where it is built.' : 'Press a product to say where it is built.'}</p>` : ''}
+    <div class="pf-work">${objectivesSection(p, planning.objectives, { ctx, items: planning.items, themes: p.themes.length ? p.themes : c.themes.map((t) => t.name) })}</div>
+    <div class="pf-work">${workView(p, hierarchy, ctx)}</div>
   </section>`;
 }
 
@@ -112,11 +102,11 @@ function workView(p, h, ctx) {
       <label>Kind <select name="kind"><option value="epic">Epic</option><option value="portfolio-epic">Portfolio epic</option></select></label>
       <label>Value stream <select name="valueStream"><option value="">None</option>${p.valueStreams.map((v) => html`<option>${v.name}</option>`)}</select></label>
       ${pes.length ? html`<label>Under <select name="parent"><option value="">The portfolio</option>${pes.map((e) => html`<option value="${e.id}">${e.id} · ${e.name}</option>`)}</select></label>` : ''}</div>
-      <div class="actions">${button({ label: 'Add epic', type: 'submit', small: true })}</div></form>
+      <div class="actions">${button({ label: 'Add epic', kind: 'secondary', type: 'submit', small: true })}</div></form>
     ${epics.some((e) => e.kind === 'epic') ? html`<form class="pf-form pf-form--inline" data-form="new-feature" aria-label="Add a feature in ${p.name}">
       <div class="pf-form__row"><label>Feature <input name="name" required maxlength="40" autocomplete="off" placeholder="See capacity by store"></label>
       <label>Epic <select name="epic">${epics.filter((e) => e.kind === 'epic').map((e) => html`<option value="${e.id}">${e.id} · ${e.name}</option>`)}</select></label></div>
-      <div class="actions">${button({ label: 'Add feature', type: 'submit', small: true })}</div></form>` : ''}` : '';
+      <div class="actions">${button({ label: 'Add feature', kind: 'secondary', type: 'submit', small: true })}</div></form>` : ''}` : '';
   return html`<div class="pf-stack" aria-label="${p.name}'s work"><h3 class="card__title card__title--small">Work: portfolio epics, epics and features</h3>
     ${epics.length ? html`<div class="rows">${[...pes, ...epics.filter((e) => e.kind === 'epic' && !e.parent), ...epics.filter((e) => e.kind === 'epic' && e.parent)].map(epicRow)}</div>` : html`<p class="muted">No epics yet. An idea sits under a feature, a feature under an epic.</p>`}
     ${forms}</div>`;
@@ -125,7 +115,7 @@ function workView(p, h, ctx) {
 export async function render(view, { ctx }) {
   let catalogue = null;
   let hierarchy = { epics: [], features: [] };
-  let strategyDocs = null;
+  let planning = { objectives: [], items: [] }; // CHG-018: the objectives, in their portfolios' cards
   let editingTheme = null;    // the theme an Approver is changing
   let editingThemesOf = null; // the portfolio whose themes an Approver is choosing
   const labels = { editing: null }; // the portfolio or product whose form is open (pages/portfolios.js)
@@ -133,7 +123,12 @@ export async function render(view, { ctx }) {
 
   async function draw() {
     try {
-      [catalogue, hierarchy, strategyDocs] = await Promise.all([ctx.api.get('catalogue'), ctx.api.get('hierarchy').catch(() => ({ epics: [], features: [] })), ctx.api.get('strategy-docs').catch(() => null)]);
+      let objectives; let ideas; let specs;
+      [catalogue, hierarchy, { objectives }, { ideas }, { specs }] = await Promise.all([
+        ctx.api.get('catalogue'), ctx.api.get('hierarchy').catch(() => ({ epics: [], features: [] })),
+        ctx.api.get('objectives').catch(() => ({ objectives: [] })), ctx.api.get('ideas').catch(() => ({ ideas: [] })), ctx.api.get('specs').catch(() => ({ specs: [] })),
+      ]);
+      planning = { objectives, items: linkableItems({ specs, ideas, catalogue, hierarchy }) };
     } catch (err) {
       if (!isAbort(err)) view.innerHTML = String(errorCard(err, 'the portfolios'));
       return;
@@ -143,14 +138,14 @@ export async function render(view, { ctx }) {
     view.innerHTML = String(html`${pageHead({
       eyebrow: 'Product Factory · Strategy',
       title: 'Portfolios',
-      lead: 'Strategic themes, the portfolios that work towards them, and their value streams. Open one to read or fill in its document.',
+      lead: 'Strategic themes, the portfolios that work towards them, their value streams and products, their objectives and their work. Open one to read or fill in its document.',
       actions: button({ label: 'Templates', kind: 'secondary', icon: 'settings', href: hrefFor(ctx, '/settings') }),
     })}
       <p class="pf-message" role="status" aria-live="polite" data-message></p>
       ${themesView(c, ctx, editingTheme)}
-      ${strategyDocsView(strategyDocs, ctx)}
-      ${c.portfolios.map((p) => html`${portfolioView(p, c, ctx, editingThemesOf === p.name, labels.editing)}${card({ body: workView(p, hierarchy, ctx), label: `${p.name}'s work` })}`)}
+      ${c.portfolios.map((p) => html`${portfolioView(p, c, ctx, editingThemesOf === p.name, labels.editing, hierarchy, planning)}`)}
       ${c.unfiled.length ? card({ title: 'Products in no portfolio', body: html`<div class="pf-labels__row">${c.unfiled.map((x) => catalogueLabel('product', x, ctx, labels.editing))}</div>${labels.editing?.kind === 'product' && c.unfiled.some((x) => x.name === labels.editing.name) ? labelEditForm(c, ctx, labels.editing) : ''}<p class="muted">${ctx.can('approve') ? 'Press a product to put it in a portfolio.' : 'An Approver can put these in a portfolio.'}</p>` }) : ''}
+      ${unfiledObjectives(planning.objectives, c.portfolios, { ctx, items: planning.items })}
       ${c.portfolios.length ? '' : card({ title: 'Start with your portfolios', body: html`<p class="muted">A portfolio is a large area of the business, such as Buying or Banking. Add yours, then their value streams and products.</p>` })}
       ${ctx.can('draft') ? card({ title: 'Add a portfolio', body: html`<p class="muted">It starts with a document made from the portfolio template. Then add its value streams and products.</p><div class="pf-adder pf-adder--described"><label>Name <input data-new="portfolio" maxlength="40" autocomplete="off" placeholder="Buying"></label>
         <label>Description <span class="pf-hint">optional, one line, at most 300 characters</span><input data-new-description="portfolio" maxlength="300" autocomplete="off" placeholder="What this area of the business covers"></label>
@@ -170,6 +165,9 @@ export async function render(view, { ctx }) {
       if (!isAbort(err)) say(message(), err.message, 'error');
     }
   }
+
+  // CHG-018: the objectives' buttons and forms (objectives-panel.js), through the same act().
+  wireObjectives(view, ctx, act);
 
   view.addEventListener('click', async (e) => {
     const t = e.target;
@@ -238,9 +236,7 @@ export async function render(view, { ctx }) {
     if (!form) return;
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
-    if (form.dataset.form === 'new-strategy-doc') {
-      act(() => ctx.api.post('strategy-docs', { kind: data.kind, name: data.name }), (d) => `The ${d.kindLabel.toLowerCase()} "${d.name}" is started from its template. Open it to fill it in.`);
-    } else if (form.dataset.form === 'new-epic') {
+    if (form.dataset.form === 'new-epic') {
       act(() => ctx.api.post('catalogue/epics', { kind: data.kind, name: data.name, portfolio: form.dataset.portfolio, ...(data.valueStream ? { valueStream: data.valueStream } : {}), ...(data.parent ? { parent: data.parent } : {}) }), (r) => `${r.epic.id} · ${r.epic.name} is ${r.epic.kind === 'epic' ? 'an epic' : 'a portfolio epic'} in ${[r.epic.portfolio, r.epic.valueStream].filter(Boolean).join(' › ')} now, with its document.`);
     } else if (form.dataset.form === 'new-feature') {
       act(() => ctx.api.post('catalogue/features', { name: data.name, epic: data.epic }), (r) => `${r.feature.id} · ${r.feature.name} is a feature of ${r.feature.epic.id} now. File ideas under it on the board.`);

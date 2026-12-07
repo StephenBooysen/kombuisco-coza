@@ -8,6 +8,7 @@ import { loadConfig } from '../src/config.js';
 import { createApp } from '../app.js';
 import { seedFiles } from '../src/seed/index.js';
 import { ANCHOR } from '../src/lifecycle/seed/index.js';
+import { fakeAdapters } from './fixtures/adapters.js';
 
 const require = createRequire(import.meta.url);
 export const { FsStore, StoreError } = require('nooblyjs-core/src/store/fs-store.js');
@@ -49,12 +50,15 @@ export const testConfig = (dataDir, env = {}) => loadConfig({
  * the people still exist). It defaults to none, so a test only starts the hosted apps it is about.
  * Returns { base, noobly, dataDir, client(), stop() }.
  */
-export async function startApp({ env = {}, hostedApps = [], devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch } = {}) {
+export async function startApp({ env = {}, hostedApps = [], devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters } = {}) {
   const dataDir = await tempDir();
   const store = new FsStore(dataDir);
   await seedFiles(store, { now: await pinClock(store) });
   await store.writeYaml(['system', 'config', 'hosted-apps.yaml'], { apps: hostedApps });
-  const noobly = await createApp({ config: testConfig(dataDir, env), devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch });
+  // CHG-009: the product has no mock integrations; the tests hand in fakes (adapters: {} tests a real start, Unavailable).
+  // A test that wants runs to take a while sets INFRA_MOCK_STEP_MS (the fake provisioner's pause per 10%).
+  const given = adapters ?? fakeAdapters({ provisionStepMs: Number(process.env.INFRA_MOCK_STEP_MS ?? 0) || 0 });
+  const noobly = await createApp({ config: testConfig(dataDir, env), devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters: given });
   const server = noobly.app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.on('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

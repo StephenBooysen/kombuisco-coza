@@ -48,13 +48,13 @@ export const NAV = [
 /**
  * @param {import('express').Express} app   the host's app (NooblyJS, or server.js when standalone)
  * @param {object} serverManager            nooblyjs-core ServiceRegistry, already initialised by the host
- * @param {{ mountPath?: string, dataDir: string, host: object, provisionStepMs?: number, sweepEveryMs?: number }} options
- *   provisionStepMs: the mock provisioner's pause for each 10% of a run (tests pass 0; INFRA_MOCK_STEP_MS sets it too)
+ * @param {{ mountPath?: string, dataDir: string, host: object, sweepEveryMs?: number, provisioner?: object }} options
+ *   provisioner: the provisioner adapter (tests pass a fake); else host.adapters.provisioner, else INFRA_PROVISIONER
  *   sweepEveryMs: how often to check whether the drift sweep is due (0: only when sweep() is called; for tests).
  *   INFRA_SWEEP_CHECK_MS sets it too (default one minute)
  * @returns {Promise<object>} the HostedApp description
  */
-export async function register(app, serverManager, { mountPath = '/infrastructure', dataDir, host, provisionStepMs, sweepEveryMs = Number(process.env.INFRA_SWEEP_CHECK_MS) || 60_000 } = {}) {
+export async function register(app, serverManager, { mountPath = '/infrastructure', dataDir, host, sweepEveryMs = Number(process.env.INFRA_SWEEP_CHECK_MS) || 60_000, provisioner: givenProvisioner = null } = {}) {
   // Check everything before mounting anything, so a failed start leaves nothing half-mounted (noobly structure.md §2a).
   if (typeof app?.use !== 'function') throw new Error("nooblyjs-ai-infrastructure needs the host's Express app.");
   if (!serverManager?.initialized) throw new Error('nooblyjs-ai-infrastructure needs an initialised serverManager (the host initialises it).');
@@ -64,10 +64,9 @@ export async function register(app, serverManager, { mountPath = '/infrastructur
   if (missing.length) throw new Error(`nooblyjs-ai-infrastructure needs host.${missing.join(', host.')} from the host.`);
   // Every event from here on carries `system: 'infrastructure'` and the sentence Activity shows (event-words.js).
   host = { ...host, events: withWords(host.events) };
-  const provisioner = createProvisioner({
-    name: process.env.INFRA_PROVISIONER || 'mock',
-    stepMs: provisionStepMs ?? (process.env.INFRA_MOCK_STEP_MS === undefined ? 1200 : Number(process.env.INFRA_MOCK_STEP_MS) || 0),
-  });
+  // CHG-009: a provisioner from the host's integrations (host.adapters), INFRA_PROVISIONER, or none: provisioning is
+  // Unavailable (plans and estimates still come from the design).
+  const provisioner = givenProvisioner ?? host.adapters?.provisioner ?? createProvisioner({ name: process.env.INFRA_PROVISIONER || '' });
 
   // The host's logging and queueing providers, as instances named after this app (never ones of our own).
   const log = serverManager.logger(serverManager.getDefaultProviderType('logging'), { instanceName: NAME });
@@ -107,7 +106,7 @@ export async function register(app, serverManager, { mountPath = '/infrastructur
   ];
 
   const router = host.express.Router();
-  router.use('/api/v1', createApi({ host, log, seed, designs, environments, runs, drift, policies, cost, summary, releases, drafts, about: { name: NAME, version: VERSION, mountPath, provisioner: provisioner.name } }));
+  router.use('/api/v1', createApi({ host, log, seed, designs, environments, runs, drift, policies, cost, summary, releases, drafts, about: { name: NAME, version: VERSION, mountPath, provisioner: provisioner.name ?? null, provisioning: provisioner.available !== false } }));
   // The browser files (module, pages, CSS). redirect: false, or /infrastructure would 301 to /infrastructure/.
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   // Every other GET without a file extension is a page: the host's frame answers it, so deep links and refresh

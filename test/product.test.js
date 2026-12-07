@@ -17,17 +17,17 @@ before(async () => {
 });
 after(async () => { await env?.stop(); });
 
-test('the rail has Product, then Design, then the Factory after Home: each its own app, with its own rows, styles and kit icons', async () => {
+test('the rail has Product, then Design, then the Factory after Home and the Commons (CHG-005): each its own app, with its own rows, styles and kit icons', async () => {
   const c = env.client();
   await c.signIn('lerato-m');
   const { apps } = (await c.json('/api/v1/shell')).body;
   const rail = apps.filter((a) => a.rail).map((a) => a.name);
-  assert.deepEqual(rail.slice(0, 4), ['home', 'product', 'design', 'factory']);
+  assert.deepEqual(rail.slice(0, 5), ['home', 'commons', 'product', 'design', 'factory']);
   const by = Object.fromEntries(apps.map((a) => [a.name, a]));
   for (const name of ['product', 'design', 'factory']) assert.equal(by[name].state, 'ready', name);
   assert.deepEqual([by.product.label, by.product.mountPath, by.product.ui.styles], ['Product', '/product', ['css/product.css']]);
   // Phase 25a: Feedback and the ideas portal, under Customers; Phase 25b: Objectives and the Roadmap, under Strategy.
-  assert.deepEqual(by.product.nav.map((n) => n.key), ['overview', 'portfolios', 'objectives', 'roadmap', 'feedback', 'portal', 'board', 'specs', 'ux', 'ui', 'reviews', 'handoffs', 'settings']);
+  assert.deepEqual(by.product.nav.map((n) => n.key), ['overview', 'portfolios', 'roadmap', 'feedback', 'portal', 'board', 'specs', 'ux', 'ui', 'reviews', 'handoffs', 'settings']);
   // Architecture is Design's row (Phase 16b): Product's pages, drawn with Product's stylesheet, before Design's own five.
   assert.deepEqual(by.design.nav.map((n) => [n.key, n.path]), [
     ['architecture', '/architecture'], ['requirements', '/requirements'], ['solution', '/solution'],

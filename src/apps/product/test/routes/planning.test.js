@@ -121,17 +121,12 @@ test('step 5: the outcome review of PRD-031 moves the key result; the objective 
   assert.equal((await t.get(`${API}/objectives/OBJ-01`, as('naledi-k'))).json.progressText, '1 of 1 key result met');
 });
 
-test('strategy documents: started from a template, filled in, and read by the drafting agents (designInputs)', async () => {
-  const made = await t.post(`${API}/strategy-docs`, as('priya-s', { kind: 'persona', name: 'After-work shopper' }));
-  assert.equal(made.status, 201, made.text);
-  assert.deepEqual(made.json.sections.map((s) => s.heading), ['Who they are', 'Goals', 'Frustrations', 'How they shop', 'Quotes']);
-  const saved = await t.put(`${API}/strategy-docs/${made.json.id}`, { ...as('priya-s', { sections: [{ heading: 'Goals', text: 'Get groceries home the same evening.' }] }), headers: { 'if-match': made.etag } });
-  assert.equal(saved.status, 200, saved.text);
-  const list = (await t.get(`${API}/strategy-docs`, as('naledi-k'))).json;
-  assert.deepEqual(list.documents.map((d) => [d.kindLabel, d.name, d.text]), [['Persona', 'After-work shopper', '1 of 5 sections filled in']]);
+test('CHG-017: the standalone strategy documents are gone: no /strategy-docs, no vision or persona template, none in designInputs', async () => {
+  assert.equal((await t.get(`${API}/strategy-docs`, as('naledi-k'))).status, 404);
+  assert.equal((await t.post(`${API}/strategy-docs`, as('priya-s', { kind: 'persona', name: 'After-work shopper' }))).status, 404);
+  for (const kind of ['vision', 'positioning', 'persona', 'competitor']) assert.equal((await t.get(`${API}/settings/templates/${kind}`, as('naledi-k'))).status, 404, kind);
   const inputs = await t.hosted.services.designInputs('PRD-031');
-  assert.deepEqual(inputs.strategy, [{ kind: 'persona', kindLabel: 'Persona', name: 'After-work shopper', sections: [{ heading: 'Goals', text: 'Get groceries home the same evening.' }] }]);
-  assert.equal((await t.post(`${API}/strategy-docs`, as('naledi-k', { kind: 'vision', name: 'x' }))).status, 403);
+  assert.equal('strategy' in inputs, false);
 });
 
 test('step 6: the Product reports: feedback by portfolio and month, planned days by objective and horizon, key results', async () => {
@@ -144,4 +139,24 @@ test('step 6: the Product reports: feedback by portfolio and month, planned days
   assert.deepEqual(r.plannedDays.byHorizon.map((h) => h.label), ['Now', 'Next', 'Later']);
   assert.ok(r.keyResults.some((k) => k.keyResult === 'KR-04-1' && k.status === 'behind'));
   assert.deepEqual(await t.hosted.services.reports(), r);
+});
+
+test('CHG-018: an objective belongs to a portfolio: set with it, checked against the catalogue, taken out with null, and carried along when the portfolio is renamed', async () => {
+  const objectives = async () => (await t.get(`${API}/objectives`, as('naledi-k'))).json.objectives;
+  assert.equal((await objectives()).find((o) => o.id === 'OBJ-01').portfolio, 'Digital', 'the seed story\'s objectives are in Digital');
+  assert.equal((await t.post(`${API}/objectives`, as('lerato-m', { title: 'Nowhere', portfolio: 'Atlantis' }))).status, 422);
+  const made = await t.post(`${API}/objectives`, as('lerato-m', { title: 'Healthier baskets', portfolio: 'digital' }));
+  assert.equal(made.status, 201, made.text);
+  assert.equal(made.json.portfolio, 'Digital', 'the catalogue\'s spelling');
+  const id = made.json.id;
+  assert.equal((await t.patch(`${API}/objectives/${id}`, as('lerato-m', { portfolio: null }))).json.portfolio, null);
+  assert.equal((await t.post(`${API}/catalogue/portfolios`, as('lerato-m', { name: 'Pharmacy' }))).status < 300, true);
+  assert.equal((await t.patch(`${API}/objectives/${id}`, as('lerato-m', { portfolio: 'Pharmacy' }))).json.portfolio, 'Pharmacy');
+  assert.equal((await t.patch(`${API}/catalogue/portfolios/Pharmacy`, as('lerato-m', { name: 'Health' }))).status, 200);
+  let after = null;
+  for (let i = 0; i < 50 && after !== 'Health'; i += 1) {
+    after = (await objectives()).find((o) => o.id === id).portfolio;
+    if (after !== 'Health') await new Promise((r) => setTimeout(r, 20));
+  }
+  assert.equal(after, 'Health');
 });

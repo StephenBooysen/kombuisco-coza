@@ -11,6 +11,7 @@ import { showWorkItem, usedSummary } from '../work-dialog.js';
 import { memoryRow, byPinnedThenNewest } from '../memory-ui.js';
 import { toolsCard, editTools, schedulesCard, editSchedule, runSchedule } from '../profile-automation.js';
 import { api, stream, ApiError, appUrl, enter } from '../client.js';
+import { chatCard, chatState, mountChat, leaveChat } from '../profile-chat.js';
 
 const MEMORY_COLORS = { fact: '#7A2E14', preference: '#C2471F', source: '#F2A27E' };
 const KIND_LABEL = { fact: 'Fact', preference: 'Preference', source: 'Source' };
@@ -22,7 +23,7 @@ const levelMeter = (level) => html`
     <div class="level-label" aria-hidden="true">${LEVELS[level]}</div>
   </div>`;
 
-const SECTIONS = [['#about', 'About'], ['#skills', 'Skills'], ['#knowledge', 'Knowledge'], ['#tools', 'Tools'], ['#schedules', 'Schedules'], ['#memory', 'Memory'], ['#model', 'Model & cost'], ['#timesheet', 'Timesheet']];
+const SECTIONS = [['#chat', 'Chat'], ['#about', 'About'], ['#skills', 'Skills'], ['#knowledge', 'Knowledge'], ['#tools', 'Tools'], ['#schedules', 'Schedules'], ['#memory', 'Memory'], ['#model', 'Model & cost'], ['#timesheet', 'Timesheet']];
 const viaKey = (e) => (e.callerType === 'key' ? html`<div class="help">via API key “${e.caller}”</div>` : '');
 const shortDate = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '');
 const heroStatus = (t) => statusPill(t.status);
@@ -52,7 +53,7 @@ function heroCard(t) {
       </div>
     </section>
     <nav class="tabs" aria-label="Profile sections">
-      ${SECTIONS.map(([hash, label]) => html`<a class="tab${(location.hash || '#about') === hash ? ' active' : ''}" href="${hash}">${label}</a>`)}
+      ${SECTIONS.map(([hash, label]) => html`<a class="tab${(location.hash || (t.retiredAt ? '#about' : '#chat')) === hash ? ' active' : ''}" href="${hash}">${label}</a>`)}
     </nav>`;
 }
 
@@ -522,7 +523,7 @@ async function reviewMemory(t, onChanged) {
 }
 
 function viewWork(t, workId, ctx, reload) {
-  const canWork = !t.retiredAt && t.status !== 'paused' && t.status !== 'off';
+  const canWork = !t.retiredAt && !['paused', 'off', 'offline'].includes(t.status);
   return showWorkItem({
     teammateId: t.id,
     workId,
@@ -680,7 +681,7 @@ async function editProfile(t, ctx, { onSaved, onRetired }) {
           <div class="form-group"><label class="form-label" for="e-status">Status</label>
             <select class="form-input" id="e-status" name="status">
               ${t.status === 'task' ? html`<option value="" selected>On a task (unchanged)</option>` : ''}
-              ${STATUS_CHOICES.map((s) => html`<option value="${s.id}" ${s.id === t.status ? 'selected' : ''}>${s.label}</option>`)}
+              ${STATUS_CHOICES.map((s) => html`<option value="${s.id}" ${s.id === (t.shiftStatus ?? t.status) ? 'selected' : ''}>${s.label}</option>`)}
             </select>
           </div>
           <div class="form-group"><label class="form-label" for="e-centre">Bill to</label>
@@ -898,6 +899,8 @@ export async function render(frameView, { params, ctx: frame }) {
   const { id } = params;
   if (!ctx.meta) await ctx.refreshMeta();
   let current = null;
+  // The chat keeps its conversation across the profile's live redraws (CHG-008).
+  const chat = chatState(id);
 
   let catalogue = [];
   const load = async () => {
@@ -915,9 +918,10 @@ export async function render(frameView, { params, ctx: frame }) {
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="${appUrl('/team')}">Team roster</a> / <span aria-current="page">${t.name}</span></nav>
       ${heroCard(t)}
       <div class="content-grid">
-        <div>${aboutCard(t)}${skillsCard(t)}${knowledgeCard(t)}${toolsCard(t, catalogue, roster.teammates)}${schedulesCard(t, sched.schedules)}${timesheetCard(t)}</div>
+        <div>${t.retiredAt ? '' : chatCard(t)}${aboutCard(t)}${skillsCard(t)}${knowledgeCard(t)}${toolsCard(t, catalogue, roster.teammates)}${schedulesCard(t, sched.schedules)}${timesheetCard(t)}</div>
         <div>${modelCard(t)}${memoryCard(t)}${boardCard(t, board.posts)}${billedCard(t, ctx.meta?.warnAtPct)}</div>
       </div>`);
+    if (!t.retiredAt) mountChat(view, t, chat, { isCurrent: ctx.isCurrent });
     view.onclick = (e) => handle(e, t);
     view.onchange = (e) => {
       if (e.target.id !== 'doc-files' || !e.target.files.length) return;
@@ -944,6 +948,10 @@ export async function render(frameView, { params, ctx: frame }) {
         toast(`${t.name.split(' ')[0]} is ${resume ? 'available again' : 'paused'}`);
         await reload();
       } else if (action === 'assign') {
+        if (t.status === 'offline') {
+          toast(`${t.name.split(' ')[0]} is offline: no model is configured. An Owner sets one in Kraal Platform · Settings.`, { error: true });
+          return;
+        }
         if (t.status === 'paused' || t.status === 'off') {
           toast(`${t.name.split(' ')[0]} is ${t.status === 'paused' ? 'paused' : 'off shift'}. Resume them to assign work.`, { error: true });
           return;
@@ -1023,6 +1031,7 @@ export async function render(frameView, { params, ctx: frame }) {
 
   await load();
   leave = () => {
+    leaveChat(chat);
     view.onclick = null;
     view.onchange = null;
     view.classList.remove('is-retired');

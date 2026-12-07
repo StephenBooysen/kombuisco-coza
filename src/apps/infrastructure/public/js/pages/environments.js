@@ -4,7 +4,7 @@
 // /promotion-paths/slots/promote (a build moves right only when that environment's tests pass).
 import { html } from '/ui/js/html.js';
 import { pageHead, button, card, dataTable, statusPill, meter } from '/ui/js/components/index.js';
-import { hrefFor, errorCard, isAbort, reloadable, say, messageRegion, kindPill, toned, progressBar, REFRESH_MS } from '../lib.js';
+import { hrefFor, errorCard, isAbort, reloadable, say, messageRegion, kindPill, toned, progressBar, REFRESH_MS, provisioningNote } from '../lib.js';
 
 const PRODUCT = 'slots';
 
@@ -42,9 +42,10 @@ export async function render(view, { ctx }) {
     let drift;
     let summary;
     let designs;
+    let about = null;
     try {
-      [{ environments }, path, { drift }, summary, { designs }] = await Promise.all([
-        ctx.api.get('environments'), ctx.api.get(`promotion-paths/${PRODUCT}`), ctx.api.get('drift'), ctx.api.get('summary'), ctx.api.get('designs'),
+      [{ environments }, path, { drift }, summary, { designs }, about] = await Promise.all([
+        ctx.api.get('environments'), ctx.api.get(`promotion-paths/${PRODUCT}`), ctx.api.get('drift'), ctx.api.get('summary'), ctx.api.get('designs'), ctx.api.get('about').catch(() => null),
       ]);
     } catch (err) {
       if (!isAbort(err)) view.innerHTML = String(errorCard(err, 'the environments'));
@@ -59,6 +60,7 @@ export async function render(view, { ctx }) {
       lead: 'Where the Software Factory deploys, and where tests run against real infrastructure. Every environment is built from an approved design.',
       actions: html`${button({ label: 'Designs', kind: 'secondary', href: hrefFor(ctx, '/designs') })}${ctx.can('draft') ? button({ label: 'New environment', icon: 'plus', attrs: { 'data-action': 'new' } }) : ''}`,
     })}
+    ${provisioningNote(about)}
     ${messageRegion()}
     ${newForm(designs)}
     <section class="card" aria-label="Promotion path">

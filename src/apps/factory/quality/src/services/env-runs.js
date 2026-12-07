@@ -6,6 +6,7 @@
 // else every story with a Build-level run on the product's repositories.
 import { HttpError, notFound } from '../util/errors.js';
 import { criterionRef } from './runs.js';
+import { UNAVAILABLE_TEXT } from '../runners/index.js';
 
 const DEFAULT_SUITES = { preview: ['e2e-smoke', 'accessibility', 'dast'], test: ['e2e', 'load', 'image'], staging: ['e2e', 'resilience', 'dast'] };
 const SECURITY = new Set(['dast', 'image']);
@@ -74,10 +75,15 @@ export function createEnvRuns({ host, log, analysis, runs, runner }) {
         results.push({ suite, label: LABEL[suite], ...scanned });
         continue;
       }
+      if (!runner) {
+        // No test runner (CHG-009): the suite did not run, and says so; it neither passes nor fails.
+        results.push({ suite, label: LABEL[suite], passed: 0, total: 0, failing: [], skipped: true, unavailable: true, text: `${LABEL[suite]}: ${UNAVAILABLE_TEXT}` });
+        continue;
+      }
       const r = runner.run(suite, { baseline: env.baseline ?? {}, cases, nfrs });
       results.push({ ...r, label: LABEL[suite], text: r.text ?? `${r.passed} of ${r.total} ${LABEL[suite]}${r.failing.length ? ` · ${r.failing.length} failing` : ''}`, runner: runner.name });
     }
-    const run = await runs.recordEnvironment({ environment: env.name, kind: env.kind, storyIds: stories, prId: env.prId ?? null, repo: env.repo ?? null, suites: results, runner: runner.name, by: actor?.id ?? null });
+    const run = await runs.recordEnvironment({ environment: env.name, kind: env.kind, storyIds: stories, prId: env.prId ?? null, repo: env.repo ?? null, suites: results, runner: runner?.name ?? null, by: actor?.id ?? null });
     await infra.recordTests({ environment: env.name, testRunId: run.id, suites: results.filter((s) => !s.skipped).map((s) => ({ suite: s.label ?? s.suite, passed: s.passed, total: s.total, failing: s.failing.map((f) => f.name), failingDetail: s.failing, ...(s.text ? { text: s.text } : {}) })) });
     return run;
   }

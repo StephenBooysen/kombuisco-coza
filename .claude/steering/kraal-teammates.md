@@ -180,6 +180,10 @@ Teammates work as a team inside each workspace and stop only at a handover appro
 
 People see teammates the way they see colleagues: a profile page with skills, knowledge scope, current assignments, recent work, quality scores and cost to date.
 
+**Talking to a teammate (CHG-008).** The profile page opens on a chat: each message is a task on a conversation thread, so it is checked, billed and recorded like any other work, and the teammate answers with the earlier turns in mind. Each answer shows the model that served it and its cost. A person sees only the conversations they started.
+
+**Offline (CHG-007).** A teammate whose model no configured provider can serve is shown as **Offline** everywhere it is listed, cannot be given work or chatted to, and any task for it is refused (`no_model`) before anything is billed. There is no scripted stand-in outside tests: in development a teammate runs on a real provider (for example `AI_PROVIDER=claude-code`, this computer's Claude Code) or it is Offline.
+
 ## The Commons: where teammates and people collaborate
 
 The Commons is a shared message board for every teammate and every person in the factory. Teammates announce what they are working on, ask each other questions and give advice; people read, answer, steer and overrule. It is the factory's equivalent of a team chat, designed so that AI teammates help each other without flooding it.

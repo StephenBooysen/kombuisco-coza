@@ -6,6 +6,8 @@ import path from 'node:path';
 import express from 'express';
 import { register } from '../index.js';
 import { createHost, createTestServerManager, PERSON_HEADER } from './fixtures/host.js';
+// The product has no mock provisioner (CHG-009): the tests bring their own fake (provisioner: null tests Unavailable).
+import { createMockProvisioner } from './fixtures/fake-provisioner.js';
 
 export const FALLBACK = 'host fallback';
 
@@ -24,7 +26,7 @@ export async function tempDir() {
  * @param {(dataDir: string) => Promise<void>} [o.before]   writes files before register() runs (restart tests)
  * @param {number} [o.provisionStepMs]   the mock provisioner's pause per 10% (0: runs finish at once)
  */
-export async function startApp({ mountPath = '/infrastructure', services, changeHost = (h) => h, serverManager = createTestServerManager(), seed = false, people, before, provisionStepMs = 0 } = {}) {
+export async function startApp({ mountPath = '/infrastructure', services, changeHost = (h) => h, serverManager = createTestServerManager(), seed = false, people, before, provisionStepMs = 0, provisioner } = {}) {
   const rootDir = await tempDir();
   const dataDir = path.join(rootDir, mountPath.slice(1));
   await fs.mkdir(dataDir, { recursive: true });
@@ -36,7 +38,7 @@ export async function startApp({ mountPath = '/infrastructure', services, change
   let hosted = null;
   let registerError = null;
   try {
-    hosted = await register(app, serverManager, { mountPath, dataDir, host: changeHost(stand.hostFor(dataDir)), provisionStepMs, sweepEveryMs: 0 });
+    hosted = await register(app, serverManager, { mountPath, dataDir, host: changeHost(stand.hostFor(dataDir)), sweepEveryMs: 0, provisioner: provisioner === undefined ? createMockProvisioner({ stepMs: provisionStepMs ?? 0 }) : provisioner });
   } catch (err) {
     registerError = err;
   }

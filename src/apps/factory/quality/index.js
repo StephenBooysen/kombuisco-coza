@@ -36,7 +36,7 @@ export const NAV = [
  * @param {object} serverManager
  * @param {{ mountPath?: string, dataDir: string, host: object }} options
  */
-export async function register(app, serverManager, { mountPath = '/quality', dataDir, host } = {}) {
+export async function register(app, serverManager, { mountPath = '/quality', dataDir, host, testRunner = null } = {}) {
   if (typeof app?.use !== 'function') throw new Error("The Test section needs the host's Express app.");
   if (!serverManager?.initialized) throw new Error('The Test section needs an initialised serverManager (the host initialises it).');
   if (!MOUNT.test(mountPath ?? '')) throw new Error(`mountPath must look like /quality, not ${JSON.stringify(mountPath)}`);
@@ -44,8 +44,9 @@ export async function register(app, serverManager, { mountPath = '/quality', dat
   const missing = NEEDS.filter((key) => !host?.[key]);
   if (missing.length) throw new Error(`The Test section needs host.${missing.join(', host.')} from the host.`);
 
-  // Phase 21: the test runner adapter; an unknown TEST_RUNNER is refused before anything is mounted.
-  const runner = createRunner({ name: process.env.TEST_RUNNER || 'mock' });
+  // Phase 21: the test runner adapter; an unknown TEST_RUNNER is refused before anything is mounted. CHG-009: from the
+  // host's integrations (host.adapters), TEST_RUNNER, or none: testing in environments is Unavailable.
+  const runner = testRunner ?? host.adapters?.testRunner ?? createRunner({ name: process.env.TEST_RUNNER || '' });
   const log = serverManager.logger(serverManager.getDefaultProviderType('logging'), { instanceName: NAME });
   const analysis = createAnalysis({ host, log });
   const runs = createRuns({ host, log, analysis });
@@ -53,7 +54,7 @@ export async function register(app, serverManager, { mountPath = '/quality', dat
   const defects = createDefects({ host, runs });
   const envRuns = createEnvRuns({ host, log, analysis, runs, runner });
   const router = host.express.Router();
-  router.use('/api/v1', createApi({ host, log, analysis, runs, coverage, defects, envRuns, about: { name: NAME, version: VERSION, mountPath, testRunner: runner.name, realTestRunner: runner.real } }));
+  router.use('/api/v1', createApi({ host, log, analysis, runs, coverage, defects, envRuns, about: { name: NAME, version: VERSION, mountPath, testRunner: runner?.name ?? null, realTestRunner: runner?.real === true, testing: Boolean(runner) } }));
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   router.get('/{*rest}', (req, res, next) => (path.extname(req.path) || req.path.startsWith('/api/') ? next() : host.frame(req, res, next)));
   app.use(mountPath, router);

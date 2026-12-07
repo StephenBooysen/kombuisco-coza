@@ -17,9 +17,9 @@ export async function render(view, { ctx }) {
       return 0;
     }
     if (!ctx.isCurrent()) return 0;
-    const mock = slos.some((s) => !s.monitor.real);
+    const mock = slos.some((s) => s.monitor.available === false);
     view.innerHTML = String(html`${pageHead({ eyebrow: 'Operations · Operate', title: 'SLOs', lead: 'What each item promised in Design, watched in production once its first release is there: each with an error budget over 30 days. Half a budget burned, and all of it, alert on call in Teams.' })}
-      ${mock ? html`<p class="ops-mock">The mock monitor: budgets burn only when a person burns them here. Nothing is watched.</p>` : ''}
+      ${mock ? html`<p class="ops-mock" role="status"><strong>Monitoring unavailable.</strong> No monitoring platform is connected yet, so error budgets are not read and no alert is raised.</p>` : ''}
       ${messageRegion()}
       <section class="card" aria-label="SLOs">${dataTable({
         caption: 'SLOs', empty: 'No SLOs yet: an item gets them when its first release is in production.', rows: slos,

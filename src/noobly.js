@@ -32,7 +32,6 @@ import { register as registerLifecycle } from './lifecycle/index.js';
 import { createSessions } from './teams/sessions.js';
 import { loadCards } from './teams/cards.js';
 import { createBot } from './teams/bot.js';
-import { createSimulator } from './teams/simulator.js';
 import { teamsEndpoint, teamsRoutes, TEAMS_ENDPOINT } from './routes/teams.js';
 import { createTokenCheck } from './teams/auth.js';
 import { createConnector } from './teams/connector.js';
@@ -89,7 +88,7 @@ export async function prepareData(config) {
  * @param {object} o.authservice       nooblyjs-core authservice (file provider)
  * @param {object} o.log
  */
-export async function mountNoobly({ app, express, config, store, serverManager, authservice, log, devtoolsFetch, devtoolsGitRemote = null, teamsFetch, graphFetch, coreEvents = null }) {
+export async function mountNoobly({ app, express, config, store, serverManager, authservice, aiservice = null, adapters = {}, log, devtoolsFetch, devtoolsGitRemote = null, teamsFetch, graphFetch, coreEvents = null }) {
   // One clock for events, the audit log and every hosted app. Only development can move it (/dev/clock).
   const clock = await createClock({ store, movable: config.devLogin });
   const events = createEvents({ store, clock });
@@ -141,6 +140,8 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // hosted apps in hosted-apps.yaml order (Product first), then Platform. The dev app (styleguide) only exists with dev sign-in.
   // features.events tells the frame the event stream exists, so it opens its one EventSource.
   const services = new Map();
+  // nooblyjs-core's AI service, from app.js (AI_PROVIDER): host.service('ai') to the hosted apps.
+  if (aiservice) services.set('ai', aiservice);
   // The NooblyJS teams, for an app that needs to name the team an item belongs to (who pays for an agent's work).
   services.set('teams', { list: () => teams.list(), get: async (id) => (await teams.list()).find((t) => t.id === id) ?? null });
   // Metrics for other apps (Phase 17): agent spend per item, for a business case's estimate.
@@ -159,7 +160,8 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   shell.builtIn({ ...HOME, status: statusFor('home', { shell, services, activity, profiles }) });
   shell.builtIn(COMMONS); // the team message board, after Home (CHG-005)
   shell.builtIn({ ...PLATFORM, status: statusFor('platform', { shell, services }) }, { position: 'end' });
-  if (config.devLogin) shell.builtIn(DEV, { position: 'end' });
+  // The Dev module lists the Teams simulator only when the tests handed one in (CHG-009).
+  if (config.devLogin) shell.builtIn(typeof adapters.teamsSimulator === 'function' ? DEV : { ...DEV, nav: DEV.nav.filter((n) => n.key !== 'teams') }, { position: 'end' });
   app.use(shell.router);
   const stream = eventRoutes({ express, events, activity, store, clock, requireSignIn: signedIn, log });
   app.use(stream.router);
@@ -223,10 +225,12 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     if (!req.person.hasProfile) return res.redirect(302, '/onboarding');
     shell.frame(req, res, next);
   });
-  // The Teams bot (tech.md §7.3). Until the real bot (Phase 12) its only channel is the simulator at /dev/teams,
-  // which exists with dev sign-in: without it there is no key, and the endpoint answers 401 to everyone.
+  // The Teams bot (tech.md §7.3). It answers a registered bot (TEAMS_BOT_APP_ID) or, in development, the Agents
+  // Playground. CHG-009: the product has no Teams simulator; only the tests hand one in (adapters.teamsSimulator),
+  // and only with dev sign-in is it at /dev/teams. Without one there is no dev key, and no on-call alert goes anywhere
+  // until TEAMS_ONCALL_CONVERSATION is set (each is recorded as skipped).
   const sessions = createSessions({ store, clock });
-  const simulator = config.devLogin ? createSimulator({ store, events, people, sessions, clock }) : null;
+  const simulator = config.devLogin && typeof adapters.teamsSimulator === 'function' ? adapters.teamsSimulator({ store, events, people, sessions, clock }) : null;
   // Replies go back the way the activity came: the simulator's transcript, or the Bot Connector (Teams, Playground).
   const connector = createConnector({ bot: config.teams, simulator: simulator?.connector ?? null, allowLocal: config.teams.devUnsigned, fetch: teamsFetch, log });
   const cards = await loadCards();
@@ -240,12 +244,12 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     agents, teams, people, roles, sessions, cards, connector, notify,
     chat, events, auditLog, store, publicBaseUrl: config.publicBaseUrl, log,
   });
-  const devKey = config.devLogin ? crypto.randomBytes(24).toString('base64url') : null;
+  const devKey = simulator ? crypto.randomBytes(24).toString('base64url') : null;
   const tokens = createTokenCheck({ appId: config.teams.appId, fetch: teamsFetch, log });
   const teamsBot = teamsEndpoint({ bot, devKey, tokens, devUnsigned: config.teams.devUnsigned, devPerson: config.teams.devPerson, log });
   app.use(teamsRoutes({ express, endpoint: teamsBot, auditLog, log }));
   if (config.teams.devUnsigned) log.warn(`Teams bot: unsigned activities from the Agents Playground are accepted (development), as ${config.teams.devPerson}`);
-  else if (!config.teams.appId) log.info('Teams bot: no bot registered (TEAMS_BOT_APP_ID), so only the /dev/teams simulator can reach it');
+  else if (!config.teams.appId) log.info('Teams bot: no bot registered (TEAMS_BOT_APP_ID), so Microsoft Teams is unavailable');
   if (config.devLogin) {
     app.use(devRoutes({
       express, clock, events, requireSignIn: signedIn, simulator,
@@ -277,6 +281,11 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     // Business time: read it here, not from Date, so the dev clock moves approval targets and reminders too.
     clock: { now: clock.now },
     service: (name) => services.get(name),
+    // AI_PROVIDER as the host read it (null: unset), so an app chooses its models as the host's AI service does.
+    aiProvider: config.aiProvider,
+    // CHG-009: the integrations the host was given (scanner, testRunner, provisioner, deployer, monitor). None is built
+    // yet, so in a real start this is empty and each feature shows as Unavailable; tests hand in fakes.
+    adapters: { ...adapters },
     frame,
     publicBaseUrl: config.publicBaseUrl,
     // What the host logs at (LOG_LEVEL), so an app's own log lines are as quiet or as loud as NooblyJS's.

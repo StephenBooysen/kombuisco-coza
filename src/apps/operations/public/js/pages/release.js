@@ -10,8 +10,9 @@ export async function render(view, { ctx, params }) {
   const id = encodeURIComponent(params.id);
   const redraw = await reloadable(view, ctx, async () => {
     let r;
+    let about = null;
     try {
-      r = await ctx.api.get(`releases/${id}`);
+      [r, about] = await Promise.all([ctx.api.get(`releases/${id}`), ctx.api.get('about').catch(() => null)]);
     } catch (err) {
       if (!isAbort(err)) view.innerHTML = String(errorCard(err, 'the release'));
       return 0;
@@ -25,7 +26,7 @@ export async function render(view, { ctx, params }) {
       actions: html`${canAsk ? button({ label: 'Ask for the deploy approval', attrs: { 'data-action': 'approval' } }) : ''}${r.status === 'waiting-approval' && r.approvalId ? button({ label: 'Decide it in Approvals', kind: 'secondary', href: `/home/approvals?id=${r.approvalId}` }) : ''}${canDeploy && r.status === 'piloting' ? button({ label: 'Go to the next step', attrs: { 'data-action': 'advance' } }) : ''}`,
     })}
       <p class="ops-meta">${statusOf(r)} ${r.inProduction ? html`<span>${r.percent}% of ${r.production}</span>` : ''}</p>
-      ${mockNote()}
+      ${mockNote(about)}
       ${messageRegion()}
       ${r.rolledBack ? notice({ title: 'Rolled back', text: `${r.rolledBack.by?.name ?? 'A person'} rolled it back: ${r.rolledBack.reason}. ${r.production} runs ${versions(r.rolledBack.to)} again.`, tone: 'error' }) : ''}
       ${ev.findings?.open?.length ? notice({ title: 'Open findings', text: ev.findings.open.map((f) => `${f.id} (${f.severityLabel}): ${f.title}`).join('; '), tone: 'warning' }) : ''}

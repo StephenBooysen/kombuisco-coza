@@ -97,9 +97,9 @@ test('a bad start throws before anything is mounted; an unknown scanner is refus
   }
   process.env.SECURITY_SCANNER = 'semgrep';
   try {
-    const t = await startApp();
+    const t = await startApp({ scanner: null });
     try {
-      assert.match(t.registerError.message, /no real scanner is approved yet/);
+      assert.match(t.registerError.message, /no real scanner is built yet/);
     } finally {
       await t.close();
     }

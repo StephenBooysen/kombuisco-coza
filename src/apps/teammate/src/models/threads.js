@@ -15,12 +15,19 @@ export class ThreadsRepo {
     return doc ? doc.data : null;
   }
 
-  /** Adds a turn, creating the thread on its first turn. */
-  async append(teammateId, threadId, { workId, title, project }) {
+  /** A teammate's conversations, newest first (the profile's chat lists the ones a person started, CHG-008). */
+  async list(teammateId) {
+    const files = (await this.store.list(['teammates', teammateId, 'threads']).catch(() => [])).filter((f) => f.endsWith('.md'));
+    const docs = await Promise.all(files.map((f) => this.store.readDoc(['teammates', teammateId, 'threads', f])));
+    return docs.filter(Boolean).map((d) => d.data).sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')));
+  }
+
+  /** Adds a turn, creating the thread on its first turn; `startedBy` (who asked first) is kept from then on. */
+  async append(teammateId, threadId, { workId, title, project, startedBy }) {
     let result = null;
     await this.store.updateDoc(file(teammateId, threadId), (doc) => {
       const now = new Date().toISOString();
-      const data = doc?.data ?? { id: threadId, teammateId, title, project: project || undefined, createdAt: now, turns: [] };
+      const data = doc?.data ?? { id: threadId, teammateId, title, project: project || undefined, startedBy: startedBy || undefined, createdAt: now, turns: [] };
       data.turns = [...(data.turns ?? []), workId];
       data.updatedAt = now;
       result = data;

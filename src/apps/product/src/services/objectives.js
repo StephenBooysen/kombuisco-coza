@@ -102,6 +102,8 @@ export function createObjectives({ repos, host }) {
     });
     return {
       id: o.id, title: o.title, description: String(o.body ?? '').trim(), horizon: o.horizon, horizonText: HORIZON_WORDS[o.horizon],
+      // CHG-018: the portfolio it belongs to (shown in that portfolio's card on the Portfolios page), or null.
+      portfolio: o.portfolio ?? null,
       themes: o.themes ?? [], links: served, keyResults: krs, progressText: progressText(krs),
       mismatches: served.map((s) => s.mismatch).filter(Boolean), owner: o.owner ?? null, version: o.version ?? 1,
       sampleData: o.sampleData === true, createdAt: o.createdAt ?? null,
@@ -114,6 +116,16 @@ export function createObjectives({ repos, host }) {
   }
 
   const get = async (id) => view(await getOr404(id));
+
+  /** CHG-018: a portfolio by name (its catalogue spelling), null to take it out of one, undefined to leave it. */
+  async function checkPortfolio(portfolio) {
+    if (portfolio === undefined) return undefined;
+    if (portfolio === null || portfolio === '') return null;
+    const known = ((await repos.catalogue.get())?.portfolios ?? []).map((p) => p.name);
+    const found = known.find((n) => n.toLowerCase() === String(portfolio).toLowerCase());
+    if (!found) throw invalid(`There is no portfolio "${String(portfolio).slice(0, 40)}".`, { portfolio: known.join(', ') });
+    return found;
+  }
 
   async function checkThemes(themes) {
     if (themes === undefined) return undefined;
@@ -145,7 +157,7 @@ export function createObjectives({ repos, host }) {
     return out;
   }
 
-  /** A person with draft creates one: { title, horizon?, description?, themes?, links? }. */
+  /** A person with draft creates one: { title, horizon?, description?, themes?, links?, portfolio? }. */
   async function create(body = {}, actor) {
     const title = clean(body.title, 120);
     if (!title) throw invalid('Say what the objective is.', { title: 'what it is' });
@@ -153,9 +165,10 @@ export function createObjectives({ repos, host }) {
     if (!isHorizon(horizon)) throw invalid('Put it in now, next or later.', { horizon: HORIZONS.join(', ') });
     const themes = (await checkThemes(body.themes)) ?? [];
     const links = (await checkLinks(body.links)) ?? [];
+    const portfolio = (await checkPortfolio(body.portfolio)) ?? null;
     const o = await repos.objectives.withFolderLock(async () => {
       const id = nextNumbered('OBJ', (await repos.objectives.list()).map((x) => x.id), 2);
-      const record = { id, title, horizon, themes, links, keyResults: [], owner: actor.id, version: 1, createdAt: now(), createdBy: actor.id, body: clean(body.description, 2000) };
+      const record = { id, title, horizon, ...(portfolio ? { portfolio } : {}), themes, links, keyResults: [], owner: actor.id, version: 1, createdAt: now(), createdBy: actor.id, body: clean(body.description, 2000) };
       await repos.objectives.write(record);
       return record;
     });
@@ -164,11 +177,12 @@ export function createObjectives({ repos, host }) {
     return get(o.id);
   }
 
-  /** { title?, description?, themes?, links? } (draft). The horizon moves with move() (approve). */
+  /** { title?, description?, themes?, links?, portfolio? } (draft). The horizon moves with move() (approve). */
   async function update(id, body = {}, actor) {
     if (body.horizon !== undefined) throw new HttpError(400, 'bad_request', 'Move an objective between horizons with POST /objectives/:id/move (a Product lead).');
     const themes = await checkThemes(body.themes);
     const links = await checkLinks(body.links, id);
+    const portfolio = await checkPortfolio(body.portfolio);
     const fields = [];
     await repos.objectives.update(id, (o) => {
       if (!o) throw notFound(`There is no objective ${id}.`);
@@ -177,6 +191,7 @@ export function createObjectives({ repos, host }) {
       if (body.description !== undefined) { next.body = clean(body.description, 2000); fields.push('description'); }
       if (themes !== undefined) { next.themes = themes; fields.push('themes'); }
       if (links !== undefined) { next.links = links; fields.push('links'); }
+      if (portfolio !== undefined) { if (portfolio) next.portfolio = portfolio; else delete next.portfolio; fields.push('portfolio'); }
       return next;
     });
     await audit({ actor: actor.id, action: 'objective.updated', target: id, system: 'product', fields });
@@ -266,5 +281,18 @@ export function createObjectives({ repos, host }) {
     return all.flatMap((o) => o.keyResults.map((k) => ({ objective: `${o.id} ${o.title}`, horizon: o.horizonText, keyResult: k.id, text: k.text, status: k.status, statusText: k.statusText })));
   }
 
-  return { index, list, get, create, update, move, addKeyResult, measure, onOutcomeReviewed, progress };
+  /** CHG-018: a renamed portfolio keeps its objectives (catalogue.portfolio_renamed). */
+  async function onPortfolioRenamed(event) {
+    const { from, portfolio } = event?.payload ?? {};
+    if (!from || !portfolio) return 0;
+    let moved = 0;
+    for (const o of await repos.objectives.list()) {
+      if (String(o.portfolio ?? '').toLowerCase() !== String(from).toLowerCase()) continue;
+      await repos.objectives.update(o.id, (cur) => cur && { ...cur, portfolio });
+      moved += 1;
+    }
+    return moved;
+  }
+
+  return { index, list, get, create, update, move, addKeyResult, measure, onOutcomeReviewed, onPortfolioRenamed, progress };
 }

@@ -5,6 +5,7 @@ const STATUS = {
   task: 'On a task',
   available: 'Available',
   paused: 'Paused',
+  offline: 'Offline',
   off: 'Off shift',
 };
 /** Render markup into a fresh element and return it. */

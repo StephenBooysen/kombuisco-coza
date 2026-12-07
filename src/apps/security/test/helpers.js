@@ -6,6 +6,8 @@ import path from 'node:path';
 import express from 'express';
 import { register } from '../index.js';
 import { createHost, createTestServerManager, PERSON_HEADER } from './fixtures/host.js';
+// The product has no mock scanner (CHG-009): the tests bring their own fake, which finds the seed story's problems.
+import { createMockScanner } from './fixtures/fake-scanner.js';
 
 export const FALLBACK = 'host fallback';
 
@@ -24,7 +26,7 @@ export async function tempDir() {
  * @param {(dataDir: string) => Promise<void>} [o.before]   writes files before register() runs (restart tests)
  * @param {{ now: () => number }} [o.clock]   the business clock
  */
-export async function startApp({ mountPath = '/security', services, changeHost = (h) => h, serverManager = createTestServerManager(), seed = false, people, before, clock } = {}) {
+export async function startApp({ mountPath = '/security', scanner = createMockScanner(), services, changeHost = (h) => h, serverManager = createTestServerManager(), seed = false, people, before, clock } = {}) {
   const rootDir = await tempDir();
   const dataDir = path.join(rootDir, mountPath.slice(1));
   await fs.mkdir(dataDir, { recursive: true });
@@ -36,7 +38,7 @@ export async function startApp({ mountPath = '/security', services, changeHost =
   let hosted = null;
   let registerError = null;
   try {
-    hosted = await register(app, serverManager, { mountPath, dataDir, host: changeHost(stand.hostFor(dataDir)), sweepEveryMs: 0 });
+    hosted = await register(app, serverManager, { mountPath, dataDir, host: changeHost(stand.hostFor(dataDir)), sweepEveryMs: 0, scanner });
   } catch (err) {
     registerError = err;
   }

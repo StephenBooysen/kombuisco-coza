@@ -52,7 +52,7 @@ export const NAV = [
  *   OPERATIONS_DEPLOYER names the deployer (only `mock` exists).
  * @returns {Promise<object>} the HostedApp description
  */
-export async function register(app, serverManager, { mountPath = '/operations', dataDir, host } = {}) {
+export async function register(app, serverManager, { mountPath = '/operations', dataDir, host, deployer: givenDeployer = null, monitor: givenMonitor = null } = {}) {
   // Check everything before mounting anything, so a failed start leaves nothing half-mounted.
   if (typeof app?.use !== 'function') throw new Error("nooblyjs-ai-operations needs the host's Express app.");
   if (!serverManager?.initialized) throw new Error('nooblyjs-ai-operations needs an initialised serverManager (the host initialises it).');
@@ -62,8 +62,11 @@ export async function register(app, serverManager, { mountPath = '/operations', 
   if (missing.length) throw new Error(`nooblyjs-ai-operations needs host.${missing.join(', host.')} from the host.`);
   // Every event from here on carries `system: 'operations'` and the sentence Activity shows (event-words.js).
   host = { ...host, events: withWords(host.events) };
-  const deployer = createDeployer({ name: process.env.OPERATIONS_DEPLOYER || 'mock', host });
-  const monitor = createMonitor({ name: process.env.OPERATIONS_MONITOR || 'mock', store: host.store });
+  // CHG-009: each adapter from the host's integrations (host.adapters), its environment variable, or none: Unavailable.
+  // A host adapter may be a factory, given what it needs here: the deployer this app's host, the monitor its store.
+  const fromHost = (a, ctx) => (typeof a === 'function' ? a(ctx) : a);
+  const deployer = givenDeployer ?? fromHost(host.adapters?.deployer, { host }) ?? createDeployer({ name: process.env.OPERATIONS_DEPLOYER || '', host });
+  const monitor = givenMonitor ?? fromHost(host.adapters?.monitor, { store: host.store }) ?? createMonitor({ name: process.env.OPERATIONS_MONITOR || '', store: host.store });
 
   // The host's logging provider, as an instance named after this app (never one of our own).
   const log = serverManager.logger(serverManager.getDefaultProviderType('logging'), { instanceName: NAME });
@@ -92,7 +95,7 @@ export async function register(app, serverManager, { mountPath = '/operations', 
   const offClock = host.events.on?.('clock.moved', () => { outcomes.sweep().catch((err) => log.warn(`outcome reviews: ${err.message}`)); });
 
   const router = host.express.Router();
-  router.use('/api/v1', createApi({ host, log, seed, releases, policies, summary, slos, incidents, outcomes, about: { name: NAME, version: VERSION, mountPath, deployer: deployer.name, realDeployer: deployer.real, monitor: monitor.name, realMonitor: monitor.real } }));
+  router.use('/api/v1', createApi({ host, log, seed, releases, policies, summary, slos, incidents, outcomes, about: { name: NAME, version: VERSION, mountPath, deployer: deployer?.name ?? null, realDeployer: deployer?.real === true, deploying: Boolean(deployer), monitor: monitor?.name ?? null, realMonitor: monitor?.real === true, monitoring: Boolean(monitor) } }));
   // The browser files (module, pages, CSS). redirect: false, or /operations would 301 to /operations/.
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   // Every other GET without a file extension is a page: the host's frame answers it, so deep links and refresh work.
@@ -130,7 +133,9 @@ export async function register(app, serverManager, { mountPath = '/operations', 
        * Phase 25b: a measure's value today from the monitoring adapter (Product's key results): { value, monitor, real },
        * where value is text such as "31.5%", or null when it can't be read.
        */
-      measure: async ({ measure, today, target } = {}) => ({ value: await monitor.measure({ measure: String(measure ?? ''), today, target }).catch(() => null), monitor: monitor.name, real: monitor.real === true }),
+      measure: async ({ measure, today, target } = {}) => (monitor
+        ? { value: await monitor.measure({ measure: String(measure ?? ''), today, target }).catch(() => null), monitor: monitor.name, real: monitor.real === true }
+        : { value: null, monitor: null, real: false, unavailable: true }),
     },
     /** Writes the seed into dataDir; `reset` removes what is there first. */
     seed: async ({ reset = false, content = host.sampleData !== false } = {}) => {

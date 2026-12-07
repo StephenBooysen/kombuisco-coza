@@ -2,6 +2,7 @@
 id: OBJ-03
 title: Shopping that knows the customer
 horizon: later
+portfolio: Digital
 themes: [Leverage AI]
 links: [IDEA-020]
 keyResults: []

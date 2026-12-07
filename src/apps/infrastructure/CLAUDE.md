@@ -37,7 +37,7 @@ is the hosted-app contract in `.claude/steering/kraal.md`. Where anything here c
 
 ```bash
 npm start      # from the solution root: NooblyJS, with Infrastructure at /infrastructure
-node --test "src/apps/infrastructure/test/**/*.test.js"   # from the solution root (offline, mock provisioner); npm run test:apps runs every app
+node --test "src/apps/infrastructure/test/**/*.test.js"   # from the solution root (offline, the tests' fake provisioner in `test/fixtures/fake-provisioner.js`; with none, provisioning is Unavailable: CHG-009, roadmap CHG-012); npm run test:apps runs every app
 npm run seed   # from the solution root: the host's seed; this app's seed() runs on the host's first start with an empty data/infrastructure/ (npm run seed -- --reset starts the story again)
 ```
 

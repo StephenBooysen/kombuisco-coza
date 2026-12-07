@@ -12,10 +12,10 @@ Guidance for Claude Code in this repository.
 `nooblyjs-ai-operations` is NooblyJS's **Operations** app (root roadmap Phases 22–23, root `product.md` §3.7): its
 screens (a UI module in the NooblyJS frame) and its API at `/operations/api/v1`. **Part 1 (Phase 22)** is releases and
 deployments: a release is one feature, released on its own once all its stories have passed Test, with an evidence
-pack, release notes, a rollout and a rollback; two people give its deploy approval; the **deployer adapter** (only the
-mock until a deployment tool is chosen) applies it through Infrastructure. **Part 2 (Phase 23)** is operate and learn:
+pack, release notes, a rollout and a rollback; two people give its deploy approval; the **deployer adapter** (none until
+a deployment tool is chosen, roadmap CHG-013: deploying is Unavailable) applies it through Infrastructure. **Part 2 (Phase 23)** is operate and learn:
 the item's quality attributes become **SLOs** with error budgets once its first release is live (the **monitoring
-adapter**, only the mock until a platform is chosen), alerts go to on call in Teams (NooblyJS's `oncall`), **incidents**
+adapter**, none until a platform is chosen, roadmap CHG-014: monitoring is Unavailable), alerts go to on call in Teams (NooblyJS's `oncall`), **incidents**
 raise a signal on the Product board and get the SRE agent's post-incident review, accepted into Knowledge, and the
 **outcome review**, due 30 days after the first release, closes the item through the lifecycle's approval. Progress is
 tracked in the one roadmap, `../../../.claude/specs/kraal-roadmap.md`; how they were built is in `../../../.claude/phases/phase-22-summary.md` and `phase-23-summary.md` (their specs went with the old documents, D1).
@@ -33,7 +33,7 @@ Where anything here conflicts with NooblyJS, NooblyJS wins.
 
 ```bash
 npm start      # from the solution root: NooblyJS, with Operations at /operations
-node --test "src/apps/operations/test/**/*.test.js"   # from the solution root (offline, mock deployer, a stand-in host); npm run test:apps runs every app
+node --test "src/apps/operations/test/**/*.test.js"   # from the solution root (offline, the tests' fake deployer and monitor in `test/fixtures/`, a stand-in host); npm run test:apps runs every app
 npm run seed   # from the solution root: the host's seed; this app's seed() runs on the host's first start with an empty data/operations/ (npm run seed -- --reset starts the story again)
 ```
 
@@ -48,12 +48,14 @@ The roadmaps' test scripts run in the real app as `../../../test/release.test.js
   agent never. The approval is the lifecycle engine's (`ref.app: operations`): Home · Approvals and this app decide it
   the same way (`services.decideApproval`).
 - **A release can't carry an open high or critical finding** without an accepted risk (Security's).
-- **Nothing pretends to be a real deployment.** The mock deployer says so on every page and on Policies;
-  `OPERATIONS_DEPLOYER` other than `mock` is refused at start.
+- **Nothing pretends to be a real deployment** (CHG-009). With no deployer, deploying is Unavailable on every page and
+  on Policies, and a deploy or rollback is refused (503 `deployer_unavailable`); an unknown `OPERATIONS_DEPLOYER` is
+  refused at start. The tests' fake is `test/fixtures/fake-deployer.js`.
 - **Jira and Bitbucket writes go through NooblyJS's write gate** (`host.service('devtools').release.record`), never
   directly; while the gate is closed they are recorded, not sent.
-- **Nothing pretends to watch production.** The mock monitor says so on SLOs, outcome reviews and Policies;
-  `OPERATIONS_MONITOR` other than `mock` is refused at start; burning a budget by hand is the mock's, for development.
+- **Nothing pretends to watch production** (CHG-009). With no monitor, SLOs, outcome reviews and Policies say
+  monitoring is Unavailable, no budget is read and no alert raised; an unknown `OPERATIONS_MONITOR` is refused at start.
+  Burning a budget by hand is the tests' fake monitor's (`test/fixtures/fake-monitor.js`).
 - **People resolve incidents, accept reviews and decide outcome reviews** (`draft`; `approve` for the outcome review,
   also on someone's behalf); the SRE agent drafts.
 - **Closing an item withdraws what was never released**: the lifecycle withdraws its stories not yet in Operate when

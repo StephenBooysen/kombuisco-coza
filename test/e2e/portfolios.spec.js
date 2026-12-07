@@ -42,11 +42,10 @@ test('the board filters by portfolio, then by value stream and product within it
 
 test('labels are typed and added: a portfolio, a product in it, and a new idea filed by pressing them', async ({ page }) => {
   await signIn(page, 'priya-s');
-  // The board's Portfolios & products is a link to the Portfolios page (CHG-010).
-  await page.goto('/product/board');
-  await content(page).getByRole('link', { name: 'Portfolios & products' }).click();
+  // Portfolios is reached from the sidebar (the board's own button went: it repeated the sidebar's row).
+  await page.goto('/product/portfolios');
   await expect(content(page).locator('h1')).toHaveText('Portfolios');
-  await content(page).getByLabel('Add a portfolio', { exact: true }).fill('Pharmacy');
+  await content(page).locator('[data-new="portfolio"]').fill('Pharmacy');
   await content(page).getByRole('button', { name: 'Add portfolio' }).click();
   await expect(content(page).getByRole('status')).toContainText('Pharmacy is a portfolio now, with its document.');
   const box = content(page).getByLabel('Add a product to Pharmacy');

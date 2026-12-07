@@ -5,6 +5,7 @@ import { newId } from '../util/ids.js';
 import { HttpError, notFound } from '../util/errors.js';
 import { peopleOnly, needs } from '../util/http.js';
 import { runStatus, planText, ago } from './views.js';
+import { canProvision, provisionerUnavailable } from '../provisioners/index.js';
 
 const QUEUE = 'infrastructure-runs';
 export const who = (person) => (person ? { id: person.id, name: person.name ?? person.id, ...(person.kind === 'agent' ? { kind: 'agent' } : {}) } : null);
@@ -27,6 +28,8 @@ export function createRuns({ repos, host, log, provisioner, queue, cost = null, 
    * Pause on limit) and records the refusal; standalone, this month's spend against budget.yaml. Throws 402.
    */
   async function gate(person) {
+    // No provisioner (CHG-009): nothing can be applied, so no run starts.
+    if (!canProvision(provisioner)) throw provisionerUnavailable();
     const platform = host.service?.('platform');
     if (typeof platform?.checkAgentWork === 'function') {
       const check = await platform.checkAgentWork({ system: 'cloud', teammateId: person?.id ?? null });
@@ -193,6 +196,8 @@ export function createRuns({ repos, host, log, provisioner, queue, cost = null, 
   return {
     start,
     gate,
+    /** Whether runs can be applied here (false with no provisioner: provisioning is Unavailable). */
+    available: () => canProvision(provisioner),
     inProgress,
     view,
     /** Newest first; `status=active` keeps the ones still going. */

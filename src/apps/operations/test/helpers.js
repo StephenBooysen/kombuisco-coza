@@ -6,6 +6,8 @@ import path from 'node:path';
 import express from 'express';
 import { register } from '../index.js';
 import { createHost, createTestServerManager, PERSON_HEADER } from './fixtures/host.js';
+import { createMockDeployer } from './fixtures/fake-deployer.js';
+import { createMockMonitor } from './fixtures/fake-monitor.js';
 
 export const FALLBACK = 'host fallback';
 
@@ -24,7 +26,7 @@ export async function tempDir() {
  * @param {(dataDir: string) => Promise<void>} [o.before]   writes files before register() runs (restart tests)
  * @param {{ now: () => number }} [o.clock]   the business clock
  */
-export async function startApp({ mountPath = '/operations', services, changeHost = (h) => h, serverManager = createTestServerManager(), seed = false, people, before, clock } = {}) {
+export async function startApp({ mountPath = '/operations', services, changeHost = (h) => h, serverManager = createTestServerManager(), seed = false, people, before, clock, deployer, monitor} = {}) {
   const rootDir = await tempDir();
   const dataDir = path.join(rootDir, mountPath.slice(1));
   await fs.mkdir(dataDir, { recursive: true });
@@ -36,7 +38,13 @@ export async function startApp({ mountPath = '/operations', services, changeHost
   let hosted = null;
   let registerError = null;
   try {
-    hosted = await register(app, serverManager, { mountPath, dataDir, host: changeHost(stand.hostFor(dataDir)), sweepEveryMs: 0 });
+    const appHost = changeHost(stand.hostFor(dataDir));
+    // The product has no mock deployer or monitor (CHG-009): the tests bring their own fakes (null tests Unavailable).
+    hosted = await register(app, serverManager, {
+      mountPath, dataDir, host: appHost, sweepEveryMs: 0,
+      deployer: deployer === undefined ? createMockDeployer({ host: appHost }) : deployer,
+      monitor: monitor === undefined ? createMockMonitor({ store: appHost.store }) : monitor,
+    });
   } catch (err) {
     registerError = err;
   }

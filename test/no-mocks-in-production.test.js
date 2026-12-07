@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { startApp } from './helpers.js';
 import { activeModel } from '../src/routes/platform.js';
+import { loadConfig } from '../src/config.js';
 
 const PRODUCTION = { NODE_ENV: 'production', NOOBLY_DEV_LOGIN: 'false', SESSION_SECRET: 'p'.repeat(48), KRAAL_TOKEN_SECRET: 'k'.repeat(48), AI_PROVIDER: '' };
 
@@ -53,7 +54,21 @@ test('in production the clock cannot be moved', async () => {
 test('Platform · Settings says in words whether a model is configured', () => {
   assert.equal(activeModel(null), null);
   assert.deepEqual([activeModel('none').configured, /No model is configured/.test(activeModel('none').text)], [false, true]);
-  assert.match(activeModel('mock').text, /refused in production/);
+  assert.match(activeModel('mock').text, /Test runs only; refused in development and production/);
   assert.equal(activeModel('bedrock').configured, true);
   assert.match(activeModel('bedrock').text, /AWS Bedrock/);
+});
+
+test('CHG-007: the mock is for test runs only; asked for in development, Kraal refuses to start', () => {
+  const saved = process.env.NODE_TEST_CONTEXT;
+  delete process.env.NODE_TEST_CONTEXT;
+  try {
+    for (const mode of ['mock', 'echo']) {
+      assert.throws(() => loadConfig({ NODE_ENV: 'development', AI_PROVIDER: mode }), /for tests only/);
+      assert.throws(() => loadConfig({ AI_PROVIDER: mode }), /for tests only/);
+    }
+    assert.equal(loadConfig({ NODE_ENV: 'test', AI_PROVIDER: 'mock' }).aiProvider, 'mock');
+  } finally {
+    if (saved === undefined) delete process.env.NODE_TEST_CONTEXT; else process.env.NODE_TEST_CONTEXT = saved;
+  }
 });

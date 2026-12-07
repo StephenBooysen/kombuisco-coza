@@ -3,6 +3,7 @@
 // adapter says how much is burned; at half the budget and at all of it, whoever is on call is alerted in Teams (once per
 // level), and an alert can be raised as an incident.
 import { HttpError, notFound } from '../util/errors.js';
+import { UNAVAILABLE_TEXT as MONITOR_UNAVAILABLE } from '../monitors/index.js';
 
 const WINDOW_DAYS = 30;
 const WINDOW_MIN = WINDOW_DAYS * 24 * 60;
@@ -35,6 +36,13 @@ export function createSlos({ repos, host, log, monitor, now, mountPath }) {
   const emit = (type, payload, actor) => host.events.emit(type, payload, { actor: actor?.id ?? actor ?? null });
 
   async function shape(s) {
+    // No monitoring platform (CHG-009): the budget is not read, so the SLO says Unavailable and raises no alert.
+    if (!monitor) {
+      return {
+        ...s, body: undefined, burnedMinutes: null, leftMinutes: null, burnedPercent: null, status: 'unavailable', statusText: 'Monitoring unavailable',
+        budgetText: `${s.budgetMinutes} minutes of error budget; ${MONITOR_UNAVAILABLE}`, monitor: { name: null, real: false, available: false }, href: `${mountPath}/slos/${s.id}`,
+      };
+    }
     const burned = await monitor.burned(s.id);
     const ratio = s.budgetMinutes ? burned / s.budgetMinutes : 0;
     const left = Math.max(0, round1(s.budgetMinutes - burned));
@@ -43,7 +51,7 @@ export function createSlos({ repos, host, log, monitor, now, mountPath }) {
       ...s, body: undefined, burnedMinutes: burned, leftMinutes: left, burnedPercent: Math.round(ratio * 100), status,
       statusText: status === 'exhausted' ? 'Error budget gone' : status === 'burning' ? 'Burning its error budget' : 'Within its error budget',
       budgetText: `${left} of ${s.budgetMinutes} minutes of error budget left (${Math.round(ratio * 100)}% burned)`,
-      monitor: { name: monitor.name, real: monitor.real }, href: `${mountPath}/slos/${s.id}`,
+      monitor: { name: monitor.name, real: monitor.real, available: true }, href: `${mountPath}/slos/${s.id}`,
     };
   }
 
@@ -66,6 +74,7 @@ export function createSlos({ repos, host, log, monitor, now, mountPath }) {
     const slo = await repos.slos.get(id);
     if (!slo) return null;
     const shaped = await shape(slo);
+    if (shaped.status === 'unavailable') return shaped;
     const ratio = shaped.burnedPercent / 100;
     for (const l of LEVELS) {
       if (ratio < l.at || (slo.alerts ?? []).some((a) => a.level === l.level)) continue;
@@ -81,7 +90,8 @@ export function createSlos({ repos, host, log, monitor, now, mountPath }) {
 
   /** The mock only: burn minutes of the budget, then check the alerts. */
   async function burn(id, minutes) {
-    if (monitor.real) throw new HttpError(409, 'not_mock', 'Budget is burned by production here, not by a person.');
+    if (!monitor) throw new HttpError(503, 'monitor_unavailable', MONITOR_UNAVAILABLE);
+    if (monitor.real || typeof monitor.burn !== 'function') throw new HttpError(409, 'not_mock', 'Budget is burned by production here, not by a person.');
     if (process.env.NODE_ENV === 'production') throw new HttpError(403, 'forbidden', 'Burning a budget by hand is for development.');
     const slo = await repos.slos.get(id);
     if (!slo) throw notFound(`There is no SLO ${id}.`);

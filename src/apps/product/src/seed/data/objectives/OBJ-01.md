@@ -2,6 +2,7 @@
 id: OBJ-01
 title: Fewer abandoned checkouts
 horizon: now
+portfolio: Digital
 themes: [Solve the every day]
 links: [PRD-029, PRD-032]
 keyResults:

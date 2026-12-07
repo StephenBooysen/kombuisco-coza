@@ -16,7 +16,7 @@ export async function render(view, { ctx }) {
     }
     if (!ctx.isCurrent()) return 0;
     view.innerHTML = String(html`${pageHead({ eyebrow: 'Security · Govern', title: 'Policies', lead: p.confirm })}
-      ${notice({ title: p.scanner.real ? `Scanner: ${p.scanner.name}` : 'Scanner: mock', text: p.scanner.text, tone: p.scanner.real ? 'info' : 'warning' })}
+      ${notice({ title: p.scanner.available ? `Scanner: ${p.scanner.name}` : 'Scanning unavailable', text: p.scanner.text, tone: p.scanner.available ? 'info' : 'warning' })}
       <div class="sec-columns">
         ${card({ title: 'Fix-by days', body: html`<ul>${p.fixBy.map((f) => html`<li>${f.text}</li>`)}</ul>` })}
         ${card({ title: 'Scans on every Software Factory run', body: html`<ul>${p.gates.map((g) => html`<li>${g.text}</li>`)}</ul>` })}

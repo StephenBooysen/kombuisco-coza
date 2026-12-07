@@ -157,7 +157,7 @@ export function createElicitation({ repos, host, architecture, log }) {
         scripted: async () => ({ output: scripted, costUsd: 0 }),
       });
       if (!result.scripted && Array.isArray(result.output)) drafted = result.output.filter((c) => c?.text && c?.quotes?.length);
-    } else if (process.env.NODE_ENV === 'production') {
+    } else if (!(process.env.NODE_ENV !== 'production' && (process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT)))) {
       throw new HttpError(503, 'teammates_unavailable', 'Digital Teammates is not running here, so no agent can draft.');
     }
     const made = await change(itemId, (d) => drafted.map((c) => {

@@ -54,7 +54,7 @@ document for behaviour. When work changes scope or architecture, update the docu
   then rename) with path-segment validation: the FsStore pattern in the host, the store library (`src/kraal/store/`)
   for the factory folder.
 - **Minimal dependencies**, all in the one root `package.json`.
-- **Tests** use `node:test`, offline by default (the mock AI provider in development and tests only). API tests start the
+- **Tests** use `node:test`, offline by default (the mock AI provider, in test runs only: CHG-007). API tests start the
   server on port 0 and use the built-in `fetch`. Tests never write to Jira or Bitbucket: use `test/fixtures/atlassian.js`.
 
 ## Governance the server enforces

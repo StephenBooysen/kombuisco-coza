@@ -151,7 +151,8 @@ async function build({
   host = {},
   mountPath,
   dataDir,
-  providers = createProviders(),
+  // AI_PROVIDER=claude-code: through the host's AI service (nooblyjs-core's, app.js), host.service('ai').
+  providers = createProviders({ mode: host.aiProvider || process.env.AI_PROVIDER, aiservice: host.service?.('ai') ?? null }),
   now = () => isoDate(),
   log,
   core: coreOptions = {},
@@ -195,7 +196,7 @@ async function build({
     await webhooks.init();
     stops.push(() => webhooks.close());
     const tools = new ToolService({ store, webhooks, fetch, allowPrivateNetwork, log });
-    const team = new TeamService(repos, { now, events, tools });
+    const team = new TeamService(repos, { now, events, tools, providers });
     const alerts = new AlertService({ repos, team, store, events, webhooks, log });
     const invocation = new InvocationService(repos, providers, { now, log, events, alerts, tools, webhooks, metrics });
     const billing = new BillingService(repos, team, { now, store, ...(discoverModels ? { discover: discoverModels } : {}) });

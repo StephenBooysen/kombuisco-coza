@@ -115,6 +115,8 @@ export function createDrift({ repos, host, provisioner, designs, runs, approvals
   }
 
   return {
+    /** Whether drift can be checked (false with no provisioner: CHG-009). */
+    available: () => runs.available(),
     restore,
     keep,
     check,

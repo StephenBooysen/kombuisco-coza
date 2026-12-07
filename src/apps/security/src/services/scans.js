@@ -6,6 +6,7 @@
 // A scan of a run made to fix a finding (`findingId`) closes that finding when it no longer finds it: the proof.
 import { badRequest } from '../util/errors.js';
 import { KIND_LABEL, SEVERITY_LABEL, newId } from '../util/ids.js';
+import { UNAVAILABLE_TEXT } from '../scanners/index.js';
 
 const MAX_FILES = 500;
 const MAX_TEXT = 512 * 1024;
@@ -20,6 +21,8 @@ export function createScans({ repos, host, scanner, policies, findings, now }) {
   async function scanChange(input = {}) {
     const { repo, itemId = null, runId = null, sha = null, findingId = null } = input;
     if (typeof repo !== 'string' || !repo) throw badRequest('A scan needs the repository.');
+    // No scanner (CHG-009): nothing is scanned and nothing is recorded; the caller shows the gate as not run.
+    if (!scanner) return { unavailable: true, text: UNAVAILABLE_TEXT, scanner: null, real: false, passed: null, results: [], sbom: null };
     const files = (Array.isArray(input.files) ? input.files : []).slice(0, MAX_FILES)
       .filter((f) => typeof f?.path === 'string' && typeof f?.text === 'string')
       .map((f) => ({ path: f.path, text: f.text.slice(0, MAX_TEXT) }));
@@ -71,6 +74,7 @@ export function createScans({ repos, host, scanner, policies, findings, now }) {
   async function scanEnvironment({ kind, environment, envKind = null, repo = null, itemId = null, prId = null, url = null } = {}) {
     if (!['dast', 'image'].includes(kind)) throw badRequest('An environment scan is dast or image.');
     if (typeof environment !== 'string' || !environment) throw badRequest('A scan of an environment needs the environment.');
+    if (!scanner) return { passed: 0, total: 0, failing: [], skipped: true, unavailable: true, scanner: null, real: false, findings: [], text: `${KIND_LABEL[kind] ?? kind}: ${UNAVAILABLE_TEXT}` };
     const p = await policies.read();
     const blockAt = (p.environmentScans ?? []).find((g) => g.kind === kind)?.blockAt ?? 'high';
     const scanId = newId('scn');
@@ -103,7 +107,7 @@ export function createScans({ repos, host, scanner, policies, findings, now }) {
     const wanted = new Set(itemIds);
     const newest = new Map();
     for (const s of await repos.scans.list()) if (wanted.has(s.itemId) && s.runId && Array.isArray(s.sbom)) newest.set(s.repo, s);
-    return { format: 'CycloneDX (simplified)', scanner: scanner.name, real: scanner.real, repos: [...newest.values()].map((s) => ({ repo: s.repo, scanId: s.id, sha: s.sha ?? null, components: s.sbom })) };
+    return { format: 'CycloneDX (simplified)', scanner: scanner?.name ?? null, real: scanner?.real === true, ...(scanner ? {} : { unavailable: true, text: UNAVAILABLE_TEXT }), repos: [...newest.values()].map((s) => ({ repo: s.repo, scanId: s.id, sha: s.sha ?? null, components: s.sbom })) };
   }
 
   /** The newest scans, for the Findings page and a run's evidence. */

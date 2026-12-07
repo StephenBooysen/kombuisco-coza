@@ -59,6 +59,11 @@ The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `r
   Studio) is next.
 - **The clients** (`apps/chrome-extension/`, `apps/vscode-extension/`) share `apps/kraal-client/` and the K01
   components through copies: change the source, then run `npm run clients:sync` (a test fails on a stale copy).
+- **No mock integrations (CHG-009).** The security scanner, test runner, provisioner, deployer, monitor and the Teams
+  simulator have no real adapter yet (roadmap CHG-010 to CHG-016), so each feature shows as **Unavailable**. Their fakes
+  live in the tests (`src/apps/*/test/fixtures/fake-*.js`, `test/fixtures/teams-simulator.js`) and reach the host only
+  through `createApp({ adapters })` (`test/fixtures/adapters.js`, passed to apps as `host.adapters`). Never put a mock
+  back in product code.
 - Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** Kraal reads them and writes to them
   only through the write gate (`src/services/devtools/writes.js`): nothing is sent unless `DEVTOOLS_WRITES=true`, an
   Owner switched that system to Send, and a write token is set; otherwise it is recorded in the outbox. There is no
@@ -123,9 +128,11 @@ DATA_DIR/
   (required in production). Settings name secrets (`*_ref: ENV_NAME`) and never hold them.
 - **Every agent action is a teammate task**: chat replies, Product drafts and Teams answers call
   `host.service('teammates').runTask()` (`src/services/agents.js`), which checks, bills and attributes them, after
-  `host.service('platform').checkAgentWork()`. In offline mode (`AI_PROVIDER=mock`, development and tests only) a task
-  plays a scripted answer (`data/system/chat/scripts.yaml`, `data/teams/scripts.yaml`); with no model configured it is refused
-  (`no_model`), and `mock` is refused in production. A reply can only append messages.
+  `host.service('platform').checkAgentWork()`. Models come from nooblyjs-core's AI service, which `app.js` registers
+  from `AI_PROVIDER` (anthropic, bedrock, vertex, azure, or `claude-code`: the local `claude` command, development only,
+  which then serves every teammate; CHG-006) and offers as `host.service('ai')`. In offline mode (`AI_PROVIDER=mock`, **test runs only**: `NODE_ENV=test`
+  or `node --test`; CHG-007) a task plays a scripted answer (`data/system/chat/scripts.yaml`, `data/teams/scripts.yaml`);
+  with no model configured the teammate shows as **Offline** and a task is refused (`no_model`). A reply can only append messages.
 - **Business time** comes from `src/services/clock.js` (`host.clock` for hosted apps), which `/dev/clock` can move in
   development: never use `Date.now()` for targets or reminders.
 - **Metrics** are computed from the event log (`src/services/metrics/facts.js` → `compute.js`); a new event type a metric

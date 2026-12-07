@@ -3,14 +3,15 @@
 // POST /findings/:id/accept-risk (accept-risk; an Owner's for high and critical; people only), PUT /findings/:id/owner.
 import { html } from '/ui/js/html.js';
 import { pageHead, card, button } from '/ui/js/components/index.js';
-import { errorCard, isAbort, reloadable, say, messageRegion, severityPill, statePill, mockNote } from '../lib.js';
+import { errorCard, isAbort, reloadable, say, messageRegion, severityPill, statePill, scannerNote } from '../lib.js';
 
 export async function render(view, { ctx, params }) {
   const id = encodeURIComponent(params.id);
   const redraw = await reloadable(view, ctx, async () => {
     let f;
+    let about = null;
     try {
-      f = await ctx.api.get(`findings/${id}`);
+      [f, about] = await Promise.all([ctx.api.get(`findings/${id}`), ctx.api.get('about').catch(() => null)]);
     } catch (err) {
       if (!isAbort(err)) view.innerHTML = String(errorCard(err, 'the finding'));
       return 0;
@@ -20,7 +21,7 @@ export async function render(view, { ctx, params }) {
     const where = [f.subject?.repo, f.subject?.file && `${f.subject.file}${f.subject.line ? `:${f.subject.line}` : ''}`, f.subject?.sha && `at ${f.subject.sha.slice(0, 7)}`].filter(Boolean).join(' · ');
     view.innerHTML = String(html`${pageHead({ eyebrow: `Security · ${f.kindLabel}${f.subject?.itemId ? ` · ${f.subject.itemId}` : ''}`, title: `${f.id} · ${f.title}`, lead: f.detail ?? '' })}
       <p class="sec-meta">${severityPill(f)} ${statePill(f)} <span class="${f.late ? 'sec-late' : ''}">${f.fixByText}</span> <span>Owner: ${f.ownerName ?? 'nobody yet'}</span></p>
-      ${mockNote()}
+      ${scannerNote(about)}
       ${messageRegion()}
       <div class="sec-columns">
         ${card({ title: 'Where', body: html`<p>${where}</p>${f.source ? html`<p class="sec-muted">Found by the ${f.source.scanner} scanner (${f.source.scanId})</p>` : ''}` })}

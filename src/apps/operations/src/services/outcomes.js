@@ -63,13 +63,13 @@ export function createOutcomes({ repos, host, log, policies, monitor, now, mount
     const inputs = await Promise.resolve(svc('product')?.designInputs?.(r.itemId)).catch(() => null);
     const goals = [];
     for (const g of inputs?.spec?.goals ?? []) {
-      const today = await monitor.measure(g);
-      goals.push({ measure: g.measure, before: g.today, now: today, target: g.target, met: goalMet(g, today), text: `${g.measure}: ${today ?? 'not measured'} now (from ${g.today}; target ${g.target})` });
+      const today = monitor ? await monitor.measure(g) : null;
+      goals.push({ measure: g.measure, before: g.today, now: today, target: g.target, met: monitor ? goalMet(g, today) : null, text: `${g.measure}: ${monitor ? (today ?? 'not measured') : 'unavailable (no monitoring platform)'} now (from ${g.today}; target ${g.target})` });
     }
     const stories = ((await Promise.resolve(svc('workflows')?.storiesOf?.({ itemId: r.itemId })).catch(() => [])) ?? []).filter((s) => s.status === 'active' && s.stage !== 'operate');
     const met = goals.filter((g) => g.met === true).length;
     return {
-      ...r, statusText: STATUS_TEXT[r.status] ?? r.status, goals, monitor: { name: monitor.name, real: monitor.real },
+      ...r, statusText: STATUS_TEXT[r.status] ?? r.status, goals, monitor: monitor ? { name: monitor.name, real: monitor.real === true, available: true } : { name: null, real: false, available: false },
       text: goals.length ? `${met} of ${goals.length} goals met` : 'The spec has no goals to measure',
       stillUnderWay: stories.map((s) => ({ id: s.id, title: s.title, stage: s.stage })),
       ...(stories.length ? { closingText: `Closing ${r.itemId} withdraws ${stories.map((s) => s.id).join(', ')}, never released.` } : {}),

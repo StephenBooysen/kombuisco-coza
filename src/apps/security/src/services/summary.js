@@ -4,7 +4,7 @@
 const DAY_MS = 86_400_000;
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-export function createSummary({ host, findings, threatModels, now }) {
+export function createSummary({ host, findings, threatModels, now, scanner = null }) {
   async function status() {
     const all = await findings.list();
     const open = all.filter((f) => f.state === 'open' || f.state === 'fixing');
@@ -14,7 +14,7 @@ export function createSummary({ host, findings, threatModels, now }) {
       badges: { findings: open.length },
       card: {
         pill: late.length ? { text: `${plural(late.length, 'finding', 'findings')} past fix-by`, tone: 'danger' } : open.length ? { text: `${plural(open.length, 'open finding', 'open findings')}`, tone: 'warning' } : { text: 'No open findings', tone: 'success' },
-        items: [{ label: 'Threat models waiting', value: String(waiting.length) }, { label: 'Scanner', value: 'mock (not a real scan)' }],
+        items: [{ label: 'Threat models waiting', value: String(waiting.length) }, { label: 'Scanner', value: scanner ? scanner.name : 'Unavailable' }],
       },
     };
   }

@@ -38,7 +38,7 @@ function devtoolsRow(i, status) {
 export function activeModel(name) {
   if (name == null) return null;
   if (name === 'none') return { name, configured: false, text: 'No model is configured. Agents can\'t draft or answer until an Owner sets a provider\'s credentials (AI_PROVIDER and its keys).' };
-  if (name === 'mock') return { name, configured: false, text: 'Offline mode (AI_PROVIDER=mock): agents play scripted answers. Development and tests only; refused in production.' };
+  if (name === 'mock') return { name, configured: false, text: 'Test mode (AI_PROVIDER=mock): agents play scripted answers. Test runs only; refused in development and production.' };
   return { name, configured: true, text: `Agent work is answered by ${PROVIDER_TEXT[name] ?? name}.` };
 }
 

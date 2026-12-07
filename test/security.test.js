@@ -140,13 +140,11 @@ test('step 5: an agent accepting a risk is refused and audited', async () => {
   assert.notEqual((await stevie.json(`${security}/findings/${open.id}`)).body.state, 'accepted');
 });
 
-test('step 6: the scanner is the mock and Security · Policies says so', async () => {
+test('step 6: Security · Policies names the scanner in use (here the tests\' fake; with none, scanning is Unavailable)', async () => {
   const p = (await priya.json(`${security}/policies`)).body;
-  assert.equal(p.scanner.name, 'mock');
-  assert.equal(p.scanner.real, false);
-  assert.match(JSON.stringify(p.scanner), /not a real scan/i);
+  assert.deepEqual([p.scanner.name, p.scanner.available, p.scanner.text], ['mock', true, 'Scanner: mock']);
   const about = (await priya.json(`${security}/about`)).body;
-  assert.deepEqual([about.scanner, about.realScanner], ['mock', false]);
+  assert.deepEqual([about.scanner, about.scanning], ['mock', true]);
 });
 
 test('the Security engineer: the onboarding card, and a home of findings near or past fix-by, threat models waiting, risks ending and items with none', async () => {
