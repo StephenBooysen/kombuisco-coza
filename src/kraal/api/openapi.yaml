@@ -826,7 +826,7 @@ paths:
     get:
       tags: [Commons]
       operationId: listPosts
-      summary: A channel's posts, oldest first; `thread` gives one post and its replies.
+      summary: A channel's posts, oldest first, each with its body (a list of other records leaves bodies out); `thread` gives one post and its replies.
       x-permission: read
       parameters:
         - name: thread

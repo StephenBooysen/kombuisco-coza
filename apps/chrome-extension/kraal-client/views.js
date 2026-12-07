@@ -6,6 +6,9 @@ export const GATE_LABEL = Object.freeze({ 'product-package': 'Product package', 
 const STUDIO = { product: 'Product studio', design: 'Design studio', build: 'Build studio', ops: 'Ops studio', production: 'Production' };
 const TYPE_ICON = { idea: 'idea', epic: 'epic', feature: 'feature', story: 'story', task: 'task', defect: 'defect', product: 'product' };
 
+/** A teammate's model as the badge names it: its definition gives { default, escalate_to }; an older one a name (BUG-003). */
+export const modelOf = (model) => (typeof model === 'string' ? model : model?.default ?? '');
+
 const hours = (h) => (h == null ? '' : h < 1 ? 'under an hour' : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);
 
 /**
@@ -74,7 +77,7 @@ export function recordView(item, { nameOf = (id) => id, href = null, needsYou = 
 export function postView(post, { teammates = {}, nameOf = (id) => id } = {}) {
   const t = post.author_kind === 'teammate' || teammates[post.author] ? teammates[post.author] : null;
   const author = t
-    ? { kind: 'teammate', name: t.name ?? post.author, job: t.job_title ?? '', model: t.model ?? '', owner: t.owner ? nameOf(t.owner) : '', ground: t.avatar?.ground, hair: t.avatar?.hair }
+    ? { kind: 'teammate', name: t.name ?? post.author, job: t.job_title ?? '', model: modelOf(t.model), owner: t.owner ? nameOf(t.owner) : '', ground: t.avatar?.ground, hair: t.avatar?.hair }
     : { kind: 'person', name: nameOf(post.author), role: '' };
   return {
     type: post.kind ?? 'working-on',
@@ -100,7 +103,7 @@ export function runView(run, { teammates = {} } = {}) {
     done: steps.length,
     failed: run.status === 'failed',
     teammate: t ? { name: t.name, ground: t.avatar?.ground, hair: t.avatar?.hair } : run.teammate ? { name: run.teammate } : null,
-    model: t?.model ?? run.model ?? null,
+    model: modelOf(t?.model) || modelOf(run.model) || null,
     cost: run.cost_usd ?? run.cost ?? null,
   };
 }
@@ -124,5 +127,5 @@ export function roadmapView(epics, { hrefOf = () => null } = {}) {
 export function teammateView(t, { nameOf = (id) => id } = {}) {
   // The chip's state words are Working, Waiting and Idle; the stage (draft, paused …) is shown beside it.
   const state = { onboarding: 'waiting', evaluation: 'waiting' }[t.stage] ?? 'idle';
-  return { id: t.id, name: t.name ?? t.id, job: t.job_title ?? '', model: t.model ?? '', state, stage: t.stage ?? 'draft', owner: t.owner ? nameOf(t.owner) : '', ground: t.avatar?.ground, hair: t.avatar?.hair };
+  return { id: t.id, name: t.name ?? t.id, job: t.job_title ?? '', model: modelOf(t.model), state, stage: t.stage ?? 'draft', owner: t.owner ? nameOf(t.owner) : '', ground: t.avatar?.ground, hair: t.avatar?.hair };
 }

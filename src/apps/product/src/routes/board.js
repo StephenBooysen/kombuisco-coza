@@ -30,13 +30,13 @@ export function boardRoutes({ host, repos, people, ideas, catalogue, planning = 
   router.get('/catalogue', read, async (req, res) => res.json(await catalogueView(req)));
 
   router.post('/catalogue/portfolios', draft, async (req, res) => {
-    const result = await catalogue.addPortfolio(req.body?.name, req.person);
+    const result = await catalogue.addPortfolio(req.body?.name, req.person, { description: req.body?.description });
     res.status(result.added ? 201 : 200).json({ ...result, catalogue: await catalogueView(req) });
   });
 
   router.post('/catalogue/products', draft, async (req, res) => {
-    const { name, portfolio, valueStream } = req.body ?? {};
-    const result = await catalogue.addProduct({ name, portfolio, valueStream }, req.person);
+    const { name, portfolio, valueStream, description } = req.body ?? {};
+    const result = await catalogue.addProduct({ name, portfolio, valueStream, description }, req.person);
     res.status(result.added ? 201 : 200).json({ ...result, catalogue: await catalogueView(req) });
   });
 
@@ -50,10 +50,10 @@ export function boardRoutes({ host, repos, people, ideas, catalogue, planning = 
     res.status(result.added ? 201 : 200).json({ ...result, catalogue: await catalogueView(req) });
   });
 
-  // A portfolio's name and the strategic themes it works towards ({ name?, themes? }).
+  // A portfolio's name, description and the strategic themes it works towards ({ name?, description?, themes? }).
   router.patch('/catalogue/portfolios/:name', approve, async (req, res) => {
-    const { name, themes } = req.body ?? {};
-    res.json({ ...await catalogue.changePortfolio(req.params.name, { name, themes }, req.person), catalogue: await catalogueView(req) });
+    const { name, themes, description } = req.body ?? {};
+    res.json({ ...await catalogue.changePortfolio(req.params.name, { name, themes, description }, req.person), catalogue: await catalogueView(req) });
   });
 
   router.patch('/catalogue/themes/:name', approve, async (req, res) => {
@@ -67,8 +67,8 @@ export function boardRoutes({ host, repos, people, ideas, catalogue, planning = 
   });
 
   router.patch('/catalogue/products/:name', approve, async (req, res) => {
-    const { name, portfolio, valueStream } = req.body ?? {};
-    res.json({ ...await catalogue.changeProduct(req.params.name, { name, portfolio, valueStream }, req.person), catalogue: await catalogueView(req) });
+    const { name, portfolio, valueStream, description } = req.body ?? {};
+    res.json({ ...await catalogue.changeProduct(req.params.name, { name, portfolio, valueStream, description }, req.person), catalogue: await catalogueView(req) });
   });
 
   // Where a product's work happens: default repositories and Jira project. Anyone who may draft.

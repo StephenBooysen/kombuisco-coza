@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { startApp, today, eventually } from './helpers.js';
-import { foldData, FOLDED, UNFOLDED } from '../src/hosted-apps.js';
+import { foldData, FOLDED, UNFOLDED, REMOVED } from '../src/hosted-apps.js';
 
 let env;
 before(async () => {
@@ -15,6 +15,8 @@ before(async () => {
       { path: 'test/fixtures/hello-app', mountPath: '/hello', enabled: true },
       { path: 'test/fixtures/broken-app', mountPath: '/broken', enabled: true },
       { package: 'nooblyjs-ai-factory', mountPath: '/factory', enabled: false },
+      // BUG-002: the wiki, removed by CHG-003, still listed in an older install.
+      { package: 'nooblyjs-ai-knowledge', mountPath: '/wiki', enabled: true },
     ],
   });
 });
@@ -201,4 +203,29 @@ test('/api/v1/shell/status returns each ready app\'s status', async () => {
 test('NooblyJS started even though broken-app failed, and nothing was written for it', async () => {
   assert.equal((await env.client().json('/healthz')).status, 200);
   await assert.rejects(fs.access(path.join(env.dataDir, 'broken', 'notes')));
+});
+
+test('BUG-002: an app that was removed (the wiki, CHG-003) leaves hosted-apps.yaml once, with its comments kept, and is never shown', async () => {
+  const quiet = { info: () => {}, warn: () => {} };
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-removed-'));
+  const listing = path.join(dir, 'system', 'config', 'hosted-apps.yaml');
+  try {
+    await fs.mkdir(path.join(dir, 'system', 'config'), { recursive: true });
+    await fs.writeFile(listing, '# Our apps.\napps:\n  - { package: nooblyjs-ai-product, mountPath: /product, enabled: true }\n  # The wiki.\n  - { package: nooblyjs-ai-knowledge, mountPath: /wiki, enabled: true }\n  - { package: nooblyjs-ai-teammate, mountPath: /teammates, enabled: true }\n');
+    await foldData(dir, quiet);
+    assert.equal(await fs.readFile(listing, 'utf8'), '# Our apps.\napps:\n  - { package: nooblyjs-ai-product, mountPath: /product, enabled: true }\n  # The wiki.\n  - { package: nooblyjs-ai-teammate, mountPath: /teammates, enabled: true }\n');
+    await foldData(dir, quiet);
+    assert.equal((await fs.readFile(listing, 'utf8')).includes('knowledge'), false);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+  assert.ok(REMOVED['nooblyjs-ai-knowledge']);
+});
+
+test('BUG-002: a removed app still listed is not on the rail, not even as unavailable', async () => {
+  const c = env.client();
+  await c.signIn('lerato-m');
+  const { status, body } = await c.json('/api/v1/shell');
+  assert.equal(status, 200);
+  assert.deepEqual(body.apps.filter((a) => a.mountPath === '/wiki' || /knowledge/.test(a.name ?? '')), []);
 });

@@ -206,3 +206,46 @@ test('a blank NooblyJS gets the templates and an empty catalogue; a folder from 
     await t.close();
   }
 });
+
+test('CHG-004: a portfolio and a product each take a description, on add and on change, and an empty one clears it', async () => {
+  const t = await startApp({ seed: true });
+  try {
+    // Anyone who may draft adds one with a description.
+    const pf = await t.post(`${API}/catalogue/portfolios`, { as: 'priya-s', body: { name: 'Insurance', description: '  Cover for   what our customers buy. ' } });
+    assert.deepEqual([pf.status, pf.json.portfolio, pf.json.description], [201, 'Insurance', 'Cover for what our customers buy.']);
+    assert.equal(pf.json.catalogue.portfolios.find((p) => p.name === 'Insurance').description, 'Cover for what our customers buy.');
+    const pr = await t.post(`${API}/catalogue/products`, { as: 'priya-s', body: { name: 'Device cover', portfolio: 'Insurance', description: 'Insure a phone or laptop at checkout.' } });
+    assert.equal(pr.status, 201);
+    assert.equal(pr.json.catalogue.portfolios.find((p) => p.name === 'Insurance').products.find((x) => x.name === 'Device cover').description, 'Insure a phone or laptop at checkout.');
+
+    // Adding an existing portfolio again does not change its description.
+    const again = await t.post(`${API}/catalogue/portfolios`, { as: 'priya-s', body: { name: 'insurance', description: 'Something else' } });
+    assert.equal(again.json.catalogue.portfolios.find((p) => p.name === 'Insurance').description, 'Cover for what our customers buy.');
+
+    // Those without one say null; a description is text of at most 300 characters.
+    const c = (await t.get(`${API}/catalogue`, { as: 'naledi-k' })).json;
+    assert.equal(c.portfolios.find((p) => p.name === 'Digital').description, null);
+    assert.equal(c.portfolios.find((p) => p.name === 'Digital').products[0].description, null);
+    assert.equal((await t.post(`${API}/catalogue/portfolios`, { as: 'priya-s', body: { name: 'Travel', description: 'x'.repeat(301) } })).status, 400);
+    assert.equal((await t.post(`${API}/catalogue/products`, { as: 'priya-s', body: { name: 'Flights', description: 42 } })).status, 400);
+
+    // Changing one is an Approver's, like a rename.
+    const url = `${API}/catalogue/portfolios/Insurance`;
+    assert.equal((await t.patch(url, { as: 'priya-s', body: { description: 'Mine' } })).status, 403);
+    const changed = await t.patch(url, { as: 'lerato-m', body: { description: 'Short-term insurance for what we sell.' } });
+    assert.deepEqual([changed.status, changed.json.description], [200, 'Short-term insurance for what we sell.']);
+    assert.ok(t.eventLog.some((e) => e.type === 'catalogue.portfolio_described' && e.payload.portfolio === 'Insurance'));
+    const product = await t.patch(`${API}/catalogue/products/${enc('Device cover')}`, { as: 'lerato-m', body: { description: 'Cover a device bought online.' } });
+    assert.deepEqual([product.status, product.json.description], [200, 'Cover a device bought online.']);
+    assert.ok(t.eventLog.some((e) => e.type === 'catalogue.product_described' && e.payload.product === 'Device cover'));
+
+    // A rename keeps the description; an empty one clears it.
+    const renamed = await t.patch(`${API}/catalogue/products/${enc('Device cover')}`, { as: 'lerato-m', body: { name: 'Gadget cover' } });
+    assert.equal(renamed.json.description, 'Cover a device bought online.');
+    const cleared = await t.patch(url, { as: 'lerato-m', body: { description: '' } });
+    assert.equal(cleared.json.description, null);
+    assert.equal(cleared.json.catalogue.portfolios.find((p) => p.name === 'Insurance').description, null);
+  } finally {
+    await t.close();
+  }
+});

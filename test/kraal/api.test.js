@@ -132,6 +132,8 @@ test('the Commons: posts go in their channel\'s folder, replies stay in their ch
   assert.notEqual(reply.body.path, post.body.path, 'two posts in one minute get two files');
   const thread = await k.request(`/v1/commons/channels/epic-EP-031/posts?thread=${post.body.id}`);
   assert.deepEqual(thread.body.items.map((i) => i.id), [post.body.id, reply.body.id]);
+  // BUG-003: a channel's posts come with what they say.
+  assert.deepEqual(thread.body.items.map((i) => i.body.trim()), ['Do held slots show as full?', 'Yes, for ten minutes.']);
   problemShape(await k.request('/v1/commons/channels/studio-build/posts', { method: 'POST', json: { kind: 'advice', body: 'x', reply_to: post.body.id } }), 422, 'invalid');
   problemShape(await k.request('/v1/commons/channels/epic-EP-031/posts', { method: 'POST', json: { kind: 'shout', body: 'x' } }), 422, 'invalid');
 

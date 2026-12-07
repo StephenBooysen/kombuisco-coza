@@ -95,7 +95,8 @@ DATA_DIR/
 - `app.js` is the composition root and entry point (`npm start`); `src/noobly.js` mounts the platform. The host signs
   people in (dev picker, local, Entra or Google, creating a person record on first sign-in) and serves **one frame**
   from the `nooblyjs-core` UI kit (`../nooblyjs-core/public/ui/`, at `/ui/`), a separate repository beside this one.
-  Home, Platform and Dev are built-in modules (`src/built-in-apps.js`, `public/js/modules/`).
+  Home, Commons (the team message board, over `/v1/commons`), Platform and Dev are built-in modules
+  (`src/built-in-apps.js`, `public/js/modules/`).
 - **Hosted apps.** The host initialises nooblyjs-core's `ServiceRegistry` (the `serverManager`) once, then loads each
   app listed in `data/system/config/hosted-apps.yaml` through `LOCAL_APPS` in `src/hosted-apps.js` (package name →
   `src/apps/<app>/index.js`) by calling `register(app, serverManager, options)`. Mount paths: `/product`, `/design`,

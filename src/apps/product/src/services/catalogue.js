@@ -20,10 +20,12 @@
 // them, e.g. "acme/nooblyjs-ai-harness") and its Jira project ("DTE"). A new idea or spec in the product
 // starts with them; the item's Architecture confirms or narrows the repositories. Anyone who may draft sets them.
 //
+// A theme, a portfolio and a product may each have a description (CHG-004): one line, at most 300 characters.
+//
 // catalogue.yaml   { themes: [{ name, description? }],
-//                    portfolios: [{ id, name, themes? }],
+//                    portfolios: [{ id, name, description?, themes? }],
 //                    valueStreams: [{ id, name, portfolio }],
-//                    products: [{ name, portfolio, valueStream?, repositories?, jiraProject? }] }
+//                    products: [{ name, description?, portfolio, valueStream?, repositories?, jiraProject? }] }
 //                  portfolio: null = not in one yet. Portfolios and value streams are referred to by name; their
 //                  id names their document (portfolios/<id>.md, value-streams/<id>.md).
 import { HttpError, badRequest, conflict, notFound } from '../util/errors.js';
@@ -59,6 +61,7 @@ function productRecord(p) {
   const repositories = Array.isArray(p.repositories) ? p.repositories.map(String).filter(Boolean) : [];
   return {
     name: String(p.name),
+    ...(p.description ? { description: String(p.description) } : {}),
     portfolio: p.portfolio ? String(p.portfolio) : null,
     ...(p.valueStream ? { valueStream: String(p.valueStream) } : {}),
     ...(repositories.length ? { repositories } : {}),
@@ -77,7 +80,7 @@ function normalize(doc, { assign = false } = {}) {
     themes: (doc?.themes ?? []).filter((t) => t?.name).map((t) => ({ name: String(t.name), ...(t.description ? { description: String(t.description) } : {}) })),
     portfolios: (doc?.portfolios ?? []).filter((p) => p?.name).map((p) => {
       const themes = Array.isArray(p.themes) ? p.themes.map(String).filter(Boolean) : [];
-      return { id: id(p.id, 'pfl'), name: String(p.name), ...(themes.length ? { themes } : {}) };
+      return { id: id(p.id, 'pfl'), name: String(p.name), ...(p.description ? { description: String(p.description) } : {}), ...(themes.length ? { themes } : {}) };
     }),
     valueStreams: (doc?.valueStreams ?? []).filter((v) => v?.name).map((v) => ({ id: id(v.id, 'vs'), name: String(v.name), portfolio: v.portfolio ? String(v.portfolio) : null })),
     products: (doc?.products ?? []).filter((p) => p?.name).map(productRecord),
@@ -96,7 +99,7 @@ export function labelName(value, what = 'A label') {
   return name;
 }
 
-/** A theme's description: one line of at most 300 characters, or null to clear it. */
+/** A theme's, portfolio's or product's description: one line of at most 300 characters, or null to clear it. */
 function description(value) {
   if (value === null || value === '') return null;
   if (typeof value !== 'string') throw badRequest('A description is text.', { description: 'text' });
@@ -200,26 +203,37 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
 
   // ---------- portfolios ----------
 
-  async function addPortfolio(name, actor) {
+  /** Adds a portfolio, with a description when one is given. An existing portfolio is returned as it is. */
+  async function addPortfolio(name, actor, { description: text } = {}) {
     const wanted = labelName(name, 'A portfolio');
+    const about = text === undefined ? null : description(text);
     const made = [];
-    const portfolio = await change((c) => ensurePortfolio(c, wanted, made).name);
+    const portfolio = await change((c) => {
+      const p = ensurePortfolio(c, wanted, made);
+      if (about && made.includes(p)) p.description = about;
+      return p.name;
+    });
     await portfoliosAdded(made, actor);
-    return { portfolio, added: made.length > 0 };
+    return { portfolio, added: made.length > 0, description: made.length ? about : undefined };
   }
 
   /**
    * Renames a portfolio (its products and value streams follow) and/or sets the strategic themes it works towards.
    * `themes` is the whole list; each must be a theme already.
    */
-  async function changePortfolio(name, { name: to, themes } = {}, actor) {
+  async function changePortfolio(name, { name: to, themes, description: text } = {}, actor) {
     const next = to === undefined ? undefined : labelName(to, 'A portfolio');
+    const about = text === undefined ? undefined : description(text);
     if (themes !== undefined && (!Array.isArray(themes) || themes.length > MAX_THEMES)) throw badRequest(`Themes are a list of up to ${MAX_THEMES}.`, { themes: 'list' });
-    if (next === undefined && themes === undefined) throw badRequest('Send a new name or the themes.');
+    if (next === undefined && themes === undefined && about === undefined) throw badRequest('Send a new name, description or the themes.');
     const result = await change((c) => {
       const portfolio = findPortfolio(c, name);
       if (!portfolio) throw notFound(`There is no portfolio "${name}".`);
-      const was = { name: portfolio.name, themes: portfolio.themes ?? [] };
+      const was = { name: portfolio.name, themes: portfolio.themes ?? [], description: portfolio.description ?? null };
+      if (about !== undefined) {
+        if (about) portfolio.description = about;
+        else delete portfolio.description;
+      }
       if (next !== undefined) {
         const clash = findPortfolio(c, next);
         if (clash && clash !== portfolio) throw conflict(`There is already a portfolio called ${clash.name}.`);
@@ -248,7 +262,10 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
     if (was.themes.join('\n') !== portfolio.themes.join('\n')) {
       await emit('catalogue.portfolio_themes_changed', { portfolio: portfolio.name, themes: portfolio.themes, summary: portfolio.themes.length ? `linked ${portfolio.name} to ${portfolio.themes.join(', ')}` : `unlinked ${portfolio.name} from its strategic themes` }, actor);
     }
-    return { portfolio: portfolio.name, themes: portfolio.themes };
+    if (was.description !== (portfolio.description ?? null)) {
+      await emit('catalogue.portfolio_described', { portfolio: portfolio.name, summary: portfolio.description ? `described the portfolio ${portfolio.name}` : `cleared the description of ${portfolio.name}` }, actor);
+    }
+    return { portfolio: portfolio.name, themes: portfolio.themes, description: portfolio.description ?? null };
   }
 
   /** Removes a portfolio with no products or value streams in it, and its document. */
@@ -351,8 +368,9 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
    * exist already, and names the portfolio when none is given. An existing product is returned as it is, or filed
    * when it has no portfolio or value stream yet.
    */
-  async function addProduct({ name, portfolio, valueStream } = {}, actor) {
+  async function addProduct({ name, portfolio, valueStream, description: text } = {}, actor) {
     const wanted = labelName(name, 'A product');
+    const about = text === undefined ? null : description(text);
     const asked = portfolio == null || portfolio === '' ? null : labelName(portfolio, 'A portfolio');
     const streamName = valueStream == null || valueStream === '' ? null : labelName(valueStream, 'A value stream');
     const made = [];
@@ -376,8 +394,8 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
         return { added: false, filed, product: existing.name, portfolio: existing.portfolio, valueStream: existing.valueStream ?? null };
       }
       const home = into ? ensurePortfolio(c, into, made).name : null;
-      c.products.push(productRecord({ name: wanted, portfolio: home, valueStream: stream?.name }));
-      return { added: true, product: wanted, portfolio: home, valueStream: stream?.name ?? null };
+      c.products.push(productRecord({ name: wanted, description: about, portfolio: home, valueStream: stream?.name }));
+      return { added: true, product: wanted, portfolio: home, valueStream: stream?.name ?? null, description: about };
     });
     await portfoliosAdded(made, actor);
     const where = [result.portfolio, result.valueStream].filter(Boolean).join(' · ');
@@ -408,14 +426,19 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
    * new name. A value stream names its portfolio; moving to a portfolio the value stream isn't in takes the product
    * out of its value stream.
    */
-  async function changeProduct(name, { name: to, portfolio, valueStream } = {}, actor) {
+  async function changeProduct(name, { name: to, portfolio, valueStream, description: text } = {}, actor) {
     const next = to === undefined ? null : labelName(to, 'A product');
+    const about = text === undefined ? undefined : description(text);
     const into = portfolio === undefined ? undefined : portfolio === null || portfolio === '' ? null : labelName(portfolio, 'A portfolio');
     const streamName = valueStream === undefined ? undefined : valueStream === null || valueStream === '' ? null : labelName(valueStream, 'A value stream');
     const result = await change((c) => {
       const product = findProduct(c, name);
       if (!product) throw notFound(`There is no product "${name}".`);
-      const was = { name: product.name, portfolio: product.portfolio, valueStream: product.valueStream ?? null };
+      const was = { name: product.name, portfolio: product.portfolio, valueStream: product.valueStream ?? null, description: product.description ?? null };
+      if (about !== undefined) {
+        if (about) product.description = about;
+        else delete product.description;
+      }
       if (next) {
         const clash = findProduct(c, next);
         if (clash && clash !== product) throw conflict(`There is already a product called ${clash.name}${clash.portfolio ? ` (in ${clash.portfolio})` : ''}.`);
@@ -434,7 +457,7 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
       } else if (streamName === null || (product.valueStream && !same(findValueStream(c, product.valueStream)?.portfolio, product.portfolio))) {
         delete product.valueStream;
       }
-      return { was, now: { name: product.name, portfolio: product.portfolio, valueStream: product.valueStream ?? null } };
+      return { was, now: { name: product.name, portfolio: product.portfolio, valueStream: product.valueStream ?? null, description: product.description ?? null } };
     });
     let refiled = 0;
     if (result.was.name !== result.now.name) {
@@ -451,7 +474,10 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
       const where = [result.now.portfolio ?? 'no portfolio', result.now.valueStream].filter(Boolean).join(' · ');
       await emit('catalogue.product_moved', { product: result.now.name, from: result.was.portfolio, portfolio: result.now.portfolio, valueStream: result.now.valueStream, summary: `moved the product ${result.now.name} to ${where}` }, actor);
     }
-    return { product: result.now.name, portfolio: result.now.portfolio, valueStream: result.now.valueStream, refiled };
+    if (result.was.description !== result.now.description) {
+      await emit('catalogue.product_described', { product: result.now.name, summary: result.now.description ? `described the product ${result.now.name}` : `cleared the description of ${result.now.name}` }, actor);
+    }
+    return { product: result.now.name, portfolio: result.now.portfolio, valueStream: result.now.valueStream, description: result.now.description, refiled };
   }
 
   /**
@@ -533,14 +559,14 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
    */
   async function view(counts = new Map()) {
     const c = await read();
-    const product = (p) => ({ name: p.name, portfolio: p.portfolio, valueStream: p.valueStream ?? null, count: counts.get(p.name.toLowerCase()) ?? 0, repositories: p.repositories ?? [], jiraProject: p.jiraProject ?? null });
+    const product = (p) => ({ name: p.name, description: p.description ?? null, portfolio: p.portfolio, valueStream: p.valueStream ?? null, count: counts.get(p.name.toLowerCase()) ?? 0, repositories: p.repositories ?? [], jiraProject: p.jiraProject ?? null });
     const portfolios = c.portfolios.map((p) => {
       const products = c.products.filter((x) => same(x.portfolio, p.name)).map(product);
       const valueStreams = c.valueStreams.filter((v) => same(v.portfolio, p.name)).map((v) => {
         const inStream = products.filter((x) => same(x.valueStream, v.name));
         return { id: v.id, name: v.name, portfolio: p.name, products: inStream.map((x) => x.name), count: inStream.reduce((n, x) => n + x.count, 0) };
       });
-      return { id: p.id, name: p.name, themes: p.themes ?? [], valueStreams, products, count: products.reduce((n, x) => n + x.count, 0) };
+      return { id: p.id, name: p.name, description: p.description ?? null, themes: p.themes ?? [], valueStreams, products, count: products.reduce((n, x) => n + x.count, 0) };
     });
     return {
       themes: c.themes.map((t) => ({ name: t.name, description: t.description ?? null, portfolios: c.portfolios.filter((p) => (p.themes ?? []).some((x) => same(x, t.name))).map((p) => p.name) })),

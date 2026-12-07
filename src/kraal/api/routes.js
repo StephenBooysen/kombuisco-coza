@@ -539,7 +539,10 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const thread = query.get('thread');
     const oldest = (a, b) => String(a.data.created_at ?? '').localeCompare(String(b.data.created_at ?? '')) || naturalCompare(a.id, b.id);
     const filter = { types: ['post'], channel: params.id, where: thread ? (e) => e.id === thread || e.data.reply_to === thread : null };
-    return page(query, query.get('q') ? index.query(query.get('q'), filter, 5000) : index.list({ ...filter, sort: oldest }));
+    const result = page(query, query.get('q') ? index.query(query.get('q'), filter, 5000) : index.list({ ...filter, sort: oldest }));
+    // A post is read for what it says: each one on the page comes with its body (BUG-003), which the index never holds.
+    for (const item of result.body.items) item.body = (await store.read(item.path))?.body ?? '';
+    return result;
   }, { permission: 'read' });
   router.add('POST', '/commons/channels/{id}/posts', async ({ req, params, actor, instance }) => {
     const channel = await channelOf(actor, params.id);

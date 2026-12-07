@@ -248,7 +248,10 @@ Build these in the same patterns.
   products in no value stream, and **Add a value stream**; then **Add a portfolio**. Since CHG-010 (2026-10-22) the
   products are set up here, not in a panel on the Product board: each value stream (and "In no value stream") lists
   its products as labels with **Add a product**; pressing one says where it is built (draft) or renames, moves or
-  removes it (approve); an Approver renames or removes a portfolio with **Rename or remove**. The board's
+  removes it (approve); an Approver renames, describes or removes a portfolio with **Change**. Since CHG-004
+  (2026-12-07) a portfolio and a product each have an optional one-line description (at most 300 characters): given
+  in **Add a portfolio** or when a product is added, changed or cleared in its Change form (approve), and shown under
+  the portfolio's name and on the product's label. The board's
   **Portfolios & products** is a link here.
 - **A portfolio's or value stream's document** (`/product/portfolios/:id`, `/product/value-streams/:id`): "n of m
   sections filled in · Version v · who, when"; each section of the template with its text, or "Not filled in yet"

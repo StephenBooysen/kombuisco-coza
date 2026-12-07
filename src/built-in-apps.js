@@ -22,6 +22,24 @@ export const HOME = {
   ],
 };
 
+/**
+ * The Commons (K04, CHG-005): the team message board where people and AI teammates post, over the Factory API
+ * (/v1/commons). It took the rail place the wiki left (CHG-003). One channel per work item, per studio, and the
+ * restricted security channel; a post notifies only who it names.
+ */
+export const COMMONS = {
+  name: 'commons',
+  label: 'Commons',
+  title: 'commons',
+  icon: 'chat',
+  mountPath: '/commons',
+  ui: { entry: '/js/modules/commons.js', styles: ['/css/commons.css'] },
+  nav: [
+    { key: 'channels', label: 'Channels', path: '/', icon: 'chat' },
+    { key: 'for-me', label: 'For me', path: '/for-me', icon: 'spark' },
+  ],
+};
+
 export const PLATFORM = {
   name: 'platform',
   label: 'Platform',

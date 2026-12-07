@@ -3,7 +3,7 @@
 // Portfolios page (strategy.js), the product labels, their adders and the form that changes a label. Since CHG-010
 // products are set up on the Portfolios page with the themes and value streams, not in a panel on the board. Data: the
 // `catalogue` (GET /catalogue, or the board's). Writes: POST /catalogue/portfolios and /catalogue/products (draft);
-// PATCH and DELETE (approve), including a product's value stream.
+// PATCH and DELETE (approve), including a product's value stream and a portfolio's or product's description (CHG-004).
 // A product also says where it is built (NooblyJS Phase 11): its repositories, chosen from Platform's list, and its Jira
 // project, from the ones NooblyJS reads. Anyone who may draft sets them: PUT /catalogue/products/:name/tools.
 import { html } from '/ui/js/html.js';
@@ -76,9 +76,10 @@ export function catalogueLabel(kind, item, ctx, editing) {
   const editable = canChange || (ctx.can('draft') && kind === 'product');
   const count = item.count == null ? '' : html` <span class="pf-chip__count">${item.count}</span>`;
   const built = kind === 'product' && where(item) ? html`<span class="pf-label__where">${where(item)}</span>` : '';
+  const about = item.description ? html` title="${item.description}"` : '';
   return editable
-    ? html`<button type="button" class="pf-chip pf-label" data-edit="${kind}" data-value="${item.name}" aria-expanded="${editing?.kind === kind && editing.name === item.name ? 'true' : 'false'}">${item.name}${count}${built}<span class="visually-hidden">: ${canChange ? 'rename, move, remove or say where it is built' : 'say where it is built'}</span></button>`
-    : html`<span class="pf-chip pf-label">${item.name}${count}${built}</span>`;
+    ? html`<button type="button" class="pf-chip pf-label" data-edit="${kind}" data-value="${item.name}"${about} aria-expanded="${editing?.kind === kind && editing.name === item.name ? 'true' : 'false'}">${item.name}${count}${built}<span class="visually-hidden">${item.description ? `: ${item.description}` : ''}: ${canChange ? 'rename, describe, move, remove or say where it is built' : 'say where it is built'}</span></button>`
+    : html`<span class="pf-chip pf-label"${about}>${item.name}${count}${built}</span>`;
 }
 
 /** A box that adds a product to a portfolio, or to one of its value streams. */
@@ -112,12 +113,13 @@ export function labelEditForm(c, ctx, editing) {
       </fieldset>`;
   };
   return html`<form class="pf-form pf-edit" data-form="edit-label" aria-label="Change ${editing.name}">
-    ${canChange ? html`<label>Name <input name="name" required maxlength="40" value="${editing.name}" autocomplete="off"></label>` : html`<h3 class="pf-portfolio__name">${editing.name}</h3>`}
+    ${canChange ? html`<label>Name <input name="name" required maxlength="40" value="${editing.name}" autocomplete="off"></label>
+    <label>Description <span class="pf-hint">optional, one line, at most 300 characters</span><input name="description" maxlength="300" value="${editing.description ?? ''}" autocomplete="off" placeholder="${isProduct ? 'What this product does, and for whom' : 'What this area of the business covers'}"></label>` : html`<h3 class="pf-portfolio__name">${editing.name}</h3>${editing.description ? html`<p class="pf-about">${editing.description}</p>` : ''}`}
     ${isProduct && canChange ? html`<fieldset class="pf-labels"><legend>Portfolio</legend><div class="pf-labels__row">${c.portfolios.map((p) => pick('move', p.name, { pressed: p.name === editing.portfolio }))}</div><input type="hidden" name="portfolio" value="${editing.portfolio ?? ''}"></fieldset>
     <fieldset class="pf-labels"><legend>Value stream <span class="muted">optional; one in the product's portfolio</span></legend><div class="pf-labels__row">${streams.length ? streams.map((v) => pick('stream', v.name, { pressed: v.name === editing.valueStream, portfolio: v.portfolio, hidden: v.portfolio !== editing.portfolio })) : ''}<span class="muted" data-no-streams${streams.some((v) => v.portfolio === editing.portfolio) ? html` hidden` : ''}>No value streams in this portfolio.</span></div><input type="hidden" name="valueStream" value="${editing.valueStream ?? ''}"></fieldset>` : ''}
     ${isProduct ? tools() : ''}
     <div class="actions">${button({ label: 'Save', type: 'submit', small: true })}${canChange ? button({ label: `Remove ${editing.name}`, kind: 'danger', small: true, attrs: { 'data-action': 'remove-label' } }) : ''}${button({ label: 'Cancel', kind: 'secondary', small: true, attrs: { 'data-action': 'cancel-edit' } })}</div>
-    <p class="muted">${isProduct ? `New ideas and specs in ${editing.name} start with these repositories and this Jira project; an item's Architecture can narrow them.${canChange ? ' Renaming a product refiles everything under it. One with items filed under it cannot be removed.' : ''}` : 'Renaming a portfolio refiles everything under it. A portfolio with products in it cannot be removed.'}</p>
+    <p class="muted">${isProduct ? `New ideas and specs in ${editing.name} start with these repositories and this Jira project; an item's Architecture can narrow them.${canChange ? ' Renaming a product refiles everything under it. One with items filed under it cannot be removed.' : ''}` : 'Renaming a portfolio refiles everything under it. A portfolio with products or value streams in it cannot be removed.'}</p>
   </form>`;
 }
 
@@ -270,7 +272,7 @@ export function wirePortfolios(view, ctx, { state, redraw, catalogue, message })
       const closing = state.editing?.name === edit.dataset.value && state.editing.kind === edit.dataset.edit;
       // A product's choices are read before the form is drawn, so nothing redraws it under a person's typing.
       const choices = !closing && edit.dataset.edit === 'product' ? await toolChoices() : null;
-      state.editing = closing ? null : { kind: edit.dataset.edit, name: edit.dataset.value, portfolio: item?.portfolio ?? null, valueStream: item?.valueStream ?? null, repositories: item?.repositories ?? [], jiraProject: item?.jiraProject ?? null, choices };
+      state.editing = closing ? null : { kind: edit.dataset.edit, name: edit.dataset.value, description: item?.description ?? null, portfolio: item?.portfolio ?? null, valueStream: item?.valueStream ?? null, repositories: item?.repositories ?? [], jiraProject: item?.jiraProject ?? null, choices };
       await redraw();
       view.querySelector('[data-form="edit-label"] input[name="name"], [data-form="edit-label"] [data-pick]')?.focus();
       return;
@@ -308,12 +310,17 @@ export function wirePortfolios(view, ctx, { state, redraw, catalogue, message })
     const { kind, name, portfolio, valueStream } = state.editing;
     const data = Object.fromEntries(new FormData(form));
     const newName = data.name === undefined ? name : data.name.trim();
+    // The description is sent only when it changed; an empty box clears it.
+    const about = data.description === undefined ? undefined : data.description.trim() || null;
+    const described = about !== undefined && about !== (state.editing.description ?? null) ? { description: about } : {};
     try {
       if (kind === 'portfolio') {
-        await ctx.api.patch(`catalogue/portfolios/${enc(name)}`, { name: data.name });
+        const body = { ...(newName !== name ? { name: newName } : {}), ...described };
+        if (Object.keys(body).length) await ctx.api.patch(`catalogue/portfolios/${enc(name)}`, body);
       } else {
         const body = {
           ...(data.name !== undefined && newName !== name ? { name: newName } : {}),
+          ...described,
           ...(data.portfolio !== undefined && (data.portfolio || null) !== portfolio ? { portfolio: data.portfolio || null } : {}),
           ...(data.valueStream !== undefined && (data.valueStream || null) !== valueStream ? { valueStream: data.valueStream || null } : {}),
         };

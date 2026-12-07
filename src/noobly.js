@@ -6,7 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { HOME, PLATFORM, DEV, statusFor } from './built-in-apps.js';
+import { HOME, COMMONS, PLATFORM, DEV, statusFor } from './built-in-apps.js';
 import { loadHostedApps, foldData } from './hosted-apps.js';
 import { seedFiles, seedMissing, isEmptyDir, isBlank } from './seed/index.js';
 import { renameOpportunitiesToIdeas } from './seed/ideas.js';
@@ -157,6 +157,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // The frame says Kraal (D2): what people see is renamed now; code identifiers keep their nooblyjs names until K17.
   const shell = createShell({ express, auth: signedIn, can: roles.can, permissionsFor: roles.permissionsFor, features: { events: true, chat: true }, brand: BRAND, log });
   shell.builtIn({ ...HOME, status: statusFor('home', { shell, services, activity, profiles }) });
+  shell.builtIn(COMMONS); // the team message board, after Home (CHG-005)
   shell.builtIn({ ...PLATFORM, status: statusFor('platform', { shell, services }) }, { position: 'end' });
   if (config.devLogin) shell.builtIn(DEV, { position: 'end' });
   app.use(shell.router);
@@ -340,7 +341,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
 
   // Every page of a built-in app, and of a listed app that isn't installed or didn't start, gets the frame, which
   // shows the page or says why it can't. Hosted apps that started answer their own UI routes with host.frame.
-  const framed = shell.list().filter((a) => !a.apiOnly && (a.state !== 'ready' || [HOME.name, PLATFORM.name, DEV.name].includes(a.name)));
+  const framed = shell.list().filter((a) => !a.apiOnly && (a.state !== 'ready' || [HOME.name, COMMONS.name, PLATFORM.name, DEV.name].includes(a.name)));
   for (const a of framed) {
     if (a.mountPath === '/') app.get(['/', '/home', '/home/{*rest}'], frame);
     else app.get([a.mountPath, `${a.mountPath}/{*rest}`], (req, res, next) => (req.path.includes('/api/') ? next() : frame(req, res, next)));

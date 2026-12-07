@@ -20,12 +20,12 @@ before(async () => {
 });
 after(async () => { await env?.stop(); });
 
-test('the rail order is Home, the hosted apps with a UI (Product, Design, Factory first), Platform; API-only apps and folded apps are off the rail', async () => {
+test('the rail order is Home, the Commons (CHG-005), the hosted apps with a UI (Product, Design, Factory first), Platform; API-only apps and folded apps are off the rail', async () => {
   const c = env.client();
   await c.signIn('stevie');
   const { body } = await c.json('/api/v1/shell');
   const rail = body.apps.filter((a) => a.rail).map((a) => a.name);
-  assert.deepEqual(rail, ['home', 'product', 'design', 'factory', 'hello-app', 'throwing-app', 'broken-app', 'platform']);
+  assert.deepEqual(rail, ['home', 'commons', 'product', 'design', 'factory', 'hello-app', 'throwing-app', 'broken-app', 'platform']);
   const by = Object.fromEntries(body.apps.map((a) => [a.name, a]));
   assert.equal(by.factory.state, 'not-installed');
   assert.equal(by.factory.phase, 7);

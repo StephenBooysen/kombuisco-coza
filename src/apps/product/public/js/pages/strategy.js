@@ -78,7 +78,8 @@ function portfolioView(p, c, ctx, editingThemes, editing) {
         ${canChange && c.themes.length ? button({ label: 'Change themes', kind: 'secondary', small: true, attrs: { 'data-action': 'edit-themes', 'data-portfolio': p.name, 'aria-label': `Change themes: the ones ${p.name} works towards` } }) : ''}</p>`;
   return html`<section class="card pf-stack" aria-labelledby="pf-p-${p.id}">
     <div class="card__head"><h2 class="card__title" id="pf-p-${p.id}"><a href="${hrefFor(ctx, `/portfolios/${p.id}`)}">${p.name}</a></h2>
-      <span class="card__meta">${plural(p.valueStreams.length, 'value stream')} · ${plural(p.products.length, 'product')}${canChange ? html` ${button({ label: 'Rename or remove', kind: 'secondary', small: true, attrs: { 'data-edit': 'portfolio', 'data-value': p.name, 'aria-expanded': editing?.kind === 'portfolio' && editing.name === p.name ? 'true' : 'false', 'aria-label': `Rename or remove ${p.name}` } })}` : ''}</span></div>
+      <span class="card__meta">${plural(p.valueStreams.length, 'value stream')} · ${plural(p.products.length, 'product')}${canChange ? html` ${button({ label: 'Change', kind: 'secondary', small: true, attrs: { 'data-edit': 'portfolio', 'data-value': p.name, 'aria-expanded': editing?.kind === 'portfolio' && editing.name === p.name ? 'true' : 'false', 'aria-label': `Change ${p.name}: rename it, describe it or remove it` } })}` : ''}</span></div>
+    ${p.description ? html`<p class="pf-about">${p.description}</p>` : canChange ? html`<p class="pf-about muted">No description yet. Use Change to add one.</p>` : ''}
     ${themes}
     ${p.valueStreams.map((v) => html`<div class="pf-stream" aria-label="${v.name}">
       <h3 class="pf-stream__name"><a href="${hrefFor(ctx, `/value-streams/${v.id}`)}">${v.name}</a> <span class="muted">value stream · ${plural(v.products.length, 'product')}</span></h3>
@@ -151,7 +152,9 @@ export async function render(view, { ctx }) {
       ${c.portfolios.map((p) => html`${portfolioView(p, c, ctx, editingThemesOf === p.name, labels.editing)}${card({ body: workView(p, hierarchy, ctx), label: `${p.name}'s work` })}`)}
       ${c.unfiled.length ? card({ title: 'Products in no portfolio', body: html`<div class="pf-labels__row">${c.unfiled.map((x) => catalogueLabel('product', x, ctx, labels.editing))}</div>${labels.editing?.kind === 'product' && c.unfiled.some((x) => x.name === labels.editing.name) ? labelEditForm(c, ctx, labels.editing) : ''}<p class="muted">${ctx.can('approve') ? 'Press a product to put it in a portfolio.' : 'An Approver can put these in a portfolio.'}</p>` }) : ''}
       ${c.portfolios.length ? '' : card({ title: 'Start with your portfolios', body: html`<p class="muted">A portfolio is a large area of the business, such as Buying or Banking. Add yours, then their value streams and products.</p>` })}
-      ${ctx.can('draft') ? card({ title: 'Add a portfolio', body: html`<p class="muted">It starts with a document made from the portfolio template. Then add its value streams and products.</p>${adder('portfolio', 'Add a portfolio', 'Add portfolio')}` }) : html`<p class="muted">Adding a portfolio, value stream, product or theme needs the draft permission.</p>`}`);
+      ${ctx.can('draft') ? card({ title: 'Add a portfolio', body: html`<p class="muted">It starts with a document made from the portfolio template. Then add its value streams and products.</p><div class="pf-adder pf-adder--described"><label>Name <input data-new="portfolio" maxlength="40" autocomplete="off" placeholder="Buying"></label>
+        <label>Description <span class="pf-hint">optional, one line, at most 300 characters</span><input data-new-description="portfolio" maxlength="300" autocomplete="off" placeholder="What this area of the business covers"></label>
+        ${button({ label: 'Add portfolio', kind: 'secondary', small: true, attrs: { 'data-add': 'portfolio' } })}</div>` }) : html`<p class="muted">Adding a portfolio, value stream, product or theme needs the draft permission.</p>`}`);
   }
 
   async function act(fn, text, focus) {
@@ -177,7 +180,8 @@ export async function render(view, { ctx }) {
       const name = input.value.trim();
       if (!name) return input.focus();
       if (key === 'portfolio') {
-        return act(() => ctx.api.post('catalogue/portfolios', { name }), (r) => (r.added ? `${r.portfolio} is a portfolio now, with its document.` : `${r.portfolio} is already a portfolio.`));
+        const about = view.querySelector('[data-new-description="portfolio"]')?.value.trim();
+        return act(() => ctx.api.post('catalogue/portfolios', { name, ...(about ? { description: about } : {}) }), (r) => (r.added ? `${r.portfolio} is a portfolio now, with its document.` : `${r.portfolio} is already a portfolio.`));
       }
       const portfolio = key.slice(3);
       return act(() => ctx.api.post('catalogue/value-streams', { name, portfolio }), (r) => (r.added ? `${r.valueStream} is a value stream in ${r.portfolio} now, with its document.` : `${r.valueStream} is already a value stream in ${r.portfolio}.`), `[data-new="${CSS.escape(key)}"]`);

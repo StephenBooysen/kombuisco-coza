@@ -39,7 +39,33 @@ export const UNFOLDED = {
   'nooblyjs-ai-design': { was: 'a section of the Software Factory', from: ['factory', 'design'], to: ['design'], mountPath: '/design', before: 'nooblyjs-ai-factory' },
 };
 
+/**
+ * Apps that were removed. An older hosted-apps.yaml may still list them: the line goes, once, at the next start
+ * (foldData), and until then the entry is skipped, so the rail never shows a removed app as unavailable (BUG-002). Their
+ * data folders are left where they are. The wiki (nooblyjs-ai-knowledge, /wiki) was removed by CHG-003 (2026-12-06).
+ */
+export const REMOVED = {
+  'nooblyjs-ai-knowledge': { removed: 'CHG-003 (2026-12-06)' },
+};
+
 const has = async (dir) => Boolean(await fs.stat(dir).catch(() => null));
+
+/** Takes the lines that list a removed app out of hosted-apps.yaml; the comments and the other lines stay as they were. */
+async function unlistRemoved(dataDir, log) {
+  const file = path.join(dataDir, 'system', 'config', 'hosted-apps.yaml');
+  const text = await fs.readFile(file, 'utf8').catch(() => null);
+  if (text === null) return [];
+  const gone = [];
+  const lines = text.split('\n').filter((line) => {
+    const name = Object.keys(REMOVED).find((n) => new RegExp(`^\\s*-\\s*\\{\\s*package:\\s*${n}\\s*[,}]`).test(line));
+    if (name) gone.push(name);
+    return !name;
+  });
+  if (!gone.length) return [];
+  await fs.writeFile(file, lines.join('\n'));
+  for (const name of gone) log.info(`hosted-apps.yaml: removed ${name}, which Kraal no longer has (${REMOVED[name].removed}); its data folder is left as it was`);
+  return gone;
+}
 
 /**
  * Moves one data folder. Only when the old folder exists and the new one is missing or empty: an install that has
@@ -86,6 +112,7 @@ async function listApp(dataDir, name, mountPath, log, before = null) {
  * before any app is loaded. Returns what moved.
  */
 export async function foldData(dataDir, log) {
+  await unlistRemoved(dataDir, log);
   const moved = [];
   for (const [name, fold] of Object.entries(FOLDED)) {
     if (!fold.from) continue;
@@ -187,6 +214,11 @@ export async function loadHostedApps({ app, serverManager, config, store, shell,
     // An app that is part of another now (FOLDED): an entry left in an older hosted-apps.yaml is not an app to load.
     if (FOLDED[raw?.package]) {
       log.info(`hosted-apps.yaml: ${raw.package} is part of ${FOLDED[raw.package].into} now; its entry is ignored and can be removed`);
+      continue;
+    }
+    // An app that was removed (REMOVED): not loaded and not shown, even before foldData takes its line out.
+    if (REMOVED[raw?.package]) {
+      log.info(`hosted-apps.yaml: ${raw.package} was removed (${REMOVED[raw.package].removed}); its entry is ignored`);
       continue;
     }
     let entry;

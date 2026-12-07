@@ -143,6 +143,9 @@ test('views: a gate, a record, a post, a run, the roadmap and a teammate in the 
   const t = teammateView({ id: 'bo', name: 'Bo', stage: 'active', job_title: 'Coding teammate', model: 'sonnet', owner: 'priya-s' });
   assert.equal(t.state, 'idle');
   assert.equal(t.stage, 'active');
+  // BUG-003: a teammate's model, as its definition stores it, is { default, escalate_to }; the badge takes the default.
+  assert.equal(teammateView({ id: 'ada', name: 'Ada', model: { default: 'sonnet', escalate_to: 'opus' } }).model, 'sonnet');
+  assert.equal(postView({ kind: 'advice', author: 'ada', author_kind: 'teammate' }, { teammates: { ada: { name: 'Ada', model: { default: 'haiku' } } } }).author.model, 'haiku');
 });
 
 test('actions: only active Build-studio teammates are coding teammates; a teammate cannot vote on a gate (D10)', async () => {
