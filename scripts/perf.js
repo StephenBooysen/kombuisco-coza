@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../app.js';
 import { loadConfig } from '../src/config.js';
 import { seedFiles } from '../src/seed/index.js';
+// CHG-019: Kraal writes no sample content; the check runs on the Acme Retail story (a test fixture), in test mode.
+import { writeHostStory, sampleStory } from '../test/fixtures/sample-story/index.js';
 import { client } from '../test/helpers.js';
 
 const { FsStore } = createRequire(import.meta.url)('nooblyjs-core/src/store/fs-store.js');
@@ -58,8 +60,8 @@ const ENTITY_DIRS = ['system/workflows/items', 'system/workflows/approvals', 'pr
 const STREAM_DIRS = ['system/events', 'system/audit'];
 
 const config = (dataDir) => loadConfig({ DATA_DIR: dataDir, NODE_ENV: 'test', NOOBLY_DEV_LOGIN: 'true', LOG_LEVEL: 'error', PORT: '0', AI_PROVIDER: 'mock' });
-async function listen(dataDir) {
-  const noobly = await createApp({ config: config(dataDir) });
+async function listen(dataDir, { story = null } = {}) {
+  const noobly = await createApp({ config: config(dataDir), sampleStory: story });
   const server = noobly.app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.on('listening', resolve));
   return { noobly, base: `http://127.0.0.1:${server.address().port}`, stop: async () => { server.closeAllConnections?.(); await new Promise((r) => server.close(r)); await noobly.close(); } };
@@ -125,8 +127,9 @@ if (process.argv.includes('--seed')) {
   const dir = arg('seed');
   const store = new FsStore(dir);
   await seedFiles(store);
+  await writeHostStory(store, { now: new Date().toISOString() });
   await store.writeYaml(['system', 'config', 'hosted-apps.yaml'], { apps: HOSTED });
-  const first = await listen(dir); // every app writes its seed
+  const first = await listen(dir, { story: sampleStory }); // every app writes its defaults and its part of the story
   await first.stop();
   process.exit(0);
 }

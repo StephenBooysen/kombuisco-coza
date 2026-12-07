@@ -1,7 +1,9 @@
-// config/seed-data.js: the mockup seed story hangs together before it is written to a workspace.
+// config/seed-data.js and the sample story (test/fixtures/sample-story/): the story hangs together before it is written to a
+// workspace, and the defaults carry none of it (CHG-019).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MODELS, SETTINGS, SKILLS, TEAMMATES, SCHEDULES, AUTOMATION } from '../../src/config/seed-data.js';
+import { MODELS, SKILLS, SETTINGS as DEFAULTS } from '../../src/config/seed-data.js';
+import { SETTINGS, TEAMMATES, SCHEDULES, AUTOMATION } from '../fixtures/sample-story/seed-data.js';
 import { slugify } from '../../src/utils/ids.js';
 
 const slugs = TEAMMATES.map((t) => slugify(t.name));
@@ -42,4 +44,12 @@ test('automation and schedules only name seeded teammates', () => {
 test('every teammate is billed to a cost centre in the settings, which include the NooblyJS teams', () => {
   for (const t of TEAMMATES) assert.ok(SETTINGS.costCentres.includes(t.costCentre), `${t.name}: ${t.costCentre}`);
   for (const team of ['Delivery squad', 'Checkout squad', 'Platform team']) assert.ok(SETTINGS.costCentres.includes(team), team);
+});
+
+test('CHG-019: the default settings name no sample person or team; the defaults hire nobody', async () => {
+  assert.equal(DEFAULTS.owner.id, null);
+  assert.equal(DEFAULTS.owner.name, '[PLACEHOLDER]');
+  assert.deepEqual(DEFAULTS.costCentres, ['[PLACEHOLDER]']);
+  const defaults = await import('../../src/config/seed-data.js');
+  for (const name of ['TEAMMATES', 'BOARD', 'SCHEDULES', 'AUTOMATION', 'PAST_INVOICES']) assert.equal(defaults[name], undefined, name);
 });

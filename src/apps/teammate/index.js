@@ -131,9 +131,9 @@ export async function register(app, serverManager, { mountPath = DEFAULT_MOUNT_P
         now: () => teammates.board.now(),
       },
     },
-    /** Writes the seed story into dataDir; `reset` rewrites the seed files over what is there. */
-    async seed({ reset = false, content = options.host?.sampleData !== false } = {}) {
-      await ensureSeeded(teammates.store, teammates.repos, { force: reset, content, boardNow: teammates.boardClock() });
+    /** Writes the default files into dataDir (and a test run's sample story); `reset` rewrites them over what is there. */
+    async seed({ reset = false } = {}) {
+      await ensureSeeded(teammates.store, teammates.repos, { force: reset, story: options.host?.sampleStory?.teammates ?? null, boardNow: teammates.boardClock() });
     },
     /** Stops scheduled runs and webhook retries, then gives running tasks a moment to finish. */
     async close() {
@@ -184,7 +184,8 @@ async function build({
     const repos = createRepos(store);
     // The Team board's time is the host's business time (NooblyJS host.clock) when there is one.
     const boardClock = host.clock?.now ? () => host.clock.now() : clock;
-    if (seed) await ensureSeeded(store, repos, { today: now(), boardNow: boardClock(), content: host.sampleData !== false });
+    // CHG-019: the defaults only; a test run's host may carry the sample story (host.sampleStory.teammates).
+    if (seed) await ensureSeeded(store, repos, { today: now(), boardNow: boardClock(), story: host.sampleStory?.teammates ?? null });
 
     const auth = new AuthService(store, { sessionSecret, log });
     await auth.init();

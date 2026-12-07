@@ -19,7 +19,8 @@ const SYSTEM_BY_PREFIX = {
   environment: 'infrastructure', drift: 'infrastructure', infra_design: 'infrastructure',
   image: 'platform', budget: 'platform', guardrail: 'platform', approval: 'lifecycle', item: 'lifecycle', handoff: 'lifecycle', readiness: 'lifecycle',
 };
-// The sample history behind Home · Metrics (src/seed/metrics-history.js) is weeks of made-up events: not shown, not counted.
+// A sample history (events marked sampleHistory: the tests' story, test/fixtures/sample-story/metrics-history.js, or a
+// folder seeded by an earlier version) is weeks of made-up events: not shown, not counted.
 const shown = (event) => Boolean(event?.type) && !SKIP.test(event.type) && event.payload?.sampleHistory !== true;
 export const FILTERS = ['everything', 'people', 'agents', 'product', 'factory', 'teammates', 'platform'];
 

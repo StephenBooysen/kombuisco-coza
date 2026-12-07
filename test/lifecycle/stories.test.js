@@ -39,11 +39,11 @@ before(async () => {
   await store.writeDoc(['items', 'PRD-031.md'], item('PRD-031', 'design'), '');
   await store.writeDoc(['items', 'PRD-040.md'], item('PRD-040', 'design'), '');
   const services = { design: { readinessFacts: async (itemId) => (itemId === 'PRD-031' ? { facts: design.facts } : null) } };
-  const stand = createHost({ dataDir: dir, now: NOW, services });
+  const stand = createHost({ dataDir: dir, story: false, now: NOW, services });
   const app = express();
   app.use(express.json());
   const hosted = await register(app, createTestServerManager(), { dataDir: dir, host: stand.host, sweepEveryMs: 0 });
-  await hosted.seed({ content: false });
+  await hosted.seed();
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.on('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}/workflows/api/v1`;

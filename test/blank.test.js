@@ -1,5 +1,6 @@
 // Starting from scratch (npm run seed:blank): a data folder with the system files and NO sample content. NooblyJS and
-// every hosted app start on it, every main page answers with nothing in it, and it stays blank.
+// every hosted app start on it, every main page answers with nothing in it, and it stays blank. CHG-019: Kraal writes
+// no sample content in any mode; the Acme Retail story is a test fixture (test/fixtures/sample-story/).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -9,7 +10,8 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { createApp } from '../app.js';
 import { testConfig, client } from './helpers.js';
-import { seedFiles, seedMissing, isBlank } from '../src/seed/index.js';
+import { seedFiles, seedMissing } from '../src/seed/index.js';
+import { writeHostStory } from './fixtures/sample-story/index.js';
 
 const { FsStore } = createRequire(import.meta.url)('nooblyjs-core/src/store/fs-store.js');
 const SAMPLE = /PRD-0\d\d|IDEA-0\d\d|INF-0\d\d|delivery-squad|lerato|thabo|Juno Park|Otis Fern|web-storefront|sampleData: true|sampleHistory/i;
@@ -55,9 +57,21 @@ after(async () => {
   await fs.rm(path.dirname(dataDir), { recursive: true, force: true }).catch(() => {});
 });
 
+// The onboarding copy names example agents by role, and Kraal shows the teammate hired here (or "your agent teammate")
+// in their place (src/services/work-roles.js withTeammate): copy, not data.
+const COPY = new Set(['system/config/work-roles.yaml']);
+
+/** Whether a data folder holds sample content: the first data file that matches SAMPLE, outside its comments. */
+async function holdsSample(dir) {
+  for (const f of (await filesOf(dir)).filter((x) => /\.(md|ya?ml)$/.test(x) && !COPY.has(x))) {
+    const data = (await fs.readFile(path.join(dir, f), 'utf8')).split(/\r?\n/).filter((line) => !line.trim().startsWith('#')).join(' ');
+    if (SAMPLE.test(data)) return f;
+  }
+  return null;
+}
+
 test('the blank folder has the system files and one person: the Owner the script was given', async () => {
   const store = new FsStore(dataDir);
-  assert.equal(await isBlank(store), true);
   const people = (await stevie.json('/api/v1/platform/members')).body;
   assert.deepEqual(people.members.filter((m) => m.kind === 'person').map((m) => [m.id, m.accessRole]), [['stevie', 'Owner']]);
   assert.equal(people.members.filter((m) => m.kind === 'agent').length, 0, 'no agent teammate is hired');
@@ -104,9 +118,7 @@ test('every main page answers, with nothing in it', async () => {
 
 test('nothing on disk is sample content, and each app wrote only its system files', async () => {
   const files = await filesOf(dataDir);
-  for (const f of files.filter((x) => /\.(md|ya?ml)$/.test(x))) {
-    // The onboarding copy names example agents by role; that is copy, not data (see the roadmap's "no mocks" phase).
-    if (f === 'system/config/work-roles.yaml') continue;
+  for (const f of files.filter((x) => /\.(md|ya?ml)$/.test(x) && !COPY.has(x))) {
     // Comments are not data (a system file may say where its starting values came from).
     const data = (await fs.readFile(path.join(dataDir, f), 'utf8')).split(/\r?\n/).filter((line) => !line.trim().startsWith('#')).join(' ');
     assert.doesNotMatch(data, SAMPLE, `${f} holds sample content`);
@@ -136,8 +148,8 @@ test('nothing on disk is sample content, and each app wrote only its system file
 test('a blank folder stays blank on a later start, and work done in it is real', async () => {
   const store = new FsStore(dataDir);
   const added = await seedMissing(store);
-  assert.ok(!added.some((f) => /^(events|metrics|people|teams|platform\/(spend|repositories))/.test(f)), `a later start added ${added.join(', ')}`);
-  assert.equal(await isBlank(store), true);
+  assert.deepEqual(added, [], `a later start added ${added.join(', ')}`);
+  assert.equal(await holdsSample(dataDir), null);
   // The first real thing: a team, made by the Owner.
   const before = (await stevie.json('/api/v1/home/teams')).body;
   assert.equal((before.teams ?? []).length, 0);
@@ -154,32 +166,49 @@ test('without --delete the script never deletes: a folder with something in it i
   const aside = /Moved what was there to (.+)\./.exec(out)?.[1];
   assert.ok(aside, out);
   assert.equal(await fs.readFile(path.join(aside.trim(), 'mine.md'), 'utf8'), 'keep me', 'the old folder is whole, next to the new one');
-  assert.equal(await isBlank(new FsStore(dir)), true);
+  assert.equal(await holdsSample(dir), null);
   assert.ok(!(await filesOf(dir)).includes('mine.md'));
-  // The full seed is unchanged: seedFiles() with no option still writes the sample story.
+});
+
+test('CHG-019: npm run seed writes the system files only, into a new folder or the missing ones into an old one', async () => {
+  const dir = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-seed-')), 'data');
+  const run = (...args) => execFileSync(process.execPath, ['scripts/seed.js', ...args], { env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.match(run(), /Kraal writes no sample content/);
+  const files = await filesOf(dir);
+  assert.ok(files.includes('system/config/hosted-apps.yaml') && files.includes('system/access/roles.yaml'));
+  assert.ok(!files.some((f) => /^teams\/people\/|^system\/(events|metrics|platform\/spend|platform\/repositories)\//.test(f)), files.join(', '));
+  assert.equal(await holdsSample(dir), null);
+  // Run again over a person's change: nothing is overwritten, nothing is added.
+  await fs.writeFile(path.join(dir, 'system', 'config', 'organisation.yaml'), 'name: Ours\n');
+  assert.match(run(), /: 0 files/);
+  assert.equal(await fs.readFile(path.join(dir, 'system', 'config', 'organisation.yaml'), 'utf8'), 'name: Ours\n');
+  // seedFiles() is the same whatever it is asked: there is no sample story to write.
   const full = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-full-')), 'data');
   await fs.mkdir(full, { recursive: true });
   const written = await seedFiles(new FsStore(full));
-  assert.ok(written.includes('teams/people/stevie/PERSON.md') && written.some((f) => f.startsWith('system/events/')));
-  assert.equal(await isBlank(new FsStore(full)), false);
+  assert.ok(!written.some((f) => f.startsWith('teams/people/') || f.startsWith('system/events/')), written.join(', '));
+  await fs.rm(path.dirname(dir), { recursive: true, force: true });
+  await fs.rm(path.dirname(full), { recursive: true, force: true });
 });
 
-test('--delete (npm run seed:clear) deletes the sample story instead of moving it aside, and leaves the system files', async () => {
+test('--delete (npm run seed:clear) deletes what was there instead of moving it aside, and leaves the system files', async () => {
   const dir = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-clear-')), 'data');
   await fs.mkdir(dir, { recursive: true });
+  // A folder with sample content in it (written by an earlier version of Kraal).
   await seedFiles(new FsStore(dir));
+  await writeHostStory(new FsStore(dir), { now: new Date().toISOString() });
+  assert.ok(await holdsSample(dir));
   const out = execFileSync(process.execPath, ['scripts/seed.js', '--blank', '--delete'], { env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   assert.match(out, /Deleted everything that was in/);
   assert.deepEqual(await fs.readdir(path.dirname(dir)), ['data'], 'nothing is moved aside');
-  assert.equal(await isBlank(new FsStore(dir)), true);
+  assert.equal(await holdsSample(dir), null);
   // Exactly what a blank folder made from nothing has (the test above shows that holds no sample content).
   const fresh = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-fresh-')), 'data');
   await fs.mkdir(fresh, { recursive: true });
-  await seedFiles(new FsStore(fresh), { content: false });
+  await seedFiles(new FsStore(fresh));
   const files = await filesOf(dir);
   assert.deepEqual(files.sort(), (await filesOf(fresh)).sort());
-  // config/seed.yaml differs only in when it was made.
-  for (const f of files.filter((x) => x !== 'system/config/seed.yaml')) {
+  for (const f of files) {
     assert.equal(await fs.readFile(path.join(dir, f), 'utf8'), await fs.readFile(path.join(fresh, f), 'utf8'), `${f} is not the blank copy`);
   }
 });

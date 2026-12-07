@@ -40,11 +40,11 @@ before(async () => {
     workflows: { item: async ({ itemId }) => items.get(itemId) ?? null, items: async ({ stage } = {}) => [...items.values()].filter((i) => !stage || i.stage === stage) },
     design: { designFor: async () => DESIGN },
   };
-  const host = { ...stand.host, store: new FsStore(dataDir), service: (name) => services[name] };
+  const host = { ...stand.host, sampleStory: null, store: new FsStore(dataDir), service: (name) => services[name] };
   const app = express();
   app.use(express.json());
   const hosted = await register(app, createTestServerManager(), { mountPath: '/quality', dataDir, host });
-  await hosted.seed({ content: false });
+  await hosted.seed();
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = `http://127.0.0.1:${server.address().port}/quality/api/v1`;
   const call = async (as, method, url, body) => {

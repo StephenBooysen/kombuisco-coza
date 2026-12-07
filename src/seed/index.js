@@ -1,51 +1,19 @@
-// The seed: the files in src/seed/data, copied into DATA_DIR. Existing files are never overwritten, so seeding is
-// idempotent and safe on a data folder people have edited. `reset` wipes DATA_DIR first.
+// The seed: the files in src/seed/data, copied into DATA_DIR where they are missing. They are the system files Kraal
+// needs to run: access roles and permissions, the work roles, the hosted apps, budgets, guardrails, model routes, and
+// empty lists to fill in (base images, environments, secrets, the chat scripts). Existing files are never overwritten,
+// so seeding is idempotent and safe on a data folder people use: every start writes what is missing.
 //
-// There are two kinds of seed file. SYSTEM files are what NooblyJS needs to run at all: access roles and permissions,
-// the work roles, budgets, guardrails, model routes, base images. Everything else is SAMPLE CONTENT for the PRD-031
-// story: people, teams, repositories, activity, spend, the metrics history. `content: false` writes the system
-// files only (npm run seed:blank), and records that in config/seed.yaml so no later start adds the samples.
+// There is no sample content (CHG-019). People, teams, items and history come from people using Kraal. The Acme
+// Retail story the tests run on is a test fixture (test/fixtures/sample-story/), handed to createApp() by the tests.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { daySegments } from '../util/dates.js';
-import { seedMetricsHistory } from './metrics-history.js';
 
 export const SEED_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data');
-/** Where a data folder says what it was seeded with: { content: false } for a blank one (system files only). */
-export const SEED_MARKER = ['system', 'config', 'seed.yaml'];
-/** The system files, copied as they are. */
-export const SYSTEM_FILES = Object.freeze([
-  'system/access/roles.yaml', 'system/access/job-title-roles.yaml',
-  'system/config/hosted-apps.yaml', 'system/config/organisation.yaml', 'system/config/settings.yaml',
-  'system/platform/budgets.yaml', 'system/platform/guardrails.yaml', 'system/platform/model-routes.yaml',
-]);
-/** System files whose seed copy carries samples: what a blank data folder gets instead. */
-export const BLANK_FILES = Object.freeze({
-  // The seed's image list has made-up repository counts and CVE numbers. Nothing is listed until a registry is connected.
-  'system/platform/base-images.yaml': '# Base images agents\' sandboxes are built from. Listed here once an image registry is connected.\nregistry: "[PLACEHOLDER image registry]"\nimages: []\n',
-  'system/platform/environments.yaml': 'cloud: "[PLACEHOLDER cloud]"\nregion: "[PLACEHOLDER region]"\n# Environments are owned by Infrastructure; this list is what Platform shows when Infrastructure is not running.\nenvironments: []\n',
-  'system/platform/secrets.yaml': '# Secrets are references only (vault:scope/NAME), never values.\nsecrets: []\n',
-  'system/platform/pools.yaml': [
-    'cluster: { name: "[PLACEHOLDER cluster]", region: "[PLACEHOLDER region]", vcpu: 96, memoryGb: 256, computeDailyCap: 120, computeToday: 0 }',
-    'pools:',
-    '  - { id: factory, name: Factory stations, slots: 3, queued: 0, note: One per run }',
-    '  - { id: teammate, name: Teammate sandboxes, slots: 8, queued: 0, note: One per teammate on a task }',
-    '  - { id: preview, name: Preview environments, slots: 6, queued: 0, note: One per open PR · torn down on merge }',
-    'samples: []', '',
-  ].join('\n'),
-  // With no model configured an agent answers from a script. A blank folder has only the answer for "no script".
-  'system/chat/scripts.yaml': 'fallback:\n  text: "No model is configured, and there is no scripted answer for that."\n  costUsd: 0\nreplies: []\n',
-  'teams/scripts.yaml': 'intros: []\nfallback:\n  text: "No model is configured, and there is no scripted answer for that."\n  costUsd: 0\nanswers: []\n',
-  'teams/links.yaml': 'conversations: {}\n',
-});
 
-/** True when this data folder was seeded without sample content (config/seed.yaml says content: false). */
-export async function isBlank(store) {
-  return (await store.readYaml(SEED_MARKER).catch(() => null))?.content === false;
-}
-const ACTIVITY_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'activity.yaml');
+/** The seven folders of a data folder, one per capability (CLAUDE.md, "Data folder layout"). */
+export const CAPABILITY_FOLDERS = Object.freeze(['product', 'design', 'build', 'operations', 'security', 'teams', 'system']);
 
 async function* walk(dir, prefix = []) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -58,105 +26,67 @@ async function* walk(dir, prefix = []) {
 
 /**
  * Writes the seed files that are missing from the store's root. Returns the paths it wrote, relative to the root.
+ * `reset` empties DATA_DIR first (npm run seed:clear).
  * @param {import('nooblyjs-core/src/store/fs-store.js').FsStore} store  rooted at DATA_DIR
  */
-export async function seedFiles(store, { reset = false, now, content = true } = {}) {
+export async function seedFiles(store, { reset = false } = {}) {
   if (reset) {
     // Remove the contents, not the folder itself: it may be a mount point.
     for (const name of await fs.readdir(store.root).catch(() => [])) {
       await fs.rm(path.join(store.root, name), { recursive: true, force: true });
     }
   }
+  return seedDefaults(store);
+}
+
+/**
+ * The system files Kraal needs to run, written where they are missing (deleted, or added by a later version). Never
+ * overwrites a file. Returns the paths it wrote.
+ */
+export async function seedDefaults(store) {
   const written = [];
-  if (!content) {
-    // A blank data folder: the system files, the blank versions of the mixed ones, and the marker. No people, teams,
-    // repositories, activity, spend or metrics history: those come from people using NooblyJS.
-    for (const rel of SYSTEM_FILES) {
-      const segments = rel.split('/');
-      if (await store.exists(segments)) continue;
-      await store.writeText(segments, await fs.readFile(path.join(SEED_DIR, ...segments), 'utf8'));
-      written.push(rel);
-    }
-    // The work roles (onboarding and the For you homes) are system copy, but each role's "first week" tasks name the
-    // sample story's items. A blank folder keeps the roles and drops those tasks.
-    if (!(await store.exists(['system', 'config', 'work-roles.yaml']))) {
-      const roles = yaml.load(await fs.readFile(path.join(SEED_DIR, 'system', 'config', 'work-roles.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA });
-      for (const role of roles.roles ?? []) role.firstWeek = [];
-      await store.writeText(['system', 'config', 'work-roles.yaml'], `# The work roles: onboarding copy and the layout of each "For you" home. Made by npm run seed:blank from the seed's\n# copy, without the first-week tasks that name sample items. See src/seed/data/config/work-roles.yaml for the fields.\n${yaml.dump(roles, { lineWidth: 200, noRefs: true })}`);
-      written.push('system/config/work-roles.yaml');
-    }
-    for (const [rel, text] of Object.entries(BLANK_FILES)) {
-      const segments = rel.split('/');
-      if (await store.exists(segments)) continue;
-      await store.writeText(segments, text);
-      written.push(rel);
-    }
-    if (!(await store.exists(SEED_MARKER))) {
-      await store.writeYaml(SEED_MARKER, { content: false, seededAt: now ?? new Date().toISOString(), note: 'System files only: no sample people, teams, items or history. Made by npm run seed:blank.' });
-      written.push(SEED_MARKER.join('/'));
-    }
-    return written;
-  }
   for await (const segments of walk(SEED_DIR)) {
     if (await store.exists(segments)) continue;
     await store.writeText(segments, await fs.readFile(path.join(SEED_DIR, ...segments), 'utf8'));
     written.push(segments.join('/'));
   }
-  written.push(...await seedActivity(store, { now }));
-  written.push(...await seedSpend(store, { now }));
-  written.push(...await seedMetricsHistory(store, { now }));
   return written;
 }
 
-// The seed's October spend for the PRD-031 story (Platform → Settings → Budgets), in USD per system for the month
-// so far. Spread over the days before today, so today starts at nothing and no daily cap is already reached.
-const SAMPLE_SPEND = { teammates: 1816, product: 412, factory: 366, knowledge: 96 };
-
-/**
- * This month's spend ledger (data/platform/spend/YYYY-MM.yaml) with the story's sample numbers, when there is no
- * ledger yet. Returns the files it wrote.
- */
-export async function seedSpend(store, { now = new Date().toISOString() } = {}) {
-  if (await store.exists(['system', 'platform', 'spend'])) return [];
-  const month = now.slice(0, 7);
-  const today = Number(now.slice(8, 10));
-  const earlier = Array.from({ length: today - 1 }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
-  const days = {};
-  for (const [system, amount] of Object.entries(SAMPLE_SPEND)) {
-    // On the 1st there are no earlier days: the month's sample goes on today, except the Software Factory's, whose
-    // cap is daily.
-    const spread = earlier.length ? earlier : system === 'factory' ? [] : [now.slice(0, 10)];
-    spread.forEach((day, i) => {
-      const share = Math.round((amount / spread.length) * 100) / 100;
-      const last = i === spread.length - 1;
-      const value = last ? Math.round((amount - share * (spread.length - 1)) * 100) / 100 : share;
-      days[day] ??= { systems: {}, routes: {} };
-      days[day].systems[system] = value;
-    });
+/** Makes any of the seven capability folders that is missing from `dir`. Returns the ones it made. */
+export async function ensureCapabilityFolders(dir) {
+  const made = [];
+  for (const name of CAPABILITY_FOLDERS) {
+    const folder = path.join(dir, name);
+    const exists = await fs.stat(folder).then((s) => s.isDirectory(), (err) => (err.code === 'ENOENT' ? false : Promise.reject(err)));
+    if (exists) continue;
+    await fs.mkdir(folder, { recursive: true });
+    made.push(name);
   }
-  const segments = ['system', 'platform', 'spend', `${month}.yaml`];
-  await store.writeYaml(segments, { month, sampleData: true, days, reached: {} });
-  return [segments.join('/')];
+  return made;
 }
 
 /**
- * What a data folder seeded before a phase is missing from that phase's seed: Platform's files (Phase 9) when it
- * has no platform/ folder, and permissions added to roles.yaml since (granted as the seed grants them; existing
- * permissions are never changed), and the sample history for Metrics (Phase 10). Returns what it added.
+ * True when none of the seven capability folders has anything in it: a first start. Anything else at the top of the
+ * folder is not data: a data folder that is also a git repository keeps its .git, README and setup scripts there, and
+ * still starts fresh when its data has been deleted.
  */
-export async function seedMissing(store, { now } = {}) {
-  const added = [];
-  // A blank data folder stays blank: only system files a later phase added, and new permissions.
-  const blank = await isBlank(store);
-  if (blank) added.push(...(await seedFiles(store, { now, content: false })));
-  if (!blank && !(await store.exists(['system', 'platform']))) {
-    for await (const segments of walk(path.join(SEED_DIR, 'system', 'platform'), ['system', 'platform'])) {
-      await store.writeText(segments, await fs.readFile(path.join(SEED_DIR, ...segments), 'utf8'));
-      added.push(segments.join('/'));
-    }
-    added.push(...await seedSpend(store, { now }));
+export async function isFreshDataDir(dir) {
+  for (const name of CAPABILITY_FOLDERS) {
+    // A file where a folder should be is something too.
+    const empty = await isEmptyDir(path.join(dir, name)).catch((err) => (err.code === 'ENOTDIR' ? false : Promise.reject(err)));
+    if (!empty) return false;
   }
-  if (!blank) added.push(...await seedMetricsHistory(store, { now }));
+  return true;
+}
+
+/**
+ * What a data folder that is not new is missing, written at every start: any system file that is missing
+ * (seedDefaults), and permissions added to roles.yaml since (granted as the seed grants them; existing permissions are
+ * never changed). Returns what it added.
+ */
+export async function seedMissing(store) {
+  const added = await seedDefaults(store);
   const roles = await store.readYaml(['system', 'access', 'roles.yaml']);
   if (roles?.permissions) {
     const seed = yaml.load(await fs.readFile(path.join(SEED_DIR, 'system', 'access', 'roles.yaml'), 'utf8'), { schema: yaml.CORE_SCHEMA });
@@ -184,25 +114,7 @@ function insertPermissions(text, lines) {
   return all.join('\n');
 }
 
-/**
- * The seed story's Activity history (activity.yaml), appended to data/events/ when there are no events yet. Its
- * times are moved so the story's "now" is the moment of seeding. Returns the day files it wrote.
- */
-export async function seedActivity(store, { now = new Date().toISOString() } = {}) {
-  if (await store.exists(['system', 'events'])) return [];
-  const story = yaml.load(await fs.readFile(ACTIVITY_FILE, 'utf8'), { schema: yaml.CORE_SCHEMA });
-  const shift = new Date(now).getTime() - new Date(story.anchor).getTime();
-  const days = new Set();
-  for (const [i, event] of story.events.entries()) {
-    const at = new Date(new Date(event.at).getTime() + shift).toISOString();
-    const segments = ['system', 'events', ...daySegments(at)];
-    await store.appendYaml(segments, { id: `evt_seed${String(i + 1).padStart(2, '0')}`, type: event.type, at, actor: event.actor ?? null, payload: { ...event.payload, sampleData: true } });
-    days.add(segments.join('/'));
-  }
-  return [...days];
-}
-
-/** True when DATA_DIR has nothing in it yet (first start). */
+/** True when the folder has nothing in it yet (or is not there). */
 export async function isEmptyDir(dir) {
   const names = await fs.readdir(dir).catch((err) => (err.code === 'ENOENT' ? [] : Promise.reject(err)));
   return names.length === 0;

@@ -25,7 +25,7 @@ import { createSlos } from './src/services/slos.js';
 import { createIncidents } from './src/services/incidents.js';
 import { createOutcomes } from './src/services/outcomes.js';
 import { withWords } from './src/services/event-words.js';
-import { seed as seedStory } from './src/seed/index.js';
+import { seed as seedStory, restoreDefaults } from './src/seed/index.js';
 
 const NAME = 'operations';
 const MOUNT = /^\/[a-z0-9][a-z0-9-]{0,62}$/;
@@ -72,7 +72,8 @@ export async function register(app, serverManager, { mountPath = '/operations', 
   const log = serverManager.logger(serverManager.getDefaultProviderType('logging'), { instanceName: NAME });
   // Business time comes from the host's clock, which NooblyJS's dev clock can move.
   const now = () => new Date(host.clock?.now?.() ?? Date.now()).getTime();
-  const seed = (options) => seedStory(host.store, { ...options, now });
+  // CHG-019: the defaults only; a test run's host may carry a sample story (host.sampleStory.operations, test/fixtures).
+  const seed = (options) => seedStory(host.store, { ...options, now, story: host.sampleStory?.operations ?? null });
 
   const repos = createRepos(host.store, { log });
   const policies = createPolicies({ repos, deployer, monitor });
@@ -95,7 +96,7 @@ export async function register(app, serverManager, { mountPath = '/operations', 
   const offClock = host.events.on?.('clock.moved', () => { outcomes.sweep().catch((err) => log.warn(`outcome reviews: ${err.message}`)); });
 
   const router = host.express.Router();
-  router.use('/api/v1', createApi({ host, log, seed, releases, policies, summary, slos, incidents, outcomes, about: { name: NAME, version: VERSION, mountPath, deployer: deployer?.name ?? null, realDeployer: deployer?.real === true, deploying: Boolean(deployer), monitor: monitor?.name ?? null, realMonitor: monitor?.real === true, monitoring: Boolean(monitor) } }));
+  router.use('/api/v1', createApi({ host, log, releases, policies, summary, slos, incidents, outcomes, about: { name: NAME, version: VERSION, mountPath, deployer: deployer?.name ?? null, realDeployer: deployer?.real === true, deploying: Boolean(deployer), monitor: monitor?.name ?? null, realMonitor: monitor?.real === true, monitoring: Boolean(monitor) } }));
   // The browser files (module, pages, CSS). redirect: false, or /operations would 301 to /operations/.
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   // Every other GET without a file extension is a page: the host's frame answers it, so deep links and refresh work.
@@ -137,10 +138,12 @@ export async function register(app, serverManager, { mountPath = '/operations', 
         ? { value: await monitor.measure({ measure: String(measure ?? ''), today, target }).catch(() => null), monitor: monitor.name, real: monitor.real === true }
         : { value: null, monitor: null, real: false, unavailable: true }),
     },
-    /** Writes the seed into dataDir; `reset` removes what is there first. */
-    seed: async ({ reset = false, content = host.sampleData !== false } = {}) => {
-      await seed({ reset, content });
+    /** Writes the default files into dataDir (and a test run's sample story); `reset` removes what is there first. */
+    seed: async ({ reset = false } = {}) => {
+      await seed({ reset });
     },
+    /** Writes any of its default files that is missing (never overwrites, never sample content): every start. */
+    restoreDefaults: () => restoreDefaults(host.store, { now }),
     close: async () => {
       offDecided?.();
       offClock?.();

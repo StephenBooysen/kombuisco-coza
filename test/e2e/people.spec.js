@@ -126,7 +126,8 @@ test('step 6: Thabo\'s Architect home shows the decisions with Accept and Discus
   await expect(open.first().getByRole('link', { name: /^Discuss ADR-/ })).toBeVisible();
   await expect(content(page).getByRole('region', { name: 'Arriving in Architecture' })).toContainText('Store pickup lockers');
   await expect(content(page).getByRole('region', { name: 'Standards broken on PRs' })).toContainText('Arrives in Phase 7');
-  await expect(content(page).getByRole('region', { name: 'Models to review' })).toContainText('Arrives in Phase 8');
+  // BUG-005: the models panel went with the wiki (CHG-003); the page draws without it.
+  await expect(content(page).getByRole('region', { name: 'Models to review' })).toHaveCount(0);
   await expectNoAxeViolations(page, 'For you · Architect');
   await page.setViewportSize({ width: 375, height: 812 });
   await noSidewaysScroll(page, 'For you · Architect at 375px');

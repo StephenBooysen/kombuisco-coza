@@ -5,6 +5,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createKraal } from '../../src/kraal/index.js';
+import { writeKraalStory } from '../fixtures/sample-story/kraal.js';
 
 export const tempRoot = () => fs.mkdtemp(path.join(os.tmpdir(), 'kraal-test-'));
 export const clock = { iso: () => new Date().toISOString() };
@@ -36,10 +37,14 @@ export const auth = async (req) => {
   return { id, kind: 'person', name: id, roles: [], permissions: PEOPLE[id], via: 'session', can: (p) => PEOPLE[id].includes(p) };
 };
 
-/** createKraal on a temp folder (or `root`), served on port 0. */
-export async function startKraal({ root, sampleData = true, watch = true, ...rest } = {}) {
+/**
+ * createKraal on a temp folder (or `root`), served on port 0. CHG-019: Kraal writes no sample content; `story` (the
+ * default) writes the sample story (test/fixtures/sample-story/kraal.js) into a new folder, `story: false` the
+ * settings only, as a real start does.
+ */
+export async function startKraal({ root, story = true, watch = true, ...rest } = {}) {
   const dir = root ?? await tempRoot();
-  const kraal = await createKraal({ root: dir, clock, auth, sampleData, watch, log: { info() {}, warn() {}, error() {} }, ...rest });
+  const kraal = await createKraal({ root: dir, clock, auth, story: story ? writeKraalStory : null, watch, log: { info() {}, warn() {}, error() {} }, ...rest });
   const server = http.createServer((req, res) => kraal.handle(req, res));
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

@@ -1,0 +1,6 @@
+# The Teams bot's scripted answers are for test runs only (CHG-007).
+intros: []
+fallback:
+  text: "No model is configured, and there is no scripted answer for that."
+  costUsd: 0
+answers: []

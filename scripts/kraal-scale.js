@@ -24,7 +24,7 @@ let failed = 0;
 
 try {
   // Settings only (a blank folder), then the stories written straight to disk: the scale test is about reading.
-  const blank = await createKraal({ root, clock, auth: async () => null, sampleData: false, watch: false });
+  const blank = await createKraal({ root, clock, auth: async () => null, watch: false });
   await blank.close();
   const t0 = performance.now();
   const epics = Math.ceil(RECORDS / PER_EPIC);

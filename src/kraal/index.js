@@ -18,7 +18,7 @@ import { createIdentity } from './identity/index.js';
  * @param {string} o.root                   the factory folder (config.kraalDir)
  * @param {{ iso(): string }} o.clock        business time
  * @param {Function} o.auth                  who is calling (see server.js)
- * @param {boolean} [o.sampleData=true]      seed the Acme sample product into an empty folder
+ * @param {Function} [o.story]               tests only: a sample story written into an empty folder (test/fixtures)
  * @param {boolean} [o.watch=true]           watch the folder for changes made outside the API
  * @param {object} [o.lockOptions]           lock timeout and stale age (tests)
  * @param {string} [o.tokenSecret]           KRAAL_TOKEN_SECRET: signs factory tokens (K03)
@@ -27,10 +27,10 @@ import { createIdentity } from './identity/index.js';
  * @param {() => number} [o.now]             real time in ms (token lifetimes)
  * @param {Function} [o.personByEmail]       the host's people, by email: { id, name, email, active }
  * @param {Function} [o.verifyLocal]         local sign-in (D4): (email, password) => person or null
- * @param {string[]} [o.admins]              people made Admin in access.yaml when an empty folder is seeded blank
+ * @param {string[]} [o.admins]              people made Admin in access.yaml when an empty folder is seeded
  */
 export async function createKraal({
-  root, clock, auth, log = console, audit, sampleData = true, watch = true, resume = true, lockOptions,
+  root, clock, auth, log = console, audit, story = null, watch = true, resume = true, lockOptions,
   tokenSecret, env, fetch: fetchFn, now, personByEmail, verifyLocal, admins = [],
 } = {}) {
   await fs.mkdir(root, { recursive: true });
@@ -41,7 +41,7 @@ export async function createKraal({
     root, clock, locks, eventLog,
     onChange: (record, rel) => (record ? index.upsert(record) : index.remove(rel)),
   });
-  const seeded = (await fs.readdir(root)).length ? [] : await seedKraal(store, { content: sampleData, now: clock.iso(), admins });
+  const seeded = (await fs.readdir(root)).length ? [] : await seedKraal(store, { story, now: clock.iso(), admins });
   await eventLog.init();
   await index.build();
   const ids = createIds({ root, locks, index });

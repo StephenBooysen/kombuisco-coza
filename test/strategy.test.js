@@ -102,7 +102,7 @@ test('step 3: a budget for the Digital portfolio; Metrics shows agent and cloud 
   // agent spend is 0 here; the cloud spend and the placement are what this step proves.
   assert.ok(commerce.agentUsd === 0 && commerce.cloudUsd > 0, JSON.stringify(commerce));
   assert.ok(commerce.items.includes('PRD-031'));
-  // The sample history (src/seed/metrics-history.js) is not counted, so the only agent runs here are scripted: none cost anything.
+  // The sample history (test/fixtures/sample-story/metrics-history.js) is not counted, so the only agent runs here are scripted: none cost anything.
   assert.equal(s.rows.reduce((n, r) => n + r.agentUsd, 0), 0, 'scripted teammates cost nothing');
   const digital = s.portfolios.find((p) => p.name === 'Digital');
   assert.equal(digital.budgetUsd, 5000);

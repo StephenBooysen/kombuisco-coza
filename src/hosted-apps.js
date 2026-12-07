@@ -205,7 +205,7 @@ function checkHosted(hosted, entry) {
  * @param {(appDir: string) => object} o.hostFor   builds the `host` object for one app
  * @param {object} o.log
  */
-export async function loadHostedApps({ app, serverManager, config, store, shell, hostFor, services, log, sampleData = true }) {
+export async function loadHostedApps({ app, serverManager, config, store, shell, hostFor, services, log }) {
   const listed = (await store.readYaml(['system', 'config', 'hosted-apps.yaml']))?.apps ?? [];
   const loaded = [];
   const seen = new Set();
@@ -252,8 +252,13 @@ export async function loadHostedApps({ app, serverManager, config, store, shell,
       } else if (hosted.provides && typeof hosted.provides === 'object') {
         for (const [alias, provided] of Object.entries(hosted.provides)) if (provided && typeof provided === 'object' && !services.has(alias)) services.set(alias, provided);
       }
-      // A blank data folder asks each app for its system files only (host.sampleData is false).
-      if (typeof hosted.seed === 'function' && firstStart) await hosted.seed({ reset: false, content: sampleData });
+      // A new folder: the app writes its default files (and, in a test run, its part of the sample story).
+      if (typeof hosted.seed === 'function' && firstStart) await hosted.seed({ reset: false });
+      // A folder that is not new gets back any default file it lost (templates, standards, policies), never samples.
+      else if (typeof hosted.restoreDefaults === 'function') {
+        const restored = (await hosted.restoreDefaults()) ?? [];
+        if (restored.length) log.info(`${hosted.name}: restored its missing default files (${restored.join(', ')})`);
+      }
       shell.add(hosted, entry);
       loaded.push(hosted);
       log.info(`mounted ${hosted.name} at ${entry.mountPath}`);

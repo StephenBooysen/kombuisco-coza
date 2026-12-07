@@ -53,9 +53,8 @@ test('the API is signed-in only, and unknown routes and bad ids use the one erro
 test('a role without the permission gets 403 and the refusal is audited; every write is audited', async () => {
   const t = await startApp({ seed: true });
   try {
-    const refused = await t.post(`${API}/seed`, { as: 'priya-s', body: { reset: true } });
-    assert.equal(refused.status, 403);
-    assert.ok(t.auditLog.some((a) => a.action === 'access.refused' && a.actor === 'priya-s' && a.permission === 'change-guardrails'));
+    // CHG-019: no endpoint rewrites the folder with a sample story.
+    assert.equal((await t.post(`${API}/seed`, { as: 'stevie', body: { reset: true } })).status, 404);
     // A Contributor can't accept a risk (accept-risk): refused, and the refusal recorded.
     const risk = await t.post(`${API}/findings/FND-002/accept-risk`, { as: 'priya-s', body: { reason: 'x', expiresInDays: 30 } });
     assert.equal(risk.status, 403);
@@ -117,7 +116,7 @@ test('the app never initialises the serverManager, and uses the host\'s logging'
   }
 });
 
-test('seeding is idempotent, and a reset rewrites the story with times around now; with no content only the policies', async () => {
+test('seeding is idempotent, and a reset rewrites the story with times around now; without a story only the policies', async () => {
   const t = await startApp({ seed: true });
   try {
     const finding = path.join(t.dataDir, 'findings', 'FND-001.md');
@@ -128,8 +127,15 @@ test('seeding is idempotent, and a reset rewrites the story with times around no
     assert.match(await fs.readFile(finding, 'utf8'), /edited by hand/);
     await t.hosted.seed({ reset: true });
     assert.doesNotMatch(await fs.readFile(finding, 'utf8'), /edited by hand/);
-    await t.hosted.seed({ reset: true, content: false });
-    assert.deepEqual(await filesUnder(t.dataDir), ['policies.yaml', 'seed.yaml']);
+    // CHG-019: a real start has no sample story: the policies only, with none of the story's people in them.
+    const plain = await startApp({ changeHost: (h) => ({ ...h, sampleStory: null }) });
+    try {
+      await plain.hosted.seed({ reset: true });
+      assert.deepEqual(await filesUnder(plain.dataDir), ['policies.yaml', 'seed.yaml']);
+      assert.doesNotMatch(await fs.readFile(path.join(plain.dataDir, 'policies.yaml'), 'utf8'), /thabo-n|priya-s|rook-vale|web-storefront/);
+    } finally {
+      await plain.close();
+    }
   } finally {
     await t.close();
   }

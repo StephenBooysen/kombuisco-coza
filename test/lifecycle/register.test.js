@@ -8,6 +8,7 @@ import path from 'node:path';
 import express from 'express';
 import { register } from '../../src/lifecycle/index.js';
 import { seed } from '../../src/lifecycle/seed/index.js';
+import { writeWorkflowsStory } from '../fixtures/sample-story/workflows.js';
 import { createHost, createTestServerManager } from './fixtures/host.js';
 
 const tempDir = () => fs.mkdtemp(path.join(os.tmpdir(), 'noobly-lifecycle-'));
@@ -34,7 +35,7 @@ test('it mounts under any path, takes its logger from the host, and close() stop
   assert.equal(hosted.name, 'workflows');
   assert.equal(typeof hosted.close, 'function');
   await hosted.seed();
-  assert.ok(manager.lines.some((l) => l.instance === 'workflows' && /seeded/.test(l.message)));
+  assert.ok(manager.lines.some((l) => l.instance === 'workflows' && /wrote the lifecycle rules/.test(l.message)));
   await hosted.close();
   await hosted.close(); // twice is fine
   await fs.rm(dir, { recursive: true, force: true });
@@ -43,7 +44,7 @@ test('it mounts under any path, takes its logger from the host, and close() stop
 test('the seed moves the story to now, works out due times from the rules, and is left alone the second time', async () => {
   const dir = await tempDir();
   const { host } = createHost({ dataDir: dir });
-  const first = await seed(host.store, { now: '2027-03-03T12:00:00.000Z' }); // a Wednesday
+  const first = await seed(host.store, { now: '2027-03-03T12:00:00.000Z', story: writeWorkflowsStory }); // a Wednesday
   assert.equal(first.seeded, true);
   const spec = (await host.store.readDoc(['approvals', 'apr_prd031spec.md'])).data;
   assert.equal(spec.requestedAt, '2027-03-02T10:00:00.000Z', '26 hours before now');
@@ -57,6 +58,16 @@ test('the seed moves the story to now, works out due times from the rules, and i
   assert.equal((await host.store.readDoc(['items', 'PRD-031.md'])).data.stage, 'product');
   assert.equal((await host.store.readDoc(['items', 'PRD-028.md'])).data.stage, 'design');
   assert.equal((await seed(host.store, { now: '2028-01-01T00:00:00.000Z' })).seeded, false);
-  assert.equal((await seed(host.store, { reset: true, now: '2028-01-03T10:00:00.000Z' })).seeded, true);
+  assert.equal((await seed(host.store, { reset: true, now: '2028-01-03T10:00:00.000Z', story: writeWorkflowsStory })).seeded, true);
+  await fs.rm(dir, { recursive: true, force: true });
+});
+
+test('CHG-019: without a story the seed writes the default files only: no items, no approvals', async () => {
+  const dir = await tempDir();
+  const { host } = createHost({ dataDir: dir });
+  assert.equal((await seed(host.store, { now: '2027-03-03T12:00:00.000Z' })).seeded, true);
+  assert.deepEqual(await host.store.list(['items']), []);
+  assert.deepEqual(await host.store.list(['approvals']), []);
+  assert.ok(await host.store.exists(['approval-rules.yaml']));
   await fs.rm(dir, { recursive: true, force: true });
 });

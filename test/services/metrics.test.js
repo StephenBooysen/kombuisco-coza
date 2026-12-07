@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { factsOf, factsOfDay, whoOf } from '../../src/services/metrics/facts.js';
 import { compute, median, p90, weekStart, isoWeek, DAY } from '../../src/services/metrics/compute.js';
-import { visitLengths } from '../../src/seed/metrics-history.js';
+import { visitLengths } from '../fixtures/sample-story/metrics-history.js';
 
 const NOW = Date.parse('2026-10-08T12:00:00.000Z'); // a Thursday in ISO week 41
 const dir = { people: new Map([['stevie', {}], ['lerato-m', {}]]), agents: new Set(['ada-quill']) };

@@ -53,9 +53,8 @@ test('the API is signed-in only, and unknown routes use the one error shape', as
 test('a role without the permission gets 403 and the refusal is audited; every write is audited', async () => {
   const t = await startApp({ seed: true });
   try {
-    const refused = await t.post(`${API}/seed`, { as: 'priya-s', body: { reset: true } });
-    assert.equal(refused.status, 403);
-    assert.ok(t.auditLog.some((a) => a.action === 'access.refused' && a.actor === 'priya-s' && a.permission === 'change-guardrails'));
+    // CHG-019: no endpoint rewrites the folder with a sample story.
+    assert.equal((await t.post(`${API}/seed`, { as: 'stevie', body: { reset: true } })).status, 404);
     const before = t.auditLog.length;
     assert.equal((await t.put(`${API}/policies/default-tier`, { as: 'stevie', body: { enabled: false } })).status, 200);
     assert.ok(t.auditLog.slice(before).some((a) => a.actor === 'stevie' && a.action === `PUT ${API}/policies/default-tier` && a.status === 200));

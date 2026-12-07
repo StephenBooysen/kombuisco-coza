@@ -116,8 +116,8 @@ export function loadConfig(env = process.env, { cwd = process.cwd() } = {}) {
     // A Codespace is always reached through GitHub's port forwarder, one proxy in front.
     trustProxy: env.TRUST_PROXY || (env.CODESPACES === 'true' ? '1' : null),
     publicBaseUrl: env.PUBLIC_BASE_URL || '',
-    // false: an empty data folder gets the system files only, no sample story (people, teams, items, history).
-    sampleData: env.NOOBLY_SAMPLE_DATA !== 'false',
+    // A test run (NODE_ENV=test or a `node --test` file): only then may a sample story be handed in (CHG-019).
+    testRun,
     // The Microsoft sign-in also asks for User.Read, to read the person's job title from Graph (Phase 12). Off by
     // default: where the tenant wants admin consent for it, asking stops every sign-in at "Approval required".
     azureReadProfile: env.AZURE_AD_READ_PROFILE === 'true',

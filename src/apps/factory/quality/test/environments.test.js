@@ -40,11 +40,11 @@ before(async () => {
     infrastructure: { environment: async (name) => ENVS[name] ?? null, recordTests: async (input) => { recorded.push(input); } },
     security: { scanEnvironment: async (input) => { scans.push(input); return { passed: 1, total: 1, failing: [], findings: ['FND-003'], text: 'Dynamic scan: FND-003, below the level that blocks (High) (mock scanner: not a real scan)' }; } },
   };
-  const host = { ...stand.host, store: new FsStore(dataDir), service: (name) => services[name] };
+  const host = { ...stand.host, sampleStory: null, store: new FsStore(dataDir), service: (name) => services[name] };
   const app = express();
   app.use(express.json());
   const hosted = await register(app, createTestServerManager(), { mountPath: '/quality', dataDir, host, testRunner: createMockRunner() });
-  await hosted.seed({ content: false });
+  await hosted.seed();
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   const base = `http://127.0.0.1:${server.address().port}/quality/api/v1`;
   const call = async (as, method, url, body) => {

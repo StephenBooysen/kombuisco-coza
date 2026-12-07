@@ -64,6 +64,11 @@ The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `r
   live in the tests (`src/apps/*/test/fixtures/fake-*.js`, `test/fixtures/teams-simulator.js`) and reach the host only
   through `createApp({ adapters })` (`test/fixtures/adapters.js`, passed to apps as `host.adapters`). Never put a mock
   back in product code.
+- **No sample data (CHG-019).** Kraal writes only system files and each app's default files: no people, teams,
+  teammates, items or history. The Acme Retail story is a test fixture (`test/fixtures/sample-story/`, and each app's
+  `src/apps/<app>/test/fixtures/sample-story/`) that reaches the host only through `createApp({ sampleStory })`, refused
+  outside a test run, and the apps as `host.sampleStory.<name>`. Never put sample content in a seed folder
+  (`test/no-sample-story.test.js`).
 - Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** Kraal reads them and writes to them
   only through the write gate (`src/services/devtools/writes.js`): nothing is sent unless `DEVTOOLS_WRITES=true`, an
   Owner switched that system to Send, and a write token is set; otherwise it is recorded in the outbox. There is no
@@ -92,8 +97,12 @@ DATA_DIR/
 - **The host store is rooted at `DATA_DIR`**: a path such as `['system', 'chat', ...]` or `['teams', 'people', ...]`
   names its folder. Hosted apps get a store rooted at their own folder (`build/` for `/factory`, `teams/teammates/`
   for `/teammates`, `operations/infrastructure/` for `/infrastructure`).
-- **The seed mirrors this layout**: `src/seed/data/` has the same seven folders, and the seed copies each file to the
-  same relative path under `DATA_DIR`. See `seed.md` for the seeding process.
+- **The seed mirrors this layout**: `src/seed/data/` (system files only) copies each file to the same relative path
+  under `DATA_DIR`. See `seed.md` for the seeding process.
+- **Every start repairs the folder (BUG-004).** A folder whose seven capability folders are all empty is new and gets
+  the whole seed (a data repository's `.git`, README and setup scripts don't count). Any other start makes a missing
+  capability folder, writes back a missing system file as its default, and each app's `restoreDefaults()` does the same
+  for its own templates, standards and policies. Never over an existing file.
 
 ## Architecture: one host, hosted apps, and the factory core
 
@@ -182,8 +191,8 @@ the first Express app it sees.
   `test/steering.test.js` fail until you do.
 - **Diagrams in steering and spec documents are Mermaid**; a folder layout may stay a text tree.
 - Use `[PLACEHOLDER]` for unknown company facts instead of inventing them.
-- Sample data follows Acme Retail's seed story, "PRD-031 Same-day delivery slots" (EP-031 in the factory folder);
-  never the reference screens' sample product.
+- Test data follows Acme Retail's sample story, "PRD-031 Same-day delivery slots" (EP-031 in the factory folder), in
+  the test fixtures; never the reference screens' sample product. Kraal itself writes no sample data (CHG-019).
 
 ## Commands
 
@@ -201,8 +210,8 @@ node --test test/services/onboarding.test.js         # a single test file
 node --test --test-name-pattern="refuses" "test/**/*.test.js"   # tests matching a name
 npm run test:e2e                            # Playwright + axe (specs, then the stories; ~15 min); failures in .temp/test-results/e2e*
 npm run test:chrome                         # the Chrome extension in Playwright's Chromium, against a real factory core
-npm run seed -- --reset                     # wipe data/ and rewrite the seed story
-npm run seed:blank -- --owner you@x.com     # start from scratch: system files only (--reset moves data/ aside, never deletes)
+npm run seed                                # write the system files missing from data/ (no sample data: CHG-019)
+npm run seed:blank -- --owner you@x.com     # start from scratch: system files and a first Owner (--reset moves data/ aside, never deletes)
 npm run seed:clear -- --owner you@x.com     # the same, but DELETES everything in data/ first
 npm run backup                              # a dated, verified copy of data/ in BACKUP_DIR (--list, --verify <name>)
 npm run restore -- <backup>                 # into an EMPTY data folder (--into <dir>); verifies every hash and the audit log

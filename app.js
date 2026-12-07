@@ -81,7 +81,10 @@ function parseSynonyms(raw) {
  * Builds NooblyJS on a new Express app without listening.
  * @param {{ config: ReturnType<typeof loadConfig> }} options
  */
-export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters = {} }) {
+export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters = {}, sampleStory = null }) {
+  // CHG-019: Kraal writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story), as it
+  // hands in fake adapters (CHG-009); it is refused anywhere else.
+  if (sampleStory && !config.testRun) throw new Error('A sample story is for test runs only (NODE_ENV=test): Kraal writes no sample content.');
   const serviceRegistry = require('nooblyjs-core');
   if (serviceRegistry.initialized) {
     throw new Error('nooblyjs-core is already initialised in this process. Kraal runs one app per process.');
@@ -90,7 +93,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   // ==========================================================================
   // STEP 0: Data folder and seed (before nooblyjs-core writes its own files into it)
   // ==========================================================================
-  const { store, seeded } = await prepareData(config);
+  const { store, seeded, fresh, folders } = await prepareData(config);
 
   // ==========================================================================
   // STEP 1: Express app
@@ -218,7 +221,11 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   // Startup profiler: from here on every startup task is timed and reported once the port is bound.
   startup.setLogger(log);
   startup.checkpoint('modules loaded + logger ready');
-  if (seeded.length) log.info(`wrote the seed into ${config.dataDir} (${seeded.length} files)`);
+  if (folders.length && !fresh) log.info(`made the folders ${config.dataDir} was missing: ${folders.join(', ')}`);
+  if (seeded.length) {
+    if (fresh) log.info(`wrote the seed into ${config.dataDir} (${seeded.length} files)`);
+    else log.info(`wrote what ${config.dataDir} was missing (${seeded.length} files${seeded.length <= 12 ? `: ${seeded.join(', ')}` : ''})`);
+  }
 
   // Caching: memory, or Redis (CACHING_SERVICE=redis).
   const cache = serviceRegistry.cache(config.services.cache === 'redis' ? 'redis' : 'memory');
@@ -413,7 +420,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   // ==========================================================================
   // STEP 7: NooblyJS (seeded people, logs, CSRF, roles, sign-in routes, shell API, hosted apps, frame)
   // ==========================================================================
-  const noobly = await startup.track('noobly:mount', () => mountNoobly({ app, express, config, store, serverManager: serviceRegistry, authservice, aiservice, adapters, log, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, coreEvents: eventEmitter }));
+  const noobly = await startup.track('noobly:mount', () => mountNoobly({ app, express, config, store, serverManager: serviceRegistry, authservice, aiservice, adapters, sampleStory, log, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, coreEvents: eventEmitter }));
 
   let closed = false;
   return {

@@ -23,10 +23,10 @@ const doc = (id, data) => stand.host.store.writeDoc(['items', `${id}.md`], {
 
 before(async () => {
   dir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-checks-'));
-  stand = createHost({ dataDir: dir, now: '2026-10-21T09:00:00.000Z', services: { factory: { engineeringReadiness: async (itemId) => ({ itemId, facts }) } } });
+  stand = createHost({ dataDir: dir, story: false, now: '2026-10-21T09:00:00.000Z', services: { factory: { engineeringReadiness: async (itemId) => ({ itemId, facts }) } } });
   const app = express();
   hosted = await register(app, createTestServerManager(), { dataDir: dir, host: stand.host, sweepEveryMs: 0 });
-  await hosted.seed({ content: false });
+  await hosted.seed();
   s = hosted.services;
   await doc('PRD-070', { type: 'spec', system: 'product', stage: 'design' });
   await doc('STORY-070-1', { type: 'story', parentId: 'PRD-070', stage: 'engineer' });

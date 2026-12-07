@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { startApp } from './helpers.js';
 import { seed } from '../src/seed/index.js';
+import { writeProductStory } from './fixtures/sample-story/index.js';
 import { parseC4 } from '../src/services/c4.js';
 import { staleDraft } from '../src/services/draft-kinds.js';
 import { validator, invalid } from '../src/util/validate.js';
@@ -75,7 +76,7 @@ test('at start, a queued draft runs and a running one is failed with a reason', 
   const job = (id, status) => `---\nid: ${id}\nitemId: PRD-031\nstage: product\nkind: ${id === 'drf_waitingjob' ? 'rollout-plan' : 'goals'}\nlabel: x\nstatus: ${status}\nprogress: 0\nteammate: { id: ada-quill, name: Ada Quill, kind: agent }\nrequestedBy: lerato-m\nbaseVersion: 4\nworkType: spec-drafting\ncostUsd: 0\ncreatedAt: ${new Date().toISOString()}\n---\n`;
   const t = await startApp({
     before: async (dir) => {
-      await seed(new FsStore(dir));
+      await seed(new FsStore(dir), { story: writeProductStory });
       await fs.writeFile(path.join(dir, 'drafts', 'drf_waitingjob.md'), job('drf_waitingjob', 'queued'));
       await fs.writeFile(path.join(dir, 'drafts', 'drf_cutshortjob.md'), job('drf_cutshortjob', 'running'));
     },

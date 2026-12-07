@@ -1,4 +1,5 @@
-// The seed is idempotent, never overwrites, and --reset starts again.
+// The seed is idempotent, never overwrites, and --reset starts again. CHG-019: it is the system files Kraal needs to run
+// and nothing else: no people, teams or history (the Acme Retail story is a test fixture, test/fixtures/sample-story/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -6,35 +7,34 @@ import path from 'node:path';
 import { FsStore, tempDir } from './helpers.js';
 import { seedFiles } from '../src/seed/index.js';
 import { createPeople } from '../src/services/people.js';
+import { createTeams } from '../src/services/teams.js';
 
-test('first seed writes the people, teams, access matrix and config', async () => {
+test('first seed writes the access matrix and config, and no people, teams or history', async () => {
   const store = new FsStore(await tempDir());
   const written = await seedFiles(store);
-  for (const f of ['teams/people/lerato-m/PERSON.md', 'teams/people/lerato-m/profile.md', 'teams/delivery-squad.md',
-    'system/access/roles.yaml', 'system/config/hosted-apps.yaml']) assert.ok(written.includes(f), `missing ${f}`);
-  const people = await createPeople({ store }).list();
-  assert.deepEqual(people.map((p) => p.id), ['jeff-jefferson', 'lerato-m', 'naledi-k', 'priya-s', 'stevie', 'thabo-n'], 'Jeff Jefferson is the Security Lead (D11)');
-  const lerato = people.find((p) => p.id === 'lerato-m');
-  assert.equal(lerato.accessRole, 'Approver');
-  assert.equal(lerato.workRole, 'product-manager');
-  const naledi = people.find((p) => p.id === 'naledi-k');
-  assert.equal(naledi.hasProfile, false);
-  assert.equal(naledi.jobTitle, 'Product Manager, Digital');
+  for (const f of ['system/access/roles.yaml', 'system/access/job-title-roles.yaml', 'system/config/hosted-apps.yaml', 'system/config/work-roles.yaml', 'system/platform/model-routes.yaml']) {
+    assert.ok(written.includes(f), `missing ${f}`);
+  }
+  assert.deepEqual(written.filter((f) => /^teams\/people\/|^system\/(events|metrics|platform\/spend|platform\/repositories)\//.test(f)), []);
+  assert.deepEqual(await createPeople({ store }).list(), []);
+  assert.deepEqual(await createTeams({ store, people: createPeople({ store }) }).list(), []);
+  // Nobody's first week names a sample item.
+  assert.ok((await store.readYaml(['system', 'config', 'work-roles.yaml'])).roles.every((r) => (r.firstWeek ?? []).length === 0));
 });
 
 test('seeding twice writes nothing the second time and keeps edits', async () => {
   const store = new FsStore(await tempDir());
   await seedFiles(store);
-  await store.writeDoc(['teams', 'people', 'lerato-m', 'PERSON.md'], { id: 'lerato-m', name: 'Lerato (edited)', email: 'lerato-m@noobly.local', accessRole: 'Approver' });
+  await store.writeText(['system', 'config', 'organisation.yaml'], 'name: Ours\n');
   assert.deepEqual(await seedFiles(store), []);
-  assert.equal((await store.readDoc(['teams', 'people', 'lerato-m', 'PERSON.md'])).data.name, 'Lerato (edited)');
+  assert.equal(await store.readText(['system', 'config', 'organisation.yaml']), 'name: Ours\n');
 });
 
-test('--reset wipes DATA_DIR and writes the whole seed again', async () => {
+test('--reset wipes DATA_DIR and writes the system files again', async () => {
   const store = new FsStore(await tempDir());
-  await seedFiles(store);
+  const first = await seedFiles(store);
   await fs.writeFile(path.join(store.root, 'stray.txt'), 'x');
   const written = await seedFiles(store, { reset: true });
-  assert.ok(written.length >= 15);
+  assert.deepEqual(written.sort(), first.sort());
   await assert.rejects(fs.access(path.join(store.root, 'stray.txt')));
 });

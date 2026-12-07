@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
 import { register } from '../../src/lifecycle/index.js';
-import { ANCHOR } from '../../src/lifecycle/seed/index.js';
+import { ANCHOR } from '../fixtures/sample-story/index.js';
 import { createHost, createTestServerManager, PERSON_HEADER } from './fixtures/host.js';
 
 let dir;

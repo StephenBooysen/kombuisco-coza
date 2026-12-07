@@ -27,8 +27,6 @@ import { loadFactoryConfig } from '../config/factory-config.js';
 import { answerable } from '../controllers/api.js';
 import { createIntake } from './intake/handoff.js';
 import { setHostDevtools } from './forge/index.js';
-import { seedDemo } from './intake/demo-repo.js';
-import { seedSamples } from './engineering/samples.js';
 import { isTestRun } from './exec/harness/script.js';
 import { engineeringRoutes, ENGINEERING_PERMISSIONS } from './engineering/views.js';
 import { createArchitecture } from './engineering/architecture.js';
@@ -473,21 +471,16 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
         return { stopped: true };
       },
     },
-    /** The demo repository, the map that names it and the seed story's scripted agents (test runs only: CHG-009). */
-    async seed({ reset = false, content = host.sampleData !== false } = {}) {
-      // The sections seeded themselves when their folders were new (sections.js); a reset writes them again.
-      if (reset) await sections.seed({ reset, content });
-      // No sample content: no demo repository and no scripted agents. Repositories come from data/factory/repos.yaml.
-      if (!content) return;
-      // CHG-009: the demo repository, its scripted coding agents and the sample test runs and defects pretend to be
-      // work that never happened, so only a test run seeds them. Elsewhere repositories come from repos.yaml and runs
-      // need a real coding agent (roadmap CHG-016).
-      if (!isTestRun()) return;
-      const made = seedDemo(env);
-      if (made.created || made.wrote.length) log.info?.(`factory: seeded the demo repository (${made.repo})`);
-      // The seed story's application architecture, test analysis, test runs and defects (CHG-008), until 16d–20.
-      const samples = seedSamples(dataDir, { now: () => Number(host.clock?.now?.() ?? Date.now()) });
-      if (samples.length) log.info?.(`factory: seeded ${samples.length} sample engineering and test file(s)`);
+    /**
+     * The sections seeded themselves when their folders were new (sections.js); a reset writes them again. Kraal writes
+     * no sample content (CHG-019): repositories come from data/build/repos.yaml and runs need a real coding agent
+     * (roadmap CHG-016). A test run's host may carry the seed story's demo repository, scripted agents and sample runs
+     * (host.sampleStory.factory, test/fixtures/sample-story/), which only a test run writes.
+     */
+    async seed({ reset = false } = {}) {
+      if (reset) await sections.seed({ reset });
+      const story = host.sampleStory?.factory;
+      if (story && isTestRun()) await story({ env, dataDir, log, now: () => Number(host.clock?.now?.() ?? Date.now()) });
     },
     /** Stops the scheduler (interrupting what runs here; it is requeued at the next start), then closes the log. */
     async close() {

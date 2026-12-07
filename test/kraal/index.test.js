@@ -37,8 +37,8 @@ test('the seed writes the folder layout of the architecture, and the index holds
   }
 });
 
-test('a blank data folder gets the settings only, with no sample content', async () => {
-  const k = await startKraal({ sampleData: false, watch: false });
+test('CHG-019: a new factory folder gets the settings only, with no sample content', async () => {
+  const k = await startKraal({ story: false, watch: false });
   try {
     assert.deepEqual(Object.keys(k.kraal.index.stats().types), ['settings']);
     const access = await k.kraal.store.read('settings/access.yaml');

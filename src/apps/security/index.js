@@ -19,7 +19,7 @@ import { createThreatModels } from './src/services/threat-models.js';
 import { createSummary } from './src/services/summary.js';
 import { createChecksTrace } from './src/services/checks-trace.js';
 import { withWords } from './src/services/event-words.js';
-import { seed as seedStory } from './src/seed/index.js';
+import { seed as seedStory, restoreDefaults } from './src/seed/index.js';
 
 const NAME = 'security';
 const MOUNT = /^\/[a-z0-9][a-z0-9-]{0,62}$/;
@@ -61,7 +61,8 @@ export async function register(app, serverManager, { mountPath = '/security', da
   const log = serverManager.logger(serverManager.getDefaultProviderType('logging'), { instanceName: NAME });
   // Business time comes from the host's clock, which NooblyJS's dev clock can move: fix-by dates and expiries use it.
   const now = () => new Date(host.clock?.now?.() ?? Date.now()).getTime();
-  const seed = (options) => seedStory(host.store, { ...options, now });
+  // CHG-019: the defaults only; a test run's host may carry a sample story (host.sampleStory.security, test/fixtures).
+  const seed = (options) => seedStory(host.store, { ...options, now, story: host.sampleStory?.security ?? null });
 
   const repos = createRepos(host.store, { log });
   const policies = createPolicies({ repos, scanner });
@@ -81,7 +82,7 @@ export async function register(app, serverManager, { mountPath = '/security', da
   });
 
   const router = host.express.Router();
-  router.use('/api/v1', createApi({ host, log, seed, threatModels, findings, scans, policies, summary, about: { name: NAME, version: VERSION, mountPath, scanner: scanner?.name ?? null, realScanner: scanner?.real === true, scanning: Boolean(scanner) } }));
+  router.use('/api/v1', createApi({ host, log, threatModels, findings, scans, policies, summary, about: { name: NAME, version: VERSION, mountPath, scanner: scanner?.name ?? null, realScanner: scanner?.real === true, scanning: Boolean(scanner) } }));
   // The browser files (module, pages, CSS). redirect: false, or /security would 301 to /security/.
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   // Every other GET without a file extension is a page: the host's frame answers it, so deep links and refresh work.
@@ -133,10 +134,12 @@ export async function register(app, serverManager, { mountPath = '/security', da
         return threatModels.decide(id, { decision, comment, version }, person, { via: 'workflows' });
       },
     },
-    /** Writes the seed story into dataDir; `reset` removes what is there first. */
-    seed: async ({ reset = false, content = host.sampleData !== false } = {}) => {
-      await seed({ reset, content });
+    /** Writes the default files into dataDir (and a test run's sample story); `reset` removes what is there first. */
+    seed: async ({ reset = false } = {}) => {
+      await seed({ reset });
     },
+    /** Writes any of its default files that is missing (never overwrites, never sample content): every start. */
+    restoreDefaults: () => restoreDefaults(host.store, { now }),
     close: async () => {
       if (sweepTimer) clearInterval(sweepTimer);
       offRun?.();

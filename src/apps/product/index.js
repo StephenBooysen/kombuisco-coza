@@ -25,7 +25,7 @@ import { createArchitectureService, architectureKinds } from './src/services/arc
 import { createUxService, uxKinds } from './src/services/ux.js';
 import { createUiService, uiKinds } from './src/services/ui.js';
 import { createFlowService } from './src/services/flow.js';
-import { seed as seedStory } from './src/seed/index.js';
+import { seed as seedStory, restoreDefaults } from './src/seed/index.js';
 import { parseSpec } from './src/services/spec-format.js';
 import { createProductChecks } from './src/services/checks-trace.js';
 import { createHierarchy } from './src/services/hierarchy.js';
@@ -91,7 +91,8 @@ export async function register(app, serverManager, { mountPath = '/product', dat
   // once on /services.
   const log = serverManager.logger(serverManager.getDefaultProviderType('logging'), { instanceName: NAME });
   // The seed may write roadmap.yaml (the story's, from before Phase 25b): it moves onto the specs at once.
-  const seed = async (options) => { const r = await seedStory(host.store, options); await planning?.migrate(); return r; };
+  // CHG-019: the defaults only; a test run's host may carry the sample story (host.sampleStory.product, test/fixtures).
+  const seed = async ({ reset = false } = {}) => { const r = await seedStory(host.store, { reset, story: host.sampleStory?.product ?? null }); await planning?.migrate(); return r; };
   let planning = null;
   // Ideas were "opportunities" until 2026-10-12: a data folder from before is moved over first.
   await migrateFromOpportunities(host.store, log);
@@ -145,7 +146,7 @@ export async function register(app, serverManager, { mountPath = '/product', dat
   const router = host.express.Router();
   // The feedback form on a link (Phase 25a): anyone with the link, signed in or not, so before the API's sign-in.
   router.use(formRoutes({ host, feedback }));
-  router.use('/api/v1', createApi({ host, log, seed, repos, people, catalogue, documents, templates, ideas, hierarchy, businessCases, elicitation, specWrites, drafting, summary, architecture, ux, ui, flow, stageAgents, feedback, portal, objectives, planning, kindKeys: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, Object.keys(v)])), mountPath, about: { name: NAME, version: VERSION, mountPath } }));
+  router.use('/api/v1', createApi({ host, log, repos, people, catalogue, documents, templates, ideas, hierarchy, businessCases, elicitation, specWrites, drafting, summary, architecture, ux, ui, flow, stageAgents, feedback, portal, objectives, planning, kindKeys: Object.fromEntries(Object.entries(kinds).map(([k, v]) => [k, Object.keys(v)])), mountPath, about: { name: NAME, version: VERSION, mountPath } }));
   // The browser files (module, pages, CSS). redirect: false, or /product would 301 to /product/ (public/ is a folder).
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   // Every other GET without a file extension is a page: the host's frame answers it, so deep links and refresh land
@@ -324,10 +325,12 @@ export async function register(app, serverManager, { mountPath = '/product', dat
       /** Facts for NooblyJS Metrics: lead time, sent-back rate per stage, spend. */
       metrics: () => flow.metrics(),
     },
-    /** Writes the seed story into dataDir; `reset` removes what is there first. */
-    seed: async ({ reset = false, content = host.sampleData !== false } = {}) => {
-      await seed({ reset, content });
+    /** Writes the default files into dataDir (and a test run's sample story); `reset` removes what is there first. */
+    seed: async ({ reset = false } = {}) => {
+      await seed({ reset });
     },
+    /** Writes any of its default files that is missing (never overwrites, never sample content): every start. */
+    restoreDefaults: () => restoreDefaults(host.store),
     /** Stops listening to other apps' events and lets the running draft finish. */
     close: async () => {
       for (const off of unsubscribe.splice(0)) if (typeof off === 'function') off();

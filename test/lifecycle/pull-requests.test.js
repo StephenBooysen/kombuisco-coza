@@ -24,11 +24,11 @@ async function start() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-pull-requests-'));
   dirs.push(dir);
   const factory = { runsForItem: async (id) => runs.filter((r) => r.itemId === id), waitingWork: async (id) => waiting.filter((w) => w.itemId === id) };
-  const stand = createHost({ dataDir: dir, now: NOW, services: { factory } });
+  const stand = createHost({ dataDir: dir, story: false, now: NOW, services: { factory } });
   const app = express();
   app.use(express.json());
   const hosted = await register(app, createTestServerManager(), { dataDir: dir, host: stand.host, sweepEveryMs: 0 });
-  await hosted.seed({ content: false });
+  await hosted.seed();
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.on('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}/workflows/api/v1`;

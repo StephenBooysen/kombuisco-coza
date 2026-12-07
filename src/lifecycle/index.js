@@ -12,7 +12,7 @@ import { createRepos } from './repos.js';
 import { createEngine } from './services/engine.js';
 import { createViews } from './services/views.js';
 import { createApi } from './routes.js';
-import { seed as seedStory } from './seed/index.js';
+import { seed as seedStory, restoreDefaults } from './seed/index.js';
 
 const NAME = 'workflows';
 const MOUNT = /^\/[a-z0-9][a-z0-9-]{0,62}$/;
@@ -160,11 +160,17 @@ export async function register(app, serverManager, { mountPath = '/workflows', d
       /** Reminders and escalations due now (the timer calls it every minute). */
       sweep: (at) => engine.sweep(at),
     },
-    /** Writes the seed story into dataDir, with its times moved to "now"; `reset` removes what is there first. */
-    seed: async ({ reset = false, content = true } = {}) => {
-      await seedStory(host.store, { reset, content, now: new Date(clock.now()).toISOString() });
-      log.info(content ? `seeded the lifecycle story${reset ? ' (reset)' : ''}` : 'wrote the lifecycle rules (no sample items)');
+    /**
+     * Writes the rules files into dataDir; `reset` removes what is there first. A test run's host may carry a sample
+     * story (host.sampleStory.workflows, test/fixtures), written after them with its times moved to "now".
+     */
+    seed: async ({ reset = false } = {}) => {
+      const story = host.sampleStory?.workflows ?? null;
+      await seedStory(host.store, { reset, story, now: new Date(clock.now()).toISOString() });
+      log.info(story ? `wrote the lifecycle rules and the test run's sample story${reset ? ' (reset)' : ''}` : 'wrote the lifecycle rules');
     },
+    /** Writes any of the lifecycle's rules files that is missing (never overwrites, never sample content). */
+    restoreDefaults: () => restoreDefaults(host.store),
     async close() {
       if (timer) clearInterval(timer);
       for (const off of unsubscribe) off?.();

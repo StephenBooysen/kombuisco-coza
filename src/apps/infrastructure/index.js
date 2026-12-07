@@ -25,7 +25,7 @@ import { createSweep } from './src/services/sweep.js';
 import { createPreviews } from './src/services/previews.js';
 import { createReleases } from './src/services/releases.js';
 import { withWords } from './src/services/event-words.js';
-import { seed as seedStory } from './src/seed/index.js';
+import { seed as seedStory, restoreDefaults } from './src/seed/index.js';
 
 const NAME = 'infrastructure';
 const MOUNT = /^\/[a-z0-9][a-z0-9-]{0,62}$/;
@@ -73,7 +73,8 @@ export async function register(app, serverManager, { mountPath = '/infrastructur
   const queue = serverManager.queue(serverManager.getDefaultProviderType('queueing'), { instanceName: NAME });
   // Business time comes from the host's clock, which NooblyJS's dev clock can move.
   const now = () => new Date(host.clock?.now?.() ?? Date.now()).getTime();
-  const seed = (options) => seedStory(host.store, { ...options, now });
+  // CHG-019: the defaults only; a test run's host may carry a sample story (host.sampleStory.infrastructure, test/fixtures).
+  const seed = (options) => seedStory(host.store, { ...options, now, story: host.sampleStory?.infrastructure ?? null });
 
   const repos = createRepos(host.store, { log });
   const deps = { repos, host, log, provisioner, queue, now, mountPath };
@@ -106,7 +107,7 @@ export async function register(app, serverManager, { mountPath = '/infrastructur
   ];
 
   const router = host.express.Router();
-  router.use('/api/v1', createApi({ host, log, seed, designs, environments, runs, drift, policies, cost, summary, releases, drafts, about: { name: NAME, version: VERSION, mountPath, provisioner: provisioner.name ?? null, provisioning: provisioner.available !== false } }));
+  router.use('/api/v1', createApi({ host, log, designs, environments, runs, drift, policies, cost, summary, releases, drafts, about: { name: NAME, version: VERSION, mountPath, provisioner: provisioner.name ?? null, provisioning: provisioner.available !== false } }));
   // The browser files (module, pages, CSS). redirect: false, or /infrastructure would 301 to /infrastructure/.
   router.use(host.express.static(PUBLIC_DIR, { index: false, redirect: false }));
   // Every other GET without a file extension is a page: the host's frame answers it, so deep links and refresh
@@ -175,10 +176,12 @@ export async function register(app, serverManager, { mountPath = '/infrastructur
     },
     /** Opens or withdraws the lifecycle engine approvals so they match every design (tests, and at start). */
     syncApprovals: () => approvals.syncAll(),
-    /** Writes the seed story into dataDir; `reset` removes what is there first. */
-    seed: async ({ reset = false, content = host.sampleData !== false } = {}) => {
-      await seed({ reset, content });
+    /** Writes the default files into dataDir (and a test run's sample story); `reset` removes what is there first. */
+    seed: async ({ reset = false } = {}) => {
+      await seed({ reset });
     },
+    /** Writes any of its default files that is missing (never overwrites, never sample content): every start. */
+    restoreDefaults: () => restoreDefaults(host.store, { now }),
     /** Stops the run in progress (it resumes at the next start) and waits for the queue to settle. */
     close: async () => {
       if (sweepTimer) clearInterval(sweepTimer);

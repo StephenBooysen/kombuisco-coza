@@ -52,9 +52,8 @@ test('the API is signed-in only, and unknown routes and bad ids use the one erro
 test('a role without the permission gets 403 and the refusal is audited; every write is audited', async () => {
   const t = await startApp({ seed: true });
   try {
-    const refused = await t.post(`${API}/seed`, { as: 'priya-s', body: { reset: true } });
-    assert.equal(refused.status, 403);
-    assert.ok(t.auditLog.some((a) => a.action === 'access.refused' && a.actor === 'priya-s' && a.permission === 'change-guardrails'));
+    // CHG-019: no endpoint rewrites the folder with a sample story.
+    assert.equal((await t.post(`${API}/seed`, { as: 'stevie', body: { reset: true } })).status, 404);
     // A Viewer can't make a release (draft): refused, and the refusal recorded.
     const made = await t.post(`${API}/releases`, { as: 'naledi-k', body: { itemId: 'PRD-031', featureId: 'FEAT-031-1' } });
     assert.equal(made.status, 403);
@@ -123,7 +122,7 @@ test('seeding is idempotent, and a reset rewrites it; with no content only the p
     assert.match(await fs.readFile(policies, 'utf8'), /edited by hand/);
     await t.hosted.seed({ reset: true });
     assert.doesNotMatch(await fs.readFile(policies, 'utf8'), /edited by hand/);
-    await t.hosted.seed({ reset: true, content: false });
+    await t.hosted.seed({ reset: true });
     assert.deepEqual(await filesUnder(t.dataDir), ['policies.yaml', 'seed.yaml']);
   } finally {
     await t.close();

@@ -1,7 +1,8 @@
-# The path a build takes, per product. `service` is the one whose version each tile shows.
-products:
-  slots:
-    label: slots
-    service: api
-    environments: { dev: dev-slots, test: test-slots, staging: staging, production: prod }
-    release: { name: Slots 1.0, approvers: 2 }
+# The path a build takes, per product: its environments (dev, test, staging, production), the service whose version
+# each tile shows, and its release. Empty until your products are set up, e.g.
+#   web:
+#     label: web
+#     service: api
+#     environments: { dev: dev-web, test: test-web, staging: staging, production: prod }
+#     release: { name: Web 1.0, approvers: 2 }
+products: {}

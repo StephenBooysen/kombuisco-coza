@@ -1,3 +1,4 @@
+// A test fixture (CHG-019): Kraal itself never writes it.
 // The sample history for Home · Metrics (Phase 10): about seven weeks of events from which the metrics service
 // computes the numbers of the mockup (noobly-platform-metrics). Nothing here is a metric: these are ordinary events
 // (item.created, item.stage_changed, pr.merged, …) marked `sampleHistory: true`, so Activity leaves them out, and
@@ -12,10 +13,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { daySegments } from '../util/dates.js';
-import { ANCHOR as STORY_ANCHOR } from '../lifecycle/seed/index.js';
+import { daySegments } from '../../../src/util/dates.js';
+import { ANCHOR as STORY_ANCHOR } from './times.js';
 
-const STORY_ITEMS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'lifecycle', 'seed', 'data', 'items');
+const STORY_ITEMS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'workflows', 'items');
 
 const DAY = 86_400_000;
 const TENTH = DAY / 10;

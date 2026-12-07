@@ -1,7 +1,7 @@
 // The API router, mounted at <mountPath>/api/v1 (noobly structure.md §2a). Signed in only, every write audited, and every
 // answer (including unknown routes and errors) in the one error shape. Reads need `read`; the services check what each
 // decision needs (accept-threat-model, accept-risk, people only) and record every refusal.
-import { apiNotFound, apiErrors, forbidden, badRequest } from '../util/errors.js';
+import { apiNotFound, apiErrors, badRequest } from '../util/errors.js';
 import { SEVERITIES } from '../util/ids.js';
 
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -9,7 +9,7 @@ const STATES = ['open', 'fixing', 'closed', 'accepted'];
 /** Other apps this one talks to. Any may be missing (standalone, or not started), so /about says which. */
 const PARTNERS = ['workflows', 'product', 'factory', 'teammates'];
 
-export function createApi({ host, log, about, seed, threatModels, findings, scans, policies, summary }) {
+export function createApi({ host, log, about, threatModels, findings, scans, policies, summary }) {
   const api = host.express.Router();
   api.use(host.auth);
   // NooblyJS audits every write app-wide and its host.audit passes through; the stand-in host records here.
@@ -21,12 +21,6 @@ export function createApi({ host, log, about, seed, threatModels, findings, scan
     res.json({ ...about, connected: Object.fromEntries(PARTNERS.map((name) => [name, Boolean(host.service(name))])) });
   });
   api.get('/summary', async (req, res) => res.json(await summary.status()));
-  // Rewrites data/security/ with the seed story. Owner only, and never in production.
-  api.post('/seed', host.requireRole('change-guardrails'), async (req, res) => {
-    if (process.env.NODE_ENV === 'production') throw forbidden('Resetting to the seed story is not allowed in production.');
-    const result = await seed({ reset: req.body?.reset === true });
-    res.status(result.seeded ? 201 : 200).json(result);
-  });
 
   // ---------- threat models ----------
   api.get('/threat-models', async (req, res) => res.json({ threatModels: await threatModels.list() }));

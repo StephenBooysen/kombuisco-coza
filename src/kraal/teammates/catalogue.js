@@ -1,9 +1,6 @@
 // The starting set (K04.8, R6): the sixteen catalogue agents of kraal-architecture.md, four per studio, as templates
-// a teammate is hired from. Each template gives the id the registry uses for an unnamed teammate; the named teammates
-// of the design (Ada, Juno, ...) take the id of the template they fill, as NAMED below.
-//
-// Mapping of the named teammates is an assumption where the design does not say (Mira, Kit, Rafa): see
-// settings/teammates/README.md, where the owner confirms it.
+// a teammate is hired from. Each template gives the id the registry uses for a teammate hired from it. Kraal hires
+// none by itself (CHG-019): the starting set of the tests' sample story is in test/fixtures/sample-story/kraal.js.
 
 export const TEMPLATES = Object.freeze([
   { id: 'discovery-analyst', title: 'Discovery Analyst', studio: 'product', roles: ['Product Owner'], model: { default: 'sonnet' }, does: 'Synthesises user research, market input and feedback into problem statements' },
@@ -22,19 +19,6 @@ export const TEMPLATES = Object.freeze([
   { id: 'pipeline-engineer', title: 'Pipeline Engineer', studio: 'ops', roles: ['DevOps'], model: { default: 'sonnet' }, does: 'Generates and maintains CI/CD pipelines' },
   { id: 'release-manager', title: 'Release Manager', studio: 'ops', roles: ['DevOps'], model: { default: 'sonnet' }, does: 'Runs staged rollouts and rollbacks' },
   { id: 'sre-agent', title: 'SRE Agent', studio: 'ops', roles: ['DevOps'], model: { default: 'sonnet', escalate_to: 'opus' }, does: 'Watches telemetry, triages incidents, drafts runbooks and post-mortems' },
-]);
-
-/** The named teammates of the design, and the template each one fills (settings/teammates/README.md). */
-export const NAMED = Object.freeze([
-  { id: 'ada', name: 'Ada', template: 'product-writer', owner: 'lerato-m', confirmed: true },
-  { id: 'juno', name: 'Juno', template: 'ux-designer', owner: 'naledi-k', confirmed: true },
-  { id: 'rafa', name: 'Rafa', template: 'solution-architect', owner: 'thabo-n', confirmed: false },
-  { id: 'mira', name: 'Mira', template: 'backlog-planner', owner: 'thabo-n', confirmed: false },
-  { id: 'bo', name: 'Bo', template: 'coder', owner: 'priya-s', confirmed: true },
-  { id: 'tess', name: 'Tess', template: 'test-engineer', owner: 'priya-s', confirmed: true },
-  { id: 'otto', name: 'Otto', template: 'release-manager', owner: 'stevie', confirmed: true },
-  { id: 'sable', name: 'Sable', template: 'security-reviewer', owner: 'stevie', confirmed: true },
-  { id: 'kit', name: 'Kit', template: 'code-reviewer', owner: 'priya-s', confirmed: false },
 ]);
 
 /** The template with this id, or null. */

@@ -30,11 +30,11 @@ async function start({ files = {}, services = {}, people, dir: reuse } = {}) {
   if (!reuse) dirs.push(dir);
   const store = new FsStore(dir);
   for (const [name, data] of Object.entries(files)) await store.writeDoc(name.split('/'), data.data, data.body ?? '');
-  const stand = createHost({ dataDir: dir, now: NOW, services, ...(people ? { people } : {}) });
+  const stand = createHost({ dataDir: dir, story: false, now: NOW, services, ...(people ? { people } : {}) });
   const app = express();
   app.use(express.json());
   const hosted = await register(app, createTestServerManager(), { dataDir: dir, host: stand.host, sweepEveryMs: 0 });
-  await hosted.seed({ content: false });
+  await hosted.seed();
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.on('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}/workflows/api/v1`;

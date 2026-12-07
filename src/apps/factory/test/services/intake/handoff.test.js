@@ -10,7 +10,7 @@ import { after, before, test } from 'node:test';
 import express from 'express';
 import { register, PERMISSIONS } from '../../../index.js';
 import { parseReposMap, loadReposMap } from '../../../src/config/repos-map.js';
-import { ensureDemoRepo } from '../../../src/services/intake/demo-repo.js';
+import { ensureDemoRepo } from '../../fixtures/sample-story/demo-repo.js';
 import { modelConfigured } from '../../../src/services/intake/handoff.js';
 import { isHosted, run as mergeStation } from '../../../src/services/line/stations/merge.js';
 import { openStore } from '../../../src/models/store/events.js';

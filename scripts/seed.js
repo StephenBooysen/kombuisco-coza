@@ -1,12 +1,14 @@
-// npm run seed                    writes the seed files that are missing from DATA_DIR (system files and the sample story)
-// npm run seed -- --reset         wipes DATA_DIR first, then writes the whole seed
-// npm run seed:blank              a data folder with NO sample content: system files only (roles, work roles, budgets,
-//                                 guardrails, model routes, approval rules). No people, teams, items or history.
+// Kraal writes no sample content (CHG-019): every mode writes only the system files Kraal needs to run (roles, work
+// roles, budgets, guardrails, model routes, approval rules). No people, teams, items or history. Each app writes its own
+// default files into its folder the first time Kraal starts.
+//
+// npm run seed                    writes the system files that are missing from DATA_DIR. Never deletes, never overwrites.
+// npm run seed:blank              the same, into an EMPTY data folder (refused if it has something in it)
 //   -- --owner you@example.com    the first Owner, so someone can sign in and set the rest up (--name "Your Name")
 //   -- --reset                    DATA_DIR already has something in it: move it aside (never deleted), then start blank
-// npm run seed:clear              deletes everything in DATA_DIR (the sample story and anything made since), then
-//                                 starts blank as seed:blank does (--blank --delete). Takes --owner and --name too.
-// Stop NooblyJS first. Sign-in accounts are created the next time NooblyJS starts.
+// npm run seed:clear              deletes everything in DATA_DIR, then starts blank as seed:blank does (--blank --delete).
+//                                 Takes --owner and --name too.
+// Stop Kraal first. Sign-in accounts are created the next time Kraal starts.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -36,9 +38,17 @@ try {
   const remove = args.includes('--delete');
   await fs.mkdir(config.dataDir, { recursive: true });
 
-  if (!blank) {
-    const written = await seedFiles(new FsStore(config.dataDir), { reset });
-    console.log(`${reset ? 'Wiped and re-seeded' : 'Seeded'} ${config.dataDir}: ${written.length} file${written.length === 1 ? '' : 's'} written.`);
+  // Without --blank, a folder with something in it only gets what it is missing (unless --reset moves it aside).
+  const startBlank = blank || reset || remove;
+  if (!startBlank) {
+    const store = new FsStore(config.dataDir);
+    const written = await seedFiles(store);
+    console.log(`Wrote the system files missing from ${config.dataDir}: ${written.length} file${written.length === 1 ? '' : 's'}. Kraal writes no sample content.`);
+    const owner = value('--owner');
+    if (owner) {
+      const person = await writeOwner(store, owner, value('--name'));
+      console.log(`First Owner: ${person.name} <${person.email}> (teams/people/${person.id}/PERSON.md).`);
+    }
   } else {
     if (!remove && !(await isEmptyDir(config.dataDir))) {
       if (!reset) {
@@ -57,14 +67,14 @@ try {
     }
     const store = new FsStore(config.dataDir);
     // --delete (npm run seed:clear): seedFiles' reset empties the folder first, keeping the folder itself.
-    const written = await seedFiles(store, { content: false, reset: remove });
+    const written = await seedFiles(store, { reset: remove });
     if (remove) console.log(`Deleted everything that was in ${config.dataDir}.`);
     console.log(`Blank data folder ${config.dataDir}: ${written.length} system files, no sample content.`);
     for (const f of written) console.log(`  ${f}`);
     const owner = value('--owner');
     if (owner) {
       const person = await writeOwner(store, owner, value('--name'));
-      console.log(`First Owner: ${person.name} <${person.email}> (people/${person.id}/PERSON.md).`);
+      console.log(`First Owner: ${person.name} <${person.email}> (teams/people/${person.id}/PERSON.md).`);
     } else {
       console.log('No Owner yet. With Microsoft sign-in, put your email in NOOBLY_OWNERS so your first sign-in makes you one;\nor run again with: npm run seed:blank -- --reset --owner you@example.com --name "Your Name"');
     }

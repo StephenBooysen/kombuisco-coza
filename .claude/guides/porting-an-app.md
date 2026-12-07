@@ -31,9 +31,16 @@ The end state meets the hosted-app contract in `.claude/steering/kraal-shared-ru
   ui: { entry: 'js/module.js', styles: ['css/teammates.css'] },
   nav: NAV,                                                    // { key, label, path, icon, badge?, requires? }
   status,                                                      // → { badges, card: { pill, items, meter, lines } }
-  seed, close,
+  seed, restoreDefaults, close,
 }
 ```
+
+- **Seeding** is the app's own. `seed({ reset })` writes the app's folder when the host finds it empty: its default
+  files (what it needs to run) and nothing else. Kraal writes no sample content (CHG-019): the app's sample story is a
+  test fixture (`test/fixtures/sample-story/`) that the tests' host hands in as `host.sampleStory.<name>`, and `seed()`
+  writes it after the defaults when it is there. `restoreDefaults()` (optional) runs at every other start and writes
+  back only the default files that are missing, never over a file that is there, so a person who deleted a template
+  gets it back (BUG-004). Keep the default files in `src/seed/data/` and use them for both. No `POST /seed` endpoint.
 
 - **Icons** use kit names (`team`, `person`, `clock`, `doc`, `plus`, `book`, `settings`, `key`, …). An unknown
   name shows a dot.

@@ -18,7 +18,7 @@ import { createCoverage } from './src/services/coverage.js';
 import { createDefects } from './src/services/defects.js';
 import { createEnvRuns } from './src/services/env-runs.js';
 import { createRunner } from './src/runners/index.js';
-import { seed as seedSection } from './src/seed/index.js';
+import { seed as seedSection, restoreDefaults } from './src/seed/index.js';
 
 const NAME = 'quality';
 const MOUNT = /^(\/[a-z0-9][a-z0-9-]{0,62})+$/;
@@ -125,9 +125,12 @@ export async function register(app, serverManager, { mountPath = '/quality', dat
       /** Decide a defect ({ defectId, decision, reason, actor }): the lifecycle engine checks who. */
       decideDefect: ({ defectId, actor, ...body } = {}) => defects.decide(defectId, body, actor),
     },
-    seed: async ({ reset = false, content = host.sampleData !== false } = {}) => {
-      await seedSection(host.store, { reset, content, now: () => new Date(host.clock?.now?.() ?? Date.now()).toISOString() });
+    /** Writes the test policy (and a test run's sample story, host.sampleStory.quality); `reset` removes what is there first. */
+    seed: async ({ reset = false } = {}) => {
+      await seedSection(host.store, { reset, story: host.sampleStory?.quality ?? null, now: () => new Date(host.clock?.now?.() ?? Date.now()).toISOString() });
     },
+    /** Writes any of its default files that is missing (never overwrites): every start. */
+    restoreDefaults: () => restoreDefaults(host.store),
     close: async () => { offCriterion?.(); offPreview?.(); },
   };
 }

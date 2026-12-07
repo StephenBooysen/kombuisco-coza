@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
 import { register } from '../../src/lifecycle/index.js';
-import { ANCHOR } from '../../src/lifecycle/seed/index.js';
+import { ANCHOR } from '../fixtures/sample-story/index.js';
 import { createHost, createTestServerManager, PERSON_HEADER } from './fixtures/host.js';
 
 let dir;
@@ -371,7 +371,7 @@ test('it wrote only inside its own folder', async () => {
 
 test('Phase 11: a handoff with the item\'s repositories refuses a work item outside them, and the handoff keeps the list', async () => {
   // An item of its own in Design (PRD-028 was handed off earlier in this file).
-  const seedItem = await fs.readFile(new URL('../../src/lifecycle/seed/data/items/PRD-028.md', import.meta.url), 'utf8');
+  const seedItem = await fs.readFile(new URL('../fixtures/sample-story/workflows/items/PRD-028.md', import.meta.url), 'utf8');
   await fs.writeFile(path.join(dir, 'items', 'PRD-077.md'), seedItem.replace(/PRD-028/g, 'PRD-077'));
   const send = (workItems) => hosted.services.handoff({
     itemId: 'PRD-077', repositories: ['acme/slots-api', 'acme/web-storefront'], workItems, actor: { id: 'stevie', kind: 'person' },

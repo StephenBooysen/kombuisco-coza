@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { HOME, COMMONS, PLATFORM, DEV, statusFor } from './built-in-apps.js';
 import { loadHostedApps, foldData } from './hosted-apps.js';
-import { seedFiles, seedMissing, isEmptyDir, isBlank } from './seed/index.js';
+import { seedFiles, seedMissing, isEmptyDir, isFreshDataDir, ensureCapabilityFolders } from './seed/index.js';
 import { renameOpportunitiesToIdeas } from './seed/ideas.js';
 import { createEvents } from './services/events.js';
 import { createAuditLog } from './services/audit-log.js';
@@ -62,19 +62,23 @@ const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..',
 const STATIC = { index: false, redirect: false };
 
 /**
- * Creates DATA_DIR and writes the seed when it is empty. Runs before nooblyjs-core starts, because core writes its own
- * files (logs, sign-in accounts) into DATA_DIR.
+ * Creates DATA_DIR and its seven capability folders, and writes the system files that are missing. Runs before
+ * nooblyjs-core starts, because core writes its own files (logs, sign-in accounts) into DATA_DIR. There is no sample
+ * content (CHG-019): people, teams, items and history come from people using Kraal.
  */
 export async function prepareData(config) {
   await fs.mkdir(config.dataDir, { recursive: true });
   const store = new FsStore(config.dataDir);
-  // A data folder seeded by an earlier phase gets what later phases added to the seed (Platform's files, new permissions).
-  // NOOBLY_SAMPLE_DATA=false starts an empty folder blank: system files only, no sample story (npm run seed:blank
-  // does the same ahead of time). A blank folder stays blank on every later start.
-  const seeded = (await isEmptyDir(config.dataDir)) ? await seedFiles(store, { content: config.sampleData }) : await seedMissing(store);
+  // New means no capability folder has anything in it: a data folder that is a git repository (.git, README, setup
+  // scripts at its top) and whose data was deleted starts fresh too (BUG-004).
+  // Any other folder gets what it is missing: a system file that was deleted, or one a later version added, as its
+  // default, and new permissions. The hosted apps restore their own folders' defaults as they load.
+  const fresh = await isFreshDataDir(config.dataDir);
+  const folders = await ensureCapabilityFolders(config.dataDir);
+  const seeded = fresh ? await seedFiles(store) : await seedMissing(store);
   // Ideas were "opportunities" until 2026-10-12: an older folder's ids and words are brought up to date.
   await renameOpportunitiesToIdeas(store);
-  return { store, seeded, blank: await isBlank(store) };
+  return { store, seeded, fresh, folders };
 }
 
 /**
@@ -88,7 +92,7 @@ export async function prepareData(config) {
  * @param {object} o.authservice       nooblyjs-core authservice (file provider)
  * @param {object} o.log
  */
-export async function mountNoobly({ app, express, config, store, serverManager, authservice, aiservice = null, adapters = {}, log, devtoolsFetch, devtoolsGitRemote = null, teamsFetch, graphFetch, coreEvents = null }) {
+export async function mountNoobly({ app, express, config, store, serverManager, authservice, aiservice = null, adapters = {}, sampleStory = null, log, devtoolsFetch, devtoolsGitRemote = null, teamsFetch, graphFetch, coreEvents = null }) {
   // One clock for events, the audit log and every hosted app. Only development can move it (/dev/clock).
   const clock = await createClock({ store, movable: config.devLogin });
   const events = createEvents({ store, clock });
@@ -193,16 +197,16 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // the person signed in here; the API's abstract permissions map to today's access roles (K02-11).
   // Kraal's factory core at /v1 (K02). Who may do what comes from its own settings/access.yaml (K03): a factory token
   // from /v1/auth/session, or the portal's session (D3) for a signed-in person, whose host access role gives nothing.
-  const kraalBlank = await isBlank(store);
   const personOf = (p) => (p ? { id: p.id, name: p.name, email: p.email, active: p.active !== false } : null);
   const kraal = await createKraal({
     root: config.kraalDir,
     clock,
     log,
-    sampleData: !kraalBlank,
+    // CHG-019: no sample content. A test run may hand in the sample story's factory folder (test/fixtures).
+    story: sampleStory?.kraal ?? null,
     tokenSecret: config.kraalTokenSecret,
-    // A blank install's Owners are the factory's first Admins, or nobody could change access.yaml through the API.
-    admins: kraalBlank ? (await people.list()).filter((p) => p.active !== false && p.accessRole === 'Owner').map((p) => p.id) : [],
+    // The Owners are a new factory's first Admins, or nobody could change access.yaml through the API.
+    admins: (await people.list()).filter((p) => p.active !== false && p.accessRole === 'Owner').map((p) => p.id),
     personByEmail: async (email) => personOf(await people.getByEmail(email)),
     // Local sign-in (D4) checks the same accounts as the host's own sign-in page.
     verifyLocal: async (email, password) => {
@@ -264,11 +268,10 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // What every hosted app gets (structure.md §2a). NooblyJS already audits every write app-wide, so host.audit as
   // middleware only passes through; host.audit.record() adds records of its own.
   const audit = Object.assign((req, res, next) => next(), { record: (entry) => auditLog.record(entry) });
-  // A blank data folder (npm run seed:blank) has no sample story, and no app adds one.
-  const sampleData = !(await isBlank(store));
   const hostFor = (appDir) => ({
-    // false: write your system files only, no sample content (structure.md §2a).
-    sampleData,
+    // CHG-019: Kraal writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story):
+    // each app writes its own part (sampleStory.<name>) into its new folder, after its default files.
+    sampleStory,
     express,
     auth: signedIn,
     requireRole: roles.requireRole,
@@ -304,13 +307,17 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   const lifecycleIsNew = await isEmptyDir(lifecycleDir);
   const lifecycle = await registerLifecycle(app, serverManager, { mountPath: '/workflows', dataDir: lifecycleDir, host: hostFor(lifecycleDir) });
   services.set('workflows', lifecycle.services);
-  if (lifecycleIsNew) await lifecycle.seed({ reset: false, content: sampleData });
+  if (lifecycleIsNew) await lifecycle.seed({ reset: false });
+  else {
+    const restored = await lifecycle.restoreDefaults();
+    if (restored.length) log.info(`workflows: restored its missing default files (${restored.join(', ')})`);
+  }
 
   // Apps that became part of another (Product is a section of the Software Factory since 2026-10-19) keep their data: it
   // moves to where that app keeps it, once, before anything loads; so does the data of an app that is its own again
   // (Infrastructure, CHG-007). A failure is logged; the app then starts on an empty folder and the old one is left.
   await foldData(config.dataDir, log).catch((err) => log.error(`moving the data of folded apps failed: ${err.message}`));
-  const hosted = await loadHostedApps({ app, serverManager, config, store, shell, hostFor, services, log, sampleData });
+  const hosted = await loadHostedApps({ app, serverManager, config, store, shell, hostFor, services, log });
 
   // A Software Factory run that is stuck asks a person. The question is also a line in the item's thread, so the
   // people working on the item see it next to the work. The Factory never writes to a thread itself.

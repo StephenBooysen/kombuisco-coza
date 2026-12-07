@@ -78,8 +78,12 @@ through `LOCAL_APPS` in `src/hosted-apps.js` and mounts it at its path (`/produc
 serves a UI module (`public/js/module.js`, a route table) and its API under `<mountPath>/api/v1`, and returns its rail
 entry and navigation as data. An app never calls `serverManager.initialize()`, never listens on a port when hosted,
 never writes outside its own data folder, never draws the rail or sidebar, and scopes its CSS under
-`[data-module="<name>"]`. How to bring an app into the frame: `.claude/guides/porting-an-app.md`; why the host owns the
-frame: `.claude/adr/ADR-001-host-owned-shell.md`.
+`[data-module="<name>"]`. The app seeds its own folder: the host calls `seed({ reset: false })` when the folder is empty,
+which writes the app's default files and nothing else, and at every other start the optional `restoreDefaults()`, which
+writes back any default file the folder lost (templates, standards, policies), never over a file (BUG-004). Kraal writes
+no sample content (CHG-019): in a test run only, the host carries the sample story as `host.sampleStory.<name>`, and
+`seed()` writes the app's part after its defaults. How to bring an app into the frame:
+`.claude/guides/porting-an-app.md`; why the host owns the frame: `.claude/adr/ADR-001-host-owned-shell.md`.
 
 ## Working agreement
 
@@ -90,5 +94,6 @@ frame: `.claude/adr/ADR-001-host-owned-shell.md`.
   `title`, `description` and `tags`. After adding or renaming one, run `npm run docs:okf`.
 - Diagrams in steering and spec documents are Mermaid.
 - Unknown company facts are `[PLACEHOLDER]`, never invented.
-- Sample data follows the fictional Acme Retail and its seed story, PRD-031 Same-day delivery slots (EP-031 in the
-  factory folder); never the reference screens' sample product.
+- Kraal writes no sample data (CHG-019). Test data follows the fictional Acme Retail and its sample story, PRD-031
+  Same-day delivery slots (EP-031 in the factory folder), kept in test fixtures; never the reference screens' sample
+  product.

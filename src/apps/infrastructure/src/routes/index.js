@@ -2,14 +2,14 @@
 // answer (including unknown routes and errors) in the one error shape. Reads need the `read` permission; who may
 // change what depends on the apply rules, so the services check that and record every refusal.
 import { KINDS, isKind } from '../util/ids.js';
-import { apiNotFound, apiErrors, forbidden, badRequest } from '../util/errors.js';
+import { apiNotFound, apiErrors, badRequest } from '../util/errors.js';
 import { peopleOnly } from '../util/http.js';
 
 const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 /** Other apps this one talks to. Any may be missing (standalone, or not started), so /about says which. */
 const PARTNERS = ['workflows', 'product', 'factory', 'teammates'];
 
-export function createApi({ host, log, about, seed, designs, environments, runs, drift, policies, cost, summary, releases, drafts = null }) {
+export function createApi({ host, log, about, designs, environments, runs, drift, policies, cost, summary, releases, drafts = null }) {
   const api = host.express.Router();
   api.use(host.auth);
   // NooblyJS audits every write app-wide and its host.audit passes through; the stand-in host records here.
@@ -28,12 +28,6 @@ export function createApi({ host, log, about, seed, designs, environments, runs,
     res.json({ ...about, connected: Object.fromEntries(PARTNERS.map((name) => [name, Boolean(host.service(name))])) });
   });
   api.get('/summary', async (req, res) => res.json(await summary.summary()));
-  // Rewrites data/infrastructure/ with the seed story. Owner only, and never in production.
-  api.post('/seed', host.requireRole('change-guardrails'), async (req, res) => {
-    if (process.env.NODE_ENV === 'production') throw forbidden('Resetting to the seed story is not allowed in production.');
-    const result = await seed({ reset: req.body?.reset === true });
-    res.status(result.seeded ? 201 : 200).json(result);
-  });
 
   // ---------- environments ----------
   api.get('/environments', async (req, res) => {

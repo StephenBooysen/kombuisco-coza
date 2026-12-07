@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire, registerHooks } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { seedSamples } from '../src/services/engineering/samples.js';
+import { seedSamples } from './fixtures/sample-story/samples.js';
 import { engineeringRoutes } from '../src/services/engineering/views.js';
 import { pullRequestRoutes } from '../src/services/pull-requests/views.js';
 import { createArchitecture } from '../src/services/engineering/architecture.js';

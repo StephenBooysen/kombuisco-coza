@@ -4,6 +4,7 @@
 // Events and audit records are kept in memory, so a test can read them.
 import { EventEmitter } from 'node:events';
 import express from 'express';
+import { writeDesignStory } from './sample-story/index.js';
 
 /** One person per access role, and an agent (agents are capped at Contributor). */
 export const PEOPLE = [
@@ -79,6 +80,8 @@ export function createHost({ people = PEOPLE, now = () => Date.now() } = {}) {
       frame: (req, res) => (req.get('x-dev-person') ? res.type('html').send(FRAME) : res.redirect(302, `/login?next=${encodeURIComponent(req.originalUrl)}`)),
       publicBaseUrl: '',
       checksCsrf: true,
+      // CHG-019: the sample story is a test fixture, written when a test seeds the section.
+      sampleStory: { design: writeDesignStory },
     },
   };
 }

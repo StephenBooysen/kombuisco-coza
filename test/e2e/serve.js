@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { loadConfig } from '../../src/config.js';
 import { createApp } from '../../app.js';
 import { seedFiles } from '../../src/seed/index.js';
+import { writeHostStory, sampleStory } from '../fixtures/sample-story/index.js';
 import { pinClock } from '../helpers.js';
 import { fakeAdapters } from '../fixtures/adapters.js';
 
@@ -22,7 +23,10 @@ process.env.AI_PROVIDER = 'mock';
 const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-e2e-'));
 const store = new FsStore(dataDir);
 // On the seed story's weekday, whatever day the run is (BUG-001): the dev clock is moved there before NooblyJS starts.
-await seedFiles(store, { now: await pinClock(store) });
+// CHG-019: Kraal writes no sample content; the stories run on the Acme Retail story, a test fixture.
+const now = await pinClock(store);
+await seedFiles(store);
+await writeHostStory(store, { now });
 await store.writeYaml(['config', 'hosted-apps.yaml'], {
   apps: [
     { package: 'nooblyjs-ai-product', mountPath: '/product', enabled: true },
@@ -37,7 +41,7 @@ await store.writeYaml(['config', 'hosted-apps.yaml'], {
 
 const config = loadConfig({ ...process.env, DATA_DIR: dataDir });
 // CHG-009: the product has no mock integrations; the end-to-end stories run on the tests' fakes.
-const noobly = await createApp({ config, adapters: fakeAdapters({ provisionStepMs: Number(process.env.INFRA_MOCK_STEP_MS ?? 0) || 0 }) });
+const noobly = await createApp({ config, adapters: fakeAdapters({ provisionStepMs: Number(process.env.INFRA_MOCK_STEP_MS ?? 0) || 0 }), sampleStory });
 const server = noobly.app.listen(config.port, config.host, () => console.log(`e2e NooblyJS on http://${config.host}:${config.port} (data: ${dataDir})`));
 const stop = async () => {
   server.close();

@@ -11,7 +11,7 @@ const DEFAULTS = {
   sca: { approved: [], unapprovedSeverity: 'medium' },
   licence: { denied: [], known: {} },
   owners: { default: null, repositories: {} },
-  agent: { teammates: ['rook-vale'] },
+  agent: { teammates: [] },
 };
 const DAY_MS = 86_400_000;
 

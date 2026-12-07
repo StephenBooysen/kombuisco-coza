@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
 import express from 'express';
+import { writeProductStory } from './sample-story/index.js';
 
 const require = createRequire(import.meta.url);
 const { FsStore } = require('nooblyjs-core/src/store/fs-store.js');
@@ -233,6 +234,8 @@ export function createHost({ rootDir, people = PEOPLE, services = {}, frame, per
         frame: frame ?? ((req, res) => res.status(501).type('text').send('The NooblyJS frame is not available on the stand-in host.')),
         publicBaseUrl,
         checksCsrf: true,
+        // CHG-019: the sample story is a test fixture, written when a test seeds the app (seed({ reset: true })).
+        sampleStory: { product: writeProductStory },
       };
     },
   };

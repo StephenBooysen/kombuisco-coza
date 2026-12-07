@@ -15,7 +15,7 @@ import { createCatalogue } from './src/services/catalogue.js';
 import { createDrafter } from './src/services/drafter.js';
 import { createDesignService } from './src/services/design.js';
 import { createDesignTrace } from './src/services/trace.js';
-import { seed as seedCatalogue } from './src/seed/index.js';
+import { seed as seedCatalogue, restoreDefaults } from './src/seed/index.js';
 
 const NAME = 'design';
 // One or more path segments (/design, or deeper for a host that nests it).
@@ -94,10 +94,12 @@ export async function register(app, serverManager, { mountPath = '/design', data
       /** A person's acceptance of a business requirement, relayed by another app; an agent is refused and audited. */
       acceptRequirement: ({ itemId, requirementId, actor }) => design.acceptRequirement(itemId, requirementId, actor),
     },
-    /** Writes the NFR catalogue and, with sample content, the sample designs; `reset` removes what is there first. */
-    seed: async ({ reset = false, content = host.sampleData !== false } = {}) => {
-      await seedCatalogue(host.store, { reset, content, now: () => new Date(host.clock?.now?.() ?? Date.now()).toISOString() });
+    /** Writes the NFR catalogue (and a test run's sample story, host.sampleStory.design); `reset` removes what is there first. */
+    seed: async ({ reset = false } = {}) => {
+      await seedCatalogue(host.store, { reset, story: host.sampleStory?.design ?? null, now: () => new Date(host.clock?.now?.() ?? Date.now()).toISOString() });
     },
+    /** Writes any of its default files that is missing (never overwrites, never sample content): every start. */
+    restoreDefaults: () => restoreDefaults(host.store),
     close: async () => {},
   };
 }

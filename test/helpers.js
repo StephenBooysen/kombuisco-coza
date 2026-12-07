@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { loadConfig } from '../src/config.js';
 import { createApp } from '../app.js';
 import { seedFiles } from '../src/seed/index.js';
-import { ANCHOR } from '../src/lifecycle/seed/index.js';
+import { ANCHOR, writeHostStory, sampleStory } from './fixtures/sample-story/index.js';
 import { fakeAdapters } from './fixtures/adapters.js';
 
 const require = createRequire(import.meta.url);
@@ -48,17 +48,23 @@ export const testConfig = (dataDir, env = {}) => loadConfig({
 /**
  * Starts NooblyJS on port 0. `hostedApps` replaces data/config/hosted-apps.yaml (the seed is written first, so
  * the people still exist). It defaults to none, so a test only starts the hosted apps it is about.
+ * CHG-019: Kraal writes no sample content; the tests write the Acme Retail story (test/fixtures/sample-story/) over
+ * the defaults and hand its parts to the app (createApp({ sampleStory })). `story: false` starts as a real start does.
  * Returns { base, noobly, dataDir, client(), stop() }.
  */
-export async function startApp({ env = {}, hostedApps = [], devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters } = {}) {
+export async function startApp({ env = {}, hostedApps = [], devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters, story = true } = {}) {
   const dataDir = await tempDir();
   const store = new FsStore(dataDir);
-  await seedFiles(store, { now: await pinClock(store) });
+  const now = await pinClock(store);
+  await seedFiles(store);
+  if (story) await writeHostStory(store, { now });
   await store.writeYaml(['system', 'config', 'hosted-apps.yaml'], { apps: hostedApps });
   // CHG-009: the product has no mock integrations; the tests hand in fakes (adapters: {} tests a real start, Unavailable).
   // A test that wants runs to take a while sets INFRA_MOCK_STEP_MS (the fake provisioner's pause per 10%).
   const given = adapters ?? fakeAdapters({ provisionStepMs: Number(process.env.INFRA_MOCK_STEP_MS ?? 0) || 0 });
-  const noobly = await createApp({ config: testConfig(dataDir, env), devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters: given });
+  const config = testConfig(dataDir, env);
+  // A start configured as production (a refusal test) is not a test run: it gets the host's files, and no story.
+  const noobly = await createApp({ config, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters: given, sampleStory: story && config.testRun ? sampleStory : null });
   const server = noobly.app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.on('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

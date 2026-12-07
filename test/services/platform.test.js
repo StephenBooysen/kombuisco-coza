@@ -6,13 +6,16 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { FsStore, tempDir } from '../helpers.js';
 import { seedFiles, seedMissing } from '../../src/seed/index.js';
+import { writeHostStory } from '../fixtures/sample-story/index.js';
 import { createPlatform } from '../../src/services/platform/index.js';
 
 const NOW = '2026-10-10T09:00:00.000Z';
 
 async function setup({ production = false, now = NOW } = {}) {
   const store = new FsStore(await tempDir());
-  await seedFiles(store, { now });
+  await seedFiles(store);
+  // CHG-019: the repositories and this month's spend are the sample story's (a test fixture).
+  await writeHostStory(store, { now });
   const emitted = [];
   const audited = [];
   const listeners = new Map();
@@ -39,7 +42,7 @@ async function setup({ production = false, now = NOW } = {}) {
   return { store, platform, emitted, audited, clock, finished };
 }
 
-test('the seed writes Platform: seven repositories, three routes, budgets, guardrails and this month\'s sample spend', async () => {
+test('Platform on the sample story: seven repositories, the seed\'s three routes, budgets, guardrails and the story\'s spend', async () => {
   const { platform } = await setup();
   const repos = await platform.repositories.list();
   assert.equal(repos.length, 7);
@@ -60,7 +63,7 @@ test('the seed writes Platform: seven repositories, three routes, budgets, guard
 
 test('seedMissing gives a data folder from before Phase 9 its Platform files and the new permissions, once', async () => {
   const store = new FsStore(await tempDir());
-  await seedFiles(store, { now: NOW });
+  await seedFiles(store);
   await fs.rm(path.join(store.root, 'system', 'platform'), { recursive: true });
   const roles = (await store.readText(['system', 'access', 'roles.yaml'])).replace(/^ {2}manage-members.*\n|^ {2}read-audit.*\n/gm, '');
   await store.writeText(['system', 'access', 'roles.yaml'], `${roles}\n# kept\n`);

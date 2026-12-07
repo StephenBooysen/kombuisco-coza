@@ -1,5 +1,5 @@
 // For you · Architect (mockup noobly-for-you-architect): decisions awaiting sign-off, the Architecture queue, and
-// the standards and models panels that the Software Factory and Knowledge fill later. Accept shows only where the
+// the standards panel that the Software Factory fills later. (The models panel went with the wiki, CHG-003; BUG-005.) Accept shows only where the
 // engine says this person may decide; the API refuses anyone else whatever the page shows.
 import { html } from '/ui/js/html.js';
 import { button } from '/ui/js/components/index.js';
@@ -30,6 +30,6 @@ const queue = (rows) => html`<section class="card" aria-label="Arriving in Archi
 export function panels(data) {
   return {
     main: html`${decisions(data.panels.decisions, data.scope)}${queue(data.panels.queue)}`,
-    side: html`${comingPanel('Standards broken on PRs', data.panels.standards.unavailable)}${comingPanel('Models to review', data.panels.models.unavailable)}`,
+    side: html`${comingPanel('Standards broken on PRs', data.panels.standards.unavailable)}`,
   };
 }

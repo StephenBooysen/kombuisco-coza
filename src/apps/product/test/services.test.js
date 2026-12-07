@@ -19,7 +19,7 @@ test('RICE: reach × impact × confidence ÷ effort, rounded', () => {
 });
 
 test('a spec body round-trips through parseSpec and renderSpec', async () => {
-  const text = await fs.readFile(new URL('../src/seed/data/specs/PRD-031.md', import.meta.url), 'utf8');
+  const text = await fs.readFile(new URL('./fixtures/sample-story/data/specs/PRD-031.md', import.meta.url), 'utf8');
   const body = text.replace(/^---[\s\S]*?\n---\n/, '').trim();
   const parts = parseSpec(body);
   assert.equal(renderSpec(parts), body);

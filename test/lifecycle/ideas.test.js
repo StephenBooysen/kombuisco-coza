@@ -18,9 +18,9 @@ let complete = false;
 before(async () => {
   dir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-ideas-'));
   const product = { readinessFacts: async (id) => (/^IDEA-/.test(id) ? { itemId: id, facts: { 'business-case-complete': complete ? { value: true } : { value: false, detail: 'it needs the horizon' } } } : null) };
-  stand = createHost({ dataDir: dir, now: '2026-10-21T09:00:00.000Z', services: { product } });
+  stand = createHost({ dataDir: dir, story: false, now: '2026-10-21T09:00:00.000Z', services: { product } });
   hosted = await register(express(), createTestServerManager(), { dataDir: dir, host: stand.host, sweepEveryMs: 0 });
-  await hosted.seed({ content: false });
+  await hosted.seed();
 });
 after(async () => {
   await hosted.close();

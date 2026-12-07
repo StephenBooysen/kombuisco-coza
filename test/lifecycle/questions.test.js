@@ -30,9 +30,9 @@ before(async () => {
       },
     }),
   };
-  stand = createHost({ dataDir: dir, now: '2026-10-21T09:00:00.000Z', services: { product } });
+  stand = createHost({ dataDir: dir, story: false, now: '2026-10-21T09:00:00.000Z', services: { product } });
   hosted = await register(express(), createTestServerManager(), { dataDir: dir, host: stand.host, sweepEveryMs: 0 });
-  await hosted.seed({ content: false });
+  await hosted.seed();
   await stand.host.store.writeDoc(['items', 'PRD-050.md'], { id: 'PRD-050', ref: 'PRD-050', type: 'spec', title: 'Lockers', system: 'product', stage: 'product', status: 'active', history: [] }, '');
 });
 after(async () => {

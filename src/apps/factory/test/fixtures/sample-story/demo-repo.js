@@ -1,6 +1,6 @@
 // @ts-check
-// NooblyJS Phase 7: THE DEMO REPOSITORY. Something small and real for runs to work on while the
-// factory is being tried out inside NooblyJS. It stands in for `web-storefront`, the repository two
+// NooblyJS Phase 7: THE DEMO REPOSITORY, a test fixture since CHG-019 (Kraal itself never writes it). Something small
+// and real for the tests' runs to work on. It stands in for `web-storefront`, the repository two
 // of the seed story's work items name (PRD-028 · Slot picker screens): a tiny Node package
 // with one function, a test suite, and a .factory/config.json that declares one gate.
 // (examples/make-demo-repo.sh makes `calc` the same way, for the CLI; that one needs bash.)
@@ -9,15 +9,15 @@
 //                   maps the name to it, and the scripted agents for the two work items.
 //                   Whatever is already there is left alone.
 //
-// It is sample data, and its README says so.
+// It is sample data, and its README says so. The scripted agents are in ./scripts/.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { factoryHome } from '../../utils/paths.js';
+import { factoryHome } from '../../../src/utils/paths.js';
 
 export const DEMO_REPO = 'web-storefront';
-const SCRIPTS = fileURLToPath(new URL('../../../examples/noobly/', import.meta.url));
+const SCRIPTS = fileURLToPath(new URL('./scripts/', import.meta.url));
 
 const FILES = {
   'package.json': '{ "name": "web-storefront-demo", "private": true, "type": "module", "scripts": { "test": "node --test" } }\n',

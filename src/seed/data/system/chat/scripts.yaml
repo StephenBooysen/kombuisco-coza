@@ -1,0 +1,5 @@
+# Scripted answers are for test runs only (CHG-007). With no model configured a teammate is Offline.
+fallback:
+  text: "No model is configured, and there is no scripted answer for that."
+  costUsd: 0
+replies: []

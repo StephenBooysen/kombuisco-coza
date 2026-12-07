@@ -6,6 +6,7 @@
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
 import express from 'express';
+import { writeWorkflowsStory } from '../../fixtures/sample-story/workflows.js';
 
 const require = createRequire(import.meta.url);
 const { FsStore } = require('nooblyjs-core/src/store/fs-store.js');
@@ -63,8 +64,10 @@ export function createTestServerManager() {
  * @param {string} o.dataDir                      the app's own data folder
  * @param {Record<string, object>} [o.services]   other apps' services, by name
  * @param {string} [o.now]                        where the clock starts (ISO; default the real now)
+ * @param {boolean} [o.story]                     hand the app the sample story (CHG-019: a test fixture), as NooblyJS
+ *                                                does in a test run; false seeds the default files only
  */
-export function createHost({ dataDir, people = PEOPLE, services = {}, now } = {}) {
+export function createHost({ dataDir, people = PEOPLE, services = {}, now, story = true } = {}) {
   const auditLog = [];
   const eventLog = [];
   const bus = new EventEmitter().setMaxListeners(100);
@@ -128,6 +131,7 @@ export function createHost({ dataDir, people = PEOPLE, services = {}, now } = {}
       frame: (req, res) => res.type('html').send('<!doctype html><title>frame</title>'),
       publicBaseUrl: '',
       checksCsrf: true,
+      sampleStory: story ? { workflows: writeWorkflowsStory } : null,
     },
   };
 }

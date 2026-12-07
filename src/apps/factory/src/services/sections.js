@@ -95,7 +95,12 @@ export async function mountSections({ app, serverManager, mountPath, dataDir, ho
         mountPath: `${mountPath}${section.path}`, dataDir: dir, host: { ...host, store: new FsStore(dir) }, ...(options[section.key] ?? {}),
       });
       mounted.push({ section, hosted });
-      if (fresh && typeof hosted.seed === 'function') await hosted.seed({ reset: false, content: host.sampleData !== false });
+      if (fresh && typeof hosted.seed === 'function') await hosted.seed({ reset: false });
+      // A folder that is not new gets back any default file it lost (the test policy).
+      else if (!fresh && typeof hosted.restoreDefaults === 'function') {
+        const restored = (await hosted.restoreDefaults()) ?? [];
+        if (restored.length) log.info?.(`factory ${section.key}: restored its missing default files (${restored.join(', ')})`);
+      }
     }
   } catch (error) {
     // A section that fails stops the Factory starting, like any part of it would: close what was mounted first.
@@ -140,8 +145,8 @@ export async function mountSections({ app, serverManager, mountPath, dataDir, ho
       return out;
     },
     /** Rewrites every section's seed (`reset`), or seeds them again where they have nothing. */
-    async seed({ reset = false, content = true } = {}) {
-      for (const { hosted } of mounted) await hosted?.seed?.({ reset, content });
+    async seed({ reset = false } = {}) {
+      for (const { hosted } of mounted) await hosted?.seed?.({ reset });
     },
     /** Closes the sections, last mounted first. One failing close doesn't stop the others. */
     async close() {

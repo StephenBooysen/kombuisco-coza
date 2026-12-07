@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { startKraal } from './helpers.js';
 import { parseSkill, effectiveRules, CORE_SAFETY_RULES } from '../../src/kraal/teammates/skills.js';
 import { definitionProblems, nextHireStep, mayPost } from '../../src/kraal/teammates/rules.js';
-import { TEMPLATES, NAMED } from '../../src/kraal/teammates/catalogue.js';
+import { TEMPLATES } from '../../src/kraal/teammates/catalogue.js';
+import { NAMED } from '../fixtures/sample-story/kraal.js';
 
 let k;
 const audited = [];

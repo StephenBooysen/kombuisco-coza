@@ -181,9 +181,10 @@ test('templates: anyone reads them; an Approver changes one; documents show the 
 });
 
 test('a blank NooblyJS gets the templates and an empty catalogue; a folder from before documents gets ids and documents', async () => {
-  const blank = await startApp();
+  // CHG-019: a host with no sample story, as in every real start.
+  const blank = await startApp({ changeHost: (h) => ({ ...h, sampleStory: null }) });
   try {
-    await blank.hosted.seed({ reset: true, content: false });
+    await blank.hosted.seed({ reset: true });
     assert.match(await fs.readFile(path.join(blank.dataDir, 'templates', 'value-stream.md'), 'utf8'), /## Economic Framework/);
     const c = (await blank.get(`${API}/catalogue`, { as: 'priya-s' })).json;
     assert.deepEqual([c.empty, c.themes, c.portfolios], [true, [], []]);
