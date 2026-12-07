@@ -27,7 +27,7 @@ import { createIdentity } from './identity/index.js';
  * @param {() => number} [o.now]             real time in ms (token lifetimes)
  * @param {Function} [o.personByEmail]       the host's people, by email: { id, name, email, active }
  * @param {Function} [o.verifyLocal]         local sign-in (D4): (email, password) => person or null
- * @param {string[]} [o.admins]              people made Admin in access.yaml when an empty folder is seeded
+ * @param {string[]} [o.admins]              people made Admin in access.yaml when the factory has no Admin (BUG-006)
  */
 export async function createKraal({
   root, clock, auth, log = console, audit, story = null, watch = true, resume = true, lockOptions,
@@ -53,6 +53,30 @@ export async function createKraal({
   const resumed = resume ? await runs.resumeAll() : [];
   if (resumed.length) log.info?.(`kraal: resumed ${resumed.length} run(s) left open: ${resumed.join(', ')}`);
 
+  /**
+   * BUG-006: a factory with no Admin makes `candidates` (the host's active Owners) its Admins, or nobody could change
+   * access.yaml through the API. A factory made before anyone signed in had none. Does nothing once anyone is an Admin,
+   * by person or by group; never takes a role away. Returns the people it made Admin.
+   */
+  async function ensureAdmins(candidates = []) {
+    const wanted = [...new Set((candidates ?? []).filter((id) => typeof id === 'string' && id))];
+    if (!wanted.length) return [];
+    const access = await store.read('settings/access.yaml');
+    if (!access) return [];
+    const people = access.data.people && typeof access.data.people === 'object' ? access.data.people : {};
+    const groups = access.data.groups && typeof access.data.groups === 'object' ? access.data.groups : {};
+    const hasAdmin = [...Object.values(people), ...Object.values(groups)].some((roles) => Array.isArray(roles) && roles.includes('Admin'));
+    if (hasAdmin) return [];
+    const next = { ...people };
+    for (const id of wanted) next[id] = [...new Set([...(Array.isArray(next[id]) ? next[id] : []), 'Admin'])];
+    await store.update('settings/access.yaml', (current) => ({ data: { ...current.data, people: next } }), {
+      ifMatch: access.revision, actor: 'kraal', source: 'system', detail: { reason: 'first-admins', admins: wanted },
+    });
+    log.info?.(`kraal: made ${wanted.join(', ')} the factory's Admin${wanted.length === 1 ? '' : 's'}: it had none (BUG-006)`);
+    return wanted;
+  }
+  await ensureAdmins(admins);
+
   return {
     root,
     store,
@@ -62,6 +86,7 @@ export async function createKraal({
     watcher,
     identity,
     seeded,
+    ensureAdmins,
     handle: handler.handle,
     router: handler.router,
     stream: handler.stream,

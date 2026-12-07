@@ -198,6 +198,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // Kraal's factory core at /v1 (K02). Who may do what comes from its own settings/access.yaml (K03): a factory token
   // from /v1/auth/session, or the portal's session (D3) for a signed-in person, whose host access role gives nothing.
   const personOf = (p) => (p ? { id: p.id, name: p.name, email: p.email, active: p.active !== false } : null);
+  const activeOwners = async () => (await people.list()).filter((p) => p.active !== false && p.accessRole === 'Owner').map((p) => p.id);
   const kraal = await createKraal({
     root: config.kraalDir,
     clock,
@@ -205,8 +206,9 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     // CHG-019: no sample content. A test run may hand in the sample story's factory folder (test/fixtures).
     story: sampleStory?.kraal ?? null,
     tokenSecret: config.kraalTokenSecret,
-    // The Owners are a new factory's first Admins, or nobody could change access.yaml through the API.
-    admins: (await people.list()).filter((p) => p.active !== false && p.accessRole === 'Owner').map((p) => p.id),
+    // The Owners are the factory's first Admins, or nobody could change access.yaml through the API (BUG-006: also
+    // when the factory was made before anyone signed in; see firstAdmins below).
+    admins: await activeOwners(),
     personByEmail: async (email) => personOf(await people.getByEmail(email)),
     // Local sign-in (D4) checks the same accounts as the host's own sign-in page.
     verifyLocal: async (email, password) => {
@@ -221,6 +223,10 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     auth: async (req) => personOf(req.person),
     audit: (entry) => { auditLog.record({ ...entry, system: 'kraal' }).catch((err) => log.warn(`kraal audit: ${err.message}`)); },
   });
+  // BUG-006: someone who becomes an Owner (the first sign-in, an invitation, a change of access role) is made the
+  // factory's Admin while it has none.
+  const firstAdmins = () => activeOwners().then((ids) => kraal.ensureAdmins(ids)).catch((err) => log.warn(`kraal: first Admins: ${err.message}`));
+  for (const type of ['person.created', 'person.invited', 'member.access_role_changed']) events.on(type, firstAdmins);
   app.use('/v1', (req, res) => kraal.handle(req, res));
   // A signed-in person who hasn't been through onboarding (no profile.md) is sent there from any page. Skip for
   // now writes a profile too, so this happens once.

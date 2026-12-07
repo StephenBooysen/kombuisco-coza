@@ -169,7 +169,9 @@ Two editions share one code base; `settings/auth.yaml` chooses which identity pr
 > **Built in K03 (2026-12-06, waiting for review).** In `src/kraal/identity/`, with no new dependency. Besides the ID
 > token, `/v1/auth/session` also takes the code with its PKCE verifier and exchanges it on the server, so an extension never
 > needs the client secret (K03-1). What each role may do is fixed in code, not in `access.yaml` (K03-5). The web portal
-> keeps its own sign-in for now, and its session gets its `/v1` roles from `access.yaml` too (K03-7). Integration
+> keeps its own sign-in for now, and its session gets its `/v1` roles from `access.yaml` too (K03-7). The Commons needs
+> no role: every person may read and post in it (CHG-020). While the factory names no Admin, the host's Owners become
+> its Admins (BUG-006). Integration
 > services sign in with client credentials at `/v1/auth/token` (K03-9). Decisions K03-1 to K03-13 are in
 > `.claude/specs/kraal-03-identity-and-access/design.md`.
 

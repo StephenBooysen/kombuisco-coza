@@ -125,14 +125,16 @@ test('R3.2, R4.1: a person in the domain with a role gets a 15-minute factory to
   assert.equal(res.headers.get('cache-control'), 'no-store');
   assert.equal(res.body.token_type, 'Bearer');
   assert.equal(res.body.expires_in, 900);
-  assert.deepEqual(res.body.person, { id: 'lerato-m', name: 'Lerato M.', email: 'lerato@acme.example', roles: ['Product Owner', 'Approver'], permissions: ['read', 'write', 'approve'] });
+  assert.deepEqual(res.body.person, { id: 'lerato-m', name: 'Lerato M.', email: 'lerato@acme.example', roles: ['Product Owner', 'Approver'], permissions: ['read', 'write', 'approve', 'commons'] });
   const me = await call('/v1/auth/me', res.body.access_token);
-  assert.deepEqual(me.body, { id: 'lerato-m', kind: 'person', name: 'Lerato M.', roles: ['Product Owner', 'Approver'], permissions: ['read', 'write', 'approve'], via: 'token' });
+  assert.deepEqual(me.body, { id: 'lerato-m', kind: 'person', name: 'Lerato M.', roles: ['Product Owner', 'Approver'], permissions: ['read', 'write', 'approve', 'commons'], via: 'token' });
   assert.equal((await call('/v1/work-items/EP-031', res.body.access_token)).status, 200);
-  // No role in access.yaml: refused at sign-in, with what to do.
+  // No role in access.yaml: signed in for the Commons only, which is open to everyone (CHG-020).
   const newcomer = await signIn({ provider: 'google', id_token: google({ email: 'newcomer@acme.example' }) });
-  assert.equal(newcomer.status, 403);
-  assert.match(newcomer.body.detail, /newcomer@acme\.example has no role in this factory yet\. Ask an Admin/);
+  assert.equal(newcomer.status, 200);
+  assert.deepEqual([newcomer.body.person.roles, newcomer.body.person.permissions], [[], ['commons']]);
+  assert.equal((await call('/v1/commons/channels', newcomer.body.access_token)).status, 200);
+  assert.equal((await call('/v1/work-items/EP-031', newcomer.body.access_token)).status, 403);
   const off = await signIn({ provider: 'google', id_token: google({ email: 'gone@acme.example' }) });
   assert.match(off.body.detail, /switched off/);
 });
@@ -234,9 +236,9 @@ test('R5.2: no file can make a teammate an Approver or Admin: the API refuses it
   const token = k.kraal.identity.teammateToken('bo');
   assert.deepEqual(token.roles, ['Engineer']);
   assert.ok(audits.some((a) => a.action === 'identity.role_refused' && a.actor === 'bo' && /Approver, Admin/.test(a.reason)));
-  assert.deepEqual((await call('/v1/auth/me', token.access_token)).body.permissions, ['read', 'write']);
+  assert.deepEqual((await call('/v1/auth/me', token.access_token)).body.permissions, ['read', 'write', 'commons']);
   // Otto is DevOps, but a teammate never deploys (until K11 decides).
-  assert.deepEqual((await call('/v1/auth/me', k.kraal.identity.teammateToken('otto').access_token)).body.permissions, ['read', 'write']);
+  assert.deepEqual((await call('/v1/auth/me', k.kraal.identity.teammateToken('otto').access_token)).body.permissions, ['read', 'write', 'commons']);
 });
 
 test('test script 3 (R5.1, R5.3): an integration service signs in with client credentials, and its change names it', async () => {
@@ -264,7 +266,7 @@ test('R4.3, K03-7: the web portal\'s session gets its roles from access.yaml; th
   });
   try {
     const me = await portal.request('/v1/auth/me', { as: 'priya-s' });
-    assert.deepEqual(me.body, { id: 'priya-s', kind: 'person', name: 'Priya S.', roles: ['Engineer'], permissions: ['read', 'write'], via: 'session' });
+    assert.deepEqual(me.body, { id: 'priya-s', kind: 'person', name: 'Priya S.', roles: ['Engineer'], permissions: ['read', 'write', 'commons'], via: 'session' });
     assert.equal((await portal.request('/v1/settings', { as: 'priya-s' })).status, 403);
     assert.equal((await portal.request('/v1/work-items/ST-309', { as: 'priya-s' })).status, 200);
   } finally {

@@ -33,7 +33,8 @@ export function createEventStream({ store, canSeeChannel, log = console }) {
     let lastSent = req.headers['last-event-id'] || query.get('last_event_id') || '';
     const seen = new Map(); // channel -> may this person see it (asked once per stream)
     const visible = async (event) => {
-      if (!event.channel) return true;
+      // CHG-020: someone who may not read records (the Commons only) gets only the Commons' events.
+      if (!event.channel) return actor.can('read');
       if (!seen.has(event.channel)) seen.set(event.channel, await canSeeChannel(actor, event.channel));
       return seen.get(event.channel);
     };

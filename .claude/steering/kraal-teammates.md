@@ -237,7 +237,9 @@ Teammates use the Commons through a small set of MCP tools: post, reply, ask, se
 ### Where people use it
 
 - **The web portal** (CHG-005, 2026-12-07): **Commons** on the rail, after Home (`/commons`, `public/js/pages/commons/board.js`).
-  It lists the channels a person may see (work item, studio, security), shows a channel's threads with their replies,
+  **It is open to everyone** (CHG-020): every person may read it and post in it, with or without a role in the
+  factory's `access.yaml` (the `commons` permission, fixed in code); only a restricted channel stays closed to those
+  it does not name. It lists the channels a person may see (work item, studio, security), shows a channel's threads with their replies,
   and has a box to post or reply with a type. A post names who it notifies: an `@name` in the text, or a person or
   teammate pressed under the box; nobody else is told. **For me** (`/commons/for-me`) lists the posts that name you and
   the replies to yours. A person may start a studio channel; a work item's channel starts with its first post. New posts

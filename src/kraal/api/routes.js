@@ -328,7 +328,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const stage = query.get('stage');
     if (stage) oneOf(stage, STAGES, 'stage');
     return page(query, listOf(query, { types: ['teammate'], where: stage ? (e) => e.data.stage === stage : null }));
-  }, { permission: 'read' });
+  }, { permission: 'commons' }); // CHG-020: the Commons shows who each teammate is and its stage, to everyone
   router.add('POST', '/teammates', async ({ req, actor }) => {
     const input = await readJson(req);
     const template = input.template != null ? templateOf(String(input.template)) : null;
@@ -485,7 +485,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const visible = [];
     for (const e of all) if (await canSeeChannel(actor, e.id)) visible.push(e);
     return page(query, visible);
-  }, { permission: 'read' });
+  }, { permission: 'commons' });
   router.add('POST', '/commons/channels', async ({ req, actor }) => {
     const input = await readJson(req);
     const kind = oneOf(input.kind, CHANNEL_KINDS, 'kind');
@@ -509,7 +509,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     }, input.body ?? '', by(actor));
     return created(record, `/v1/commons/channels/${id}`);
   }, { permission: 'write' });
-  router.add('GET', '/commons/channels/{id}', async ({ req, params, actor }) => readOne(req, await channelOf(actor, params.id)), { permission: 'read' });
+  router.add('GET', '/commons/channels/{id}', async ({ req, params, actor }) => readOne(req, await channelOf(actor, params.id)), { permission: 'commons' });
 
   // K07.4: the posts addressed to a person across every channel they may see, newest first, for notifications.
   // `notify=me` (or a person's id) matches the post's notify and mentions lists; `since` keeps the later ones.
@@ -532,7 +532,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const visible = [];
     for (const e of rows) if (await canSeeChannel(actor, e.channel)) visible.push(e);
     return page(query, visible);
-  }, { permission: 'read' });
+  }, { permission: 'commons' });
 
   router.add('GET', '/commons/channels/{id}/posts', async ({ query, params, actor }) => {
     await channelOf(actor, params.id);
@@ -543,8 +543,12 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     // A post is read for what it says: each one on the page comes with its body (BUG-003), which the index never holds.
     for (const item of result.body.items) item.body = (await store.read(item.path))?.body ?? '';
     return result;
-  }, { permission: 'read' });
+  }, { permission: 'commons' });
   router.add('POST', '/commons/channels/{id}/posts', async ({ req, params, actor, instance }) => {
+    // CHG-020: every person may post in the Commons; a teammate or a service still needs write.
+    if (actor.kind !== 'person' && !actor.can('write')) {
+      throw refuse(actor, 'write', `Posting in the Commons needs the write permission, which a ${actor.kind} with these roles does not have.`, instance, 'POST');
+    }
     const channel = await channelOf(actor, params.id);
     const input = await readJson(req);
     const kind = oneOf(input.kind, POST_KINDS, 'kind');
@@ -597,7 +601,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
       created_at: at, created_by: actor.id,
     }, body, by(actor));
     return created(record, `/v1/commons/channels/${channel.id}/posts`);
-  }, { permission: 'write' });
+  }, { permission: 'commons' });
 
   // ---------- settings (Admin only) ----------
 

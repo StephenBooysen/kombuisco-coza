@@ -132,7 +132,9 @@ DATA_DIR/
 - **Who calls `/v1`** (`src/kraal/identity/`, K03): a factory token (`Authorization: Bearer`, from `/v1/auth/session`
   for a person, `/v1/auth/token` for an integration service, or `identity.teammateToken()` for a teammate) or the web
   portal's session cookie. Either way the roles come from the factory's `settings/access.yaml` (a teammate's from its
-  own definition), and what a role may do is fixed in `src/kraal/identity/roles.js`. The host's access roles
+  own definition), and what a role may do is fixed in `src/kraal/identity/roles.js`. The Commons needs no role: every
+  person has the `commons` permission (CHG-020). While `access.yaml` names no Admin, the host's Owners become its
+  Admins (BUG-006). The host's access roles
   (Owner, Approver, Contributor, Viewer) still govern the old routes, not `/v1`. `KRAAL_TOKEN_SECRET` signs the tokens
   (required in production). Settings name secrets (`*_ref: ENV_NAME`) and never hold them.
 - **Every agent action is a teammate task**: chat replies, Product drafts and Teams answers call

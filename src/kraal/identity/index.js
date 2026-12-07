@@ -11,7 +11,7 @@ import { createTokens, ephemeralSecret } from './tokens.js';
 import { createSecrets } from './secrets.js';
 import { TokenError } from './jwt.js';
 import {
-  ROLES, DEFAULT_TEAMMATE_ROLES, AGENT_FORBIDDEN_PERMISSIONS, allowedRoles, allowedScopes, isAgentKind, permissionsFor,
+  ROLES, DEFAULT_TEAMMATE_ROLES, AGENT_FORBIDDEN_PERMISSIONS, allowedRoles, allowedScopes, isAgentKind, permissionsFor, withCommons,
 } from './roles.js';
 
 export { SignInRefused } from './providers.js';
@@ -57,7 +57,7 @@ export function createIdentity({ root, index, locks, secret, env = process.env, 
 
   /** An actor from what a token or a session says: its permissions worked out once, here. */
   function makeActor({ id, kind, name, roles = [], scopes = [], sid = null, via }) {
-    const permissions = kind === 'service' ? new Set(allowedScopes(scopes)) : permissionsFor(roles, kind);
+    const permissions = kind === 'service' ? withCommons(new Set(allowedScopes(scopes)), kind) : permissionsFor(roles, kind);
     if (isAgentKind(kind)) for (const p of AGENT_FORBIDDEN_PERMISSIONS) permissions.delete(p);
     return Object.freeze({
       id, kind, name: name ?? id, via, sid,
@@ -129,8 +129,9 @@ export function createIdentity({ root, index, locks, secret, env = process.env, 
   }
 
   async function issueFor(person, provider) {
+    // CHG-020: a person with no role signs in too, for the Commons, which is open to everyone; everything else needs a
+    // role in access.yaml.
     const roles = rolesOfPerson({ id: person.id, email: person.email, groups: person.groups, appRoles: person.appRoles });
-    if (!roles.length) throw new SignInRefused(`${person.email ?? person.id} has no role in this factory yet. Ask an Admin to add you to settings/access.yaml.`);
     const { sid, refreshToken } = await tokens.startSession({ id: person.id, kind: 'person', provider, email: person.email, name: person.name, groups: person.groups, appRoles: person.appRoles });
     const access = tokens.issueAccess({ id: person.id, kind: 'person', name: person.name, roles, sid });
     const actor = makeActor({ id: person.id, kind: 'person', name: person.name, roles, sid, via: 'token' });
@@ -177,11 +178,8 @@ export function createIdentity({ root, index, locks, secret, env = process.env, 
       await tokens.endSession(rotated.refreshToken);
       throw new NotSignedIn(`${session.email} has been switched off in this factory.`);
     }
+    // A person whose roles were taken away keeps the Commons (CHG-020): the next token carries no roles.
     const roles = rolesOfPerson({ id: session.person, email: session.email, groups: session.groups ?? [], appRoles: session.app_roles ?? [] });
-    if (!roles.length) {
-      await tokens.endSession(rotated.refreshToken);
-      throw new NotSignedIn('You no longer have a role in this factory, so the session has ended.');
-    }
     const name = known?.name ?? session.name ?? session.person;
     const access = tokens.issueAccess({ id: session.person, kind: 'person', name, roles, sid: session.sid });
     return { access_token: access.token, token_type: 'Bearer', expires_in: access.expiresIn, refresh_token: rotated.refreshToken };

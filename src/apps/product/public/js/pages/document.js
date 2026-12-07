@@ -1,10 +1,11 @@
 // A portfolio's or a value stream's document (product.md §5.7): its sections, from the template in Settings, each
 // with its hint; where it sits (themes, value streams, products); and, for an Approver, renaming, moving and removing
 // it. Data: GET /portfolios/:id or /value-streams/:id. Writes: PUT the same with If-Match (draft); PATCH and DELETE
-// /catalogue/portfolios/:name or /catalogue/value-streams/:name (approve).
+// /catalogue/portfolios/:name or /catalogue/value-streams/:name (approve). An epic's page lists its features and, for
+// anyone who may draft, has a box to add one, while reading it or editing it (CHG-021): POST /catalogue/features.
 import { html } from '/ui/js/html.js';
 import { pageHead, card, button, listRow } from '/ui/js/components/index.js';
-import { hrefFor, errorCard, isAbort, reloadable, say, ago } from '../lib.js';
+import { hrefFor, errorCard, isAbort, reloadable, say, ago, featureAdder } from '../lib.js';
 
 const enc = encodeURIComponent;
 const KINDS = {
@@ -32,6 +33,19 @@ function editView(doc) {
       <textarea name="s${i}" rows="4" maxlength="20000">${s.text}</textarea></label>`)}
     <div class="actions">${button({ label: 'Save', type: 'submit' })}${button({ label: 'Cancel', kind: 'secondary', attrs: { 'data-action': 'cancel-edit' } })}</div>
   </form>`;
+}
+
+/** CHG-021: an epic's features, each a link to its document, and (to draft) the box that adds one. */
+function featuresView(doc, ctx) {
+  const features = doc.features ?? [];
+  return card({
+    title: 'Features',
+    meta: features.length ? `${features.length}` : '',
+    body: html`<div class="pf-stack">${features.length
+      ? html`<div class="rows">${features.map((f) => listRow({ title: `${f.id} · ${f.name}`, meta: 'Feature', href: hrefFor(ctx, `/features/${f.id}`) }))}</div>`
+      : html`<p class="muted">No features yet. An idea sits under a feature, a feature under an epic.</p>`}
+      ${ctx.can('draft') ? featureAdder(doc) : ''}</div>`,
+  });
 }
 
 /** Where it sits, on the side: the themes, value streams and products (a value stream's portfolio too). */
@@ -102,7 +116,7 @@ export async function render(view, { params, route, ctx }) {
       ${behind ? html`<p class="muted">The ${k.label.toLowerCase()} template has changed since this was written. New sections show empty.</p>` : ''}
       <div class="pf-columns">
         <div class="pf-body pf-stack">${editing ? editView(doc) : card({ body: html`<div class="pf-stack">${sectionsView(doc)}</div>`, label: `${doc.name} document` })}</div>
-        <aside class="pf-rail pf-stack" aria-label="Where ${doc.name} sits">${railView(doc, kind, ctx)}${ctx.can('approve') && !k.hierarchy ? changeView(doc, kind, portfolios) : ''}</aside>
+        <aside class="pf-rail pf-stack" aria-label="Where ${doc.name} sits">${kind === 'epic' ? html`<div data-features>${featuresView(doc, ctx)}</div>` : ''}${railView(doc, kind, ctx)}${ctx.can('approve') && !k.hierarchy ? changeView(doc, kind, portfolios) : ''}</aside>
       </div>`);
   }
 
@@ -134,6 +148,16 @@ export async function render(view, { params, route, ctx }) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(form));
     try {
+      if (form.dataset.form === 'new-feature') {
+        // CHG-021: only the Features card is drawn again, so a document being edited keeps what has been typed.
+        const r = await ctx.api.post('catalogue/features', { name: data.name, epic: doc.id });
+        doc.features = (await ctx.api.get(`${k.api}/${enc(doc.id)}`)).features ?? [...(doc.features ?? []), { id: r.feature.id, name: r.feature.name }];
+        const box = view.querySelector('[data-features]');
+        if (box) box.innerHTML = String(featuresView(doc, ctx));
+        say(message(), `${r.feature.id} · ${r.feature.name} is a feature of ${doc.id} now. File ideas under it on the board.`, 'success');
+        view.querySelector('[data-form="new-feature"] input')?.focus();
+        return;
+      }
       if (form.dataset.form === 'document') {
         // Only the sections that changed are sent; the rest keep what is saved.
         const sections = doc.sections.map((s, i) => ({ heading: s.heading, text: data[`s${i}`] ?? '' })).filter((s, i) => s.text.trim() !== doc.sections[i].text);

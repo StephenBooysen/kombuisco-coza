@@ -12,7 +12,7 @@ import { TEMPLATE_KINDS } from '../services/templates.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-export function strategyRoutes({ host, repos, people, catalogue, documents, templates }) {
+export function strategyRoutes({ host, repos, people, catalogue, documents, templates, hierarchy = null }) {
   const router = host.express.Router();
   const read = host.requireRole('read');
   const draft = host.requireRole('draft');
@@ -31,7 +31,12 @@ export function strategyRoutes({ host, repos, people, catalogue, documents, temp
     const c = await catalogue.view();
     const updatedBy = actorRef(ctx, doc.updatedBy);
     const base = { ...doc, updatedBy, text: doc.version ? `Version ${doc.version}${updatedBy ? ` · ${updatedBy.name}` : ''}` : 'Not filled in yet' };
-    if (!['portfolio', 'value-stream'].includes(kind)) return { ...base, portfolio: doc.portfolio ?? null, valueStream: doc.valueStream ?? null, parent: doc.parent ?? null, epic: doc.epic ?? null };
+    if (!['portfolio', 'value-stream'].includes(kind)) {
+      const view = { ...base, portfolio: doc.portfolio ?? null, valueStream: doc.valueStream ?? null, parent: doc.parent ?? null, epic: doc.epic ?? null };
+      // CHG-021: an epic's features, so its page lists them and adds more.
+      if (kind === 'epic') view.features = hierarchy ? (await hierarchy.view()).features.filter((f) => f.epic === doc.id).map((f) => ({ id: f.id, name: f.name })) : [];
+      return view;
+    }
     if (kind === 'portfolio') {
       const p = c.portfolios.find((x) => x.id === doc.id);
       return {

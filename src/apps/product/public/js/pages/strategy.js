@@ -1,7 +1,7 @@
 // Portfolios (product.md §5.7): the strategic themes; each portfolio with the themes it works towards, its value
 // streams and its products; and links to each portfolio's and value stream's document. Since NooblyJS Phase 17, each
 // portfolio's work hierarchy too: its portfolio epics, epics and features, each with its document and (an epic) its
-// business case, and forms to add them (draft). Since CHG-010 the products are set up here too, in their value streams
+// business case, and forms to add them (draft); each epic has its own box to add a feature under it (CHG-021). Since CHG-010 the products are set up here too, in their value streams
 // (they were in a panel on the Product board): add one (draft), press one to say where it is built (draft) or to rename,
 // move or remove it (approve); an Approver renames or removes a portfolio the same way (pages/portfolios.js).
 // Data: GET /catalogue, /hierarchy; POST /catalogue/epics, /catalogue/features.
@@ -9,7 +9,7 @@
 // and DELETE /catalogue/themes/:name, /catalogue/portfolios/:name, /catalogue/products/:name (approve).
 import { html } from '/ui/js/html.js';
 import { pageHead, card, button, listRow } from '/ui/js/components/index.js';
-import { hrefFor, errorCard, isAbort, reloadable, say } from '../lib.js';
+import { hrefFor, errorCard, isAbort, reloadable, say, featureAdder } from '../lib.js';
 import { catalogueLabel, productAdder, labelEditForm, wirePortfolios } from './portfolios.js';
 import { objectivesSection, unfiledObjectives, wireObjectives, linkableItems } from '../objectives-panel.js';
 
@@ -96,17 +96,13 @@ function workView(p, h, ctx) {
   };
   const epicRow = (e) => html`${listRow({ title: `${e.id} · ${e.name}`, meta: [e.kindLabel, e.valueStream, e.parent ? `under ${e.parent}` : null].filter(Boolean).join(' · '), href: hrefFor(ctx, `/${e.kind === 'epic' ? 'epics' : 'portfolio-epics'}/${e.id}`),
     action: button({ label: 'Business case', kind: 'secondary', small: true, href: hrefFor(ctx, `/business-cases/${e.id}`) }) })}
-    ${e.features.length ? html`<div class="rows pf-indent">${e.features.map(featureRow)}</div>` : ''}`;
+    ${e.features.length || (e.kind === 'epic' && ctx.can('draft')) ? html`<div class="pf-indent pf-stack">${e.features.length ? html`<div class="rows">${e.features.map(featureRow)}</div>` : ''}${e.kind === 'epic' && ctx.can('draft') ? featureAdder(e) : ''}</div>` : ''}`;
   const forms = ctx.can('draft') ? html`<form class="pf-form pf-form--inline" data-form="new-epic" data-portfolio="${p.name}" aria-label="Add an epic to ${p.name}">
       <div class="pf-form__row"><label>Epic <input name="name" required maxlength="40" autocomplete="off" placeholder="Same-day everything"></label>
       <label>Kind <select name="kind"><option value="epic">Epic</option><option value="portfolio-epic">Portfolio epic</option></select></label>
       <label>Value stream <select name="valueStream"><option value="">None</option>${p.valueStreams.map((v) => html`<option>${v.name}</option>`)}</select></label>
       ${pes.length ? html`<label>Under <select name="parent"><option value="">The portfolio</option>${pes.map((e) => html`<option value="${e.id}">${e.id} · ${e.name}</option>`)}</select></label>` : ''}</div>
-      <div class="actions">${button({ label: 'Add epic', kind: 'secondary', type: 'submit', small: true })}</div></form>
-    ${epics.some((e) => e.kind === 'epic') ? html`<form class="pf-form pf-form--inline" data-form="new-feature" aria-label="Add a feature in ${p.name}">
-      <div class="pf-form__row"><label>Feature <input name="name" required maxlength="40" autocomplete="off" placeholder="See capacity by store"></label>
-      <label>Epic <select name="epic">${epics.filter((e) => e.kind === 'epic').map((e) => html`<option value="${e.id}">${e.id} · ${e.name}</option>`)}</select></label></div>
-      <div class="actions">${button({ label: 'Add feature', kind: 'secondary', type: 'submit', small: true })}</div></form>` : ''}` : '';
+      <div class="actions">${button({ label: 'Add epic', kind: 'secondary', type: 'submit', small: true })}</div></form>` : '';
   return html`<div class="pf-stack" aria-label="${p.name}'s work"><h3 class="card__title card__title--small">Work: portfolio epics, epics and features</h3>
     ${epics.length ? html`<div class="rows">${[...pes, ...epics.filter((e) => e.kind === 'epic' && !e.parent), ...epics.filter((e) => e.kind === 'epic' && e.parent)].map(epicRow)}</div>` : html`<p class="muted">No epics yet. An idea sits under a feature, a feature under an epic.</p>`}
     ${forms}</div>`;
@@ -239,7 +235,9 @@ export async function render(view, { ctx }) {
     if (form.dataset.form === 'new-epic') {
       act(() => ctx.api.post('catalogue/epics', { kind: data.kind, name: data.name, portfolio: form.dataset.portfolio, ...(data.valueStream ? { valueStream: data.valueStream } : {}), ...(data.parent ? { parent: data.parent } : {}) }), (r) => `${r.epic.id} · ${r.epic.name} is ${r.epic.kind === 'epic' ? 'an epic' : 'a portfolio epic'} in ${[r.epic.portfolio, r.epic.valueStream].filter(Boolean).join(' › ')} now, with its document.`);
     } else if (form.dataset.form === 'new-feature') {
-      act(() => ctx.api.post('catalogue/features', { name: data.name, epic: data.epic }), (r) => `${r.feature.id} · ${r.feature.name} is a feature of ${r.feature.epic.id} now. File ideas under it on the board.`);
+      // CHG-021: each epic's own box; the focus comes back to it, to add the next one.
+      const epic = form.dataset.epic;
+      act(() => ctx.api.post('catalogue/features', { name: data.name, epic }), (r) => `${r.feature.id} · ${r.feature.name} is a feature of ${r.feature.epic.id} now. File ideas under it on the board.`, `[data-form="new-feature"][data-epic="${CSS.escape(epic)}"] input`);
     } else if (form.dataset.form === 'new-theme') {
       act(() => ctx.api.post('catalogue/themes', { name: data.name, ...(data.description.trim() ? { description: data.description } : {}) }), (r) => (r.added ? `${r.theme} is a strategic theme now.` : `${r.theme} is already a strategic theme.`));
     } else if (form.dataset.form === 'theme') {

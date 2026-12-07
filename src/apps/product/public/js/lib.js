@@ -84,3 +84,7 @@ export function ago(iso, now = Date.now()) {
 }
 
 export { html };
+
+/** CHG-021: the box under an epic that adds a feature to it (draft), sent on Enter too. Also on the epic's page. */
+export const featureAdder = (epic) => html`<form class="pf-adder pf-adder--feature" data-form="new-feature" data-epic="${epic.id}" aria-label="Add a feature to ${epic.id} · ${epic.name}">
+  <span class="pf-label-add"><input name="name" required maxlength="40" autocomplete="off" placeholder="Add a feature to ${epic.id}" aria-label="New feature in ${epic.id} · ${epic.name}">${button({ label: 'Add feature', kind: 'secondary', type: 'submit', small: true })}</span></form>`;

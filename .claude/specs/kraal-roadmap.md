@@ -588,6 +588,29 @@ starts with the ID, and a change updates the document it alters. Only the owner 
       cost centres) are blank or `[PLACEHOLDER]`. `npm run seed -- --reset` now moves the folder aside instead of
       wiping it.
 
+- [x] **CHG-020. The Commons is open to everyone** (owner's request, 2026-12-07: "commons should be available to
+      everyone"). A new permission, `commons`, reads the Commons channels one may see, the teammates' list and the
+      event stream, and posts in a channel. Every person has it, with or without a role in the factory's
+      `access.yaml`, so a person with no role signs in to `/v1` (for the Commons only; everything else answers 403)
+      instead of being refused; a teammate or service has it through `read`, and posts only with `write`. Without `read`
+      the event stream carries only the Commons' events. Restricted channels (Security's) stay closed to non-members.
+      Making a channel still needs `write`. Fixed in code (`src/kraal/identity/roles.js` `withCommons`), so no file can
+      take it away. Tests: `test/kraal/commons-everyone.test.js`.
+
+- [x] **CHG-021. Features are added under their epic** (owner's request, 2026-12-07: "allow me to create features under
+      the epic in the epic area and on the epic edit screen"). On Portfolios each epic has its own **Add a feature** box
+      under its features, which are indented under it; the separate Feature and Epic form at the foot of the work list is
+      gone. An epic's page has a **Features** card listing its features, with the same box, while reading the epic and
+      while editing it (adding one redraws only that card, so unsaved text in the document is kept). `GET
+      /product/api/v1/epics/:id` returns the epic's `features`. Writes still go through `POST /catalogue/features` (draft).
+
+- [x] **CHG-022. A portfolio's objectives are laid out in distinct sections** (owner's request, 2026-12-07: "make it look
+      better making the sections more distinctive"). Each objective on Portfolios is a card in three bands: its id,
+      title, horizon and progress; its **Key results** and **What serves it**, each in a shaded panel with its own
+      heading and action (side by side on a wide screen); and a footer with **Move to** (and, for an objective in no
+      portfolio, **Put in**). A Now objective has the accent colour on its left edge; the Objectives heading has a
+      count. Layout only: the same data, writes and labels (`public/js/objectives-panel.js`, `css/product.css`).
+
 ## Change log
 
 - **2026-12-05.** Created. Read the Kraal steering docs and the design brief, checked the code against them, and recorded
@@ -623,4 +646,14 @@ starts with the ID, and a change updates the document it alters. Only the owner 
 - **2026-12-07.** CHG-018: objectives sit in their portfolio's card on the Portfolios page, above its work, and the Objectives page is gone (owner's request). An objective names its portfolio; one with none shows in Objectives in no portfolio. Each portfolio's work moved inside its card too. Tests: the CHG-018 test in `src/apps/product/test/routes/planning.test.js` and the Objectives step of `test/e2e/customers.story.js`.
 - **2026-12-07.** BUG-004: Kraal did not work after its data folder was deleted (owner's report): no app loaded, and `product/`, `design/` and the other folders never came back. The owner's data folder is also a git repository, so its `.git`, README and setup scripts stayed, the folder was not empty, and the start skipped the first-start seed; `system/config/hosted-apps.yaml` and the other system files were never written again. Now a data folder is new when none of its seven capability folders has anything in it (`isFreshDataDir()` in `src/seed/index.js`), whatever else sits at its top. At every start the host makes any capability folder that is missing (`ensureCapabilityFolders()`) and writes back any system file that is missing as its default (`seedDefaults()`: the blank version where the seed copy carries samples). The lifecycle engine, Product, Design, Operations, Infrastructure, Security and the Factory's Test section each get `restoreDefaults()`, which the host calls when their folder is not new: the templates, standards, policies and rules they need to run come back, never over a file that is there and never the sample story. Documented in `seed.md`, the hosted-app contract (`kraal-shared-rules.md`) and the porting guide. Test: `test/data-folder.test.js` (BUG-004).
 - **2026-12-07.** CHG-019: no sample data (owner's request, after the BUG-004 work seeded the Acme story and ten teammates into the owner's real data folder: each app took a folder without a "blank" marker for one that wanted the samples). Kraal now writes only the system files and each app's default files; the Acme Retail story is a test fixture, written only by the tests (`writeHostStory()` before the start, then `createApp({ sampleStory })`, which the host hands to the lifecycle engine, the factory core and each app as `host.sampleStory.<name>`; `createApp` refuses it unless `config.testRun`). Moved to fixtures: the host's people, teams, repositories, activity, spend and metrics history; the lifecycle items and approvals; the factory core's EP-031 and named teammates (`NAMED`); Product's 53 story files; Design's PRD-027 design; Security's findings; Infrastructure's INF-031 design, environments, run, drift and cost; the Factory's demo repository, scripted agents and sample runs (`examples/noobly/` is gone); the Test section's analysis; the Teammates roster, timesheets, invoices, schedule and board. Removed: `NOOBLY_SAMPLE_DATA`, `isBlank()`/`BLANK_FILES` and the seed marker, the `content` option, and the `POST /seed` endpoints of Product, Security, Infrastructure and Operations. `scripts/seed.js` writes system files in every mode; `--reset` moves the folder aside. Documented in `seed.md`, `CLAUDE.md`, the hosted-app contract (`kraal-shared-rules.md`) and the porting guide. Tests: `test/no-sample-story.test.js` (no shipped code imports a story, no seed folder holds one), `test/data-folder.test.js`, `test/blank.test.js`, `test/seed.test.js`, and each app's seed tests.
+- **2026-12-07.** CHG-022: a portfolio's objectives are laid out in distinct sections (owner's request).
+- **2026-12-07.** CHG-021: features are added under their epic, on Portfolios and on the epic's page, also while it is
+  being edited (owner's request).
+- **2026-12-07.** BUG-006: the Commons said "This needs the read permission, which your roles do not give." for the
+  owner (owner's report). The factory folder was made at the first start, before anyone had signed in, so its
+  `access.yaml` named no Admin, and the owner had no `/v1` role at all. Now, while the factory has no Admin, the host's
+  active Owners are made its Admins: at every start and whenever someone becomes an Owner (first sign-in, an
+  invitation, a change of access role). It never takes a role away and does nothing once anyone is an Admin
+  (`ensureAdmins()` in `src/kraal/index.js`). With CHG-020, the same day: the Commons is open to every person, role or
+  not.
 - **2026-12-07.** BUG-005: Home · For you said "Home couldn't show this page." for anyone whose work role is Architect (owner's report). CHG-003 removed the wiki and with it the API's `models` panel ("Models to review"), but the Architect page (`public/js/pages/home/for-you-architect.js`) still read `data.panels.models.unavailable` and threw. The panel is gone from the page, and from the e2e check in `test/e2e/people.spec.js`. Test: `test/home-pages.test.js`, which checks for every work role with a layout that each panel its For you page reads is in the API's answer, for both scopes.

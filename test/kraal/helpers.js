@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createKraal } from '../../src/kraal/index.js';
 import { writeKraalStory } from '../fixtures/sample-story/kraal.js';
+import { withCommons } from '../../src/kraal/identity/roles.js';
 
 export const tempRoot = () => fs.mkdtemp(path.join(os.tmpdir(), 'kraal-test-'));
 export const clock = { iso: () => new Date().toISOString() };
@@ -21,6 +22,8 @@ export const PEOPLE = {
   'thabo-n': ['read', 'write', 'approve'],
   'jeff-jefferson': ['read', 'write', 'security', 'approve'],
   viewer: ['read'],
+  // CHG-020: a person with no role in this factory: the Commons only.
+  nobody: [],
 };
 
 /** A teammate's permissions: read and write, never approve, admin, hire or deploy (K03-6). */
@@ -31,10 +34,13 @@ export const auth = async (req) => {
   const id = req.headers['x-test-person'];
   if (typeof id === 'string' && id.startsWith('teammate:')) {
     const tid = id.slice('teammate:'.length);
-    return { id: tid, kind: 'teammate', name: tid, roles: [], permissions: TEAMMATE_PERMISSIONS, via: 'token', can: (p) => TEAMMATE_PERMISSIONS.includes(p) };
+    const permissions = [...withCommons(new Set(TEAMMATE_PERMISSIONS), 'teammate')];
+    return { id: tid, kind: 'teammate', name: tid, roles: [], permissions, via: 'token', can: (p) => permissions.includes(p) };
   }
   if (!id || !PEOPLE[id]) return null;
-  return { id, kind: 'person', name: id, roles: [], permissions: PEOPLE[id], via: 'session', can: (p) => PEOPLE[id].includes(p) };
+  // As identity's makeActor does: every person has the Commons (CHG-020).
+  const permissions = [...withCommons(new Set(PEOPLE[id]), 'person')];
+  return { id, kind: 'person', name: id, roles: [], permissions, via: 'session', can: (p) => permissions.includes(p) };
 };
 
 /**

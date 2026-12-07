@@ -29,6 +29,8 @@ test('the hierarchy: where each may sit, documents from templates, an idea\'s fe
     const feature = await t.post(`${API}/catalogue/features`, { as: 'priya-s', body: { name: 'See capacity by store', epic: 'EPIC-001' } });
     assert.deepEqual([feature.json.feature.id, feature.json.feature.portfolioEpic.id, feature.json.feature.valueStream], ['FEAT-001', 'PEPIC-001', 'Digital Commerce']);
     assert.equal((await t.get(`${API}/portfolio-epics/PEPIC-001`, { as: 'priya-s' })).json.sections[0].heading, 'Outcome');
+    // CHG-021: an epic's page lists its features, so they can be added there.
+    assert.deepEqual((await t.get(`${API}/epics/EPIC-001`, { as: 'priya-s' })).json.features, [{ id: 'FEAT-001', name: 'See capacity by store' }]);
     const doc = (await t.get(`${API}/features/FEAT-001`, { as: 'priya-s' })).json;
     assert.deepEqual([doc.epic, doc.portfolio, doc.valueStream], ['EPIC-001', 'Digital', 'Digital Commerce']);
     // Its document is saved like a portfolio's.

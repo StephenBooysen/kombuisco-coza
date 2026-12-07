@@ -13,8 +13,10 @@ export const ROLES = Object.freeze(['Product Owner', 'Architect', 'Engineer', 'T
  * security see restricted security findings and the security channel (K12)
  * hire     hire, change and retire teammates
  * admin    settings, the index rebuild, every restricted channel
+ * commons  read the Commons channels one may see and post in them (CHG-020): every person has it, whatever their
+ *          roles (the Commons is open to everyone), and so does anyone with read
  */
-export const PERMISSIONS = Object.freeze(['read', 'write', 'approve', 'deploy', 'security', 'hire', 'admin']);
+export const PERMISSIONS = Object.freeze(['read', 'write', 'approve', 'deploy', 'security', 'hire', 'admin', 'commons']);
 
 export const ROLE_PERMISSIONS = Object.freeze({
   'Product Owner': ['read', 'write'],
@@ -61,7 +63,13 @@ export function permissionsFor(roles, kind) {
   const out = new Set();
   for (const role of roles) for (const p of ROLE_PERMISSIONS[role] ?? []) out.add(p);
   if (isAgentKind(kind)) for (const p of AGENT_FORBIDDEN_PERMISSIONS) out.delete(p);
-  return out;
+  return withCommons(out, kind);
+}
+
+/** CHG-020: the Commons is open to everyone: every person, with or without a role, and anyone who may read. */
+export function withCommons(permissions, kind) {
+  if (kind === 'person' || permissions.has('read')) permissions.add('commons');
+  return permissions;
 }
 
 /** A service's scopes, cut to what a service may hold. */

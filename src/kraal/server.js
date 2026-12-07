@@ -38,7 +38,8 @@ export function createHandler({ store, index, ids, runs, clock, identity, auth =
     return typeof fromSession.can === 'function' ? fromSession : identity.actorForPerson(fromSession);
   }
   const stream = createEventStream({ store, canSeeChannel, log });
-  router.add('GET', '/events', (ctx) => stream.handle(ctx), { permission: 'read' });
+  // CHG-020: open to everyone for the Commons; without read, only the events of channels one may see (sse.js).
+  router.add('GET', '/events', (ctx) => stream.handle(ctx), { permission: 'commons' });
 
   async function handle(req, res) {
     const url = new URL(req.originalUrl ?? req.url, 'http://kraal.local');

@@ -27,7 +27,7 @@ export function createApi({ host, log, about, repos, people, catalogue, document
   api.use(boardRoutes({ host, repos, people, ideas, catalogue, planning }));
   // NooblyJS Phase 25b: objectives, the roadmap from the items, saved views and the Product reports.
   if (objectives && planning) api.use(planningRoutes({ host, repos, people, objectives, planning }));
-  api.use(strategyRoutes({ host, repos, people, catalogue, documents, templates }));
+  api.use(strategyRoutes({ host, repos, people, catalogue, documents, templates, hierarchy }));
   // NooblyJS Phase 17: the work hierarchy, business cases, accepting an idea.
   if (hierarchy && businessCases) api.use(businessRoutes({ host, hierarchy, businessCases, ideas, repos }));
   // NooblyJS Phase 18: requirements elicitation.
