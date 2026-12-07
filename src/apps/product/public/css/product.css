@@ -241,6 +241,10 @@
 [data-module="product"] .pf-evidence { color: var(--text); font-weight: 500; }
 [data-module="product"] .pf-inline :is(select, input):focus-visible { outline: var(--focus-ring); }
 [data-module="product"] .pf-inline--wide { display: flex; width: 100%; }
+/* A row of filter chips with a product filter at its end (Feedback): one line, centred, wrapping on narrow screens */
+[data-module="product"] .pf-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--gap-grid); }
+[data-module="product"] .pf-filters__product { margin-left: 8px; align-items: center; }
+[data-module="product"] .pf-filters__product label { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
 [data-module="product"] .pf-inline--wide label { flex: 1; min-width: 0; }
 [data-module="product"] .pf-inline--wide input { width: 100%; }
 [data-module="product"] .pf-portal__votes { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 72px; padding: 10px 8px; border-radius: var(--radius-row); background: var(--surface-inset); border: 1px solid var(--border); font-size: var(--text-small); color: var(--text-muted); }

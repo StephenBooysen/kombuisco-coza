@@ -168,26 +168,15 @@ test('the Roadmap: capacity in Now, moving PRD-027 to Next, and a saved view\'s 
   await axe(page, 'a saved roadmap view');
 });
 
-test('Portfolios: a product added to a value stream, and a persona started and filled in', async ({ page }) => {
+test('Portfolios: a product added to a value stream; no standalone product strategy (CHG-017)', async ({ page }) => {
   await signIn(page, 'lerato-m');
   await page.goto('/product/portfolios');
   await content(page).getByLabel('Add a product to Rewards').fill('Vouchers');
   await content(page).getByLabel('Add a product to Rewards').press('Enter');
   await expect(status(page)).toContainText('Vouchers is a product in Rewards now.');
-  const strategy = content(page).locator('section.card', { hasText: 'Product strategy' });
-  await strategy.getByLabel('Kind').selectOption('persona');
-  await strategy.getByLabel('Name').fill('After-work shopper');
-  await strategy.getByRole('button', { name: 'Start it' }).click();
-  await expect(status(page)).toContainText('The persona "After-work shopper" is started');
-  await axe(page, 'Portfolios with products and strategy');
+  await expect(content(page).locator('section.card', { hasText: 'Product strategy' })).toHaveCount(0);
+  await axe(page, 'Portfolios with products');
   await phoneWidth(page, 'Portfolios');
-  await content(page).getByRole('link', { name: 'After-work shopper' }).click();
-  await expect(content(page).locator('h1')).toHaveText('After-work shopper');
-  await content(page).getByRole('button', { name: 'Edit' }).click();
-  await content(page).getByLabel(/^Goals/).fill('Get groceries home the same evening.');
-  await content(page).getByRole('button', { name: 'Save', exact: true }).click();
-  await expect(content(page)).toContainText('Get groceries home the same evening.');
-  await axe(page, 'a strategy document');
 });
 
 test('Teams & roles: Stevie sets the Platform team\'s people-days; Metrics has the Product card', async ({ page }) => {

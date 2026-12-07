@@ -24,7 +24,7 @@ function filtersView(data, query, products, ctx) {
     ${chip('Not linked yet', { ...keep, unlinked: '1' }, Boolean(query.get('unlinked')), data.counts.unlinked)}
     ${data.sources.map((s) => chip(s.label, { ...keep, source: s.key }, query.get('source') === s.key, s.count))}
     ${query.get('signal') ? chip(`Signal: ${query.get('signal')}`, { ...keep, signal: query.get('signal') }, true) : ''}
-    <form class="pf-inline" data-form="product-filter"><label>Product <select name="product"><option value="">Every product</option>${products.map((p) => html`<option value="${p.name}"${product === p.name ? html` selected` : ''}>${p.name}${p.portfolio ? ` · ${p.portfolio}` : ''}</option>`)}</select></label>${button({ label: 'Show', kind: 'secondary', small: true, type: 'submit' })}</form>
+    <form class="pf-inline pf-filters__product" data-form="product-filter"><label>Product <select name="product"><option value="">Every product</option>${products.map((p) => html`<option value="${p.name}"${product === p.name ? html` selected` : ''}>${p.name}${p.portfolio ? ` · ${p.portfolio}` : ''}</option>`)}</select></label>${button({ label: 'Show', kind: 'secondary', small: true, type: 'submit' })}</form>
   </div>`;
 }
 
@@ -35,7 +35,7 @@ function noteView(n, { canDraft, targets, signals }) {
       <span><strong>${s.by.name} suggests</strong> ${s.targetTitle}: “${s.snippet}”${s.signal ? html` <span class="muted">· signal ${s.signal}</span>` : ''}</span>
       ${canDraft ? html`<span class="actions">${importanceSelect('importance', s.importance)}${button({ label: 'Accept', small: true, type: 'submit' })}${button({ label: 'Decline', kind: 'secondary', small: true, attrs: { 'data-action': 'decline', 'data-note': n.id, 'data-id': s.id } })}</span>` : ''}
     </form>`);
-  const linkForm = canDraft ? html`<details class="pf-details"><summary>Link it</summary><form class="pf-form pf-form--inline" data-form="link" data-note="${n.id}">
+  const linkForm = canDraft ? html`<details class="pf-details pf-details--button"><summary class="btn btn--secondary btn--small">Link it</summary><form class="pf-form pf-form--inline" data-form="link" data-note="${n.id}">
       <label>Evidence for <select name="target" required><option value="">Choose an idea, feature or spec</option>${targets.map((t) => html`<option value="${t.id}">${t.id} · ${t.title}</option>`)}</select></label>
       <label>The words that say it <span class="pf-hint">Copy them from the note, or leave it empty for the whole note.</span><input name="snippet" maxlength="600" autocomplete="off"></label>
       <label>How much it matters ${importanceSelect('importance')}</label>
