@@ -1,6 +1,6 @@
 // The lifecycle engine's default files: the rules people change at runtime (who approves what, and the readiness
 // checks), kept as plain files in src/lifecycle/seed/data/, laid out exactly like data/system/workflows/. Items,
-// approvals and handoffs come from people using Kraal: there is no sample story here (CHG-019). The tests bring the
+// approvals and handoffs come from people using KombuisCo: there is no sample story here (CHG-019). The tests bring the
 // Acme Retail story themselves (test/fixtures/sample-story/workflows.js) and hand it in as `story`.
 import fs from 'node:fs/promises';
 import path from 'node:path';

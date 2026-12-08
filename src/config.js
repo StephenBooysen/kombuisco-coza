@@ -93,9 +93,9 @@ export function loadConfig(env = process.env, { cwd = process.cwd() } = {}) {
 
   // K03: the key that signs factory tokens. Without one each process makes its own, so tokens die with it: fine for
   // development, wrong for production (a restart would sign everyone out, and two processes would not agree).
-  const kraalTokenSecret = env.KRAAL_TOKEN_SECRET || null;
-  if (production && (!kraalTokenSecret || kraalTokenSecret.length < 32)) {
-    throw new ConfigError('KRAAL_TOKEN_SECRET must be set to a strong value (at least 32 characters) when NODE_ENV=production: it signs the factory API\'s tokens.');
+  const kombuiscoTokenSecret = env.KOMBUISCO_TOKEN_SECRET || null;
+  if (production && (!kombuiscoTokenSecret || kombuiscoTokenSecret.length < 32)) {
+    throw new ConfigError('KOMBUISCO_TOKEN_SECRET must be set to a strong value (at least 32 characters) when NODE_ENV=production: it signs the factory API\'s tokens.');
   }
 
   const httpsEnabled = flag(env.HTTPS_ENABLED);
@@ -105,9 +105,9 @@ export function loadConfig(env = process.env, { cwd = process.cwd() } = {}) {
     host: env.HOST || DEFAULT_HOST,
     port,
     dataDir: path.resolve(cwd, env.DATA_DIR || 'data'),
-    // The Kraal factory folder (K02-3): the files /v1 serves. Inside DATA_DIR unless KRAAL_DIR says otherwise.
-    kraalTokenSecret,
-    kraalDir: env.KRAAL_DIR ? path.resolve(cwd, env.KRAAL_DIR) : path.resolve(cwd, env.DATA_DIR || 'data', 'system', 'kraal'),
+    // The KombuisCo factory folder (K02-3): the files /v1 serves. Inside DATA_DIR unless KOMBUISCO_DIR says otherwise.
+    kombuiscoTokenSecret,
+    kombuiscoDir: env.KOMBUISCO_DIR ? path.resolve(cwd, env.KOMBUISCO_DIR) : path.resolve(cwd, env.DATA_DIR || 'data', 'system', 'kombuisco'),
     devLogin,
     sessionSecret,
     httpsEnabled,

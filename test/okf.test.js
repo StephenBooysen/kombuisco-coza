@@ -1,4 +1,4 @@
-// Every Kraal document follows the Open Knowledge Format (OKF) v0.2: YAML frontmatter with a type (and a title,
+// Every KombuisCo document follows the Open Knowledge Format (OKF) v0.2: YAML frontmatter with a type (and a title,
 // description and tags), and each documentation bundle has an up-to-date index.md declaring okf_version.
 // A new document fails here until `npm run docs:okf` has given it frontmatter. (Fewer than before D1: the old steering
 // docs and specs were removed on 2026-12-05.)

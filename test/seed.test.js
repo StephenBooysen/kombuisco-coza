@@ -1,4 +1,4 @@
-// The seed is idempotent, never overwrites, and --reset starts again. CHG-019: it is the system files Kraal needs to run
+// The seed is idempotent, never overwrites, and --reset starts again. CHG-019: it is the system files KombuisCo needs to run
 // and nothing else: no people, teams or history (the Acme Retail story is a test fixture, test/fixtures/sample-story/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

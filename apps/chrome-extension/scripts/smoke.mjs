@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { createKraal } from '../../../src/kraal/index.js';
+import { createKombuisCo } from '../../../src/kombuisco/index.js';
 
 const EXTENSION = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checks = [];
@@ -29,20 +29,20 @@ const auth = async (req) => {
   if (typeof named === 'string' && PEOPLE[named]) return person(named);
   return state.signedIn ? person('stevie') : null;
 };
-const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kraal-chrome-data-'));
-const kraal = await createKraal({ root, clock: { iso: () => new Date().toISOString() }, auth, sampleData: true, watch: false, log: { info() {}, warn() {}, error() {} } });
+const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kombuisco-chrome-data-'));
+const kombuisco = await createKombuisCo({ root, clock: { iso: () => new Date().toISOString() }, auth, sampleData: true, watch: false, log: { info() {}, warn() {}, error() {} } });
 const server = http.createServer((req, res) => {
   if (req.url === '/healthz') { res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ status: 'ok', version: 'smoke' })); }
-  return kraal.handle(req, res);
+  return kombuisco.handle(req, res);
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const kraalUrl = `http://localhost:${server.address().port}`;
+const kombuiscoUrl = `http://localhost:${server.address().port}`;
 const api = async (pathname, { method = 'GET', as = 'stevie', json } = {}) => {
   const res = await fetch(`http://127.0.0.1:${server.address().port}${pathname}`, { method, headers: { 'x-test-person': as, ...(json ? { 'content-type': 'application/json' } : {}) }, body: json ? JSON.stringify(json) : undefined });
   return res.json();
 };
 
-const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'kraal-chrome-'));
+const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'kombuisco-chrome-'));
 const context = await chromium.launchPersistentContext(profile, {
   channel: 'chromium', // the new headless mode, which loads extensions
   args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
@@ -70,7 +70,7 @@ try {
 
   const panel = await context.newPage();
   await panel.goto(`chrome-extension://${id}/sidepanel/sidepanel.html`);
-  await panel.evaluate((url) => chrome.storage.sync.set({ kraalUrl: url }), kraalUrl);
+  await panel.evaluate((url) => chrome.storage.sync.set({ kombuiscoUrl: url }), kombuiscoUrl);
 
   // The panel reads "the active tab"; the smoke opens each site page, then brings the panel back with that tab active
   // in the window the panel asks about. Here the panel asks the content script on every tab it finds instead.
@@ -81,7 +81,7 @@ try {
       // Without the tabs permission a tab's URL is hidden: take the newest tab whose page reader answers.
       const tabs = (await original({})).sort((a, b) => b.id - a.id);
       for (const t of tabs) {
-        try { if (await chrome.tabs.sendMessage(t.id, { type: 'kraal:context' })) return [t]; } catch { /* no reader there */ }
+        try { if (await chrome.tabs.sendMessage(t.id, { type: 'kombuisco:context' })) return [t]; } catch { /* no reader there */ }
       }
       return [];
     };
@@ -91,9 +91,9 @@ try {
   await jira.goto('https://smoke.atlassian.net/browse/DTE-42');
   await panel.reload();
 
-  check('the side panel finds Kraal', (await text(panel.locator('#status'), /Connected|reachable|answer/)) === 'Connected to Kraal');
+  check('the side panel finds KombuisCo', (await text(panel.locator('#status'), /Connected|reachable|answer/)) === 'Connected to KombuisCo');
   const who = await text(panel.locator('#who'), /Signed in|Sign in/);
-  check('the side panel knows who you are from your Kraal session', who.startsWith('Signed in as Stevie'), who);
+  check('the side panel knows who you are from your KombuisCo session', who.startsWith('Signed in as Stevie'), who);
   const needs = await text(panel.locator('#needs'), /\d+ needs? you/);
   check('the header counts the gates that need you', /^[1-9]\d* needs? you$/.test(needs), needs);
   check('the header has the mark, search, full-tab button and avatar', await panel.locator('.bar kr-mark').count() === 1 && await panel.locator('#q').isVisible() && await panel.locator('#full-tab').isVisible() && await panel.locator('#avatar').isVisible());
@@ -131,21 +131,21 @@ try {
 
   const read = await panel.evaluate(async () => {
     for (const tab of await chrome.tabs.query({})) {
-      try { const ctx = await chrome.tabs.sendMessage(tab.id, { type: 'kraal:context' }); if (ctx?.key) return ctx; } catch { /* no reader on that tab */ }
+      try { const ctx = await chrome.tabs.sendMessage(tab.id, { type: 'kombuisco:context' }); if (ctx?.key) return ctx; } catch { /* no reader on that tab */ }
     }
     return null;
   });
   check('the page reader gives only the key the factory stores', read?.external === 'bitbucket:acme/checkout-web#42', read?.external ?? 'no answer');
 
   // Notifications (R3): the first check sets the baseline; a post naming Stevie is then told once, without its words.
-  const first = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'kraal:check' }));
+  const first = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'kombuisco:check' }));
   check('the service worker counts what needs the person', first?.needsYou >= 1, JSON.stringify(first));
   await api('/v1/commons/channels/epic-EP-031/posts', { method: 'POST', as: 'priya-s', json: { kind: 'blocker', body: 'The slot service is down in staging: secret words', mentions: ['stevie'] } });
-  const second = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'kraal:check' }));
+  const second = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'kombuisco:check' }));
   const blocker = (second?.told ?? []).find((n) => n.kind === 'blocker');
   check('a blocker naming the person is notified once, naming the record and the person', blocker?.title === 'Blocker on EP-031' && /priya-s/.test(blocker.message), JSON.stringify(blocker));
   check('a notification never carries what the post says', !JSON.stringify(second?.told ?? []).includes('secret words'));
-  const third = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'kraal:check' }));
+  const third = await panel.evaluate(() => chrome.runtime.sendMessage({ type: 'kombuisco:check' }));
   check('the same post is not told twice', (third?.told ?? []).length === 0, JSON.stringify(third?.told));
   const badge = await panel.evaluate(() => chrome.action.getBadgeText({}));
   check('the toolbar badge counts what needs the person', /^\d+$/.test(badge), badge);
@@ -187,13 +187,13 @@ try {
   state.signedIn = false;
   await panel.reload();
   const out = await text(panel.locator('#who'), /Sign in/);
-  check('signed out, the panel offers Kraal\'s sign-in', out.startsWith('Sign in to Kraal'), out);
+  check('signed out, the panel offers KombuisCo\'s sign-in', out.startsWith('Sign in to KombuisCo'), out);
 
   server.closeAllConnections?.();
   server.close();
   await panel.reload();
   const down = await text(panel.locator('#status'), /Connected|reachable|answer/);
-  check('the side panel says when Kraal is not there', down !== 'Connected to Kraal', down);
+  check('the side panel says when KombuisCo is not there', down !== 'Connected to KombuisCo', down);
 } catch (err) {
   check('the smoke ran to the end', false, err.message.split('\n')[0]);
   if (process.env.SMOKE_DEBUG) for (const p of context.pages()) console.log(p.url(), '\n', (await p.locator('body').textContent().catch(() => '')).replace(/\s+/g, ' ').slice(0, 600));
@@ -201,7 +201,7 @@ try {
   await context.close();
   server.closeAllConnections?.();
   server.close();
-  await kraal.close();
+  await kombuisco.close();
   await fs.rm(profile, { recursive: true, force: true });
   await fs.rm(root, { recursive: true, force: true });
 }

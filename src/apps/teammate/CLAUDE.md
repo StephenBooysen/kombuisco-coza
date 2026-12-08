@@ -9,19 +9,19 @@ tags: [nooblyjs-ai-teammate]
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-`nooblyjs-ai-teammate` is **Digital Teammates**: hire, configure, budget and bill named AI agents. It is the source of agents across NooblyJS. It runs **only hosted**: NooblyJS imports `index.js` and calls `register()`. There is no standalone mode; the tests run `register()` on `src/services/standalone-host.js`, a stand-in host. The app's own architecture is in `.claude/steering/structure.md` (§1 onwards) and its scope in `.claude/steering/product.md`. Its phase history is `docs/roadmap-history.md`; what is open is in the one roadmap, `../../../.claude/specs/kraal-roadmap.md`. Older specs and the UI design brief are in `.claude/specs/`.
+`nooblyjs-ai-teammate` is **Digital Teammates**: hire, configure, budget and bill named AI agents. It is the source of agents across NooblyJS. It runs **only hosted**: NooblyJS imports `index.js` and calls `register()`. There is no standalone mode; the tests run `register()` on `src/services/standalone-host.js`, a stand-in host. The app's own architecture is in `.claude/steering/structure.md` (§1 onwards) and its scope in `.claude/steering/product.md`. Its phase history is `docs/roadmap-history.md`; what is open is in the one roadmap, `../../../.claude/specs/kombuisco-roadmap.md`. Older specs and the UI design brief are in `.claude/specs/`.
 
 ## Part of NooblyJS (read first)
 
 This repo is hosted by **NooblyJS** (`../../..`) at `/teammates`. Before changing how it starts, serves
 pages, signs people in, stores data, emits events or calls models, read
-`.claude/steering/kraal.md` (the shared rules, imported below: the solution root owns them, with the hosted-app contract), `.claude/steering/tech.md` (this repo's values and how it differs) and
+`.claude/steering/kombuisco.md` (the shared rules, imported below: the solution root owns them, with the hosted-app contract), `.claude/steering/tech.md` (this repo's values and how it differs) and
 `.claude/steering/structure.md` §0 (this repo's layout as a hosted app). The source of truth is
-the hosted-app contract in `.claude/steering/kraal.md`. Where anything below conflicts with those, they win.
+the hosted-app contract in `.claude/steering/kombuisco.md`. Where anything below conflicts with those, they win.
 
 This app is part of NooblyJS, **one solution** (`nooblyjs-apps-ai-factory/`; the solution root is `../../..`), with no `package.json` of its own: `nooblyjs-core` is linked from the root `package.json` (`file:../../nooblyjs-core`), and the AI module inside it is imported as `nooblyjs-core/ai`.
 
-@.claude/steering/kraal.md
+@.claude/steering/kombuisco.md
 
 ## Commands
 

@@ -5,7 +5,7 @@ import { html } from '/ui/js/html.js';
 import { pageHead, chips, button, meter } from '/ui/js/components/index.js';
 import { onChange, activityRow, dayLabel, money } from './lib.js';
 
-const HEAD = { eyebrow: 'Kraal · Activity', title: 'Activity', lead: 'Everything people and agents did across Kraal, newest first.' };
+const HEAD = { eyebrow: 'KombuisCo · Activity', title: 'Activity', lead: 'Everything people and agents did across KombuisCo, newest first.' };
 const LABELS = { everything: 'Everything', people: 'People', agents: 'Agents', product: 'Product', factory: 'Factory', teammates: 'Teammates', knowledge: 'Knowledge', platform: 'Platform' };
 const LIVE_SHOWN = 4;
 

@@ -1,5 +1,5 @@
 // Starting from scratch (npm run seed:blank): a data folder with the system files and NO sample content. NooblyJS and
-// every hosted app start on it, every main page answers with nothing in it, and it stays blank. CHG-019: Kraal writes
+// every hosted app start on it, every main page answers with nothing in it, and it stays blank. CHG-019: KombuisCo writes
 // no sample content in any mode; the Acme Retail story is a test fixture (test/fixtures/sample-story/).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,7 +57,7 @@ after(async () => {
   await fs.rm(path.dirname(dataDir), { recursive: true, force: true }).catch(() => {});
 });
 
-// The onboarding copy names example agents by role, and Kraal shows the teammate hired here (or "your agent teammate")
+// The onboarding copy names example agents by role, and KombuisCo shows the teammate hired here (or "your agent teammate")
 // in their place (src/services/work-roles.js withTeammate): copy, not data.
 const COPY = new Set(['system/config/work-roles.yaml']);
 
@@ -173,7 +173,7 @@ test('without --delete the script never deletes: a folder with something in it i
 test('CHG-019: npm run seed writes the system files only, into a new folder or the missing ones into an old one', async () => {
   const dir = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-seed-')), 'data');
   const run = (...args) => execFileSync(process.execPath, ['scripts/seed.js', ...args], { env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  assert.match(run(), /Kraal writes no sample content/);
+  assert.match(run(), /KombuisCo writes no sample content/);
   const files = await filesOf(dir);
   assert.ok(files.includes('system/config/hosted-apps.yaml') && files.includes('system/access/roles.yaml'));
   assert.ok(!files.some((f) => /^teams\/people\/|^system\/(events|metrics|platform\/spend|platform\/repositories)\//.test(f)), files.join(', '));
@@ -194,7 +194,7 @@ test('CHG-019: npm run seed writes the system files only, into a new folder or t
 test('--delete (npm run seed:clear) deletes what was there instead of moving it aside, and leaves the system files', async () => {
   const dir = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-clear-')), 'data');
   await fs.mkdir(dir, { recursive: true });
-  // A folder with sample content in it (written by an earlier version of Kraal).
+  // A folder with sample content in it (written by an earlier version of KombuisCo).
   await seedFiles(new FsStore(dir));
   await writeHostStory(new FsStore(dir), { now: new Date().toISOString() });
   assert.ok(await holdsSample(dir));

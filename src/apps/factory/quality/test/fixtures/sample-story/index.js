@@ -1,5 +1,5 @@
 // The seed story's Test section side: the test analysis of STORY-027-1 (CHG-008's sample, the section's since 16d). A
-// test fixture (CHG-019): Kraal itself never writes it. Its times are written as if "now" were the story's ANCHOR and
+// test fixture (CHG-019): KombuisCo itself never writes it. Its times are written as if "now" were the story's ANCHOR and
 // moved to the moment of writing.
 import fs from 'node:fs/promises';
 import path from 'node:path';

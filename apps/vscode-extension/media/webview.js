@@ -1,6 +1,6 @@
-// The Kraal webviews in VS Code (K07.6, R4.3): approvals and run detail, drawn with the K01 components (media/kraal/,
-// copied from public/kraal/ by npm run clients:sync). The webview holds no token and calls nothing: the extension reads
-// the factory and posts ready data here (apps/kraal-client/views.js); a vote is posted back to the extension, which
+// The KombuisCo webviews in VS Code (K07.6, R4.3): approvals and run detail, drawn with the K01 components (media/kombuisco/,
+// copied from public/kombuisco/ by npm run clients:sync). The webview holds no token and calls nothing: the extension reads
+// the factory and posts ready data here (apps/kombuisco-client/views.js); a vote is posted back to the extension, which
 // sends it to the Factory API and posts the answer.
 const vscode = acquireVsCodeApi();
 const root = document.getElementById('root');

@@ -178,7 +178,7 @@ export function createContainers({ files, clock, events, services, log }) {
     let factoryStopped = false;
     if (factory?.stopAll) {
       try {
-        factoryStopped = Boolean((await factory.stopAll({ by: by?.name ?? 'Kraal', reason }))?.stopped);
+        factoryStopped = Boolean((await factory.stopAll({ by: by?.name ?? 'KombuisCo', reason }))?.stopped);
       } catch (err) {
         log?.warn?.(`containers: the Software Factory did not stop: ${err.message}`);
       }

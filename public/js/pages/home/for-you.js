@@ -82,7 +82,7 @@ export async function render(view, { ctx, query }) {
     const data = await ctx.hostApi.get('home/for-you', { query: { scope: scope === 'all' ? 'all' : undefined } });
     if (!ctx.isCurrent()) return;
     const setUp = data.onboarding.completed ? '' : notice({
-      title: 'Finish setting up Kraal', tone: 'info', iconName: 'spark',
+      title: 'Finish setting up KombuisCo', tone: 'info', iconName: 'spark',
       text: 'You skipped onboarding. Pick your role and teams, and this page becomes your own home.',
       actions: html`<a class="btn btn--primary" href="/onboarding" data-reload>Pick your role and teams</a>`,
     });
@@ -101,7 +101,7 @@ export async function render(view, { ctx, query }) {
       actions: html`<a href="/onboarding" data-reload>Change role</a>${data.action ? button({ label: data.action.label, href: data.action.href, icon: data.action.icon }) : ''}`,
     });
     if (!data.engine) {
-      view.innerHTML = String(html`${head}${setUp}${notice({ title: 'The lifecycle engine is not running', text: 'Your items and approvals come from the lifecycle engine, which is part of Kraal. It did not start: check the Kraal log.', tone: 'error' })}`);
+      view.innerHTML = String(html`${head}${setUp}${notice({ title: 'The lifecycle engine is not running', text: 'Your items and approvals come from the lifecycle engine, which is part of KombuisCo. It did not start: check the KombuisCo log.', tone: 'error' })}`);
       return;
     }
     const layout = await LAYOUTS[data.layout]();

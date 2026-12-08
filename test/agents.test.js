@@ -59,7 +59,7 @@ test('a mention still posts, and NooblyJS says in the thread that no agent can a
   await env.noobly.chat.settled();
   const { messages, working } = (await lerato.json('/api/v1/chat/thread?kind=channel&id=platform')).body;
   assert.equal(messages.length, 2);
-  assert.deepEqual(messages[1].author, { id: 'system', name: 'Kraal', kind: 'system' });
+  assert.deepEqual(messages[1].author, { id: 'system', name: 'KombuisCo', kind: 'system' });
   assert.equal(messages[1].text, "Ada Quill didn't pick this up. Digital Teammates is not running here, so no agent can answer.");
   assert.deepEqual(working, []);
 });

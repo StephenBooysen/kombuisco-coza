@@ -6,7 +6,7 @@
 // Product handoff, ADR-014, the slot picker's Design handoff and the Build approval of slots-api #482), two on others,
 // and five were decided this week.
 //
-// A test fixture (CHG-019): Kraal itself never writes it. The files are laid out like data/system/workflows/; their
+// A test fixture (CHG-019): KombuisCo itself never writes it. The files are laid out like data/system/workflows/; their
 // times are written as if "now" were ANCHOR, and writing them moves every time by the same amount, so "26 h · due
 // today" is true whenever they are written. Due times are then worked out from the rules, as for a new approval.
 import fs from 'node:fs/promises';

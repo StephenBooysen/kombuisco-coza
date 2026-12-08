@@ -62,7 +62,7 @@ export function createIntake({ store, env, host, development = false, log = cons
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const lines = [
       '---', `title: ${JSON.stringify(workItem.title)}`, 'labels: [noobly]', '---',
-      `Work item ${workItem.id} for ${handoff.itemId}${spec?.title ? ` · ${spec.title}` : ''}, handed over from UI design in Kraal.`,
+      `Work item ${workItem.id} for ${handoff.itemId}${spec?.title ? ` · ${spec.title}` : ''}, handed over from UI design in KombuisCo.`,
       '',
       `Repository: ${workItem.repo}`,
     ];
@@ -155,7 +155,7 @@ export function createIntake({ store, env, host, development = false, log = cons
       }, { key });
       if (runId) log.info?.(`factory intake: ${workItem.id} "${workItem.title}" → run ${runId} on ${workItem.repo}`);
       if (runId && asked === 'L3') {
-        store.append(`run:${runId}`, 'merge.refused', { runId, autonomy: 'L3', reason: 'autonomy L3 (agent merges) is configured, but hosted in Kraal an agent never merges: the run stops at a ready PR and a person merges' }, { key: `${key}:merge-refused` });
+        store.append(`run:${runId}`, 'merge.refused', { runId, autonomy: 'L3', reason: 'autonomy L3 (agent merges) is configured, but hosted in KombuisCo an agent never merges: the run stops at a ready PR and a person merges' }, { key: `${key}:merge-refused` });
       }
       out.push({ workItemId: workItem.id, runId });
     }

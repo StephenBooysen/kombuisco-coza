@@ -1,5 +1,5 @@
 // Writes the sample story's Teammates side into a workspace, after its defaults (src/services/seed.js). A test fixture
-// (CHG-019): Kraal itself never writes it. The tests' stand-in host hands it to the app as host.sampleStory.teammates.
+// (CHG-019): KombuisCo itself never writes it. The tests' stand-in host hands it to the app as host.sampleStory.teammates.
 import { SETTINGS, TEAMMATES, PAST_INVOICES, AUTOMATION, SCHEDULES, BOARD } from './seed-data.js';
 import { MODELS, SETTINGS_BODY } from '../../../src/config/seed-data.js';
 import { defaultInstructions } from '../../../src/services/persona.js';

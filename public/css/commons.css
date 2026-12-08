@@ -1,5 +1,5 @@
 /* The Commons (CHG-005): the team message board. Scoped under [data-module="commons"] (ADR-001). The posts are
-   <kr-commons-post> elements, styled in their own shadow DOM from /kraal/tokens.css. */
+   <kr-commons-post> elements, styled in their own shadow DOM from /kombuisco/tokens.css. */
 [data-module="commons"] .cm-layout { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 24px; align-items: start; }
 @media (max-width: 860px) { [data-module="commons"] .cm-layout { grid-template-columns: 1fr; } }
 

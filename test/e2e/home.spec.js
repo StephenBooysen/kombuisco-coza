@@ -58,7 +58,7 @@ test('Lifecycle: the swimlane says who has each item, the filters count, and an 
   await expect(content(page).locator('h1')).toHaveText('Same-day delivery slots');
   await expect(content(page)).toContainText('6 of 7 checks');
   await expect(content(page)).toContainText('Rollout plan missing');
-  await expect(page).toHaveTitle('PRD-031 · Same-day delivery slots · Home · Kraal');
+  await expect(page).toHaveTitle('PRD-031 · Same-day delivery slots · Home · KombuisCo');
   await expectNoAxeViolations(page, 'Lifecycle item');
 });
 

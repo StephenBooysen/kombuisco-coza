@@ -77,20 +77,20 @@ test('every UI route answers with the frame; signed out it goes to /login', asyn
   assert.match(anon.headers.get('location'), /^\/login\?next=/);
 });
 
-test('the frame says Kraal (CHG-001): tab title, application name, favicon, rail mark; no NooblyJS a person can see', async () => {
+test('the frame says KombuisCo (CHG-001): tab title, application name, favicon, rail mark; no NooblyJS a person can see', async () => {
   const c = env.client();
   await c.signIn('lerato-m');
   const page = await (await c.get('/home/approvals')).text();
-  assert.match(page, /<title>Kraal<\/title>/);
-  assert.match(page, /<meta name="application-name" content="Kraal">/);
-  assert.match(page, /<link rel="icon" href="\/kraal\/brand\/favicon\/favicon\.svg" type="image\/svg\+xml">/);
-  assert.match(page, /aria-label="Kraal systems"/);
+  assert.match(page, /<title>KombuisCo<\/title>/);
+  assert.match(page, /<meta name="application-name" content="KombuisCo">/);
+  assert.match(page, /<link rel="icon" href="\/kombuisco\/brand\/favicon\/favicon\.svg" type="image\/svg\+xml">/);
+  assert.match(page, /aria-label="KombuisCo systems"/);
   assert.doesNotMatch(page, /NooblyJS/);
   const { body } = await c.json('/api/v1/shell');
-  assert.deepEqual(body.brand, { name: 'Kraal', logo: '/kraal/brand/kraal-mark-dark.svg', favicon: '/kraal/brand/favicon/favicon.svg' });
+  assert.deepEqual(body.brand, { name: 'KombuisCo', logo: '/kombuisco/brand/kombuisco-mark-dark.svg', favicon: '/kombuisco/brand/favicon/favicon.svg' });
   for (const asset of [body.brand.logo, body.brand.favicon]) assert.equal((await c.get(asset)).status, 200, asset);
   const login = await (await env.client().get('/login')).text();
-  assert.match(login, /Kraal/);
+  assert.match(login, /KombuisCo/);
   assert.doesNotMatch(login, /NooblyJS/);
 });
 

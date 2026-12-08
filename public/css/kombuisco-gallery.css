@@ -1,0 +1,29 @@
+/* /dev/kombuisco only (scoped to the dev module): the KombuisCo component gallery's layout. The elements style themselves. */
+[data-module="dev"] .krg { border-radius: 24px; padding: 20px; border: 1px solid var(--kr-border); margin-top: 16px; }
+[data-module="dev"] .krg-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--kr-border); position: sticky; top: 0; background: var(--kr-bg); z-index: 2; }
+[data-module="dev"] .krg-toggle { display: flex; align-items: center; gap: 8px; }
+[data-module="dev"] .krg-tl { font: var(--kr-type-caption); color: var(--kr-muted); }
+[data-module="dev"] .krg-seg { display: inline-flex; border: 1px solid var(--kr-border-strong); border-radius: 12px; overflow: hidden; background: var(--kr-surface); }
+[data-module="dev"] .krg-seg button { border: 0; background: transparent; min-height: 36px; padding: 0 12px; font: 600 13.5px/1 var(--kr-font-body); color: var(--kr-ink-2); cursor: pointer; }
+[data-module="dev"] .krg-seg button[aria-pressed="true"] { background: var(--kr-ink); color: var(--kr-on-ink); }
+[data-module="dev"] .krg-seg button:focus-visible { outline: 2px solid var(--kr-focus); outline-offset: -4px; }
+[data-module="dev"] .krg-log { margin: 0 0 0 auto; font: 400 12.5px/1.4 var(--kr-font-mono); color: var(--kr-ink-2); max-width: 46ch; overflow-wrap: anywhere; }
+[data-module="dev"] .krg-main { display: flex; flex-direction: column; gap: 28px; }
+[data-module="dev"] .krg[data-width="panel"] .krg-main { max-width: 380px; }
+[data-module="dev"] .krg-group { display: flex; flex-direction: column; gap: 20px; }
+[data-module="dev"] .krg-h2 { font: var(--kr-type-card); letter-spacing: var(--kr-track-card); margin: 12px 0 0; color: var(--kr-ink); }
+[data-module="dev"] .krg-comp { background: var(--kr-surface); border: 1px solid var(--kr-border); border-radius: 20px; padding: var(--kr-pad-card); display: flex; flex-direction: column; gap: 12px; }
+[data-module="dev"] .krg-h3 { margin: 0; font: var(--kr-type-card-sm); color: var(--kr-ink); }
+[data-module="dev"] .krg-h3 code, [data-module="dev"] .krg-meta code, [data-module="dev"] .krg-swatch code, [data-module="dev"] .krg-icon code { font-family: var(--kr-font-mono); font-size: 12px; background: none; padding: 0; color: inherit; }
+[data-module="dev"] .krg-meta { margin: 0; font: 500 13px/1.5 var(--kr-font-body); color: var(--kr-muted); }
+[data-module="dev"] .krg-specs { display: flex; flex-direction: column; gap: 16px; }
+[data-module="dev"] .krg-specs.krg-row { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+[data-module="dev"] .krg-spec { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+[data-module="dev"] .krg-stage { min-width: 0; }
+[data-module="dev"] .krg-cap { font: var(--kr-type-caption); color: var(--kr-muted); }
+[data-module="dev"] .krg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+[data-module="dev"] .krg-swatch { display: flex; align-items: center; gap: 8px; color: var(--kr-ink-2); }
+[data-module="dev"] .krg-chip { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--kr-border); flex: none; }
+[data-module="dev"] .krg-type { display: flex; flex-direction: column; gap: 8px; color: var(--kr-ink); }
+[data-module="dev"] .krg-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; color: var(--kr-ink); }
+[data-module="dev"] .krg-icon { display: flex; align-items: center; gap: 8px; color: var(--kr-ink-2); }

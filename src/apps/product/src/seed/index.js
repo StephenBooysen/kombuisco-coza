@@ -2,7 +2,7 @@
 // value stream templates, the budget and an empty catalogue to fill in). NooblyJS calls seed({ reset: false }) on the
 // first start (an empty data/product/), and restoreDefaults() at every other start.
 //
-// There is no sample content (CHG-019): specs, ideas and portfolios come from people using Kraal. The tests bring the
+// There is no sample content (CHG-019): specs, ideas and portfolios come from people using KombuisCo. The tests bring the
 // PRD-031 story themselves (test/fixtures/sample-story/) and hand it in as `story` (host.sampleStory.product).
 import fs from 'node:fs/promises';
 import path from 'node:path';

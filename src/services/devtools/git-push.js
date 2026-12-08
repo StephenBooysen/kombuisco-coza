@@ -47,9 +47,9 @@ export function createGitPush({ workspace, token = '', remote = null } = {}) {
      */
     async push({ slug, dir, fromBranch, toBranch } = {}) {
       if (!SLUG.test(String(slug))) return failure('refused', 'That is not a repository name.');
-      if (!FACTORY_BRANCH.test(String(toBranch)) || String(toBranch).includes('..')) return failure('refused', `Kraal only pushes branches called factory/…, not "${String(toBranch).slice(0, 80)}".`);
+      if (!FACTORY_BRANCH.test(String(toBranch)) || String(toBranch).includes('..')) return failure('refused', `KombuisCo only pushes branches called factory/…, not "${String(toBranch).slice(0, 80)}".`);
       if (typeof dir !== 'string' || !dir || typeof fromBranch !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._\/-]{0,199}$/.test(fromBranch) || fromBranch.includes('..')) return failure('refused', 'A push needs the mirror folder and the branch to push.');
-      if (!header && !remote) return failure('not-configured', 'Set BITBUCKET_WRITE_API_TOKEN to let Kraal push factory branches.');
+      if (!header && !remote) return failure('not-configured', 'Set BITBUCKET_WRITE_API_TOKEN to let KombuisCo push factory branches.');
       const base = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: 'echo' };
       const head = await run(['rev-parse', '--verify', `refs/heads/${fromBranch}^{commit}`], { cwd: dir, env: base });
       const sha = head.stdout.trim();

@@ -52,8 +52,8 @@ test('refuses: NooblyJS said no (the run fails with its reason), and the forge n
   const host = noobly({ push: { ok: false, state: 'refused', message: 'Agents may not push branches on ws/web-storefront.' }, pr: { ok: false, state: 'refused', message: 'Agents may not open pull requests on ws/web-storefront.' } });
   const repo = await makeRepo({ 'a.txt': 'a\n' });
   const forge = createBitbucketForge({ local: createLocalForge({ root: tmpDir() }), devtools: () => host, name: 'web-storefront' });
-  await assert.rejects(() => forge.pushBranch(repo, 'main', 'factory/issue-1/main'), /Kraal did not push .*Agents may not push branches/);
-  await assert.rejects(() => forge.openOrUpdatePR('app', PR), /Kraal did not open the pull request .*Agents may not open pull requests/);
+  await assert.rejects(() => forge.pushBranch(repo, 'main', 'factory/issue-1/main'), /KombuisCo did not push .*Agents may not push branches/);
+  await assert.rejects(() => forge.openOrUpdatePR('app', PR), /KombuisCo did not open the pull request .*Agents may not open pull requests/);
   const merged = await forge.merge(repo, { head: 'factory/issue-1/main', base: 'main', message: 'Merge' });
   assert.deepEqual([merged.merged, /a person merges the pull request in Bitbucket/.test(merged.reason)], [false, true]);
   assert.equal(host.asked.length, 2, 'a merge was never asked of NooblyJS');
@@ -64,7 +64,7 @@ test('forgeFor gives the Bitbucket forge only for request.forge.kind "bitbucket"
   assert.equal(forgeFor({}, { env }).name, 'local');
   const forge = forgeFor({ forge: { kind: 'bitbucket', name: 'web-storefront' }, noobly: { itemId: 'PRD-031' } }, { env });
   assert.equal(forge.name, 'bitbucket');
-  await assert.rejects(() => forge.openOrUpdatePR('app', PR), /Kraal is not there to ask/);
+  await assert.rejects(() => forge.openOrUpdatePR('app', PR), /KombuisCo is not there to ask/);
   const host = noobly();
   setHostDevtools(() => host);
   try {

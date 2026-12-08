@@ -1,43 +1,43 @@
-// The Kraal VS Code extension (K07.6 to K07.8). Thin: every call goes through the clients' shared library
-// (media/kraal-client/, copied from apps/kraal-client/ by npm run clients:sync), which calls the Factory API only (K07.9).
+// The KombuisCo VS Code extension (K07.6 to K07.8). Thin: every call goes through the clients' shared library
+// (media/kombuisco-client/, copied from apps/kombuisco-client/ by npm run clients:sync), which calls the Factory API only (K07.9).
 //
-//   The `kraal:` file system   factory records open and save as markdown, with the revision check (K07.8).
-//   The Kraal view             in its own activity-bar container (the one-colour mark): Waiting for me, My tasks, My
+//   The `kombuisco:` file system   factory records open and save as markdown, with the revision check (K07.8).
+//   The KombuisCo view             in its own activity-bar container (the one-colour mark): Waiting for me, My tasks, My
 //                              work, Pull requests to review, Work items, Products, Teammates, Runs and Commons.
 //   Commands                   pick up a task, hand it to a coding teammate, take it back, open the technical design,
 //                              post to the Commons; open the approvals and a run's detail in a webview (R4.2, R4.3).
 //   The status bar item        the one-colour mark and the count of gates waiting for you (K07.7).
 //
-// Sign-in (K03, R6.2): "Kraal: Sign in" signs in with the factory's local accounts and keeps the factory token and its
+// Sign-in (K03, R6.2): "KombuisCo: Sign in" signs in with the factory's local accounts and keeps the factory token and its
 // refresh token in VS Code's SecretStorage; an expired token is refreshed once, then the person is asked to sign in.
-// "Kraal: Set factory token" stays for a token from elsewhere. No secret is in settings or in this file.
+// "KombuisCo: Set factory token" stays for a token from elsewhere. No secret is in settings or in this file.
 
 const vscode = require('vscode');
 
 // The client modules are ES modules; VS Code loads this file as CommonJS, so they are loaded with import() in activate().
 let FactoryFiles, FOLDERS, StaleRevision, resolveStale, FactoryTree, WORK_TYPES, FactoryClient, isCodingTeammate, signIn, refreshToken, views;
 
-const SCHEME = 'kraal';
-const TREE_VIEW = 'kraal.tree';
-const TOKEN_KEY = 'kraal.token';
-const REFRESH_KEY = 'kraal.refresh';
+const SCHEME = 'kombuisco';
+const TREE_VIEW = 'kombuisco.tree';
+const TOKEN_KEY = 'kombuisco.token';
+const REFRESH_KEY = 'kombuisco.refresh';
 const STATUS_EVERY_MS = 60_000;
 const WORK_ID = /^[A-Z]{2,3}-\d+$/;
 const POST_KINDS = ['working-on', 'question', 'advice', 'proposal', 'decision', 'blocker', 'handover'];
 
 async function activate(context) {
-  ({ FactoryFiles, FOLDERS } = await import('./media/kraal-client/vfs.js'));
-  ({ StaleRevision, resolveStale } = await import('./media/kraal-client/records.js'));
-  ({ FactoryTree, WORK_TYPES } = await import('./media/kraal-client/tree.js'));
-  ({ FactoryClient, isCodingTeammate, signIn, refreshToken } = await import('./media/kraal-client/actions.js'));
-  views = await import('./media/kraal-client/views.js');
+  ({ FactoryFiles, FOLDERS } = await import('./media/kombuisco-client/vfs.js'));
+  ({ StaleRevision, resolveStale } = await import('./media/kombuisco-client/records.js'));
+  ({ FactoryTree, WORK_TYPES } = await import('./media/kombuisco-client/tree.js'));
+  ({ FactoryClient, isCodingTeammate, signIn, refreshToken } = await import('./media/kombuisco-client/actions.js'));
+  views = await import('./media/kombuisco-client/views.js');
   const emitter = new vscode.EventEmitter();
   let files = null;
 
-  const address = () => vscode.workspace.getConfiguration().get('kraal.url');
+  const address = () => vscode.workspace.getConfiguration().get('kombuisco.url');
   function needAddress() {
     const base = address();
-    if (!base) throw new Error('Set kraal.url in the settings to your factory address.');
+    if (!base) throw new Error('Set kombuisco.url in the settings to your factory address.');
     return base;
   }
 
@@ -66,7 +66,7 @@ async function activate(context) {
   async function filesFor() {
     if (files) return files;
     const base = address();
-    if (!base) throw vscode.FileSystemError.Unavailable('Set kraal.url in the settings to your factory address.');
+    if (!base) throw vscode.FileSystemError.Unavailable('Set kombuisco.url in the settings to your factory address.');
     const token = await context.secrets.get(TOKEN_KEY);
     files = new FactoryFiles({ base, token, errors: vscode.FileSystemError });
     return files;
@@ -179,15 +179,15 @@ async function activate(context) {
     description: [r.id, r.status].filter(Boolean).join(' · '),
     icon: ICON[r.type] ?? 'file',
     uri: recordUri(r.type === 'product' ? 'products' : 'work-items', r.id),
-    contextValue: r.type === 'task' ? 'kraal.task' : r.type === 'product' ? 'kraal.product' : 'kraal.workItem',
+    contextValue: r.type === 'task' ? 'kombuisco.task' : r.type === 'product' ? 'kombuisco.product' : 'kombuisco.workItem',
     recordId: r.id,
   });
   const gateNode = (g) => node(g.title, {
     description: `${GATE[g.gate] ?? g.gate} · ${g.blockedBy.length ? 'blocked' : 'ready for your vote'}`,
     tooltip: [g.blockedBy.length ? g.blockedBy.join('; ') : 'Ready for your vote', `Waiting ${Math.round(g.waitHours)} h`].join('\n'),
     icon: g.blockedBy.length ? 'error' : 'check',
-    command: { command: 'kraal.openApprovals', title: 'Open the gate', arguments: [g.id] },
-    contextValue: 'kraal.gate',
+    command: { command: 'kombuisco.openApprovals', title: 'Open the gate', arguments: [g.id] },
+    contextValue: 'kombuisco.gate',
     recordId: g.record,
   });
   const reviewNode = (r) => node(r.pullRequest?.title ?? r.title, {
@@ -195,12 +195,12 @@ async function activate(context) {
     tooltip: r.pullRequest?.url ?? '',
     icon: 'git-pull-request',
     ...(r.pullRequest?.url ? { command: { command: 'vscode.open', title: 'Open the pull request', arguments: [vscode.Uri.parse(r.pullRequest.url)] } } : { uri: recordUri('work-items', r.id) }),
-    contextValue: 'kraal.workItem',
+    contextValue: 'kombuisco.workItem',
     recordId: r.id,
   });
-  const runNode = (r) => node(r.title, { description: [r.id, r.status].filter(Boolean).join(' · '), icon: 'pulse', command: { command: 'kraal.openRun', title: 'Open the run', arguments: [r.id] }, contextValue: 'kraal.run' });
+  const runNode = (r) => node(r.title, { description: [r.id, r.status].filter(Boolean).join(' · '), icon: 'pulse', command: { command: 'kombuisco.openRun', title: 'Open the run', arguments: [r.id] }, contextValue: 'kombuisco.run' });
   const teammateNode = (t) => node(t.title, { description: t.status ?? '', icon: 'hubot', uri: recordUri('teammates', t.id) });
-  const channelNode = (c) => node(c.title, { icon: 'comment', tooltip: c.id, command: { command: 'kraal.openChannel', title: 'Open', arguments: [c.id, c.title] }, contextValue: 'kraal.channel', recordId: c.id });
+  const channelNode = (c) => node(c.title, { icon: 'comment', tooltip: c.id, command: { command: 'kombuisco.openChannel', title: 'Open', arguments: [c.id, c.title] }, contextValue: 'kombuisco.channel', recordId: c.id });
 
   /** Reads one list; a failure is one line in the view, so the other sections still show. */
   async function listOf(fetchRows, empty) {
@@ -208,7 +208,7 @@ async function activate(context) {
       const rows = await fetchRows(await treeClient());
       return rows.length ? rows : [message(empty)];
     } catch (err) {
-      return [message(`Could not read Kraal: ${err.message}`, 'warning')];
+      return [message(`Could not read KombuisCo: ${err.message}`, 'warning')];
     }
   }
 
@@ -227,15 +227,15 @@ async function activate(context) {
     try {
       me = await (await treeClient()).me();
     } catch (err) {
-      if (!address()) return [message('Set kraal.url in the settings to your factory address.', 'warning')];
+      if (!address()) return [message('Set kombuisco.url in the settings to your factory address.', 'warning')];
       if (err.status === 401) {
         return [
-          node('Sign in to Kraal', { icon: 'account', command: { command: 'kraal.signIn', title: 'Sign in' } }),
-          node('Or set a factory token', { icon: 'key', command: { command: 'kraal.setToken', title: 'Set factory token' } }),
+          node('Sign in to KombuisCo', { icon: 'account', command: { command: 'kombuisco.signIn', title: 'Sign in' } }),
+          node('Or set a factory token', { icon: 'key', command: { command: 'kombuisco.setToken', title: 'Set factory token' } }),
         ];
       }
-      // A network failure (fetch failed, a TLS error) means the address does not answer as Kraal: say which address and what to check.
-      return [message(`Kraal did not answer at ${address()}. Check kraal.url: it must use the scheme Kraal serves (http for a local Kraal). ${err.cause?.code ?? err.message}`, 'warning')];
+      // A network failure (fetch failed, a TLS error) means the address does not answer as KombuisCo: say which address and what to check.
+      return [message(`KombuisCo did not answer at ${address()}. Check kombuisco.url: it must use the scheme KombuisCo serves (http for a local KombuisCo). ${err.cause?.code ?? err.message}`, 'warning')];
     }
     return [
       node('Waiting for me', { icon: 'bell', load: () => listOf(async (c) => (await c.waitingForMe()).map(gateNode), 'Nothing waits for you.') }),
@@ -286,7 +286,7 @@ async function activate(context) {
       updateStatus();
       return out;
     } catch (err) {
-      vscode.window.showErrorMessage(`Kraal: ${err.message}`);
+      vscode.window.showErrorMessage(`KombuisCo: ${err.message}`);
       return null;
     }
   }
@@ -304,10 +304,10 @@ async function activate(context) {
     try {
       coding = (await c.teammates()).filter(isCodingTeammate);
     } catch (err) {
-      vscode.window.showErrorMessage(`Kraal: ${err.message}`);
+      vscode.window.showErrorMessage(`KombuisCo: ${err.message}`);
       return;
     }
-    if (!coding.length) { vscode.window.showWarningMessage('No coding teammate is active. Hire one in Kraal first.'); return; }
+    if (!coding.length) { vscode.window.showWarningMessage('No coding teammate is active. Hire one in KombuisCo first.'); return; }
     const pick = await vscode.window.showQuickPick(coding.map((t) => ({ label: t.name ?? t.id, description: t.job_title ?? '', detail: t.model ? `Model: ${t.model}` : undefined, id: t.id })), { placeHolder: `Hand ${id} to` });
     if (!pick) return;
     await attempt(() => c.handToTeammate(id, pick.id), `${id} handed to ${pick.label}. It proposes; you decide what is merged.`);
@@ -334,14 +334,14 @@ async function activate(context) {
 
   async function postToCommons(arg) {
     const c = await client();
-    let channel = arg?.contextValue === 'kraal.channel' ? arg.recordId : null;
+    let channel = arg?.contextValue === 'kombuisco.channel' ? arg.recordId : null;
     let record = null;
     if (!channel && arg?.recordId && WORK_ID.test(arg.recordId)) {
-      try { record = (await c.record('work-items', arg.recordId)).record; } catch (err) { vscode.window.showErrorMessage(`Kraal: ${err.message}`); return; }
+      try { record = (await c.record('work-items', arg.recordId)).record; } catch (err) { vscode.window.showErrorMessage(`KombuisCo: ${err.message}`); return; }
     }
     if (!channel && !record) {
       let channels;
-      try { channels = await c.channels(); } catch (err) { vscode.window.showErrorMessage(`Kraal: ${err.message}`); return; }
+      try { channels = await c.channels(); } catch (err) { vscode.window.showErrorMessage(`KombuisCo: ${err.message}`); return; }
       const pick = await vscode.window.showQuickPick(channels.map((ch) => ({ label: ch.title ?? ch.id, description: ch.id, id: ch.id })), { placeHolder: 'Post to which channel?' });
       if (!pick) return;
       channel = pick.id;
@@ -368,8 +368,8 @@ async function activate(context) {
     ].join('; ');
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
-<link rel="stylesheet" href="${media('kraal', 'tokens.css')}"><link rel="stylesheet" href="${media('webview.css')}">
-<script type="module" nonce="${nonce}" src="${media('kraal', 'components', 'index.js')}"></script>
+<link rel="stylesheet" href="${media('kombuisco', 'tokens.css')}"><link rel="stylesheet" href="${media('webview.css')}">
+<script type="module" nonce="${nonce}" src="${media('kombuisco', 'components', 'index.js')}"></script>
 <script type="module" nonce="${nonce}" src="${media('webview.js')}"></script></head>
 <body><main id="root"><p>Loading…</p></main></body></html>`;
   }
@@ -379,9 +379,9 @@ async function activate(context) {
     if (approvalsPanel) {
       approvalsPanel.reveal();
     } else {
-      approvalsPanel = vscode.window.createWebviewPanel('kraal.approvals', 'Kraal: Approvals', vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
-      approvalsPanel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'media', 'kraal', 'brand', 'kraal-mark-mono.svg');
-      approvalsPanel.webview.html = webviewHtml(approvalsPanel.webview, 'Kraal: Approvals');
+      approvalsPanel = vscode.window.createWebviewPanel('kombuisco.approvals', 'KombuisCo: Approvals', vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
+      approvalsPanel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'media', 'kombuisco', 'brand', 'kombuisco-mark-mono.svg');
+      approvalsPanel.webview.html = webviewHtml(approvalsPanel.webview, 'KombuisCo: Approvals');
       approvalsPanel.onDidDispose(() => { approvalsPanel = null; });
       approvalsPanel.webview.onDidReceiveMessage((msg) => approvalsMessage(msg));
     }
@@ -407,14 +407,14 @@ async function activate(context) {
         state: gate ? views.gateState(gate) : null,
       });
     } catch (err) {
-      panel.webview.postMessage({ type: 'error', text: `Could not read Kraal: ${err.message}` });
+      panel.webview.postMessage({ type: 'error', text: `Could not read KombuisCo: ${err.message}` });
     }
   }
 
   async function approvalsMessage(msg) {
     if (msg?.type === 'ready') return renderApprovals();
     if (msg?.type === 'select') { approvalsPanel.selected = msg.id; return renderApprovals(); }
-    if (msg?.type === 'delegate') return approvalsPanel?.webview.postMessage({ type: 'notice', text: 'Set a delegate in Kraal\'s approvals settings: it votes for you between two dates.' });
+    if (msg?.type === 'delegate') return approvalsPanel?.webview.postMessage({ type: 'notice', text: 'Set a delegate in KombuisCo\'s approvals settings: it votes for you between two dates.' });
     if (msg?.type === 'vote') {
       try {
         const saved = await (await client()).vote(msg.id, msg.vote, msg.reason);
@@ -432,8 +432,8 @@ async function activate(context) {
   async function openRun(runId) {
     const id = typeof runId === 'string' ? runId : (await vscode.window.showInputBox({ prompt: 'Run id', placeHolder: 'RUN-0001' }))?.trim();
     if (!id) return;
-    const panel = vscode.window.createWebviewPanel('kraal.run', `Kraal: ${id}`, vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
-    panel.webview.html = webviewHtml(panel.webview, `Kraal: ${id}`);
+    const panel = vscode.window.createWebviewPanel('kombuisco.run', `KombuisCo: ${id}`, vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
+    panel.webview.html = webviewHtml(panel.webview, `KombuisCo: ${id}`);
     panel.webview.onDidReceiveMessage(async (msg) => {
       if (msg?.type !== 'ready') return;
       try {
@@ -454,19 +454,19 @@ async function activate(context) {
   // ---------- the status bar item (K07.7): the mark and what waits for the person ----------
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
-  status.name = 'Kraal';
-  status.command = 'kraal.openApprovals';
+  status.name = 'KombuisCo';
+  status.command = 'kombuisco.openApprovals';
   async function updateStatus() {
     if (!address()) { status.hide(); return; }
     try {
       const waiting = await (await treeClient()).waitingForMe();
-      status.text = waiting.length ? `$(kraal-mark) ${waiting.length}` : '$(kraal-mark)';
-      status.tooltip = waiting.length ? `Kraal: ${waiting.length} gate${waiting.length === 1 ? '' : 's'} wait${waiting.length === 1 ? 's' : ''} for you` : 'Kraal: nothing waits for you';
-      status.command = 'kraal.openApprovals';
+      status.text = waiting.length ? `$(kombuisco-mark) ${waiting.length}` : '$(kombuisco-mark)';
+      status.tooltip = waiting.length ? `KombuisCo: ${waiting.length} gate${waiting.length === 1 ? '' : 's'} wait${waiting.length === 1 ? 's' : ''} for you` : 'KombuisCo: nothing waits for you';
+      status.command = 'kombuisco.openApprovals';
     } catch (err) {
-      status.text = '$(kraal-mark)';
-      status.tooltip = err.status === 401 ? 'Kraal: sign in' : `Kraal did not answer at ${address()}`;
-      status.command = err.status === 401 ? 'kraal.signIn' : 'kraal.refresh';
+      status.text = '$(kombuisco-mark)';
+      status.tooltip = err.status === 401 ? 'KombuisCo: sign in' : `KombuisCo did not answer at ${address()}`;
+      status.command = err.status === 401 ? 'kombuisco.signIn' : 'kombuisco.refresh';
     }
     status.show();
   }
@@ -478,9 +478,9 @@ async function activate(context) {
   async function doSignIn() {
     let base;
     try { base = needAddress(); } catch (err) { vscode.window.showErrorMessage(err.message); return; }
-    const email = await vscode.window.showInputBox({ prompt: 'Your Kraal email address', ignoreFocusOut: true });
+    const email = await vscode.window.showInputBox({ prompt: 'Your KombuisCo email address', ignoreFocusOut: true });
     if (!email) return;
-    const password = await vscode.window.showInputBox({ prompt: 'Your Kraal password (sent to Kraal only, never kept)', password: true, ignoreFocusOut: true });
+    const password = await vscode.window.showInputBox({ prompt: 'Your KombuisCo password (sent to KombuisCo only, never kept)', password: true, ignoreFocusOut: true });
     if (!password) return;
     try {
       const out = await signIn(base, { email: email.trim(), password });
@@ -489,9 +489,9 @@ async function activate(context) {
       files = null;
       treeEmitter.fire();
       updateStatus();
-      vscode.window.showInformationMessage(`Signed in to Kraal${out.person?.name ? ` as ${out.person.name}` : ''}.`);
+      vscode.window.showInformationMessage(`Signed in to KombuisCo${out.person?.name ? ` as ${out.person.name}` : ''}.`);
     } catch (err) {
-      vscode.window.showErrorMessage(`Kraal sign-in: ${err.message}`);
+      vscode.window.showErrorMessage(`KombuisCo sign-in: ${err.message}`);
     }
   }
 
@@ -502,37 +502,37 @@ async function activate(context) {
     vscode.window.registerTreeDataProvider(TREE_VIEW, treeProvider),
     status,
     new vscode.Disposable(() => clearInterval(timer)),
-    vscode.commands.registerCommand('kraal.refresh', refresh),
-    vscode.commands.registerCommand('kraal.openChannel', (channelId, title) => openChannel(channelId, title)),
-    vscode.commands.registerCommand('kraal.pickUp', pickUp),
-    vscode.commands.registerCommand('kraal.handToTeammate', handToTeammate),
-    vscode.commands.registerCommand('kraal.takeBack', takeBack),
-    vscode.commands.registerCommand('kraal.openDesign', openDesign),
-    vscode.commands.registerCommand('kraal.postToCommons', postToCommons),
-    vscode.commands.registerCommand('kraal.openApprovals', openApprovals),
-    vscode.commands.registerCommand('kraal.openRun', openRun),
-    vscode.commands.registerCommand('kraal.openRecord', (arg) => {
+    vscode.commands.registerCommand('kombuisco.refresh', refresh),
+    vscode.commands.registerCommand('kombuisco.openChannel', (channelId, title) => openChannel(channelId, title)),
+    vscode.commands.registerCommand('kombuisco.pickUp', pickUp),
+    vscode.commands.registerCommand('kombuisco.handToTeammate', handToTeammate),
+    vscode.commands.registerCommand('kombuisco.takeBack', takeBack),
+    vscode.commands.registerCommand('kombuisco.openDesign', openDesign),
+    vscode.commands.registerCommand('kombuisco.postToCommons', postToCommons),
+    vscode.commands.registerCommand('kombuisco.openApprovals', openApprovals),
+    vscode.commands.registerCommand('kombuisco.openRun', openRun),
+    vscode.commands.registerCommand('kombuisco.openRecord', (arg) => {
       if (arg?.recordId) return vscode.window.showTextDocument(recordUri(WORK_ID.test(arg.recordId) ? 'work-items' : 'products', arg.recordId));
       return undefined;
     }),
-    vscode.commands.registerCommand('kraal.signIn', doSignIn),
-    vscode.commands.registerCommand('kraal.open', async () => {
+    vscode.commands.registerCommand('kombuisco.signIn', doSignIn),
+    vscode.commands.registerCommand('kombuisco.open', async () => {
       const id = await vscode.window.showInputBox({ prompt: 'Record id, for example EP-031, ST-309 or delivery' });
       if (!id) return;
       // Work items are two or three capitals and a number (ST-309, EP-031); a product is a slug (delivery).
       const folder = WORK_ID.test(id.trim()) ? 'work-items' : 'products';
       await vscode.window.showTextDocument(vscode.Uri.parse(`${SCHEME}:/${folder}/${encodeURIComponent(id)}.md`));
     }),
-    vscode.commands.registerCommand('kraal.setToken', async () => {
+    vscode.commands.registerCommand('kombuisco.setToken', async () => {
       const token = await vscode.window.showInputBox({ prompt: 'Factory token (kept in SecretStorage)', password: true });
       if (!token) return;
       await context.secrets.store(TOKEN_KEY, token);
       await context.secrets.delete?.(REFRESH_KEY);
       refresh();
-      vscode.window.showInformationMessage('Kraal token saved.');
+      vscode.window.showInformationMessage('KombuisCo token saved.');
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('kraal.url')) refresh();
+      if (e.affectsConfiguration('kombuisco.url')) refresh();
     }),
   );
   updateStatus();

@@ -1,4 +1,4 @@
-// CHG-009: the product has no mock integrations. Kraal's host tests and the Playwright server hand the host these
+// CHG-009: the product has no mock integrations. KombuisCo's host tests and the Playwright server hand the host these
 // fakes (createApp({ adapters })), each kept with its app's tests, so the stories that scan, test in environments,
 // provision, deploy and monitor still run offline. A real start passes none, and each feature shows as Unavailable.
 import { createMockScanner } from '../../src/apps/security/test/fixtures/fake-scanner.js';

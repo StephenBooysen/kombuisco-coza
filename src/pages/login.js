@@ -10,11 +10,11 @@ export function loginPage({ people, csrfToken, next = '/', devLogin }) {
       title: 'Sign in',
       body: html`
 <div class="login__brand" aria-hidden="true"><span></span><span></span></div>
-<p class="eyebrow">Kraal</p>
+<p class="eyebrow">KombuisCo</p>
 <h1 class="page-title">Sign in</h1>
 <p class="lead">Sign in with your Microsoft account is turned on with <code>AUTH_METHOD=azure</code>.</p>
 <section class="card">
-  <p>For local development, start Kraal with <code>NOOBLY_DEV_LOGIN=true</code> to pick a seeded person.</p>
+  <p>For local development, start KombuisCo with <code>NOOBLY_DEV_LOGIN=true</code> to pick a seeded person.</p>
   <p class="card__meta">Administrators can use <a href="/services/authservice/views/login.html">the nooblyjs-core sign-in page</a>.</p>
 </section>`,
     });
@@ -32,7 +32,7 @@ export function loginPage({ people, csrfToken, next = '/', devLogin }) {
     title: 'Sign in',
     body: html`
 <div class="login__brand" aria-hidden="true"><span></span><span></span></div>
-<p class="eyebrow">Kraal · Development sign-in</p>
+<p class="eyebrow">KombuisCo · Development sign-in</p>
 <h1 class="page-title">Who are you today?</h1>
 <p class="lead">Pick a seeded person to sign in as them. This page only exists when <code>NOOBLY_DEV_LOGIN=true</code>.</p>
 <form method="post" action="/login" class="login__people">

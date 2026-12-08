@@ -4,7 +4,7 @@
 //
 // What it gives the panel: the item's key, in the form the factory stores it in a work item's `external` list
 // (`DEL-311`, `bitbucket:acme/checkout-web#42`, `tp:1234`), and a few facts to show. The panel sends only the key to
-// Kraal, to find the linked record; the facts stay in the browser.
+// KombuisCo, to find the linked record; the facts stay in the browser.
 (() => {
   const JIRA_KEY = /\b([A-Z][A-Z0-9]{1,9}-\d+)\b/;
   const text = (selector) => document.querySelector(selector)?.textContent?.trim() || null;
@@ -53,7 +53,7 @@
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, reply) => {
-    if (message?.type === 'kraal:context') reply(context());
+    if (message?.type === 'kombuisco:context') reply(context());
   });
 
   // A single-page app: watch the address and say when it changes.
@@ -61,6 +61,6 @@
   setInterval(() => {
     if (location.href === last) return;
     last = location.href;
-    chrome.runtime.sendMessage({ type: 'kraal:context-changed' }).catch(() => {});
+    chrome.runtime.sendMessage({ type: 'kombuisco:context-changed' }).catch(() => {});
   }, 1000);
 })();

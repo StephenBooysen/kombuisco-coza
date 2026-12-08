@@ -42,10 +42,10 @@ feeds Design, and Design feeds the Software Factory.
 ## Part of NooblyJS (read first)
 
 This repo is hosted by **NooblyJS** (`../../..`). Before changing how it starts, serves pages, signs people
-in, stores data, emits events or calls models, read `.claude/steering/kraal.md` (the shared rules, imported
-below; the hosted-app contract is in `.claude/steering/kraal.md`). How it was built: `../../../.claude/phases/phase-16c-summary.md` (the spec went with the old documents, D1).
+in, stores data, emits events or calls models, read `.claude/steering/kombuisco.md` (the shared rules, imported
+below; the hosted-app contract is in `.claude/steering/kombuisco.md`). How it was built: `../../../.claude/phases/phase-16c-summary.md` (the spec went with the old documents, D1).
 
-@.claude/steering/kraal.md
+@.claude/steering/kombuisco.md
 
 ## Commands
 

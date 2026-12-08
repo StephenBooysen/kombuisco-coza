@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Kraal",
-  "short_name": "Kraal",
+  "name": "KombuisCo",
+  "short_name": "KombuisCo",
   "version": "0.2.0",
-  "description": "Kraal beside the page you're on: the factory record linked to a Jira issue, a Bitbucket pull request or a Target Process card, the gates waiting for you, and notifications. People decide; Kraal never acts on the page.",
+  "description": "KombuisCo beside the page you're on: the factory record linked to a Jira issue, a Bitbucket pull request or a Target Process card, the gates waiting for you, and notifications. People decide; KombuisCo never acts on the page.",
   "author": "Acme Retail",
   "minimum_chrome_version": "116",
   "icons": {
@@ -13,7 +13,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Open Kraal",
+    "default_title": "Open KombuisCo",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"

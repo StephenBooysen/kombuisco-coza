@@ -26,7 +26,7 @@ test('a row is a gate\'s only when it names that gate: "Load test" is not the ga
 
 test('the PR section names the NooblyJS item and says plainly what no gate checked; a row cannot break the table', () => {
   const { md, checks } = nooblySection({ itemId: 'PRD-028', workItemId: 'wi_1', repoName: 'web-storefront', attributes: ROWS }, GATES);
-  assert.match(md, /^## From Kraal/);
+  assert.match(md, /^## From KombuisCo/);
   assert.match(md, /For \*\*PRD-028\*\*, work item `wi_1` \(repository web-storefront\)/);
   assert.match(md, /\| Correctness \| counts as nearby \| test \| `test` \| ✅ passed \|/);
   assert.match(md, /\| Latency \| p95 < 300 ms \| Load test in staging \| — \| ⚠️ not checked by a gate \|/);

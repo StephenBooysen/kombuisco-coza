@@ -1,18 +1,18 @@
 ---
 type: Guide
 title: Porting an existing app into the NooblyJS frame
-description: How a child app that had its own page, sidebar and sign-in becomes a hosted app in the frame (the hosted-app contract in `kraal-shared-rules.md`, ADR-001).
+description: How a child app that had its own page, sidebar and sign-in becomes a hosted app in the frame (the hosted-app contract in `kombuisco-shared-rules.md`, ADR-001).
 tags: [nooblyjs-ai-host, guides]
 ---
 
 # Porting an existing app into the NooblyJS frame
 
 How a child app that had its own page, sidebar and sign-in becomes a **hosted app** in the NooblyJS frame
-(the hosted-app contract in `.claude/steering/kraal-shared-rules.md`, ADR-001). `nooblyjs-ai-teammate` was the first one. Every step below points at the file in
+(the hosted-app contract in `.claude/steering/kombuisco-shared-rules.md`, ADR-001). `nooblyjs-ai-teammate` was the first one. Every step below points at the file in
 Teammates that does it, so Factory and Knowledge can follow the same path. New apps skip the "bridge" steps and
 write pages to the frame's contract from the start.
 
-The end state meets the hosted-app contract in `.claude/steering/kraal-shared-rules.md`. In short:
+The end state meets the hosted-app contract in `.claude/steering/kombuisco-shared-rules.md`. In short:
 
 - The rail and sidebar come from `register()`.
 - The pages come from `public/js/module.js`.
@@ -36,7 +36,7 @@ The end state meets the hosted-app contract in `.claude/steering/kraal-shared-ru
 ```
 
 - **Seeding** is the app's own. `seed({ reset })` writes the app's folder when the host finds it empty: its default
-  files (what it needs to run) and nothing else. Kraal writes no sample content (CHG-019): the app's sample story is a
+  files (what it needs to run) and nothing else. KombuisCo writes no sample content (CHG-019): the app's sample story is a
   test fixture (`test/fixtures/sample-story/`) that the tests' host hands in as `host.sampleStory.<name>`, and `seed()`
   writes it after the defaults when it is there. `restoreDefaults()` (optional) runs at every other start and writes
   back only the default files that are missing, never over a file that is there, so a person who deleted a template

@@ -48,7 +48,7 @@ export const testConfig = (dataDir, env = {}) => loadConfig({
 /**
  * Starts NooblyJS on port 0. `hostedApps` replaces data/config/hosted-apps.yaml (the seed is written first, so
  * the people still exist). It defaults to none, so a test only starts the hosted apps it is about.
- * CHG-019: Kraal writes no sample content; the tests write the Acme Retail story (test/fixtures/sample-story/) over
+ * CHG-019: KombuisCo writes no sample content; the tests write the Acme Retail story (test/fixtures/sample-story/) over
  * the defaults and hand its parts to the app (createApp({ sampleStory })). `story: false` starts as a real start does.
  * Returns { base, noobly, dataDir, client(), stop() }.
  */

@@ -1,5 +1,5 @@
 // What each stage's agent can draft, and how a finished draft is saved (docs/roadmap-history.md P3–P5). Each kind says which
-// stage and teammate it belongs to, its work type (model routing, the shared rules, kraal.md), a cost estimate for the budget
+// stage and teammate it belongs to, its work type (model routing, the shared rules, kombuisco.md), a cost estimate for the budget
 // check, check() before it is queued, mock() for when Teammates isn't running, and apply() to save the result as
 // a new version through the stage's own write path (so the same If-Match and approval rules apply).
 //

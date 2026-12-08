@@ -37,8 +37,8 @@ export function homeRoutes({ express, shell, services, activity, metrics, forYou
       const systems = SYSTEMS.map((s) => {
         const app = apps.get(s.app);
         let stats;
-        if (!app || app.state === 'not-installed') stats = ['Not installed yet', app?.phase ? `Joins Kraal in Phase ${app.phase}` : null];
-        else if (app.state !== 'ready') stats = ['Unavailable', 'It did not start: check the Kraal log'];
+        if (!app || app.state === 'not-installed') stats = ['Not installed yet', app?.phase ? `Joins KombuisCo in Phase ${app.phase}` : null];
+        else if (app.state !== 'ready') stats = ['Unavailable', 'It did not start: check the KombuisCo log'];
         else if (s.key === 'product' && lifecycle) stats = [`${lifecycle.productStats.inDesign} items in design`, `${lifecycle.productStats.approvalsPending} approvals pending`];
         else stats = cardLines(status[s.app]?.card);
         return { key: s.key, label: s.label, icon: s.icon, href: s.href, purpose: s.purpose, stats: stats.filter(Boolean) };

@@ -1,13 +1,13 @@
-// Settings: where Kraal is. Any address other than the localhost default needs the person's permission for that one
+// Settings: where KombuisCo is. Any address other than the localhost default needs the person's permission for that one
 // origin (optional_host_permissions), asked for when they save.
-import { checkKraal, kraalUrl, setKraalUrl } from '../shared.js';
+import { checkKombuisCo, kombuiscoUrl, setKombuisCoUrl } from '../shared.js';
 
 const form = document.getElementById('settings');
-const input = document.getElementById('kraal-url');
+const input = document.getElementById('kombuisco-url');
 const result = document.getElementById('result');
 
 const notify = document.getElementById('notify');
-input.value = await kraalUrl();
+input.value = await kombuiscoUrl();
 notify.checked = (await chrome.storage.sync.get({ notify: true })).notify !== false;
 notify.addEventListener('change', async () => {
   await chrome.storage.sync.set({ notify: notify.checked });
@@ -34,7 +34,7 @@ form.addEventListener('submit', async (event) => {
       return;
     }
   }
-  await setKraalUrl(url.origin);
-  const check = await checkKraal();
-  result.textContent = check.ok ? `Saved. Connected to Kraal at ${check.url}.` : `Saved, but ${check.reason?.toLowerCase() || 'Kraal is not reachable'} at ${check.url}.`;
+  await setKombuisCoUrl(url.origin);
+  const check = await checkKombuisCo();
+  result.textContent = check.ok ? `Saved. Connected to KombuisCo at ${check.url}.` : `Saved, but ${check.reason?.toLowerCase() || 'KombuisCo is not reachable'} at ${check.url}.`;
 });

@@ -1,5 +1,5 @@
 // The Commons (CHG-005): the team message board where people and AI teammates work in the open (K04,
-// kraal-teammates.md). Three views on one page: a channel's threads (/commons and /commons/channels/:id), and the posts
+// kombuisco-teammates.md). Three views on one page: a channel's threads (/commons and /commons/channels/:id), and the posts
 // addressed to you (/commons/for-me). Everything goes through the Factory API with the portal's session cookie:
 // GET /v1/commons/channels, GET and POST /v1/commons/channels/{id}/posts, POST /v1/commons/channels (a studio
 // channel), GET /v1/commons/posts?notify=me, GET /v1/teammates. A post notifies only who it names (an @name in the
@@ -21,7 +21,7 @@ const enc = encodeURIComponent;
 /** A Factory API problem (RFC 9457) in words. */
 class Problem extends Error {
   constructor(status, body) {
-    super(body?.detail ?? body?.title ?? `Kraal answered ${status}.`);
+    super(body?.detail ?? body?.title ?? `KombuisCo answered ${status}.`);
     this.status = status;
   }
 }
@@ -95,17 +95,17 @@ function threadsOf(posts) {
 }
 
 function ensureTokens() {
-  if (document.querySelector('link[data-kraal-tokens]')) return;
+  if (document.querySelector('link[data-kombuisco-tokens]')) return;
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = '/kraal/tokens.css';
-  link.dataset.kraalTokens = '';
+  link.href = '/kombuisco/tokens.css';
+  link.dataset.kombuiscoTokens = '';
   document.head.append(link);
 }
 
 export async function render(view, { ctx, params, route }) {
   ensureTokens();
-  await import('/kraal/components/index.js');
+  await import('/kombuisco/components/index.js');
   const api = factory(ctx.signal);
   const forMe = route?.path === '/for-me';
   const state = { replyTo: null, notify: new Set(), message: null, fresh: false, starting: false };
@@ -215,7 +215,7 @@ export async function render(view, { ctx, params, route }) {
     const title = forMe ? 'For me' : chosen?.title ?? 'Commons';
     ctx.setTitle?.(title);
     view.innerHTML = String(html`<div data-module="commons">${pageHead({
-      eyebrow: 'Kraal · Commons',
+      eyebrow: 'KombuisCo · Commons',
       title: 'Commons',
       lead: 'The team message board: people and AI teammates post what they are working on, ask, propose and decide, in the open.',
     })}
@@ -233,7 +233,7 @@ export async function render(view, { ctx, params, route }) {
       draw();
     } catch (err) {
       if (isAbort(err)) return;
-      view.innerHTML = String(html`<div data-module="commons">${pageHead({ eyebrow: 'Kraal · Commons', title: 'Commons' })}<p class="cm-message cm-message--error" role="alert">The Commons could not be read: ${err.message}</p></div>`);
+      view.innerHTML = String(html`<div data-module="commons">${pageHead({ eyebrow: 'KombuisCo · Commons', title: 'Commons' })}<p class="cm-message cm-message--error" role="alert">The Commons could not be read: ${err.message}</p></div>`);
     }
   }
 

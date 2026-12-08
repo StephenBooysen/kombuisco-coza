@@ -7,8 +7,8 @@ export const onboardingPage = ({ name }) => html`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Getting started · Kraal</title>
-<link rel="icon" href="/kraal/brand/favicon/favicon.svg" type="image/svg+xml">
+<title>Getting started · KombuisCo</title>
+<link rel="icon" href="/kombuisco/brand/favicon/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/ui/css/tokens.css">
 <link rel="stylesheet" href="/ui/css/base.css">
 <link rel="stylesheet" href="/ui/css/components.css">
@@ -21,7 +21,7 @@ export const onboardingPage = ({ name }) => html`<!doctype html>
   <div class="onboarding__brand"><span class="onboarding__logo" aria-hidden="true"><span></span><span></span></span><span>noobly</span></div>
   <div class="onboarding__intro">
     <span class="onboarding__eyebrow">Getting started</span>
-    <p class="onboarding__title">Set up Kraal around the work you actually do.</p>
+    <p class="onboarding__title">Set up KombuisCo around the work you actually do.</p>
     <p class="onboarding__lead">Four short steps. You can change any of this later from your profile.</p>
   </div>
   <nav aria-label="Steps" id="onboarding-steps"></nav>

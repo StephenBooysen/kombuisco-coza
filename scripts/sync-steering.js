@@ -1,4 +1,4 @@
-// npm run steering:sync          copies .claude/steering/kraal-shared-rules.md into each app's .claude/steering/kraal.md,
+// npm run steering:sync          copies .claude/steering/kombuisco-shared-rules.md into each app's .claude/steering/kombuisco.md,
 //                                so an agent working in an app loads the shared rules
 // npm run steering:sync -- --check  changes nothing; exits 1 if any copy is missing or out of date
 // The solution root owns everything shared; the copies are generated and never edited by hand. The rules name every
@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 /** The solution root: the host at the top, its apps under src/apps/. */
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SOURCE = path.join(ROOT, '.claude', 'steering', 'kraal-shared-rules.md');
-export const COPY = 'kraal.md';
+export const SOURCE = path.join(ROOT, '.claude', 'steering', 'kombuisco-shared-rules.md');
+export const COPY = 'kombuisco.md';
 const OLD_COPY = 'nooblyjs-ai.md';
 // The folders that get a copy: every app under src/apps/. The libraries beside the solution (nooblyjs-core, the agent
 // harness) are other repositories and get none. The Software Factory's Test section (src/apps/factory/quality) reads the
@@ -45,7 +45,7 @@ async function main() {
   const stale = copies.filter((c) => !c.current);
   if (check) {
     for (const c of stale) console.error(`out of date: ${c.repo}/.claude/steering/${COPY} (run npm run steering:sync)`);
-    if (!stale.length) console.log(`steering: ${copies.length} copies match .claude/steering/kraal-shared-rules.md`);
+    if (!stale.length) console.log(`steering: ${copies.length} copies match .claude/steering/kombuisco-shared-rules.md`);
     process.exitCode = stale.length ? 1 : 0;
     return;
   }

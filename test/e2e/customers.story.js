@@ -68,7 +68,7 @@ test('the feedback form, signed out, in another browser: a phone-width page that
   await page.goto(formUrl);
   await expect(page.locator('h1')).toHaveText('Feedback on Delivery');
   await expect(page.locator('body')).not.toContainText('NooblyJS');
-  await expect(page.locator('body')).not.toContainText('Kraal');
+  await expect(page.locator('body')).not.toContainText('KombuisCo');
   await axe(page, 'the feedback form', 'body');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   await page.getByLabel('Your feedback').fill('Slots were gone by 9am again');

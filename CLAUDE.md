@@ -11,14 +11,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Kraal** (the product's name since 2026-12-05; it was NooblyJS) is a software factory for the engineering lifecycle:
+**KombuisCo** (the product's name since 2026-12-08; before that Kraal, from 2026-12-05, and NooblyJS) is a software factory for the engineering lifecycle:
 idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide. This
 repository is one solution: the host (`app.js`, `src/`), the apps it hosts (`src/apps/<app>/`: product, design,
-factory, infrastructure, security, operations, teammate), and Kraal's factory core (`src/kraal/`). There is
+factory, infrastructure, security, operations, teammate), and KombuisCo's factory core (`src/kombuisco/`). There is
 **one `package.json` and one `node_modules`, at this root**. The sample organisation is the fictional **Acme Retail**
 (repositories `acme/<repo>`).
 
-**Names (D2).** Everything a person sees says Kraal: the frame (`src/brand.js`, passed to `createShell({ brand })`),
+**Names (D2).** Everything a person sees says KombuisCo: the frame (`src/brand.js`, passed to `createShell({ brand })`),
 pages, messages, the Edge extension. Code identifiers keep their NooblyJS names until K17: package names
 (`nooblyjs-ai-*`), `NOOBLY_*` environment variables, cookie names (`noobly.sid`, `noobly.csrf`), element ids, folder
 names, `src/noobly.js`. The Microsoft Teams app is still registered as NooblyJS (`apps/msteams/`), so the bot's own
@@ -31,18 +31,18 @@ changing it, and update it in the same change when you alter scope or architectu
 
 | File | Answers |
 | --- | --- |
-| `.claude/steering/kraal-shared-rules.md` | The rules every part of the solution follows (stack, storage, governance, the hosted-app contract, working agreement). Copied into each app as `.claude/steering/kraal.md` by `npm run steering:sync` |
-| `.claude/specs/kraal-roadmap.md` | **The one roadmap**: phases K01 to K18, the owner's decisions D1 to D11, status |
-| `.claude/specs/kraal-NN-<name>/` | Each phase's requirements, design and tasks |
-| `.claude/steering/kraal-architecture.md` | The components (A1 to A8), principles, agent catalogue |
-| `.claude/steering/kraal-application-architecture.md` | API first, files only, the folder layout, clients, sign-in, integration services (APP-1 to APP-6) |
-| `.claude/steering/kraal-teammates.md` | AI teammates, their registry, memory and skills, the Commons |
-| `.claude/steering/kraal-product-studio.md`, `kraal-product-studio-ux.md` | Product Studio, with UI/UX |
-| `.claude/steering/kraal-design-studio.md`, `kraal-build-studio.md`, `kraal-ops-studio.md` | The Design, Build and Ops studios |
-| `.claude/steering/kraal-security-and-gaps.md` | The Security capability and the ranked features |
-| `.claude/steering/kraal-ui-brief.md`, `.claude/steering/design/` | The UI brief, the design brief (`KRAAL-DESIGN-BRIEF.md`), reference screens, styles and brand |
-| `.claude/phases/` | What each phase built: `kraal-NN-summary.md`, and `phase-NN-summary.md` for the NooblyJS phases before |
-| `.claude/adr/` | Decisions: ADR-001 (the host owns the frame), ADR-002 (Kraal's web components) |
+| `.claude/steering/kombuisco-shared-rules.md` | The rules every part of the solution follows (stack, storage, governance, the hosted-app contract, working agreement). Copied into each app as `.claude/steering/kombuisco.md` by `npm run steering:sync` |
+| `.claude/specs/kombuisco-roadmap.md` | **The one roadmap**: phases K01 to K18, the owner's decisions D1 to D11, status |
+| `.claude/specs/kombuisco-NN-<name>/` | Each phase's requirements, design and tasks |
+| `.claude/steering/kombuisco-architecture.md` | The components (A1 to A8), principles, agent catalogue |
+| `.claude/steering/kombuisco-application-architecture.md` | API first, files only, the folder layout, clients, sign-in, integration services (APP-1 to APP-6) |
+| `.claude/steering/kombuisco-teammates.md` | AI teammates, their registry, memory and skills, the Commons |
+| `.claude/steering/kombuisco-product-studio.md`, `kombuisco-product-studio-ux.md` | Product Studio, with UI/UX |
+| `.claude/steering/kombuisco-design-studio.md`, `kombuisco-build-studio.md`, `kombuisco-ops-studio.md` | The Design, Build and Ops studios |
+| `.claude/steering/kombuisco-security-and-gaps.md` | The Security capability and the ranked features |
+| `.claude/steering/kombuisco-ui-brief.md`, `.claude/steering/design/` | The UI brief, the design brief (`KOMBUISCO-DESIGN-BRIEF.md`), reference screens, styles and brand |
+| `.claude/phases/` | What each phase built: `kombuisco-NN-summary.md`, and `phase-NN-summary.md` for the NooblyJS phases before |
+| `.claude/adr/` | Decisions: ADR-001 (the host owns the frame), ADR-002 (KombuisCo's web components) |
 
 The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `roadmap.md`, `stack.md`,
 `factory-product.md`, `design.md`, `nooblyjs-ai-shared-rules.md`) and the NooblyJS phase specs were removed on
@@ -53,23 +53,23 @@ The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `r
 - **NooblyJS phases 0 to 27 are built** (summaries in `.claude/phases/`): the host and its frame, the lifecycle engine,
   people and onboarding, team chat, the apps, Digital Teammates, the Software Factory, Platform, Metrics,
   read and gated write access to Jira and Bitbucket, Microsoft 365, Security, Quality, Release and Operate.
-- **Kraal K01 to K05 are built and verified** (brand and components, the Factory API and files store, identity, the
+- **KombuisCo K01 to K05 are built and verified** (brand and components, the Factory API and files store, identity, the
   Commons and teammates, approvals and gates). **K06 (git sync) is deferred** by the owner. **K07 (the Chrome and VS Code
-  clients, `apps/`) is built, waiting for the owner's review**: `.claude/phases/kraal-07-summary.md`. K08 (Product
+  clients, `apps/`) is built, waiting for the owner's review**: `.claude/phases/kombuisco-07-summary.md`. K08 (Product
   Studio) is next.
-- **The clients** (`apps/chrome-extension/`, `apps/vscode-extension/`) share `apps/kraal-client/` and the K01
+- **The clients** (`apps/chrome-extension/`, `apps/vscode-extension/`) share `apps/kombuisco-client/` and the K01
   components through copies: change the source, then run `npm run clients:sync` (a test fails on a stale copy).
 - **No mock integrations (CHG-009).** The security scanner, test runner, provisioner, deployer, monitor and the Teams
   simulator have no real adapter yet (roadmap CHG-010 to CHG-016), so each feature shows as **Unavailable**. Their fakes
   live in the tests (`src/apps/*/test/fixtures/fake-*.js`, `test/fixtures/teams-simulator.js`) and reach the host only
   through `createApp({ adapters })` (`test/fixtures/adapters.js`, passed to apps as `host.adapters`). Never put a mock
   back in product code.
-- **No sample data (CHG-019).** Kraal writes only system files and each app's default files: no people, teams,
+- **No sample data (CHG-019).** KombuisCo writes only system files and each app's default files: no people, teams,
   teammates, items or history. The Acme Retail story is a test fixture (`test/fixtures/sample-story/`, and each app's
   `src/apps/<app>/test/fixtures/sample-story/`) that reaches the host only through `createApp({ sampleStory })`, refused
   outside a test run, and the apps as `host.sampleStory.<name>`. Never put sample content in a seed folder
   (`test/no-sample-story.test.js`).
-- Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** Kraal reads them and writes to them
+- Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** KombuisCo reads them and writes to them
   only through the write gate (`src/services/devtools/writes.js`): nothing is sent unless `DEVTOOLS_WRITES=true`, an
   Owner switched that system to Send, and a write token is set; otherwise it is recorded in the outbox. There is no
   write that merges or deletes, and **tests never write: use `test/fixtures/atlassian.js`, never a real fetch**.
@@ -90,7 +90,7 @@ DATA_DIR/
 ├── teams/        Teams and people: squads and teams, the Teams bot's scripts and links, the people, AI teammates
 │   ├── people/       One folder per person (PERSON.md, profile.md)
 │   └── teammates/    Digital teammates: config, board, invoices, logs, schedules, skills, system, teammates
-└── system/       Everything else: access, audit, chat, config, core (sign-in), events, kraal (the factory store),
+└── system/       Everything else: access, audit, chat, config, core (sign-in), events, kombuisco (the factory store),
                   logs, metrics, platform, workflows (the lifecycle engine)
 ```
 
@@ -123,19 +123,19 @@ DATA_DIR/
 - **The lifecycle engine is part of the host** (`src/lifecycle/`: items, stages, approvals, handoffs, pull requests,
   defects). It answers at `/workflows/api/v1`, keeps its files in `data/system/workflows/`, and is
   `host.service('workflows')` to the apps. Its tests are in `test/lifecycle/`.
-- **Kraal's factory core** (`src/kraal/`, K02) is the target's store and API: the factory folder (`data/system/kraal/`,
-  `KRAAL_DIR` overrides), the store library (atomic writes, lock files, revisions, the daily event log), the in-memory
+- **KombuisCo's factory core** (`src/kombuisco/`, K02) is the target's store and API: the factory folder (`data/system/kombuisco/`,
+  `KOMBUISCO_DIR` overrides), the store library (atomic writes, lock files, revisions, the daily event log), the in-memory
   index with BM25 search and a file watcher, agent runs that resume after a crash, and the **Factory API at `/v1`**
-  (contract: `src/kraal/api/openapi.yaml`; every update is a `PATCH` with `If-Match`; errors are RFC 9457 problems;
+  (contract: `src/kombuisco/api/openapi.yaml`; every update is a `PATCH` with `If-Match`; errors are RFC 9457 problems;
   live updates are server-sent events on `GET /v1/events`, D7). New work goes through it; the old routes move onto it
-  over K08 to K11. Its tests are in `test/kraal/`.
-- **Who calls `/v1`** (`src/kraal/identity/`, K03): a factory token (`Authorization: Bearer`, from `/v1/auth/session`
+  over K08 to K11. Its tests are in `test/kombuisco/`.
+- **Who calls `/v1`** (`src/kombuisco/identity/`, K03): a factory token (`Authorization: Bearer`, from `/v1/auth/session`
   for a person, `/v1/auth/token` for an integration service, or `identity.teammateToken()` for a teammate) or the web
   portal's session cookie. Either way the roles come from the factory's `settings/access.yaml` (a teammate's from its
-  own definition), and what a role may do is fixed in `src/kraal/identity/roles.js`. The Commons needs no role: every
+  own definition), and what a role may do is fixed in `src/kombuisco/identity/roles.js`. The Commons needs no role: every
   person has the `commons` permission (CHG-020). While `access.yaml` names no Admin, the host's Owners become its
   Admins (BUG-006). The host's access roles
-  (Owner, Approver, Contributor, Viewer) still govern the old routes, not `/v1`. `KRAAL_TOKEN_SECRET` signs the tokens
+  (Owner, Approver, Contributor, Viewer) still govern the old routes, not `/v1`. `KOMBUISCO_TOKEN_SECRET` signs the tokens
   (required in production). Settings name secrets (`*_ref: ENV_NAME`) and never hold them.
 - **Every agent action is a teammate task**: chat replies, Product drafts and Teams answers call
   `host.service('teammates').runTask()` (`src/services/agents.js`), which checks, bills and attributes them, after
@@ -157,11 +157,11 @@ the first Express app it sees.
 
 - **Node.js, ES modules, no build step.** The host uses Express 5; the factory core uses a plain `(req, res)` handler
   with an in-house router. The front end is **plain HTML, CSS and JS** (native ES modules, web components for the `kr-`
-  elements in `public/kraal/`). No React, JSX, TypeScript, bundlers or CSS frameworks.
+  elements in `public/kombuisco/`). No React, JSX, TypeScript, bundlers or CSS frameworks.
 - **Storage is files only:** markdown with YAML front matter for records, `.yaml` for settings, append-only daily logs
   for events and audit, all under `data/` (gitignored). No SQLite, Mongo, Postgres or any other database. Writes are
   atomic (tmp + rename) with per-path locks and path-segment validation: the FsStore pattern
-  (`src/apps/teammate/src/store/fs-store.js`) in the host, `src/kraal/store/` for the factory folder.
+  (`src/apps/teammate/src/store/fs-store.js`) in the host, `src/kombuisco/store/` for the factory folder.
 - **Minimal dependencies**, all in the one root `package.json` (`nooblyjs-core` as `file:../nooblyjs-core`, the harness
   as a `file:` dependency). `app.js` also uses `helmet`,
   `compression`, `express-rate-limit`, `express-session` and `passport`.
@@ -181,7 +181,7 @@ the first Express app it sees.
 
 ## Working agreement
 
-- Build in the phases of `.claude/specs/kraal-roadmap.md`. Each starts from its spec, ends with its test script
+- Build in the phases of `.claude/specs/kombuisco-roadmap.md`. Each starts from its spec, ends with its test script
   passing, and **stops for the owner's review** before the next phase. Only the owner marks a phase verified.
 - Bugs and small changes go in the roadmap's Change log (`BUG-NNN`, `CHG-NNN`): a bug fix starts with a failing test,
   a commit message starts with the ID, and a change updates the document it alters.
@@ -194,7 +194,7 @@ the first Express app it sees.
 - **Diagrams in steering and spec documents are Mermaid**; a folder layout may stay a text tree.
 - Use `[PLACEHOLDER]` for unknown company facts instead of inventing them.
 - Test data follows Acme Retail's sample story, "PRD-031 Same-day delivery slots" (EP-031 in the factory folder), in
-  the test fixtures; never the reference screens' sample product. Kraal itself writes no sample data (CHG-019).
+  the test fixtures; never the reference screens' sample product. KombuisCo itself writes no sample data (CHG-019).
 
 ## Commands
 
@@ -207,7 +207,7 @@ npm run dev                                 # the same, restarting on changes (n
 npm test                                    # test:host then test:apps; reports in .temp/test-results/{unit,apps}.txt
 npm run test:host                           # node --test --test-force-exit "test/**/*.test.js"
 npm run test:apps                           # every app's tests: src/apps/*/test and the Factory's quality/test
-node --test --test-force-exit test/kraal/*.test.js   # the factory core (K01 to K03)
+node --test --test-force-exit test/kombuisco/*.test.js   # the factory core (K01 to K03)
 node --test test/services/onboarding.test.js         # a single test file
 node --test --test-name-pattern="refuses" "test/**/*.test.js"   # tests matching a name
 npm run test:e2e                            # Playwright + axe (specs, then the stories; ~15 min); failures in .temp/test-results/e2e*
@@ -218,12 +218,12 @@ npm run seed:clear -- --owner you@x.com     # the same, but DELETES everything i
 npm run backup                              # a dated, verified copy of data/ in BACKUP_DIR (--list, --verify <name>)
 npm run restore -- <backup>                 # into an EMPTY data folder (--into <dir>); verifies every hash and the audit log
 npm run perf                                # the app on 10x the seed volume: times the key pages' APIs (target 1 s)
-npm run perf:kraal                          # the factory core on 100,000 records (--records N)
+npm run perf:kombuisco                          # the factory core on 100,000 records (--records N)
 npm run metrics:reconcile                   # recompute Metrics from the raw events; exit 1 on any difference
 npm run trace:rebuild                       # build the trace again from every app; exit 1 on a difference
 npm run docs:okf                            # give documents their OKF front matter and rewrite the indexes
 npm run steering:sync                       # copy the shared rules into each app (--check to compare only)
-npm run clients:sync                        # copy public/kraal/ and apps/kraal-client/ into both extensions (--check)
+npm run clients:sync                        # copy public/kombuisco/ and apps/kombuisco-client/ into both extensions (--check)
 node scripts/make-vscode-icon-font.js       # rebuild the VS Code status bar's mark font from the mark's shapes
 npm run factory -- --help                   # the Software Factory's CLI
 npm run electron                            # the app in a desktop window (to be removed, D3)

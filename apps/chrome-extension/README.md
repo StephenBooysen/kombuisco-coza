@@ -1,18 +1,18 @@
-# Kraal for Chrome and Edge
+# KombuisCo for Chrome and Edge
 
-A browser extension that puts Kraal beside the page you're on (K07). It is one Manifest V3 build for Chrome and Edge,
-with no build step and no dependencies, like the rest of Kraal.
+A browser extension that puts KombuisCo beside the page you're on (K07). It is one Manifest V3 build for Chrome and Edge,
+with no build step and no dependencies, like the rest of KombuisCo.
 
 **The side panel**
 
 - **The header (44 px):** the mark, search, the "Needs you" count, open in a full tab, and your avatar.
-- **Connected or not:** whether Kraal answers (`GET /healthz`, which needs no sign-in), and who you are
-  (`GET /v1/auth/me` with your Kraal session). With no session, it links to Kraal's sign-in in a tab.
+- **Connected or not:** whether KombuisCo answers (`GET /healthz`, which needs no sign-in), and who you are
+  (`GET /v1/auth/me` with your KombuisCo session). With no session, it links to KombuisCo's sign-in in a tab.
 - **For you:** the gates waiting for you, oldest first. Choose one to open its compact gate and approve it or send it
   back with a reason. The factory decides: a vote needs the Approver role, and the gate's checks must pass.
 - **This page:** on a Jira issue, a Bitbucket pull request or a Target Process card, the factory record linked to it,
   with its gate, its Commons thread and its teammates' runs. With none linked, it offers to link one.
-  Only the item's key (`DEL-311`, `bitbucket:acme/checkout-web#42`, `tp:1234`) goes to Kraal.
+  Only the item's key (`DEL-311`, `bitbucket:acme/checkout-web#42`, `tp:1234`) goes to KombuisCo.
 
 **The full-tab pages** (`pages/app.html`): roadmap, approvals, Commons (with posting) and teammates (pause and resume).
 
@@ -20,21 +20,21 @@ with no build step and no dependencies, like the rest of Kraal.
 panel hears a change. A notification names the record and the person, never what a post says. The toolbar badge counts
 what needs you. Turn notifications off in **Settings**.
 
-The extension calls only the Factory API (`/v1`, the contract in `src/kraal/api/openapi.yaml`) and `/healthz`, with your
-Kraal session cookie. It holds no secret and no Jira or Bitbucket credentials, and it never changes the page.
+The extension calls only the Factory API (`/v1`, the contract in `src/kombuisco/api/openapi.yaml`) and `/healthz`, with your
+KombuisCo session cookie. It holds no secret and no Jira or Bitbucket credentials, and it never changes the page.
 
-`kraal/` and `kraal-client/` are copies of `public/kraal/` and `apps/kraal-client/`, made by `npm run clients:sync`.
+`kombuisco/` and `kombuisco-client/` are copies of `public/kombuisco/` and `apps/kombuisco-client/`, made by `npm run clients:sync`.
 Never edit them: change the source and run it again.
 
 ## Try it
 
-1. Start Kraal (`npm start`, which listens on `https://localhost:11001` by default).
+1. Start KombuisCo (`npm start`, which listens on `https://localhost:11001` by default).
 2. Open `chrome://extensions` (or `edge://extensions`), turn on **Developer mode**, choose **Load unpacked**, and pick
    this folder (`apps/chrome-extension`).
-3. Click the Kraal button in the toolbar. The side panel should say **Connected to Kraal**.
+3. Click the KombuisCo button in the toolbar. The side panel should say **Connected to KombuisCo**.
 4. Open a Jira issue linked to a story (the seed links `DEL-311` to ST-311), or link one from the panel.
 
-To point it at another Kraal, use **Settings** in the panel. An address other than localhost asks for your permission
+To point it at another KombuisCo, use **Settings** in the panel. An address other than localhost asks for your permission
 for that one site.
 
 ## Tests

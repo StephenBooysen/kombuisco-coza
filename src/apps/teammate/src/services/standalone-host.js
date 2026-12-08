@@ -252,7 +252,7 @@ export async function createHost({
         store: new FsStore(appDir),
         people,
         service: () => undefined, // no other apps run here
-        frame: frame ?? ((req, res) => res.status(501).type('text').send('The Kraal frame is not available on the stand-in host.')),
+        frame: frame ?? ((req, res) => res.status(501).type('text').send('The KombuisCo frame is not available on the stand-in host.')),
         checksCsrf,
         publicBaseUrl,
         signOut,

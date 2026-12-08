@@ -1,5 +1,5 @@
 // The sample story's Infrastructure side: INF-031 "Infrastructure for same-day slots": its design, environments, a
-// run, drift, cost and the slots product's promotion path. A test fixture (CHG-019): Kraal itself never writes it.
+// run, drift, cost and the slots product's promotion path. A test fixture (CHG-019): KombuisCo itself never writes it.
 // Times are written relative to the moment of writing ({{ago:40m}}, {{ago:2d}}, {{month-start}}), so "40 min ago"
 // is true on any day.
 import fs from 'node:fs/promises';

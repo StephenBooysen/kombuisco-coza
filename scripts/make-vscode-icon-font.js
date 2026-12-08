@@ -1,16 +1,16 @@
-// Builds apps/vscode-extension/media/kraal-icons.ttf: a TrueType font with one glyph, the one-colour Kraal mark, so the
-// VS Code status bar can show it (K07.7). VS Code's status bar draws only font glyphs (`$(kraal-mark)`, contributed in
-// the extension's package.json `icons`), not SVG. No dependency: the mark's shapes (public/kraal/brand/
-// kraal-mark-mono.svg: eleven stadium stakes on a circle, the gap at six o'clock, and a centre disc) are drawn here with
+// Builds apps/vscode-extension/media/kombuisco-icons.ttf: a TrueType font with one glyph, the one-colour KombuisCo mark, so the
+// VS Code status bar can show it (K07.7). VS Code's status bar draws only font glyphs (`$(kombuisco-mark)`, contributed in
+// the extension's package.json `icons`), not SVG. No dependency: the mark's shapes (public/kombuisco/brand/
+// kombuisco-mark-mono.svg: eleven stadium stakes on a circle, the gap at six o'clock, and a centre disc) are drawn here with
 // quadratic curves, and the font tables are written by hand.
 //
-// Run: node scripts/make-vscode-icon-font.js   (test/kraal/vscode-commands.test.js checks the file is current)
+// Run: node scripts/make-vscode-icon-font.js   (test/kombuisco/vscode-commands.test.js checks the file is current)
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT = path.join(ROOT, 'apps/vscode-extension/media/kraal-icons.ttf');
+export const OUT = path.join(ROOT, 'apps/vscode-extension/media/kombuisco-icons.ttf');
 export const CODEPOINT = 0xE001;
 const UPM = 1000;
 const S = UPM / 48; // the SVG's viewBox is 48 units
@@ -122,7 +122,7 @@ function glyph(contours) {
 }
 
 function nameTable() {
-  const records = [[1, 'Kraal Icons'], [2, 'Regular'], [3, 'Kraal Icons Regular'], [4, 'Kraal Icons'], [5, 'Version 1.0'], [6, 'KraalIcons']];
+  const records = [[1, 'KombuisCo Icons'], [2, 'Regular'], [3, 'KombuisCo Icons Regular'], [4, 'KombuisCo Icons'], [5, 'Version 1.0'], [6, 'KombuisCoIcons']];
   const strings = records.map(([, s]) => Buffer.from(s, 'utf16le').swap16());
   let offset = 0;
   const recs = records.map(([id], i) => {

@@ -60,7 +60,7 @@ export function createFlowService({ repos, host, log, people, mountPath = '/prod
     if (ORDER.indexOf(f.to) > ORDER.indexOf(from)) throw new HttpError(422, 'invalid', 'Send back goes to an earlier stage.', { to: `must come before ${stageLabel(from)}` });
     const workflows = host.service('workflows');
     if (typeof workflows?.sendBack !== 'function') {
-      throw new HttpError(503, 'workflows_unavailable', 'The Kraal lifecycle engine is not running here, so the item can\'t be sent back. Nothing was changed.');
+      throw new HttpError(503, 'workflows_unavailable', 'The KombuisCo lifecycle engine is not running here, so the item can\'t be sent back. Nothing was changed.');
     }
     await workflows.sendBack({ itemId, system: 'product', from, to: f.to, reason: f.reason, actor: { id: actor.id, kind: 'person' } });
     return { itemId, from, to: f.to, sent: true, text: `${itemId} is going back to ${stageLabel(f.to)}. Its work so far is kept.` };

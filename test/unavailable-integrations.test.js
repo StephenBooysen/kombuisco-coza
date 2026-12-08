@@ -1,4 +1,4 @@
-// CHG-009: Kraal has no mock integrations. Started as a person would start it in development (dev sign-in, nothing
+// CHG-009: KombuisCo has no mock integrations. Started as a person would start it in development (dev sign-in, nothing
 // handed in), every integration not built yet says Unavailable, and nothing pretends: no Teams simulator at /dev/teams,
 // no scanner, no test runner, no provisioner, no deployer, no monitor.
 import { test, before, after } from 'node:test';

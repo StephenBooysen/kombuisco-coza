@@ -416,7 +416,7 @@ function actionsFor(p, { may, me }) {
 
 const resolveForm = html`<form class="tmk-compose tmk-compose--inline" id="resolve-form" novalidate aria-labelledby="resolve-title">
   <h2 class="tmk-compose__title" id="resolve-title">Where did you act?</h2>
-  <p class="tmk-field__help">Resolving here approves nothing. Approve, merge or decide in Kraal first, then say where, so the teammate and the team can follow it.</p>
+  <p class="tmk-field__help">Resolving here approves nothing. Approve, merge or decide in KombuisCo first, then say where, so the teammate and the team can follow it.</p>
   <div class="tmk-field tmk-field--pair">
     <div><label for="where-kind">Where</label><select id="where-kind" name="kind">${WHERE.map((w) => html`<option value="${w.value}">${w.label}</option>`)}</select></div>
     <div><label for="where-id">Which one</label><input id="where-id" name="id" placeholder="APR-14, PR #485, PRD-031"></div>

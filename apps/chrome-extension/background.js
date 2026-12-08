@@ -1,4 +1,4 @@
-// The service worker: the toolbar button opens the Kraal side panel, and notifications (K07.4, R3). It keeps no state
+// The service worker: the toolbar button opens the KombuisCo side panel, and notifications (K07.4, R3). It keeps no state
 // in memory (Chrome and Edge stop an idle service worker): what it has told the person is in chrome.storage.local.
 //
 // Notifications: every minute (chrome.alarms), and whenever the side panel hears a change on the factory's event
@@ -6,9 +6,9 @@
 // approvals waiting, blockers and replies. A notification names the record and the person, never what a post says.
 // The toolbar badge counts what needs the person.
 import { factory, notificationsOn, openPage } from './shared.js';
-import { notificationsFor } from './kraal-client/notify.js';
+import { notificationsFor } from './kombuisco-client/notify.js';
 
-const ALARM = 'kraal-check';
+const ALARM = 'kombuisco-check';
 const STATE = 'notifyState';
 
 function setUp() {
@@ -40,12 +40,12 @@ async function run() {
     await chrome.action.setBadgeBackgroundColor({ color: '#C2471F' });
     if (await notificationsOn()) {
       for (const n of result.notifications) {
-        chrome.notifications.create(n.id, { type: 'basic', iconUrl: 'icons/icon-128.png', title: n.title, message: n.message, contextMessage: 'Kraal' });
+        chrome.notifications.create(n.id, { type: 'basic', iconUrl: 'icons/icon-128.png', title: n.title, message: n.message, contextMessage: 'KombuisCo' });
       }
     }
     return result;
   } catch {
-    // Not signed in, or Kraal is not there: no badge, nothing told. The side panel says why.
+    // Not signed in, or KombuisCo is not there: no badge, nothing told. The side panel says why.
     await chrome.action.setBadgeText({ text: '' });
     return null;
   }
@@ -54,7 +54,7 @@ async function run() {
 chrome.alarms.onAlarm.addListener((alarm) => { if (alarm.name === ALARM) check(); });
 
 chrome.runtime.onMessage.addListener((message, _sender, reply) => {
-  if (message?.type !== 'kraal:check') return undefined;
+  if (message?.type !== 'kombuisco:check') return undefined;
   check().then((r) => reply({ needsYou: r?.needsYou ?? null, told: r?.notifications ?? [] }));
   return true;
 });

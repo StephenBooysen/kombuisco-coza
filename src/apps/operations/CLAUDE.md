@@ -18,16 +18,16 @@ the item's quality attributes become **SLOs** with error budgets once its first 
 adapter**, none until a platform is chosen, roadmap CHG-014: monitoring is Unavailable), alerts go to on call in Teams (NooblyJS's `oncall`), **incidents**
 raise a signal on the Product board and get the SRE agent's post-incident review, accepted into Knowledge, and the
 **outcome review**, due 30 days after the first release, closes the item through the lifecycle's approval. Progress is
-tracked in the one roadmap, `../../../.claude/specs/kraal-roadmap.md`; how they were built is in `../../../.claude/phases/phase-22-summary.md` and `phase-23-summary.md` (their specs went with the old documents, D1).
+tracked in the one roadmap, `../../../.claude/specs/kombuisco-roadmap.md`; how they were built is in `../../../.claude/phases/phase-22-summary.md` and `phase-23-summary.md` (their specs went with the old documents, D1).
 
 ## Part of NooblyJS (read first)
 
 This repo is hosted by **NooblyJS** (`../../..`) at `/operations` (rail label Ops, icon `upload`). Before
 changing how it starts, serves pages, signs people in, stores data, emits events or deploys anything, read
-`.claude/steering/kraal.md` (the shared rules, imported below: noobly owns them, and the hosted-app contract is in `.claude/steering/kraal.md`) and `.claude/steering/structure.md` (this repo's layout).
+`.claude/steering/kombuisco.md` (the shared rules, imported below: noobly owns them, and the hosted-app contract is in `.claude/steering/kombuisco.md`) and `.claude/steering/structure.md` (this repo's layout).
 Where anything here conflicts with NooblyJS, NooblyJS wins.
 
-@.claude/steering/kraal.md
+@.claude/steering/kombuisco.md
 
 ## Commands
 

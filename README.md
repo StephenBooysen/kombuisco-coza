@@ -1,16 +1,16 @@
 ---
 type: Readme
-title: Kraal
-description: 'Kraal, a software factory for the engineering lifecycle (idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide): the host, its apps and the factory core.'
+title: KombuisCo
+description: 'KombuisCo, a software factory for the engineering lifecycle (idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide): the host, its apps and the factory core.'
 tags: [nooblyjs-ai]
 ---
 
-# Kraal
+# KombuisCo
 
-**Kraal** (it was NooblyJS AI until 2026-12-05) is a software factory for the engineering lifecycle: idea → product
+**KombuisCo** (it was NooblyJS AI until 2026-12-05, then Kraal until 2026-12-08) is a software factory for the engineering lifecycle: idea → product
 package → design package → build → go-live → operate, where AI teammates draft and people decide. It is **one
 solution**: this folder is the host, the apps it hosts live in `src/apps/`, the factory core and its API (`/v1`) live
-in `src/kraal/`, and there is one `package.json` and one `node_modules`. One process serves one frame (rail, sidebar,
+in `src/kombuisco/`, and there is one `package.json` and one `node_modules`. One process serves one frame (rail, sidebar,
 chat dock) from `nooblyjs-core`'s UI kit and mounts each app through its `register()`. Code identifiers keep their
 NooblyJS names (`nooblyjs-ai-*`, `NOOBLY_*`) until the rename in K17.
 
@@ -24,8 +24,8 @@ NooblyJS names (`nooblyjs-ai-*`, `NOOBLY_*`) until the rename in K17.
 | [`src/apps/security`](src/apps/security) | Security by design: threat models, scans, findings and risk acceptance (at `/security`) |
 | [`src/apps/operations`](src/apps/operations) | Operations: releases, deployments, SLOs and incidents (at `/operations`) |
 | [`src/apps/teammate`](src/apps/teammate) | Digital Teammates: hire, configure, budget and bill named AI agents (at `/teammates`) |
-| [`src/kraal`](src/kraal) | The factory core: the files store, the index, agent runs and the Factory API at `/v1` (`src/kraal/api/openapi.yaml`) |
-| [`public/kraal`](public/kraal) | Kraal's brand, tokens, fonts, icons and `kr-` web components (the gallery is at `/dev/kraal`) |
+| [`src/kombuisco`](src/kombuisco) | The factory core: the files store, the index, agent runs and the Factory API at `/v1` (`src/kombuisco/api/openapi.yaml`) |
+| [`public/kombuisco`](public/kombuisco) | KombuisCo's brand, tokens, fonts, icons and `kr-` web components (the gallery is at `/dev/kombuisco`) |
 | [`apps/`](apps) | The Edge extension, and the Electron window and Teams app (both to be removed, D3) |
 
 ## Run it
@@ -38,8 +38,8 @@ cost). The agent harness is `../nooblyjs-apps/nooblyjs-apps-ai-harness`.
 ```bash
 git clone https://github.com/nooblyjs/nooblyjs-core.git
 git clone https://github.com/StephenBooysen/nooblyjs-apps.git
-git clone https://github.com/StephenBooysen/kraalco-coza.git
-cd kraalco-coza
+git clone https://github.com/StephenBooysen/kombuisco-coza.git
+cd kombuisco-coza
 cp .env.example .env   # NOOBLY_DEV_LOGIN=true gives a dev sign-in picker; AI_PROVIDER=mock needs no key
 npm install            # one install for the host and every app
 npm run seed           # the sample story into data/ (the fictional Acme Retail)
@@ -54,6 +54,6 @@ The apps run only inside the host: there is no standalone server per app. Two mo
 every agent runs in; `npm run start:harness`) and [`nooblyjs-apps-ai-desktop`](../nooblyjs-apps/nooblyjs-apps-ai-desktop) (projects,
 documents and chat for any LLM; `npm run start:desktop`).
 
-How it works: `CLAUDE.md`; the shared rules every part follows, `.claude/steering/kraal-shared-rules.md` (copied into
-each app's `.claude/steering/kraal.md` by `npm run steering:sync`); the target design, the `kraal-*.md` documents and
-`design/` in [`.claude/steering/`](.claude/steering); and the one roadmap, `.claude/specs/kraal-roadmap.md`.
+How it works: `CLAUDE.md`; the shared rules every part follows, `.claude/steering/kombuisco-shared-rules.md` (copied into
+each app's `.claude/steering/kombuisco.md` by `npm run steering:sync`); the target design, the `kombuisco-*.md` documents and
+`design/` in [`.claude/steering/`](.claude/steering); and the one roadmap, `.claude/specs/kombuisco-roadmap.md`.

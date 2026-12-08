@@ -1,18 +1,18 @@
-// The Kraal connection, shared by the side panel, the extension pages, the options page and the service worker (K07).
-// The extension calls only the Factory API (`/v1`, the OpenAPI contract in src/kraal/api/openapi.yaml) and the host's
-// `/healthz`. It holds no secret and no Jira or Bitbucket credentials: the person's Kraal session (the portal's cookie)
+// The KombuisCo connection, shared by the side panel, the extension pages, the options page and the service worker (K07).
+// The extension calls only the Factory API (`/v1`, the OpenAPI contract in src/kombuisco/api/openapi.yaml) and the host's
+// `/healthz`. It holds no secret and no Jira or Bitbucket credentials: the person's KombuisCo session (the portal's cookie)
 // is what identifies them, so the panel shows only what that session may see.
 
-import { FactoryClient } from './kraal-client/actions.js';
+import { FactoryClient } from './kombuisco-client/actions.js';
 
-export const DEFAULT_KRAAL_URL = 'https://localhost:11001';
+export const DEFAULT_KOMBUISCO_URL = 'https://localhost:11001';
 
 /** The record events the factory's stream sends (GET /v1/events): any of them may change what the panel shows. */
 export const RECORD_EVENTS = ['record.created', 'record.updated', 'record.changed', 'record.removed'];
 
-/** A client for the Factory API that sends the person's Kraal session cookie, never a token (R6.2). */
+/** A client for the Factory API that sends the person's KombuisCo session cookie, never a token (R6.2). */
 export async function factory() {
-  return new FactoryClient({ base: await kraalUrl(), credentials: 'include' });
+  return new FactoryClient({ base: await kombuiscoUrl(), credentials: 'include' });
 }
 
 /** Opens one of the full-tab extension pages (K07.3): roadmap, approvals, commons or teammates. */
@@ -26,49 +26,49 @@ export async function notificationsOn() {
   return notify !== false;
 }
 
-/** The Kraal address the person set on the options page (no trailing slash). */
-export async function kraalUrl() {
-  const { kraalUrl: url } = await chrome.storage.sync.get({ kraalUrl: DEFAULT_KRAAL_URL });
+/** The KombuisCo address the person set on the options page (no trailing slash). */
+export async function kombuiscoUrl() {
+  const { kombuiscoUrl: url } = await chrome.storage.sync.get({ kombuiscoUrl: DEFAULT_KOMBUISCO_URL });
   return String(url).replace(/\/+$/, '');
 }
 
-export async function setKraalUrl(url) {
-  await chrome.storage.sync.set({ kraalUrl: String(url).replace(/\/+$/, '') });
+export async function setKombuisCoUrl(url) {
+  await chrome.storage.sync.set({ kombuiscoUrl: String(url).replace(/\/+$/, '') });
 }
 
-/** A call to Kraal with the person's session. Errors are returned, not thrown, so the panel can say what happened. */
+/** A call to KombuisCo with the person's session. Errors are returned, not thrown, so the panel can say what happened. */
 async function call(path, { method = 'GET', timeout = 4000 } = {}) {
-  const base = await kraalUrl();
+  const base = await kombuiscoUrl();
   try {
     return await fetch(`${base}${path}`, {
       method, credentials: 'include', cache: 'no-store', headers: { accept: 'application/json' },
       signal: AbortSignal.timeout(timeout),
     });
   } catch (err) {
-    return { ok: false, status: 0, failure: err?.name === 'TimeoutError' ? 'Kraal did not answer in time' : 'Kraal is not reachable' };
+    return { ok: false, status: 0, failure: err?.name === 'TimeoutError' ? 'KombuisCo did not answer in time' : 'KombuisCo is not reachable' };
   }
 }
 
 /**
- * Is Kraal there? `GET /healthz` needs no sign-in.
+ * Is KombuisCo there? `GET /healthz` needs no sign-in.
  * @returns {Promise<{ ok: boolean, url: string, version?: string, reason?: string }>}
  */
-export async function checkKraal() {
-  const url = await kraalUrl();
+export async function checkKombuisCo() {
+  const url = await kombuiscoUrl();
   const res = await call('/healthz');
-  if (!res.ok) return { ok: false, url, reason: res.failure ?? `Kraal answered ${res.status}` };
+  if (!res.ok) return { ok: false, url, reason: res.failure ?? `KombuisCo answered ${res.status}` };
   const body = await res.json().catch(() => ({}));
   return { ok: body.status === 'ok', url, version: body.version };
 }
 
 /**
- * Who is signed in to Kraal in this browser: `GET /v1/auth/me` with the session cookie.
+ * Who is signed in to KombuisCo in this browser: `GET /v1/auth/me` with the session cookie.
  * @returns {Promise<{ signedIn: boolean, person?: { id: string, name: string, roles: string[] }, reason?: string }>}
  */
 export async function whoAmI() {
   const res = await call('/v1/auth/me');
   if (res.status === 401) return { signedIn: false };
-  if (!res.ok) return { signedIn: false, reason: res.failure ?? `Kraal answered ${res.status}` };
+  if (!res.ok) return { signedIn: false, reason: res.failure ?? `KombuisCo answered ${res.status}` };
   const body = await res.json();
   return body.id ? { signedIn: true, person: { id: body.id, name: body.name, roles: body.roles ?? [] } } : { signedIn: false };
 }
@@ -83,7 +83,7 @@ export const gateLabel = (gate) => GATE_LABEL[gate] ?? gate;
 export async function waitingForMe({ limit = 5 } = {}) {
   const res = await call(`/v1/approvals?mine=true&limit=${limit}`);
   if (res.status === 401) return { total: 0, items: [], signedIn: false };
-  if (!res.ok) return { total: 0, items: [], reason: res.failure ?? `Kraal answered ${res.status}` };
+  if (!res.ok) return { total: 0, items: [], reason: res.failure ?? `KombuisCo answered ${res.status}` };
   const body = await res.json();
   return {
     total: body.total ?? (body.items ?? []).length,

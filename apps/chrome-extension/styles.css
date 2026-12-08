@@ -106,7 +106,7 @@ button:disabled, textarea:disabled { opacity: .55; cursor: not-allowed; }
 .chat .composer[hidden] { display: none; }
 
 /* K07 (2026-12-07): the 44 px header, the compact gate and the record in the side panel, and the full-tab pages. The
-   K01 tokens (../kraal/tokens.css) are loaded first; these rules read them where they can. */
+   K01 tokens (../kombuisco/tokens.css) are loaded first; these rules read them where they can. */
 body { font-family: var(--kr-font-body, Figtree, system-ui, sans-serif); }
 .panel { min-width: 320px; }
 .bar { height: 44px; padding: 0 10px; gap: 8px; }

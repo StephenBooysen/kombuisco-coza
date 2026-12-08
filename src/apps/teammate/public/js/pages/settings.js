@@ -146,7 +146,7 @@ function readBillingForm(form) {
 
 // ---------- Models & pricing ----------
 
-const SOURCE_TEXT = { catalogue: 'Kraal catalogue price', provider: "the provider's own list price", openrouter: 'OpenRouter list price: a reference, check it', local: 'runs locally', unknown: 'price unknown: enter it' };
+const SOURCE_TEXT = { catalogue: 'KombuisCo catalogue price', provider: "the provider's own list price", openrouter: 'OpenRouter list price: a reference, check it', local: 'runs locally', unknown: 'price unknown: enter it' };
 const tokensText = (n) => (n == null ? '—' : n >= 1_000_000 ? `${Math.round(n / 100_000) / 10}M` : `${Math.round(n / 1000)}k`);
 
 /**
@@ -176,8 +176,8 @@ function availablePanel(available, open) {
   return html`<section class="card" aria-labelledby="avail-title">
     <div class="card-head"><h2 class="card-title" id="avail-title">Offer another model</h2>
       <button type="button" class="btn btn-secondary btn-sm" data-action="refresh-available">Ask the providers again</button></div>
-    <p class="help">Read from each provider's own list on ${new Date(available.checkedAt).toLocaleString()}. A model offered here bills at its tier's rate; its list price records API cost. ${available.prices.source === 'openrouter' ? 'Where neither Kraal nor the provider has a price, OpenRouter\'s list price is used as a reference: check it.' : 'No reference prices could be read just now.'}</p>
-    ${available.providers.length ? available.providers.map(provider) : html`<p class="help">No provider is configured: set an API key in Kraal's environment.</p>`}
+    <p class="help">Read from each provider's own list on ${new Date(available.checkedAt).toLocaleString()}. A model offered here bills at its tier's rate; its list price records API cost. ${available.prices.source === 'openrouter' ? 'Where neither KombuisCo nor the provider has a price, OpenRouter\'s list price is used as a reference: check it.' : 'No reference prices could be read just now.'}</p>
+    ${available.providers.length ? available.providers.map(provider) : html`<p class="help">No provider is configured: set an API key in KombuisCo's environment.</p>`}
   </section>`;
 }
 

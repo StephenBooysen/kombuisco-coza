@@ -1,4 +1,4 @@
-/* The Kraal webviews (K07.6). The K01 tokens (kraal/tokens.css) follow VS Code's theme through body.vscode-dark. */
+/* The KombuisCo webviews (K07.6). The K01 tokens (kombuisco/tokens.css) follow VS Code's theme through body.vscode-dark. */
 body { margin: 0; padding: 16px 20px; font-family: var(--kr-font-body); color: var(--kr-ink); background: var(--kr-bg); }
 h2 { font: var(--kr-type-eyebrow); letter-spacing: var(--kr-track-eyebrow); text-transform: uppercase; color: var(--kr-muted); margin: 16px 0 8px; }
 .muted { color: var(--kr-muted); margin: 0; }

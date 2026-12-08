@@ -1,9 +1,9 @@
 {
-  "name": "kraal-vscode",
-  "displayName": "Kraal",
-  "description": "Kraal in the editor: factory records as markdown (K07.8), the Kraal view, task commands, approvals and run detail (K07.6), and the status bar item (K07.7).",
+  "name": "kombuisco-vscode",
+  "displayName": "KombuisCo",
+  "description": "KombuisCo in the editor: factory records as markdown (K07.8), the KombuisCo view, task commands, approvals and run detail (K07.6), and the status bar item (K07.7).",
   "version": "0.2.0",
-  "publisher": "kraal",
+  "publisher": "kombuisco",
   "private": true,
   "type": "commonjs",
   "main": "./extension.js",
@@ -11,16 +11,16 @@
     "vscode": "^1.85.0"
   },
   "activationEvents": [
-    "onFileSystem:kraal",
-    "onView:kraal.tree",
+    "onFileSystem:kombuisco",
+    "onView:kombuisco.tree",
     "onStartupFinished"
   ],
   "contributes": {
     "icons": {
-      "kraal-mark": {
-        "description": "The one-colour Kraal mark",
+      "kombuisco-mark": {
+        "description": "The one-colour KombuisCo mark",
         "default": {
-          "fontPath": "./media/kraal-icons.ttf",
+          "fontPath": "./media/kombuisco-icons.ttf",
           "fontCharacter": "\\E001"
         }
       }
@@ -28,62 +28,62 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "kraal",
-          "title": "Kraal",
-          "icon": "media/kraal/brand/kraal-mark-mono.svg"
+          "id": "kombuisco",
+          "title": "KombuisCo",
+          "icon": "media/kombuisco/brand/kombuisco-mark-mono.svg"
         }
       ]
     },
     "views": {
-      "kraal": [
+      "kombuisco": [
         {
-          "id": "kraal.tree",
-          "name": "Kraal",
-          "icon": "media/kraal/brand/kraal-mark-mono.svg"
+          "id": "kombuisco.tree",
+          "name": "KombuisCo",
+          "icon": "media/kombuisco/brand/kombuisco-mark-mono.svg"
         }
       ]
     },
     "commands": [
-      { "command": "kraal.signIn", "title": "Kraal: Sign in" },
-      { "command": "kraal.setToken", "title": "Kraal: Set factory token" },
-      { "command": "kraal.open", "title": "Kraal: Open a record" },
-      { "command": "kraal.refresh", "title": "Kraal: Refresh", "icon": "$(refresh)" },
-      { "command": "kraal.openApprovals", "title": "Kraal: Open approvals", "icon": "$(kraal-mark)" },
-      { "command": "kraal.openRun", "title": "Kraal: Open a run" },
-      { "command": "kraal.pickUp", "title": "Kraal: Pick up a task" },
-      { "command": "kraal.handToTeammate", "title": "Kraal: Hand a task to a coding teammate" },
-      { "command": "kraal.takeBack", "title": "Kraal: Take a task back" },
-      { "command": "kraal.openDesign", "title": "Kraal: Open the technical design" },
-      { "command": "kraal.postToCommons", "title": "Kraal: Post to the Commons" },
-      { "command": "kraal.openRecord", "title": "Kraal: Open the record" },
-      { "command": "kraal.openChannel", "title": "Kraal: Open a Commons channel" }
+      { "command": "kombuisco.signIn", "title": "KombuisCo: Sign in" },
+      { "command": "kombuisco.setToken", "title": "KombuisCo: Set factory token" },
+      { "command": "kombuisco.open", "title": "KombuisCo: Open a record" },
+      { "command": "kombuisco.refresh", "title": "KombuisCo: Refresh", "icon": "$(refresh)" },
+      { "command": "kombuisco.openApprovals", "title": "KombuisCo: Open approvals", "icon": "$(kombuisco-mark)" },
+      { "command": "kombuisco.openRun", "title": "KombuisCo: Open a run" },
+      { "command": "kombuisco.pickUp", "title": "KombuisCo: Pick up a task" },
+      { "command": "kombuisco.handToTeammate", "title": "KombuisCo: Hand a task to a coding teammate" },
+      { "command": "kombuisco.takeBack", "title": "KombuisCo: Take a task back" },
+      { "command": "kombuisco.openDesign", "title": "KombuisCo: Open the technical design" },
+      { "command": "kombuisco.postToCommons", "title": "KombuisCo: Post to the Commons" },
+      { "command": "kombuisco.openRecord", "title": "KombuisCo: Open the record" },
+      { "command": "kombuisco.openChannel", "title": "KombuisCo: Open a Commons channel" }
     ],
     "configuration": {
-      "title": "Kraal",
+      "title": "KombuisCo",
       "properties": {
-        "kraal.url": {
+        "kombuisco.url": {
           "type": "string",
           "default": "",
-          "description": "The factory's address, for example https://kraal.example.com. The token is kept in SecretStorage, not here."
+          "description": "The factory's address, for example https://kombuisco.example.com. The token is kept in SecretStorage, not here."
         }
       }
     },
     "menus": {
       "view/title": [
-        { "command": "kraal.openApprovals", "when": "view == kraal.tree", "group": "navigation@1" },
-        { "command": "kraal.refresh", "when": "view == kraal.tree", "group": "navigation@2" }
+        { "command": "kombuisco.openApprovals", "when": "view == kombuisco.tree", "group": "navigation@1" },
+        { "command": "kombuisco.refresh", "when": "view == kombuisco.tree", "group": "navigation@2" }
       ],
       "view/item/context": [
-        { "command": "kraal.pickUp", "when": "view == kraal.tree && viewItem == kraal.task", "group": "1_task@1" },
-        { "command": "kraal.handToTeammate", "when": "view == kraal.tree && viewItem == kraal.task", "group": "1_task@2" },
-        { "command": "kraal.takeBack", "when": "view == kraal.tree && viewItem == kraal.task", "group": "1_task@3" },
-        { "command": "kraal.openDesign", "when": "view == kraal.tree && viewItem =~ /^kraal\\.(task|workItem)$/", "group": "2_open@1" },
-        { "command": "kraal.openRecord", "when": "view == kraal.tree && viewItem == kraal.gate", "group": "2_open@1" },
-        { "command": "kraal.postToCommons", "when": "view == kraal.tree && viewItem =~ /^kraal\\.(task|workItem|channel)$/", "group": "3_commons@1" }
+        { "command": "kombuisco.pickUp", "when": "view == kombuisco.tree && viewItem == kombuisco.task", "group": "1_task@1" },
+        { "command": "kombuisco.handToTeammate", "when": "view == kombuisco.tree && viewItem == kombuisco.task", "group": "1_task@2" },
+        { "command": "kombuisco.takeBack", "when": "view == kombuisco.tree && viewItem == kombuisco.task", "group": "1_task@3" },
+        { "command": "kombuisco.openDesign", "when": "view == kombuisco.tree && viewItem =~ /^kombuisco\\.(task|workItem)$/", "group": "2_open@1" },
+        { "command": "kombuisco.openRecord", "when": "view == kombuisco.tree && viewItem == kombuisco.gate", "group": "2_open@1" },
+        { "command": "kombuisco.postToCommons", "when": "view == kombuisco.tree && viewItem =~ /^kombuisco\\.(task|workItem|channel)$/", "group": "3_commons@1" }
       ],
       "commandPalette": [
-        { "command": "kraal.openChannel", "when": "false" },
-        { "command": "kraal.openRecord", "when": "false" }
+        { "command": "kombuisco.openChannel", "when": "false" },
+        { "command": "kombuisco.openRecord", "when": "false" }
       ]
     }
   }

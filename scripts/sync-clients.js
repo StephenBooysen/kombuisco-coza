@@ -1,11 +1,11 @@
-// npm run clients:sync: copies Kraal's components (public/kraal/, K01) and the clients' shared library
-// (apps/kraal-client/) into the two extensions, which cannot load files from outside their own folder (K07, R4.3):
+// npm run clients:sync: copies KombuisCo's components (public/kombuisco/, K01) and the clients' shared library
+// (apps/kombuisco-client/) into the two extensions, which cannot load files from outside their own folder (K07, R4.3):
 //
-//   public/kraal/        -> apps/chrome-extension/kraal/      and apps/vscode-extension/media/kraal/
-//   apps/kraal-client/   -> apps/chrome-extension/kraal-client/ and apps/vscode-extension/media/kraal-client/
+//   public/kombuisco/        -> apps/chrome-extension/kombuisco/      and apps/vscode-extension/media/kombuisco/
+//   apps/kombuisco-client/   -> apps/chrome-extension/kombuisco-client/ and apps/vscode-extension/media/kombuisco-client/
 //
 // The sources are the truth: never edit a copy. `--check` compares only and exits 1 when a copy is missing or differs
-// (test/kraal/clients-sync.test.js runs it).
+// (test/kombuisco/clients-sync.test.js runs it).
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,10 +14,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const NOTICE = 'Copied by npm run clients:sync from';
 
 export const COPIES = [
-  { from: 'public/kraal', to: 'apps/chrome-extension/kraal' },
-  { from: 'public/kraal', to: 'apps/vscode-extension/media/kraal' },
-  { from: 'apps/kraal-client', to: 'apps/chrome-extension/kraal-client' },
-  { from: 'apps/kraal-client', to: 'apps/vscode-extension/media/kraal-client' },
+  { from: 'public/kombuisco', to: 'apps/chrome-extension/kombuisco' },
+  { from: 'public/kombuisco', to: 'apps/vscode-extension/media/kombuisco' },
+  { from: 'apps/kombuisco-client', to: 'apps/chrome-extension/kombuisco-client' },
+  { from: 'apps/kombuisco-client', to: 'apps/vscode-extension/media/kombuisco-client' },
 ];
 
 async function filesUnder(dir, base = dir) {

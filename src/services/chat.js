@@ -33,7 +33,7 @@ const CHIPS = {
   repo: [{ action: 'summarise', label: 'Summarise thread' }, { action: 'gate-failed', label: 'Why did a gate fail?' }],
   channel: [{ action: 'summarise', label: 'Summarise thread' }],
 };
-const SYSTEM = { id: 'system', name: 'Kraal', kind: 'system' };
+const SYSTEM = { id: 'system', name: 'KombuisCo', kind: 'system' };
 
 const forbidden = (code, message) => new HttpError(403, code, message);
 const short = (text, max = 90) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
@@ -267,7 +267,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
     const where = t.scope.kind === 'item' ? t.scope.id : 'this repository';
     const open = reads.jira.filter((i) => i.statusCategory !== 'done');
     const text = reads.jira.length
-      ? `${open.length ? `${open.length} of the ${reads.jira.length} Jira issue${reads.jira.length === 1 ? '' : 's'} linked to ${where} ${open.length === 1 ? 'is' : 'are'} open` : `None of the Jira issues linked to ${where} is open`}. I read them from Jira just now; Kraal only reads Jira.`
+      ? `${open.length ? `${open.length} of the ${reads.jira.length} Jira issue${reads.jira.length === 1 ? '' : 's'} linked to ${where} ${open.length === 1 ? 'is' : 'are'} open` : `None of the Jira issues linked to ${where} is open`}. I read them from Jira just now; KombuisCo only reads Jira.`
       : reads.lines.join(' ');
     const rows = reads.jira.map((i) => ({ label: i.key, value: `${i.status} · ${i.assignee ?? 'unassigned'} · ${i.summary}` }));
     return { text, cards: rows.length ? [{ type: 'facts', title: `Jira · ${where}`, rows }] : [], citations: reads.citations, costUsd: 0 };
@@ -284,7 +284,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
     const earlier = (await messages(t.id, { limit: HISTORY_FOR_AGENT + 1 })).filter((m) => m.id !== to.id).slice(-HISTORY_FOR_AGENT);
     return {
       task: to.text,
-      context: `${REPLY_RULES}\n\nWhat Kraal has on record:\n${known.map((line) => `- ${line}`).join('\n')}`,
+      context: `${REPLY_RULES}\n\nWhat KombuisCo has on record:\n${known.map((line) => `- ${line}`).join('\n')}`,
       history: earlier.map((m) => ({ author: m.author.kind === 'agent' ? `${m.author.name} (agent)` : m.author.name, text: m.text })),
       team: facts.team,
     };
@@ -370,7 +370,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
       throw forbidden('people_only', `Agents propose and people decide: ${actor.name ?? actor.id} can't ${doing}.`);
     }
     const person = actor?.id ? await people.get(actor.id) : null;
-    if (!person?.active) throw forbidden('unknown_person', 'Only people with a Kraal record can take decisions.');
+    if (!person?.active) throw forbidden('unknown_person', 'Only people with a KombuisCo record can take decisions.');
     return person;
   }
 
@@ -482,7 +482,7 @@ export function createChat({ store, events, auditLog, people, agents, roles, ser
         cards: adrs.length ? [{ id: newId('card', 10), type: 'facts', title: 'Decisions awaiting sign-off', rows: adrs.map((a) => ({ label: a.subject ?? 'ADR', value: `${a.shortTitle} · waiting on ${a.waitingOnNames.join(', ')}` })), link: { label: 'Open Architecture', href: `/design/architecture/${encodeURIComponent(t.scope.id)}` } }] : [],
       });
     }
-    return append(t, { author: SYSTEM, kind: 'facts', text: 'Gate results come from the Software Factory, which joins Kraal in Phase 7. Until then there are no gates to explain.' });
+    return append(t, { author: SYSTEM, kind: 'facts', text: 'Gate results come from the Software Factory, which joins KombuisCo in Phase 7. Until then there are no gates to explain.' });
   }
 
   /**

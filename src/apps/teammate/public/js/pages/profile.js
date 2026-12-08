@@ -949,7 +949,7 @@ export async function render(frameView, { params, ctx: frame }) {
         await reload();
       } else if (action === 'assign') {
         if (t.status === 'offline') {
-          toast(`${t.name.split(' ')[0]} is offline: no model is configured. An Owner sets one in Kraal Platform · Settings.`, { error: true });
+          toast(`${t.name.split(' ')[0]} is offline: no model is configured. An Owner sets one in KombuisCo Platform · Settings.`, { error: true });
           return;
         }
         if (t.status === 'paused' || t.status === 'off') {

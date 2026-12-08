@@ -1,4 +1,4 @@
-// A test fixture (CHG-019): Kraal itself never writes it.
+// A test fixture (CHG-019): KombuisCo itself never writes it.
 // The sample history for Home · Metrics (Phase 10): about seven weeks of events from which the metrics service
 // computes the numbers of the mockup (noobly-platform-metrics). Nothing here is a metric: these are ordinary events
 // (item.created, item.stage_changed, pr.merged, …) marked `sampleHistory: true`, so Activity leaves them out, and

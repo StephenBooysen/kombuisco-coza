@@ -6,7 +6,7 @@ import { html } from '/ui/js/html.js';
 import { pageHead, chips, statCard, dataTable, notice } from '/ui/js/components/index.js';
 import { onChange } from './lib.js';
 
-const HEAD = { eyebrow: 'Kraal · Metrics', title: 'Metrics' };
+const HEAD = { eyebrow: 'KombuisCo · Metrics', title: 'Metrics' };
 const LEAD = 'How fast ideas become merged code, what it costs, and who does the work.';
 const RANGES = ['7d', '30d', 'quarter'];
 const CHART_PX = 240;

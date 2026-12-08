@@ -48,7 +48,7 @@ Facts that weigh on it:
 ## Decision
 
 **`nooblyjs-ai-host` owns one frame. Every app, built-in or hosted, provides a UI module that the frame
-loads into the content area.** The full contract was in `structure.md` §2a (removed under D1, 2026-12-05); it is now the hosted-app contract in `.claude/steering/kraal-shared-rules.md`. In short:
+loads into the content area.** The full contract was in `structure.md` §2a (removed under D1, 2026-12-05); it is now the hosted-app contract in `.claude/steering/kombuisco-shared-rules.md`. In short:
 
 - **What an app is (data, from the server).** `register()` returns a `HostedApp` description:
   `name`, `label`, `icon`, `mountPath`, `ui: { entry, styles }`, `nav`, an optional

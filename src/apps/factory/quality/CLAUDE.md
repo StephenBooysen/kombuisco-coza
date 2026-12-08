@@ -36,7 +36,7 @@ an environment test run (`TRN-test-slots-1`, each failing test with its case and
 
 The pages for test runs, coverage and defects are the Factory's Test group (`../public/js/pages/testing.js`, over
 `/factory/api/v1/test/…`), with CHG-008's sample after the recorded rows. The shared rules are the Factory's copy:
-`../.claude/steering/kraal.md`. How it was built is in `../../../.claude/phases/phase-16d-summary.md` and `phase-20-summary.md` (their specs went with the old documents, D1).
+`../.claude/steering/kombuisco.md`. How it was built is in `../../../.claude/phases/phase-16d-summary.md` and `phase-20-summary.md` (their specs went with the old documents, D1).
 
 ```bash
 node --test "quality/test/**/*.test.js"   # from nooblyjs-ai-factory/: this section's tests (offline)

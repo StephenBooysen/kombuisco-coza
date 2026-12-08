@@ -5,7 +5,7 @@ import { icon } from '/ui/js/icons.js';
 import { pageHead, card, button, stageStrip, statusPill, notice } from '/ui/js/components/index.js';
 import { onChange, activityRow } from './lib.js';
 
-const HEAD = { eyebrow: 'Kraal · Engineering lifecycle', title: 'From idea to merged code' };
+const HEAD = { eyebrow: 'KombuisCo · Engineering lifecycle', title: 'From idea to merged code' };
 
 function line(lifecycle) {
   const stages = lifecycle.stages.map((s) => ({ name: s.label, count: s.count, note: s.note, href: s.href }));
@@ -54,7 +54,7 @@ export async function render(view, { ctx, note }) {
       lead: lifecycle?.summary ?? 'The lifecycle engine is not running, so items and approvals are not shown.',
       actions: button({ label: 'New idea', icon: 'plus', href: '/product/board' }),
     });
-    const missing = notice({ title: 'The lifecycle engine is not running', text: 'Items, stages and approvals come from the lifecycle engine, which is part of Kraal. It did not start: check the Kraal log.', tone: 'error' });
+    const missing = notice({ title: 'The lifecycle engine is not running', text: 'Items, stages and approvals come from the lifecycle engine, which is part of KombuisCo. It did not start: check the KombuisCo log.', tone: 'error' });
     view.innerHTML = String(html`${head}${note ?? ''}${lifecycle ? line(lifecycle) : missing}${systems(data.systems)}
       <div class="split">${lifecycle ? waiting(lifecycle) : ''}${recent(data.recent, { now: data.now, person: ctx.person })}</div>`);
   }

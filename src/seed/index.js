@@ -1,9 +1,9 @@
-// The seed: the files in src/seed/data, copied into DATA_DIR where they are missing. They are the system files Kraal
+// The seed: the files in src/seed/data, copied into DATA_DIR where they are missing. They are the system files KombuisCo
 // needs to run: access roles and permissions, the work roles, the hosted apps, budgets, guardrails, model routes, and
 // empty lists to fill in (base images, environments, secrets, the chat scripts). Existing files are never overwritten,
 // so seeding is idempotent and safe on a data folder people use: every start writes what is missing.
 //
-// There is no sample content (CHG-019). People, teams, items and history come from people using Kraal. The Acme
+// There is no sample content (CHG-019). People, teams, items and history come from people using KombuisCo. The Acme
 // Retail story the tests run on is a test fixture (test/fixtures/sample-story/), handed to createApp() by the tests.
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -40,7 +40,7 @@ export async function seedFiles(store, { reset = false } = {}) {
 }
 
 /**
- * The system files Kraal needs to run, written where they are missing (deleted, or added by a later version). Never
+ * The system files KombuisCo needs to run, written where they are missing (deleted, or added by a later version). Never
  * overwrites a file. Returns the paths it wrote.
  */
 export async function seedDefaults(store) {

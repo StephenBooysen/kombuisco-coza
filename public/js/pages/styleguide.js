@@ -18,7 +18,7 @@ const section = (title, body, meta) => card({ title, meta, body });
 export async function render(view, { ctx }) {
   ctx.chat.scope({ kind: 'page', id: 'Styleguide' });
   view.innerHTML = String(html`
-${pageHead({ eyebrow: 'Kraal · Development', title: 'Styleguide', lead: 'Every component in every state. Compare with the mockups in .claude/steering/brief/.' })}
+${pageHead({ eyebrow: 'KombuisCo · Development', title: 'Styleguide', lead: 'Every component in every state. Compare with the mockups in .claude/steering/brief/.' })}
 
 ${section('Colour', html`<div class="swatches">${TOKENS.map((t) => html`<div class="swatch"><span class="swatch__chip" data-token="${t}"></span><code>--${t}</code></div>`)}</div>`, 'build brief §7')}
 
@@ -64,7 +64,7 @@ ${section('Checklist', checklist({ label: 'Readiness', items: [
     { text: 'Privacy reviewed', state: 'todo' },
   ] }), 'done · missing · to do')}
 
-${section('Notices', html`<div class="grid">${notice({ title: 'Not built yet: Phase 2', text: 'A placeholder names its phase and mockup.', tone: 'muted', iconName: 'clock' })}${notice({ title: 'Factory isn’t installed yet', text: 'The rail item says so too.', tone: 'info' })}${notice({ title: 'Teammates couldn’t load this page', text: 'The rest of Kraal keeps working.', tone: 'error', actions: button({ label: 'Retry', kind: 'primary', icon: 'refresh', small: true }) })}</div>`, 'muted · info · error')}
+${section('Notices', html`<div class="grid">${notice({ title: 'Not built yet: Phase 2', text: 'A placeholder names its phase and mockup.', tone: 'muted', iconName: 'clock' })}${notice({ title: 'Factory isn’t installed yet', text: 'The rail item says so too.', tone: 'info' })}${notice({ title: 'Teammates couldn’t load this page', text: 'The rest of KombuisCo keeps working.', tone: 'error', actions: button({ label: 'Retry', kind: 'primary', icon: 'refresh', small: true }) })}</div>`, 'muted · info · error')}
 
 ${section('Icons', html`<div class="swatches">${ICONS.map((n) => html`<div class="swatch">${icon(n, { size: 24 })}<code>${n}</code></div>`)}</div>`, '24px grid · stroke 1.7–1.8 · round caps')}
 `);

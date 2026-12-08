@@ -1,9 +1,9 @@
 // The full-tab extension pages (K07.3, R1.3): roadmap, approvals inbox, Commons and teammate management. Thin: each
-// page reads the Factory API with the person's Kraal session and draws the K01 components; every write is an ordinary
+// page reads the Factory API with the person's KombuisCo session and draws the K01 components; every write is an ordinary
 // API call with its revision check, so the factory's rules decide (a vote needs the Approver role; pausing a teammate
 // needs the hire permission; teammates never approve).
-import { factory, whoAmI, kraalUrl } from '../shared.js';
-import { gateView, gateState, postView, roadmapView, teammateView, GATE_LABEL } from '../kraal-client/views.js';
+import { factory, whoAmI, kombuiscoUrl } from '../shared.js';
+import { gateView, gateState, postView, roadmapView, teammateView, GATE_LABEL } from '../kombuisco-client/views.js';
 
 const view = document.getElementById('view');
 let me = null;
@@ -26,7 +26,7 @@ function kr(tag, data, attrs = {}) {
   return node;
 }
 const say = (text) => view.replaceChildren(el('p', { className: 'muted', text }));
-const problemText = (err) => err?.message || 'Kraal refused it.';
+const problemText = (err) => err?.message || 'KombuisCo refused it.';
 const pageLink = (page, id) => `#${page}${id ? `/${encodeURIComponent(id)}` : ''}`;
 
 // ---------- roadmap: epics by the studio they are in ----------
@@ -86,7 +86,7 @@ async function gateDetail(client, id, into) {
   };
   node.addEventListener('kr-approve', () => vote('approve'));
   node.addEventListener('kr-send-back', (e) => vote('send-back', e.detail?.reason));
-  node.addEventListener('kr-delegate', () => { note.textContent = 'Set a delegate in Kraal\'s approvals settings: it votes for you between two dates.'; });
+  node.addEventListener('kr-delegate', () => { note.textContent = 'Set a delegate in KombuisCo\'s approvals settings: it votes for you between two dates.'; });
   into.replaceChildren(node, note);
 }
 
@@ -161,7 +161,7 @@ async function teammatesPage(client) {
         el('td', { text: v.owner }), cell);
     })));
   view.replaceChildren(el('h2', { className: 'page-title', text: 'Teammates' }),
-    el('p', { className: 'muted', text: 'Pausing or resuming a teammate needs the hire permission. Hiring is done in Kraal.' }), table);
+    el('p', { className: 'muted', text: 'Pausing or resuming a teammate needs the hire permission. Hiring is done in KombuisCo.' }), table);
 }
 
 // ---------- routing ----------
@@ -175,8 +175,8 @@ async function route() {
     if (!me) {
       const who = await whoAmI();
       if (!who.signedIn) {
-        const url = await kraalUrl();
-        view.replaceChildren(el('p', {}, el('a', { text: 'Sign in to Kraal', attrs: { href: `${url}/login`, target: '_blank', rel: 'noopener' } }), el('span', { className: 'muted-inline', text: ', then come back to this tab.' })));
+        const url = await kombuiscoUrl();
+        view.replaceChildren(el('p', {}, el('a', { text: 'Sign in to KombuisCo', attrs: { href: `${url}/login`, target: '_blank', rel: 'noopener' } }), el('span', { className: 'muted-inline', text: ', then come back to this tab.' })));
         return;
       }
       me = who.person;
@@ -190,7 +190,7 @@ async function route() {
     else if (page === 'teammates') await teammatesPage(client);
     else await approvals(client, id);
   } catch (err) {
-    say(`Could not read Kraal: ${problemText(err)}`);
+    say(`Could not read KombuisCo: ${problemText(err)}`);
   }
 }
 

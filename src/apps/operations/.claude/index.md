@@ -8,5 +8,5 @@ okf_version: "0.2"
 
 ## Steering
 
-* [Kraal: the shared rules](steering/kraal.md) - The rules every part of the Kraal solution follows (the host, src/kraal/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kraal.md by npm run steering:sync.
+* [KombuisCo: the shared rules](steering/kombuisco.md) - The rules every part of the KombuisCo solution follows (the host, src/kombuisco/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kombuisco.md by npm run steering:sync.
 * [nooblyjs-ai-operations: structure](steering/structure.md) - How this repo is laid out.

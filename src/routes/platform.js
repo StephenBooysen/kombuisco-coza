@@ -26,8 +26,8 @@ function devtoolsRow(i, status) {
   const where = i.key === 'jira'
     ? `${s.site}; projects ${s.projects.map((p) => (p.name ? `${p.key} (${p.name})` : `${p.key} (not readable)`)).join(', ') || 'none chosen'}`
     : `workspace ${s.workspace}; ${[...s.projects.map((p) => `project ${p}`), ...s.repositories].join(', ') || 'no repositories chosen'}`;
-  const warning = s.tokenCanWrite === true ? 'This read token can also write. Kraal never writes with it (writing has its own token), but a read-only token is safer.'
-    : i.key === 'jira' && s.accountMayWrite ? 'The account behind this read token may edit issues in Jira. Kraal never writes with it: writing has its own token and is off until an Owner switches it on.' : null;
+  const warning = s.tokenCanWrite === true ? 'This read token can also write. KombuisCo never writes with it (writing has its own token), but a read-only token is safer.'
+    : i.key === 'jira' && s.accountMayWrite ? 'The account behind this read token may edit issues in Jira. KombuisCo never writes with it: writing has its own token and is off until an Owner switches it on.' : null;
   return {
     key: i.key, label: i.label, state: 'connected', stateText: 'Connected · read only', readOnly: true,
     detail: where, account: s.account ?? null, reads: can, cannotRead: cannot, scopes: s.scopes ?? null, warning,

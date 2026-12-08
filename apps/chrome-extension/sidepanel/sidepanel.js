@@ -1,10 +1,10 @@
-// The side panel (K07.1, K07.2, K07.5): is Kraal there, who you are, what waits for you (with the compact approval gate),
+// The side panel (K07.1, K07.2, K07.5): is KombuisCo there, who you are, what waits for you (with the compact approval gate),
 // and the factory record linked to the page you have open, with its gate, approvals, Commons thread and teammate
-// activity. From the page only its key goes to Kraal, to find the linked record. Every element is built with text or
+// activity. From the page only its key goes to KombuisCo, to find the linked record. Every element is built with text or
 // with the K01 components (page content never goes through innerHTML).
-import { checkKraal, kraalUrl, waitingForMe, whoAmI, gateLabel, factory, openPage, RECORD_EVENTS } from '../shared.js';
-import { gateView, gateState, recordView, postView, runView } from '../kraal-client/views.js';
-import { humanAvatar } from '../kraal/lib/avatars.js';
+import { checkKombuisCo, kombuiscoUrl, waitingForMe, whoAmI, gateLabel, factory, openPage, RECORD_EVENTS } from '../shared.js';
+import { gateView, gateState, recordView, postView, runView } from '../kombuisco-client/views.js';
+import { humanAvatar } from '../kombuisco/lib/avatars.js';
 
 const $ = (id) => document.getElementById(id);
 let me = null;
@@ -30,23 +30,23 @@ function kr(tag, data, attrs = {}) {
 }
 
 const hours = (h) => (h < 1 ? 'under an hour' : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);
-const problemText = (err) => err?.message || 'Kraal refused it.';
+const problemText = (err) => err?.message || 'KombuisCo refused it.';
 
 async function showStatus() {
   const status = $('status');
-  const result = await checkKraal();
+  const result = await checkKombuisCo();
   status.className = `pill ${result.ok ? 'pill-ok' : 'pill-danger'}`;
-  status.textContent = result.ok ? 'Connected to Kraal' : result.reason || 'Not connected';
+  status.textContent = result.ok ? 'Connected to KombuisCo' : result.reason || 'Not connected';
   status.title = result.url;
-  $('open-kraal').href = result.url;
+  $('open-kombuisco').href = result.url;
   return result.ok;
 }
 
-/** Who you are: the Kraal session you already have in this browser. If there is none, the link opens Kraal's sign-in. */
+/** Who you are: the KombuisCo session you already have in this browser. If there is none, the link opens KombuisCo's sign-in. */
 async function showWho() {
   const who = $('who');
   const avatar = $('avatar');
-  const url = await kraalUrl();
+  const url = await kombuiscoUrl();
   const res = await whoAmI();
   me = res.person ?? null;
   if (me) {
@@ -64,7 +64,7 @@ async function showWho() {
     who.replaceChildren(el('span', { className: 'muted-inline', text: res.reason }));
     return false;
   }
-  who.replaceChildren(el('a', { text: 'Sign in to Kraal', href: `${url}/login` }), el('span', { className: 'muted-inline', text: ' (in a tab, with your Microsoft or Google account)' }));
+  who.replaceChildren(el('a', { text: 'Sign in to KombuisCo', href: `${url}/login` }), el('span', { className: 'muted-inline', text: ' (in a tab, with your Microsoft or Google account)' }));
   return false;
 }
 
@@ -122,7 +122,7 @@ async function showGate(id, into = $('gate-detail')) {
       node.data = gateView(saved, { me: me?.id });
       node.setAttribute('state', gateState(saved));
       note.textContent = saved.status === 'approved' ? 'Approved.' : saved.status === 'sent-back' ? 'Sent back. The reason is on the record\'s thread.' : 'Your vote is in. It waits for the other approvers.';
-      chrome.runtime.sendMessage({ type: 'kraal:check' }).catch(() => {});
+      chrome.runtime.sendMessage({ type: 'kombuisco:check' }).catch(() => {});
     } catch (err) {
       note.textContent = `Not saved: ${problemText(err)}`;
       node.setAttribute('state', gateState(gate));
@@ -144,7 +144,7 @@ async function pageContext() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   if (!tab?.id) return null;
   try {
-    return await chrome.tabs.sendMessage(tab.id, { type: 'kraal:context' });
+    return await chrome.tabs.sendMessage(tab.id, { type: 'kombuisco:context' });
   } catch {
     return null;
   }
@@ -171,7 +171,7 @@ async function showPage() {
     .flatMap(([label, value]) => [el('dt', { text: label }), el('dd', { text: value })]);
   const facts = el('dl', { className: 'facts' }, ...rows);
   if (!me) {
-    page.replaceChildren(facts, el('p', { className: 'muted', text: 'Sign in to Kraal to see the factory record linked to it.' }));
+    page.replaceChildren(facts, el('p', { className: 'muted', text: 'Sign in to KombuisCo to see the factory record linked to it.' }));
     return;
   }
   const client = await factory();
@@ -274,7 +274,7 @@ async function search(q) {
 async function refresh() {
   const ok = await showStatus();
   const signedIn = ok && await showWho();
-  if (!ok) { me = null; $('who').replaceChildren(el('span', { className: 'muted-inline', text: 'Kraal is not reachable.' })); }
+  if (!ok) { me = null; $('who').replaceChildren(el('span', { className: 'muted-inline', text: 'KombuisCo is not reachable.' })); }
   await showForYou(ok && signedIn);
   await showPage();
   if (ok && signedIn) listen();
@@ -285,14 +285,14 @@ let stream = null;
 let pending = null;
 async function listen() {
   if (stream) return;
-  stream = new EventSource(`${await kraalUrl()}/v1/events`, { withCredentials: true });
+  stream = new EventSource(`${await kombuiscoUrl()}/v1/events`, { withCredentials: true });
   const changed = () => {
     if (pending) return;
     pending = setTimeout(async () => {
       pending = null;
       await refreshForYou();
       await showPage();
-      chrome.runtime.sendMessage({ type: 'kraal:check' }).catch(() => {});
+      chrome.runtime.sendMessage({ type: 'kombuisco:check' }).catch(() => {});
     }, 1000);
   };
   for (const type of RECORD_EVENTS) stream.addEventListener(type, changed);
@@ -305,11 +305,11 @@ $('full-tab').addEventListener('click', () => openPage('approvals'));
 chrome.tabs.onActivated.addListener(() => { pinned = null; showPage(); });
 window.addEventListener('focus', () => { refresh(); });
 chrome.runtime.onMessage.addListener((message) => {
-  if (message?.type === 'kraal:context-changed') { pinned = null; showPage(); }
+  if (message?.type === 'kombuisco:context-changed') { pinned = null; showPage(); }
 });
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.kraalUrl) { stream?.close(); stream = null; refresh(); }
+  if (changes.kombuiscoUrl) { stream?.close(); stream = null; refresh(); }
 });
 
-kraalUrl().then((url) => { $('open-kraal').href = url; });
+kombuiscoUrl().then((url) => { $('open-kombuisco').href = url; });
 refresh();

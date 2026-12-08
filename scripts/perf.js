@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../app.js';
 import { loadConfig } from '../src/config.js';
 import { seedFiles } from '../src/seed/index.js';
-// CHG-019: Kraal writes no sample content; the check runs on the Acme Retail story (a test fixture), in test mode.
+// CHG-019: KombuisCo writes no sample content; the check runs on the Acme Retail story (a test fixture), in test mode.
 import { writeHostStory, sampleStory } from '../test/fixtures/sample-story/index.js';
 import { client } from '../test/helpers.js';
 
@@ -48,13 +48,13 @@ const PAGES = [
   ['Platform · Settings', '/api/v1/platform/settings'],
   ['Teammates', '/teammates/api/v1/teammates'],
   ['Infrastructure · Environments', '/infrastructure/api/v1/environments'],
-  // Kraal's factory API (K02, R6.1): lists answer from the in-memory index, a record from its file.
-  ['Kraal · Work items', '/v1/work-items?limit=500'],
-  ['Kraal · An epic\'s stories', '/v1/work-items?type=story&epic=EP-031'],
-  ['Kraal · Approvals', '/v1/approvals'],
-  ['Kraal · Commons posts', '/v1/commons/channels/epic-EP-031/posts'],
-  ['Kraal · Search', '/v1/search?q=slot+hold'],
-  ['Kraal · A record', '/v1/work-items/ST-311'],
+  // KombuisCo's factory API (K02, R6.1): lists answer from the in-memory index, a record from its file.
+  ['KombuisCo · Work items', '/v1/work-items?limit=500'],
+  ['KombuisCo · An epic\'s stories', '/v1/work-items?type=story&epic=EP-031'],
+  ['KombuisCo · Approvals', '/v1/approvals'],
+  ['KombuisCo · Commons posts', '/v1/commons/channels/epic-EP-031/posts'],
+  ['KombuisCo · Search', '/v1/search?q=slot+hold'],
+  ['KombuisCo · A record', '/v1/work-items/ST-311'],
 ];
 const ENTITY_DIRS = ['system/workflows/items', 'system/workflows/approvals', 'product/specs', 'product/ideas', 'product/signals'];
 const STREAM_DIRS = ['system/events', 'system/audit'];
@@ -103,11 +103,11 @@ async function multiply(dataDir, n) {
 }
 
 /**
- * Kraal's factory folder ×n: the sample product and its work-item channel are copied n-1 more times as products
+ * KombuisCo's factory folder ×n: the sample product and its work-item channel are copied n-1 more times as products
  * delivery-c1 … with every id renumbered (ST-311 becomes ST-1311 in copy 1), so ids stay unique and keep their form.
  */
-async function multiplyKraal(dataDir, n) {
-  const root = path.join(dataDir, 'system', 'kraal');
+async function multiplyKombuisCo(dataDir, n) {
+  const root = path.join(dataDir, 'system', 'kombuisco');
   const renumber = (text, k) => text.replace(/\b(ID|EP|FT|ST|TK|DEF|ADR|TC|AR|PP|DP|BP|GL|HO|PO)-(\d+)\b/g, (_, p, num) => `${p}-${k}${num}`)
     .replace(/\bdelivery\b/g, `delivery-c${k}`);
   const sources = [...await files(path.join(root, 'products', 'delivery')), ...await files(path.join(root, 'commons', 'channels', 'epic-EP-031'))];
@@ -144,7 +144,7 @@ try {
   const before = await count(dataDir, [...ENTITY_DIRS, ...STREAM_DIRS]);
   const seedBytes = (await Promise.all((await files(dataDir)).map((f) => fs.stat(f)))).reduce((n, s) => n + s.size, 0);
   await multiply(dataDir, TIMES);
-  await multiplyKraal(dataDir, TIMES);
+  await multiplyKombuisCo(dataDir, TIMES);
   const all = await files(dataDir);
   const bytes = (await Promise.all(all.map((f) => fs.stat(f)))).reduce((n, s) => n + s.size, 0);
   const after = await count(dataDir, ENTITY_DIRS);
@@ -157,10 +157,10 @@ try {
     await stevie.signIn('stevie');
     const items = (await stevie.json('/workflows/api/v1/items')).body;
     const itemCount = (items.items ?? items.rows ?? items).length;
-    console.log(`Kraal on ${TIMES}× the seed: ${all.length} files, ${(bytes / 1024 / 1024).toFixed(1)} MB (the seed is ${(seedBytes / 1024 / 1024).toFixed(1)} MB).`);
+    console.log(`KombuisCo on ${TIMES}× the seed: ${all.length} files, ${(bytes / 1024 / 1024).toFixed(1)} MB (the seed is ${(seedBytes / 1024 / 1024).toFixed(1)} MB).`);
     console.log(`  ${ENTITY_DIRS.map((d) => `${d} ${before[d]} → ${after[d]}`).join(' · ')}`);
     console.log(`  every day of events and audit records ×${TIMES} · the lifecycle lists ${itemCount} items · started in ${startMs} ms`);
-    console.log(`  Kraal: the factory folder's index holds ${app.noobly.kraal.index.size} records\n`);
+    console.log(`  KombuisCo: the factory folder's index holds ${app.noobly.kombuisco.index.size} records\n`);
     console.log(`${'Page'.padEnd(34)}${'median'.padStart(9)}${'slowest'.padStart(9)}   target ${TARGET_MS} ms`);
     for (const [label, url] of PAGES) {
       const warm = await stevie.request(url);

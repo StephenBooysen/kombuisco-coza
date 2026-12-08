@@ -69,7 +69,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
 
   /** Send one listed kind to this site's Jira. Only `writes` below calls it. */
   async function write(kind, path, body) {
-    if (!writer) return failure('not-configured', 'Set JIRA_WRITE_API_TOKEN to let Kraal write to Jira.');
+    if (!writer) return failure('not-configured', 'Set JIRA_WRITE_API_TOKEN to let KombuisCo write to Jira.');
     const id = await cloudId();
     if (!id) return failure('unreachable', `The Jira site ${new URL(origin).host} did not say which cloud it is.`);
     return writer.write(kind, path, body, { prefix: `/ex/jira/${id}` });
@@ -119,7 +119,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
     async transitions(key) {
       const id = String(key ?? '').toUpperCase();
       if (!ISSUE.test(id)) return failure('not-found', `"${String(key).slice(0, 40)}" is not a Jira issue key.`);
-      if (!(await allowed()).includes(id.split('-')[0])) return failure('not-found', `Kraal does not read the Jira project ${id.split('-')[0]}.`);
+      if (!(await allowed()).includes(id.split('-')[0])) return failure('not-found', `KombuisCo does not read the Jira project ${id.split('-')[0]}.`);
       const r = await read(`/rest/api/3/issue/${id}/transitions`);
       if (!r.ok) return r;
       return { ok: true, transitions: (r.body?.transitions ?? []).map((t) => ({ id: String(t.id), name: t.name, to: t.to?.name ?? null, category: t.to?.statusCategory?.key ?? null })) };
@@ -133,7 +133,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
       /** A new issue in a project NooblyJS is configured for: result { key, url }. */
       async createIssue({ project, type = 'Story', summary, description = '', labels = [] } = {}) {
         const key = String(project ?? '').toUpperCase();
-        if (!KEY.test(key) || !(await allowed()).includes(key)) return failure('refused', `Kraal does not create issues in the Jira project ${String(project).slice(0, 20)}.`);
+        if (!KEY.test(key) || !(await allowed()).includes(key)) return failure('refused', `KombuisCo does not create issues in the Jira project ${String(project).slice(0, 20)}.`);
         const title = String(summary ?? '').replace(/\s+/g, ' ').trim().slice(0, 250);
         if (!title) return failure('refused', 'An issue needs a summary.');
         const r = await write('jira.create-issue', '/rest/api/3/issue', {
@@ -150,7 +150,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
       /** Move an issue by one of its transitions' ids (from transitions()). */
       async transition({ key, transitionId } = {}) {
         const id = String(key ?? '').toUpperCase();
-        if (!ISSUE.test(id) || !(await allowed()).includes(id.split('-')[0])) return failure('refused', 'Kraal does not move that issue.');
+        if (!ISSUE.test(id) || !(await allowed()).includes(id.split('-')[0])) return failure('refused', 'KombuisCo does not move that issue.');
         if (!/^\d{1,9}$/.test(String(transitionId))) return failure('refused', 'That is not a transition.');
         const r = await write('jira.transition', `/rest/api/3/issue/${id}/transitions`, { transition: { id: String(transitionId) } });
         return r.ok ? { ok: true, result: { key: id, url: browseUrl(id) } } : r;
@@ -158,7 +158,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
       /** Phase 22: a fix version (a release's) in a project NooblyJS is configured for: result { id, name }. */
       async createVersion({ project, name, description = '', released = true } = {}) {
         const key = String(project ?? '').toUpperCase();
-        if (!KEY.test(key) || !(await allowed()).includes(key)) return failure('refused', `Kraal does not make versions in the Jira project ${String(project).slice(0, 20)}.`);
+        if (!KEY.test(key) || !(await allowed()).includes(key)) return failure('refused', `KombuisCo does not make versions in the Jira project ${String(project).slice(0, 20)}.`);
         const title = String(name ?? '').trim().slice(0, 255);
         if (!title) return failure('refused', 'A version needs a name.');
         const r = await write('jira.fix-version', '/rest/api/3/version', { project: key, name: title, description: String(description).slice(0, 1000), released: released === true });
@@ -167,7 +167,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
       /** A plain-text comment on an issue. */
       async comment({ key, text } = {}) {
         const id = String(key ?? '').toUpperCase();
-        if (!ISSUE.test(id) || !(await allowed()).includes(id.split('-')[0])) return failure('refused', 'Kraal does not comment on that issue.');
+        if (!ISSUE.test(id) || !(await allowed()).includes(id.split('-')[0])) return failure('refused', 'KombuisCo does not comment on that issue.');
         if (!String(text ?? '').trim()) return failure('refused', 'A comment needs text.');
         const r = await write('jira.comment', `/rest/api/3/issue/${id}/comment`, { body: documentOf(String(text).slice(0, 4000)) });
         return r.ok ? { ok: true, result: { key: id, url: browseUrl(id), commentId: r.body?.id ?? null } } : r;
@@ -216,7 +216,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
       if (!configured) return notConfigured();
       const all = await allowed();
       const within = project ? all.filter((k) => k === String(project).toUpperCase()) : all;
-      if (!within.length) return failure('not-configured', project ? `Kraal does not search the Jira project ${project}.` : 'No Jira project is configured for Kraal to search.');
+      if (!within.length) return failure('not-configured', project ? `KombuisCo does not search the Jira project ${project}.` : 'No Jira project is configured for KombuisCo to search.');
       const clauses = [`project in (${within.map(quote).join(', ')})`];
       const wanted = keys.map((k) => String(k).toUpperCase()).filter((k) => ISSUE.test(k));
       if (wanted.length) clauses.push(`key in (${wanted.map(quote).join(', ')})`);
@@ -240,7 +240,7 @@ export function createJira({ site, email, token, writeToken = '', projects = () 
       const id = String(key ?? '').toUpperCase();
       if (!ISSUE.test(id)) return failure('not-found', `"${String(key).slice(0, 40)}" is not a Jira issue key.`);
       if (!configured) return notConfigured();
-      if (!(await allowed()).includes(id.split('-')[0])) return failure('not-found', `Kraal does not read the Jira project ${id.split('-')[0]}.`);
+      if (!(await allowed()).includes(id.split('-')[0])) return failure('not-found', `KombuisCo does not read the Jira project ${id.split('-')[0]}.`);
       const ids = await fields();
       const r = await read(`/rest/api/3/issue/${id}`, { fields: [SEARCH_FIELDS, 'description,created,reporter', ids.sprint, ids.storyPoints].filter(Boolean).join(',') });
       if (!r.ok) return r;

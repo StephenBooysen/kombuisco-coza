@@ -1,0 +1,170 @@
+/* KombuisCo design tokens (K01, .claude/specs/kombuisco-01-brand-and-components). Values from the reference stylesheet
+   .claude/steering/design/styles/kombuisco-reference.css and the brief §5, renamed --kr-* (D2).
+
+   Three layers:
+     1. Theme colours: light and dark sets of the same names (--kr-bg, --kr-ink, --kr-accent ...).
+     2. Roles: what components read (--kr-tone-ok-bg, --kr-diff-add-bg ...), defined from layer 1.
+     3. Density: --kr-pad-card, --kr-row-y, --kr-gap and --kr-body, switched by data-density.
+
+   Dark mode: [data-theme="dark"] on any element, prefers-color-scheme on the root, or the VS Code theme (body.vscode-dark).
+   Layer 2 is redeclared on every element that sets a theme, so a light panel inside a dark page resolves its own roles.
+   This file only declares tokens and fonts; it styles nothing except elements with the .kr-surface class. */
+
+/* ---- Fonts: bundled, never a CDN (R2.1) ---- */
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 800; font-display: swap; src: url("./fonts/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/figtree-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/figtree-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 600; font-display: swap; src: url("./fonts/figtree-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/figtree-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("./fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+
+/* ---- Fixed scale: type, space, shape, avatar grounds (the same in both themes) ---- */
+:root {
+  --kr-font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --kr-font-body: Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kr-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --kr-type-page: 800 44px/1.05 var(--kr-font-display);      --kr-track-page: -0.03em;
+  --kr-type-page-sm: 800 34px/1.1 var(--kr-font-display);    /* H1 in the side panel */
+  --kr-type-page-2: 800 34px/1.1 var(--kr-font-display);     --kr-track-page-2: -0.02em;
+  --kr-type-section: 800 32px/1.1 var(--kr-font-display);
+  --kr-type-card: 700 22px/1.2 var(--kr-font-display);       --kr-track-card: -0.01em;
+  --kr-type-card-sm: 700 18px/1.25 var(--kr-font-display);
+  --kr-type-stat: 800 38px/1 var(--kr-font-display);         --kr-track-stat: -0.02em;
+  --kr-type-lead: 400 17px/1.55 var(--kr-font-body);
+  --kr-type-table: 400 15px/1.45 var(--kr-font-body);
+  --kr-type-label: 600 14.5px/1.2 var(--kr-font-body);
+  --kr-type-caption: 600 12.5px/1.35 var(--kr-font-body);
+  --kr-type-eyebrow: 700 12.5px/1.35 var(--kr-font-body);    --kr-track-eyebrow: 0.06em;
+  --kr-type-mono: 400 13px/1.45 var(--kr-font-mono);
+
+  --kr-space-1: 4px; --kr-space-2: 8px; --kr-space-3: 12px; --kr-space-4: 16px; --kr-space-5: 20px;
+  --kr-space-6: 24px; --kr-space-7: 32px; --kr-space-8: 40px; --kr-space-9: 48px;
+
+  --kr-radius-chip: 8px; --kr-radius-control: 12px; --kr-radius-tile: 18px; --kr-radius-card: 20px;
+  --kr-radius-hero: 24px; --kr-radius-round: 999px;
+
+  --kr-target-min: 24px; --kr-target-primary: 44px;
+
+  /* Teammate avatar grounds, each with its -deep partner (brief §5); people never use these. */
+  --kr-av-face: #FFF8F2;
+  --kr-av-peach: #FFD7C2; --kr-av-peach-deep: #7A2E14;
+  --kr-av-mint: #CDE7E4;  --kr-av-mint-deep: #1E5E63;
+  --kr-av-lilac: #E5DAF5; --kr-av-lilac-deep: #4B2E83;
+  --kr-av-butter: #FBE6A6; --kr-av-butter-deep: #6B4E00;
+  --kr-av-sky: #D6E4FA;   --kr-av-sky-deep: #1F4A8A;
+  --kr-av-sage: #DCE8C8;  --kr-av-sage-deep: #3D5A1E;
+  --kr-av-rose: #F6CFD8;  --kr-av-rose-deep: #8A2440;
+  --kr-av-sand: #EED9C4;  --kr-av-sand-deep: #6A3F1F;
+}
+
+/* ---- 1. Theme colours: light ---- */
+:root, [data-theme="light"], body.vscode-light {
+  --kr-bg: #F5F1EE; --kr-surface: #FFFFFF; --kr-sunken: #FBF8F6; --kr-chip: #F5F1EE; --kr-hover: #F0E9E4;
+  --kr-border: #E6DED8; --kr-border-strong: #DCD2CB; --kr-divider: #F0E9E4;
+  --kr-ink: #241C1A; --kr-ink-2: #4A3F3A; --kr-muted: #6B605A; --kr-on-ink: #FFF8F2;
+  --kr-accent: #C2471F; --kr-accent-hover: #A63F1C; --kr-accent-link: #A63F1C; --kr-on-accent: #FFFFFF;
+  --kr-accent-soft: #FCE3D6; --kr-accent-soft-text: #8A3415; --kr-accent-tint: #FFF4EE; --kr-accent-light: #F2A27E;
+  --kr-teal: #2B7F86; --kr-teal-soft: #DDEFEC; --kr-teal-soft-text: #1C5A5F;
+  --kr-neutral-soft: #ECE6E1; --kr-neutral-soft-text: #5E534D;
+  --kr-warning: #B7791F; --kr-warning-soft: #FBEFD2; --kr-warning-soft-text: #6E4A0E;
+  --kr-danger: #B42B3A; --kr-danger-soft: #F8DADD; --kr-danger-soft-text: #7D1A26;
+  --kr-info-soft: #E3EAF5; --kr-info-soft-text: #22406E;
+  --kr-term: #241C1A; --kr-term-text: #F5EDE8;
+  --kr-shadow-hover: 0 10px 24px -14px rgba(60, 30, 20, .35); --kr-shadow-float: 0 24px 48px -20px rgba(60, 30, 20, .40);
+  --kr-tier-opus: #241C1A; --kr-tier-sonnet: #C2471F; --kr-tier-haiku: #F2A27E;
+  --kr-live-ring: rgba(43, 127, 134, .45); --kr-live-ring-0: rgba(43, 127, 134, 0);
+  --kr-mark-stake: #C2471F;
+  color-scheme: light;
+}
+
+/* ---- 1. Theme colours: dark (the same block twice: explicit, and from the system setting) ---- */
+[data-theme="dark"], body.vscode-dark, body.vscode-high-contrast {
+  --kr-bg: #1A1412; --kr-surface: #241C1A; --kr-sunken: #1F1816; --kr-chip: #2E2522; --kr-hover: #2E2522;
+  --kr-border: #3A2F2B; --kr-border-strong: #4A3D38; --kr-divider: #312824;
+  --kr-ink: #F5EDE8; --kr-ink-2: #D6C9C2; --kr-muted: #A89A92; --kr-on-ink: #241C1A;
+  --kr-accent: #C2471F; --kr-accent-hover: #D4572D; --kr-accent-link: #F2A27E; --kr-on-accent: #FFFFFF;
+  --kr-accent-soft: #3D2219; --kr-accent-soft-text: #FFC7AE; --kr-accent-tint: #2C1D17; --kr-accent-light: #F2A27E;
+  --kr-teal: #4FA7AE; --kr-teal-soft: #173A3D; --kr-teal-soft-text: #9ED9D3;
+  --kr-neutral-soft: #2E2522; --kr-neutral-soft-text: #CDBFB7;
+  --kr-warning: #E0A84A; --kr-warning-soft: #3A2C12; --kr-warning-soft-text: #F5D48E;
+  --kr-danger: #E0707C; --kr-danger-soft: #3D1A1F; --kr-danger-soft-text: #F5B3BA;
+  --kr-info-soft: #1C2A40; --kr-info-soft-text: #B9CDF0;
+  --kr-term: #140F0E; --kr-term-text: #F5EDE8;
+  --kr-shadow-hover: 0 10px 24px -14px rgba(0, 0, 0, .6); --kr-shadow-float: 0 24px 48px -20px rgba(0, 0, 0, .7);
+  --kr-tier-opus: #F5EDE8; --kr-tier-sonnet: #E0663C; --kr-tier-haiku: #8A4A30;
+  --kr-live-ring: rgba(79, 167, 174, .45); --kr-live-ring-0: rgba(79, 167, 174, 0);
+  --kr-mark-stake: #E0663C;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --kr-bg: #1A1412; --kr-surface: #241C1A; --kr-sunken: #1F1816; --kr-chip: #2E2522; --kr-hover: #2E2522;
+    --kr-border: #3A2F2B; --kr-border-strong: #4A3D38; --kr-divider: #312824;
+    --kr-ink: #F5EDE8; --kr-ink-2: #D6C9C2; --kr-muted: #A89A92; --kr-on-ink: #241C1A;
+    --kr-accent: #C2471F; --kr-accent-hover: #D4572D; --kr-accent-link: #F2A27E; --kr-on-accent: #FFFFFF;
+    --kr-accent-soft: #3D2219; --kr-accent-soft-text: #FFC7AE; --kr-accent-tint: #2C1D17; --kr-accent-light: #F2A27E;
+    --kr-teal: #4FA7AE; --kr-teal-soft: #173A3D; --kr-teal-soft-text: #9ED9D3;
+    --kr-neutral-soft: #2E2522; --kr-neutral-soft-text: #CDBFB7;
+    --kr-warning: #E0A84A; --kr-warning-soft: #3A2C12; --kr-warning-soft-text: #F5D48E;
+    --kr-danger: #E0707C; --kr-danger-soft: #3D1A1F; --kr-danger-soft-text: #F5B3BA;
+    --kr-info-soft: #1C2A40; --kr-info-soft-text: #B9CDF0;
+    --kr-term: #140F0E; --kr-term-text: #F5EDE8;
+    --kr-shadow-hover: 0 10px 24px -14px rgba(0, 0, 0, .6); --kr-shadow-float: 0 24px 48px -20px rgba(0, 0, 0, .7);
+    --kr-tier-opus: #F5EDE8; --kr-tier-sonnet: #E0663C; --kr-tier-haiku: #8A4A30;
+    --kr-live-ring: rgba(79, 167, 174, .45); --kr-live-ring-0: rgba(79, 167, 174, 0);
+    --kr-mark-stake: #E0663C;
+    color-scheme: dark;
+  }
+}
+
+/* ---- VS Code webview: ground, surface, ink and border follow the editor; accent and status colours stay (brief §3) ---- */
+body.vscode-light {
+  --kr-bg: var(--vscode-sideBar-background, #F5F1EE); --kr-surface: var(--vscode-editor-background, #FFFFFF);
+  --kr-ink: var(--vscode-foreground, #241C1A); --kr-border: var(--vscode-panel-border, #E6DED8);
+}
+body.vscode-dark, body.vscode-high-contrast {
+  --kr-bg: var(--vscode-sideBar-background, #1A1412); --kr-surface: var(--vscode-editor-background, #241C1A);
+  --kr-ink: var(--vscode-foreground, #F5EDE8); --kr-border: var(--vscode-panel-border, #3A2F2B);
+}
+
+/* ---- 2. Roles: what components read ---- */
+:root, [data-theme], body.vscode-light, body.vscode-dark, body.vscode-high-contrast {
+  --kr-focus: var(--kr-accent);
+  --kr-link: var(--kr-accent-link);
+
+  --kr-tone-ok-bg: var(--kr-teal-soft);         --kr-tone-ok-fg: var(--kr-teal-soft-text);
+  --kr-tone-warn-bg: var(--kr-warning-soft);    --kr-tone-warn-fg: var(--kr-warning-soft-text);
+  --kr-tone-bad-bg: var(--kr-danger-soft);      --kr-tone-bad-fg: var(--kr-danger-soft-text);
+  --kr-tone-info-bg: var(--kr-info-soft);       --kr-tone-info-fg: var(--kr-info-soft-text);
+  --kr-tone-neutral-bg: var(--kr-neutral-soft); --kr-tone-neutral-fg: var(--kr-neutral-soft-text);
+  --kr-tone-accent-bg: var(--kr-accent);        --kr-tone-accent-fg: var(--kr-on-accent);
+  --kr-tone-soft-bg: var(--kr-accent-soft);     --kr-tone-soft-fg: var(--kr-accent-soft-text);
+  --kr-tone-line-border: var(--kr-border-strong); --kr-tone-line-fg: var(--kr-ink-2);
+
+  --kr-icon-ok: var(--kr-teal); --kr-icon-warn: var(--kr-warning); --kr-icon-bad: var(--kr-danger); --kr-icon-muted: var(--kr-muted);
+
+  --kr-meter-track: var(--kr-hover); --kr-meter-fill: var(--kr-accent); --kr-meter-over: var(--kr-danger);
+
+  --kr-step-done: var(--kr-teal); --kr-step-current: var(--kr-accent); --kr-step-failed: var(--kr-danger);
+  --kr-step-todo: var(--kr-hover);
+
+  --kr-diff-add-bg: var(--kr-teal-soft);    --kr-diff-add-fg: var(--kr-teal-soft-text);
+  --kr-diff-del-bg: var(--kr-danger-soft);  --kr-diff-del-fg: var(--kr-danger-soft-text);
+  --kr-diff-chg-bg: var(--kr-warning-soft); --kr-diff-chg-fg: var(--kr-warning-soft-text);
+
+  --kr-selected: var(--kr-accent-tint);
+  --kr-live: var(--kr-teal);
+}
+
+/* ---- 3. Density: comfortable by default, compact for engineers and long lists (brief §5) ---- */
+:root, [data-density="comfortable"] { --kr-pad-card: 24px; --kr-row-y: 14px; --kr-gap: 20px; --kr-body: 16px; }
+[data-density="compact"] { --kr-pad-card: 16px; --kr-row-y: 7px; --kr-gap: 12px; --kr-body: 15px; }
+
+/* ---- A KombuisCo surface: the page ground is never pure white (R2.5) ---- */
+.kr-surface {
+  font-family: var(--kr-font-body); font-size: var(--kr-body); line-height: 1.55;
+  color: var(--kr-ink); background: var(--kr-bg);
+}

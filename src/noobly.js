@@ -50,7 +50,7 @@ import { meRoutes } from './routes/me.js';
 import { chatRoutes } from './routes/chat.js';
 import { platformRoutes } from './routes/platform.js';
 import { createMembers, createAuditQuery } from './services/platform/governance.js';
-import { createKraal } from './kraal/index.js';
+import { createKombuisCo } from './kombuisco/index.js';
 import { BRAND } from './brand.js';
 
 const require = createRequire(import.meta.url);
@@ -64,7 +64,7 @@ const STATIC = { index: false, redirect: false };
 /**
  * Creates DATA_DIR and its seven capability folders, and writes the system files that are missing. Runs before
  * nooblyjs-core starts, because core writes its own files (logs, sign-in accounts) into DATA_DIR. There is no sample
- * content (CHG-019): people, teams, items and history come from people using Kraal.
+ * content (CHG-019): people, teams, items and history come from people using KombuisCo.
  */
 export async function prepareData(config) {
   await fs.mkdir(config.dataDir, { recursive: true });
@@ -119,7 +119,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     if (created) {
       await auditLog.record({ actor: person.id, action: 'person.created', target: person.id, accessRole, source: 'sign-in' });
       await events.emit('person.created', { personId: person.id, email: person.email, accessRole, source: 'sign-in' }, { actor: person.id });
-      log.info(`created the Kraal record for ${person.email} (${person.id}, ${accessRole}) on first sign-in`);
+      log.info(`created the KombuisCo record for ${person.email} (${person.id}, ${accessRole}) on first sign-in`);
     }
     return person;
   };
@@ -133,10 +133,10 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // The Teams bot endpoint is called by Teams, not by a signed-in person: it checks the caller itself (routes/teams.js).
   // Also skipped: the factory API's sign-in routes and any request with a factory token (K03-11). Neither uses the
   // session cookie (a Bearer request never falls back to it), so there is nothing for a forged request to ride on.
-  const KRAAL_PUBLIC = /^\/v1\/auth\/(session|refresh|token)$/;
+  const KOMBUISCO_PUBLIC = /^\/v1\/auth\/(session|refresh|token)$/;
   app.use(csrf({
     secure: config.cookieSecure,
-    skip: (req) => req.path === TEAMS_ENDPOINT || (req.path.startsWith('/v1/') && (KRAAL_PUBLIC.test(req.path) || /^Bearer\s/i.test(req.get('authorization') ?? ''))),
+    skip: (req) => req.path === TEAMS_ENDPOINT || (req.path.startsWith('/v1/') && (KOMBUISCO_PUBLIC.test(req.path) || /^Bearer\s/i.test(req.get('authorization') ?? ''))),
   }));
   app.use(sessionRoutes({ express, config, people, authservice, events, identify: who, requireSignIn: signedIn }));
 
@@ -159,7 +159,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // apps ask host.service('devtools'); none holds a token.
   const devtools = createDevtools({ store, settings: config.devtools, fetch: devtoolsFetch, gitRemote: devtoolsGitRemote, clock, log, services, auditLog, events, publicBaseUrl: config.publicBaseUrl });
   services.set('devtools', devtools);
-  // The frame says Kraal (D2): what people see is renamed now; code identifiers keep their nooblyjs names until K17.
+  // The frame says KombuisCo (D2): what people see is renamed now; code identifiers keep their nooblyjs names until K17.
   const shell = createShell({ express, auth: signedIn, can: roles.can, permissionsFor: roles.permissionsFor, features: { events: true, chat: true }, brand: BRAND, log });
   shell.builtIn({ ...HOME, status: statusFor('home', { shell, services, activity, profiles }) });
   shell.builtIn(COMMONS); // the team message board, after Home (CHG-005)
@@ -193,19 +193,19 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   }
   app.use(devtoolsRoutes({ express, devtools, auditLog, events, requireSignIn: signedIn, requireRole: roles.requireRole }));
   app.use(platformRoutes({ express, platform, services, devtools, notify: { status: () => notify.status() }, teamsConfig: config.teams, members, auditQuery, events, store, clock, roles, requireSignIn: signedIn, requireRole: roles.requireRole }));
-  // Kraal's factory core (K02): the files store, the index and the /v1 API over config.kraalDir. Until K03 the caller is
+  // KombuisCo's factory core (K02): the files store, the index and the /v1 API over config.kombuiscoDir. Until K03 the caller is
   // the person signed in here; the API's abstract permissions map to today's access roles (K02-11).
-  // Kraal's factory core at /v1 (K02). Who may do what comes from its own settings/access.yaml (K03): a factory token
+  // KombuisCo's factory core at /v1 (K02). Who may do what comes from its own settings/access.yaml (K03): a factory token
   // from /v1/auth/session, or the portal's session (D3) for a signed-in person, whose host access role gives nothing.
   const personOf = (p) => (p ? { id: p.id, name: p.name, email: p.email, active: p.active !== false } : null);
   const activeOwners = async () => (await people.list()).filter((p) => p.active !== false && p.accessRole === 'Owner').map((p) => p.id);
-  const kraal = await createKraal({
-    root: config.kraalDir,
+  const kombuisco = await createKombuisCo({
+    root: config.kombuiscoDir,
     clock,
     log,
     // CHG-019: no sample content. A test run may hand in the sample story's factory folder (test/fixtures).
-    story: sampleStory?.kraal ?? null,
-    tokenSecret: config.kraalTokenSecret,
+    story: sampleStory?.kombuisco ?? null,
+    tokenSecret: config.kombuiscoTokenSecret,
     // The Owners are the factory's first Admins, or nobody could change access.yaml through the API (BUG-006: also
     // when the factory was made before anyone signed in; see firstAdmins below).
     admins: await activeOwners(),
@@ -221,13 +221,13 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
       return person && person.active !== false ? { id: person.id, name: person.name, email: person.email } : null;
     },
     auth: async (req) => personOf(req.person),
-    audit: (entry) => { auditLog.record({ ...entry, system: 'kraal' }).catch((err) => log.warn(`kraal audit: ${err.message}`)); },
+    audit: (entry) => { auditLog.record({ ...entry, system: 'kombuisco' }).catch((err) => log.warn(`kombuisco audit: ${err.message}`)); },
   });
   // BUG-006: someone who becomes an Owner (the first sign-in, an invitation, a change of access role) is made the
   // factory's Admin while it has none.
-  const firstAdmins = () => activeOwners().then((ids) => kraal.ensureAdmins(ids)).catch((err) => log.warn(`kraal: first Admins: ${err.message}`));
+  const firstAdmins = () => activeOwners().then((ids) => kombuisco.ensureAdmins(ids)).catch((err) => log.warn(`kombuisco: first Admins: ${err.message}`));
   for (const type of ['person.created', 'person.invited', 'member.access_role_changed']) events.on(type, firstAdmins);
-  app.use('/v1', (req, res) => kraal.handle(req, res));
+  app.use('/v1', (req, res) => kombuisco.handle(req, res));
   // A signed-in person who hasn't been through onboarding (no profile.md) is sent there from any page. Skip for
   // now writes a profile too, so this happens once.
   const frame = (req, res, next) => signedIn(req, res, (err) => {
@@ -275,7 +275,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // middleware only passes through; host.audit.record() adds records of its own.
   const audit = Object.assign((req, res, next) => next(), { record: (entry) => auditLog.record(entry) });
   const hostFor = (appDir) => ({
-    // CHG-019: Kraal writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story):
+    // CHG-019: KombuisCo writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story):
     // each app writes its own part (sampleStory.<name>) into its new folder, after its default files.
     sampleStory,
     express,
@@ -372,14 +372,14 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   app.use(errorHandler({ log }));
 
   return {
-    events, auditLog, people, roles, shell, hosted, clock, kraal, activity, metrics, checks, trace, devtools, backups, backupNow, entra, notify, profiles, chat, agents, platform, lifecycle, sessions, simulator, teamsBot, devKey,
+    events, auditLog, people, roles, shell, hosted, clock, kombuisco, activity, metrics, checks, trace, devtools, backups, backupNow, entra, notify, profiles, chat, agents, platform, lifecycle, sessions, simulator, teamsBot, devKey,
     /** Resolves when the sync work started by events so far is done (tests). */
     syncSettled: async () => { while (syncing.size) await Promise.allSettled([...syncing]); },
     async close() {
       if (syncTimer) clearInterval(syncTimer);
       if (backupTimer) clearInterval(backupTimer);
       stream.closeAll();
-      await kraal.close();
+      await kombuisco.close();
       platform.close();
       chat.close();
       await hosted.close();

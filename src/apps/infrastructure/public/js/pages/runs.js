@@ -19,7 +19,7 @@ export async function render(view, { ctx }) {
     }
     if (!ctx.isCurrent()) return 0;
     const pressed = view.querySelector('[data-status]:focus')?.dataset.status;
-    view.innerHTML = String(html`${pageHead({ eyebrow: 'Kraal · Infrastructure', title: 'Provisioning runs', lead: 'Each run applies one design version to one environment. Preview and Dev runs start by themselves; Test and Staging runs start when a person approves.' })}
+    view.innerHTML = String(html`${pageHead({ eyebrow: 'KombuisCo · Infrastructure', title: 'Provisioning runs', lead: 'Each run applies one design version to one environment. Preview and Dev runs start by themselves; Test and Staging runs start when a person approves.' })}
       ${provisioningNote(about)}
       ${chips({ label: 'Show', name: 'status', items: FILTERS, current: filter, small: true })}
       <section class="card" aria-label="Provisioning runs">${dataTable({
@@ -31,7 +31,7 @@ export async function render(view, { ctx }) {
           { key: 'design', label: 'Design', render: (r) => html`<span class="inf-mono">${r.designId} v${r.designVersion}</span>` },
           { key: 'plan', label: 'Plan', render: (r) => r.planText || '—' },
           { key: 'status', label: 'Status', render: (r) => (r.status === 'running' ? progressBar(r.statusText, r.progress) : statusPill({ text: r.statusText, tone: r.tone })) },
-          { key: 'by', label: 'Started by', render: (r) => html`${r.requestedBy?.name ?? 'Kraal'}${r.requestedBy?.kind === 'agent' ? ' (agent)' : ''}${r.approvedBy ? html`<span class="inf-sub">Approved by ${r.approvedBy.name}</span>` : ''}` },
+          { key: 'by', label: 'Started by', render: (r) => html`${r.requestedBy?.name ?? 'KombuisCo'}${r.requestedBy?.kind === 'agent' ? ' (agent)' : ''}${r.approvedBy ? html`<span class="inf-sub">Approved by ${r.approvedBy.name}</span>` : ''}` },
           { key: 'when', label: 'When', render: (r) => r.when },
           { key: 'open', label: 'Run', render: (r) => html`<a href="${r.runHref}">Plan and log<span class="visually-hidden"> of the run on ${r.environment}, ${r.when}</span></a>` },
         ],

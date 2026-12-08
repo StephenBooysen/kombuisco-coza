@@ -6,7 +6,7 @@ import { html } from '/ui/js/html.js';
 import { button, dataTable, meter, statusPill } from '/ui/js/components/index.js';
 import { head, flash, errorText, money, toggle, syncToggle, reasonForm, onChange } from './lib.js';
 
-const LEAD = 'Models, budgets and guardrails that apply across every Kraal system.';
+const LEAD = 'Models, budgets and guardrails that apply across every KombuisCo system.';
 const TABS = [
   { key: 'models', label: 'Models' }, { key: 'budgets', label: 'Budgets' }, { key: 'guardrails', label: 'Guardrails' },
   { key: 'integrations', label: 'Integrations' }, { key: 'organisation', label: 'Organisation' },
@@ -93,14 +93,14 @@ function guardrails(data, { canEdit, asking, history }) {
 }
 
 const integrations = (data) => html`<section class="card card--flush" aria-label="Integrations">
-  <div class="card__head"><h2 class="card__title">Integrations</h2><span class="card__meta">Connected when their settings are in Kraal's environment. Writing to Bitbucket and Jira is set below.</span></div>
+  <div class="card__head"><h2 class="card__title">Integrations</h2><span class="card__meta">Connected when their settings are in KombuisCo's environment. Writing to Bitbucket and Jira is set below.</span></div>
   ${dataTable({
     caption: 'Integrations',
     rows: data.integrations,
     columns: [
       { key: 'label', label: 'Integration', render: (i) => html`<span class="strong">${i.label}</span>${i.account ? html`<span class="repo-sub">as ${i.account}</span>` : ''}` },
       { key: 'stateText', label: 'State', render: (i) => statusPill({ text: i.stateText, tone: i.state === 'connected' ? 'success' : 'neutral' }) },
-      { key: 'detail', label: 'What Kraal reads', render: (i) => (i.detail ? html`<div class="integration">
+      { key: 'detail', label: 'What KombuisCo reads', render: (i) => (i.detail ? html`<div class="integration">
           <span>${i.detail}</span>
           ${i.reads?.length ? html`<span class="muted">Reads ${i.reads.join('; ')}.</span>` : ''}
           ${i.cannotRead?.length ? html`<span class="integration__cannot">This token cannot read ${i.cannotRead.join('; ')}.</span>` : ''}
@@ -124,23 +124,23 @@ function writing(writes, { canEdit, confirming }) {
   const systems = Object.entries(writes.systems);
   const open = (writes.outbox?.entries ?? []);
   return html`<section class="card" aria-label="Writing to Jira and Bitbucket">
-    <div class="card__head"><h2 class="card__title">Writing to Jira and Bitbucket</h2><span class="card__meta">Production systems. Record only keeps what Kraal would send, and sends nothing.</span></div>
-    ${writes.enabled ? '' : html`<p class="note" role="status">This Kraal is not allowed to write: <code>DEVTOOLS_WRITES</code> is not set. Everything below is recorded only, whatever the switches say.</p>`}
+    <div class="card__head"><h2 class="card__title">Writing to Jira and Bitbucket</h2><span class="card__meta">Production systems. Record only keeps what KombuisCo would send, and sends nothing.</span></div>
+    ${writes.enabled ? '' : html`<p class="note" role="status">This KombuisCo is not allowed to write: <code>DEVTOOLS_WRITES</code> is not set. Everything below is recorded only, whatever the switches say.</p>`}
     ${dataTable({
-      caption: 'Whether Kraal writes to each system',
+      caption: 'Whether KombuisCo writes to each system',
       rows: systems.map(([key, s]) => ({ key, ...s })),
       columns: [
         { key: 'key', label: 'System', render: (s) => html`<span class="strong">${SYSTEM_TEXT[s.key]}</span>` },
-        { key: 'mode', label: 'Writing', render: (s) => html`${statusPill({ text: s.sending ? 'Sending' : 'Record only', tone: s.sending ? 'warning' : 'neutral' })}<span class="repo-sub">${s.sending ? `Kraal writes to ${SYSTEM_TEXT[s.key]}.` : s.why}</span>` },
+        { key: 'mode', label: 'Writing', render: (s) => html`${statusPill({ text: s.sending ? 'Sending' : 'Record only', tone: s.sending ? 'warning' : 'neutral' })}<span class="repo-sub">${s.sending ? `KombuisCo writes to ${SYSTEM_TEXT[s.key]}.` : s.why}</span>` },
         { key: 'change', label: 'Change', render: (s) => (canEdit ? button({ label: s.mode === 'send' ? 'Switch to Record only' : 'Switch to Send', kind: 'secondary', attrs: { 'data-action': s.mode === 'send' ? 'write-mode' : 'write-confirm', 'data-system': s.key, 'data-mode': 'record' } }) : '') },
       ],
     })}
-    ${confirming ? html`<div class="note" role="alertdialog" aria-label="Let Kraal write to ${SYSTEM_TEXT[confirming]}?">
-      <p><span class="strong">Let Kraal write to ${SYSTEM_TEXT[confirming]}?</span> ${confirming === 'jira' ? 'Kraal will create an issue for each work item of an approved handoff, comment when a pull request opens, and move an issue forward when a run starts or a pull request is merged.' : 'The Software Factory will push factory/… branches and open pull requests where Platform · Repositories lets agents open them. Kraal never merges.'} This is recorded in the audit log.</p>
+    ${confirming ? html`<div class="note" role="alertdialog" aria-label="Let KombuisCo write to ${SYSTEM_TEXT[confirming]}?">
+      <p><span class="strong">Let KombuisCo write to ${SYSTEM_TEXT[confirming]}?</span> ${confirming === 'jira' ? 'KombuisCo will create an issue for each work item of an approved handoff, comment when a pull request opens, and move an issue forward when a run starts or a pull request is merged.' : 'The Software Factory will push factory/… branches and open pull requests where Platform · Repositories lets agents open them. KombuisCo never merges.'} This is recorded in the audit log.</p>
       <div class="actions">${button({ label: `Yes, send to ${SYSTEM_TEXT[confirming]}`, attrs: { 'data-action': 'write-mode', 'data-system': confirming, 'data-mode': 'send' } })}
       ${button({ label: 'Cancel', kind: 'secondary', attrs: { 'data-action': 'write-cancel' } })}</div></div>` : ''}
     ${dataTable({
-      caption: 'What Kraal may write, and the rule for each',
+      caption: 'What KombuisCo may write, and the rule for each',
       rows: writes.kinds,
       columns: [
         { key: 'label', label: 'Write', render: (k) => html`<span class="strong">${k.label}</span><span class="repo-sub">${SYSTEM_TEXT[k.system]}</span>` },
@@ -149,14 +149,14 @@ function writing(writes, { canEdit, confirming }) {
           : RULE_TEXT[k.rule]) },
       ],
     })}
-    <p class="row__meta">Needs approval: an Approver decides each one on Home · Approvals before it is sent. Kraal has no write that merges, deletes or changes a setting.</p>
+    <p class="row__meta">Needs approval: an Approver decides each one on Home · Approvals before it is sent. KombuisCo has no write that merges, deletes or changes a setting.</p>
     <div class="card__head"><h3 class="card__title">Outbox</h3><span class="card__meta">${writes.outbox?.total ?? 0} write${writes.outbox?.total === 1 ? '' : 's'}${writes.outbox?.counts?.recorded ? ` · ${writes.outbox.counts.recorded} recorded, not sent` : ''}</span></div>
     ${open.length ? dataTable({
-      caption: 'What Kraal wrote, or would have written',
+      caption: 'What KombuisCo wrote, or would have written',
       rows: open,
       columns: [
         { key: 'at', label: 'When', render: (w) => when(w.at) },
-        { key: 'summary', label: 'What', render: (w) => html`<span class="strong">${w.kindLabel}</span><span class="repo-sub">${w.state === 'sent' ? 'Kraal did' : 'Kraal would'} ${w.summary}${w.itemId ? ` · ${w.itemId}` : ''}</span>${w.result?.url ? html`<a href="${w.result.url}" target="_blank" rel="noopener">${w.result.key ?? `#${w.result.id ?? ''}`}</a>` : ''}` },
+        { key: 'summary', label: 'What', render: (w) => html`<span class="strong">${w.kindLabel}</span><span class="repo-sub">${w.state === 'sent' ? 'KombuisCo did' : 'KombuisCo would'} ${w.summary}${w.itemId ? ` · ${w.itemId}` : ''}</span>${w.result?.url ? html`<a href="${w.result.url}" target="_blank" rel="noopener">${w.result.key ?? `#${w.result.id ?? ''}`}</a>` : ''}` },
         { key: 'stateText', label: 'State', render: (w) => html`${statusPill({ text: w.stateText, tone: WRITE_TONES[w.state] ?? 'neutral' })}${w.reason ? html`<span class="repo-sub">${w.reason}</span>` : ''}` },
         { key: 'actions', label: 'Decide', render: (w) => (canEdit && ['recorded', 'failed'].includes(w.state)
           ? html`${button({ label: 'Send now', kind: 'secondary', attrs: { 'data-action': 'write-send', 'data-id': w.id } })} ${button({ label: 'Discard', kind: 'secondary', attrs: { 'data-action': 'write-discard', 'data-id': w.id } })}`

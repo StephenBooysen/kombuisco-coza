@@ -1,5 +1,5 @@
-// The shared rules each app loads (.claude/steering/kraal.md) are generated from one source at the solution root
-// (.claude/steering/kraal-shared-rules.md).
+// The shared rules each app loads (.claude/steering/kombuisco.md) are generated from one source at the solution root
+// (.claude/steering/kombuisco-shared-rules.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { steeringCopies } from '../scripts/sync-steering.js';

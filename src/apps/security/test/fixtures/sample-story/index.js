@@ -1,5 +1,5 @@
 // The sample story's Security side: PRD-031 "Same-day delivery slots" as Security sees it: two findings, and the
-// policies that name the story's people, repositories and security teammates. A test fixture (CHG-019): Kraal itself
+// policies that name the story's people, repositories and security teammates. A test fixture (CHG-019): KombuisCo itself
 // never writes it. Times are written relative to the moment of writing ({{ago:3d}}, {{in:11d}}), so "fix by in 11
 // days" is true on any day.
 import fs from 'node:fs/promises';

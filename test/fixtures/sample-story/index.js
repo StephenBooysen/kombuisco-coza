@@ -1,5 +1,5 @@
 // The Acme Retail sample story, "PRD-031 Same-day delivery slots": the data the tests run on. A test fixture only
-// (CHG-019): Kraal never writes sample content. The tests write the host's part with writeHostStory() before Kraal
+// (CHG-019): KombuisCo never writes sample content. The tests write the host's part with writeHostStory() before KombuisCo
 // starts, and hand `sampleStory` to createApp({ sampleStory }), which passes it to the lifecycle engine, the factory
 // core and each hosted app (host.sampleStory); each writes its own part when its folder is new, after its defaults.
 //
@@ -16,7 +16,7 @@ import yaml from 'js-yaml';
 import { daySegments } from '../../../src/util/dates.js';
 import { seedMetricsHistory } from './metrics-history.js';
 import { writeWorkflowsStory } from './workflows.js';
-import { writeKraalStory } from './kraal.js';
+import { writeKombuisCoStory } from './kombuisco.js';
 import { filesUnder } from './times.js';
 import { writeProductStory } from '../../../src/apps/product/test/fixtures/sample-story/index.js';
 import { writeDesignStory } from '../../../src/apps/design/test/fixtures/sample-story/index.js';
@@ -100,7 +100,7 @@ export async function writeSpend(store, { now = new Date().toISOString() } = {})
  */
 export const sampleStory = Object.freeze({
   workflows: writeWorkflowsStory,
-  kraal: writeKraalStory,
+  kombuisco: writeKombuisCoStory,
   product: writeProductStory,
   design: writeDesignStory,
   security: writeSecurityStory,

@@ -1,0 +1,1580 @@
+openapi: 3.1.0
+info:
+  title: KombuisCo Factory API
+  version: 0.1.0
+  summary: The factory is an API (APP-2). Both extensions and every other client use only these routes.
+  description: |
+    Every record is a markdown file with YAML front matter, or a YAML settings file, in the factory folder (APP-1).
+    A record comes back as its front matter fields plus `body` (the markdown) and `path`, with its `revision` as the
+    ETag. Every update is a `PATCH` with `If-Match` naming the revision you read: without it the answer is 428, with
+    an older one 409 carrying the current record so you can merge. Nothing is silently overwritten.
+
+    Send `Accept: text/markdown` on a single record to get the file as it is.
+
+    Every error is an RFC 9457 problem document; `GET /v1/problems` lists the problem types.
+
+    Who is calling (K03): a factory token, `Authorization: Bearer <token>`, from `POST /v1/auth/session` (a person,
+    after Google or Entra ID sign-in, or local sign-in while it is allowed), `POST /v1/auth/token` (an integration
+    service) or the orchestrator (a teammate). The web portal's session cookie also works, with the CSRF header on
+    writes. A token lasts 15 minutes (`settings/auth.yaml`); `POST /v1/auth/refresh` gives the next one.
+
+    Permissions come from the roles in `settings/access.yaml` (a teammate's from its definition, a service's scopes
+    from `settings/integrations/<name>.yaml`): `read`, `write`, `approve`, `deploy`, `security`, `hire` and `admin`.
+    A teammate or service never has `approve`, `admin`, `hire` or `deploy`. `commons` (CHG-020) reads the Commons and
+    posts in it: every person has it, with or without a role, and so does anyone with `read` (a teammate or service
+    posts only with `write`). Each operation names the one it needs as `x-permission`.
+servers:
+  - url: /v1
+tags:
+  - name: Contract
+  - name: Sign-in
+  - name: Products
+  - name: Work items
+  - name: Artifacts
+  - name: Approvals
+  - name: Handovers
+  - name: Teammates
+  - name: Runs
+  - name: Commons
+  - name: Settings
+  - name: Search and index
+  - name: Events
+
+paths:
+  /openapi.yaml:
+    get:
+      tags: [Contract]
+      operationId: getContract
+      summary: This contract.
+      security: []
+      responses:
+        '200':
+          description: The OpenAPI file.
+          content:
+            application/yaml:
+              schema: { type: string }
+
+  /problems:
+    get:
+      tags: [Contract]
+      operationId: listProblemTypes
+      summary: Every problem type the API answers with.
+      security: []
+      responses:
+        '200':
+          description: The problem types.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/ProblemType' } }
+
+  /problems/{code}:
+    get:
+      tags: [Contract]
+      operationId: getProblemType
+      summary: One problem type, as a person reading `type` would look it up.
+      security: []
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The problem type.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProblemType' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /auth/session:
+    post:
+      tags: [Sign-in]
+      operationId: signIn
+      summary: Signs a person in and gives a factory token and a refresh token.
+      description: |
+        Send one of: `{ provider, id_token }` (the client finished the authorisation code flow with PKCE itself),
+        `{ provider, code, code_verifier, redirect_uri }` (the API exchanges the code with the provider, with the
+        client secret it holds by name; a code without its verifier is refused), or `{ provider: local, email,
+        password }` while `settings/auth.yaml` allows local sign-in (D4). The ID token is checked for its issuer,
+        audience, signature, expiry, and allowed domain (Google, `hd`) or tenant (Entra). A person with no role in
+        `settings/access.yaml` is refused. The refusal's detail is meant for the sign-in page.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SignIn' }
+      responses:
+        '200':
+          description: Signed in. Keep the refresh token secret; it is shown once.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/SignInRefused' }
+        '403': { $ref: '#/components/responses/SignInRefused' }
+        '415': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '503': { $ref: '#/components/responses/ProviderUnavailable' }
+    delete:
+      tags: [Sign-in]
+      operationId: signOut
+      summary: Signs out. The session ends, and its access tokens stop working at once.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshTokenBody' }
+      responses:
+        '204':
+          description: Signed out (also when the token was already unknown or ended).
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '415': { $ref: '#/components/responses/BadRequest' }
+
+  /auth/refresh:
+    post:
+      tags: [Sign-in]
+      operationId: refreshSession
+      summary: A new factory token and a new refresh token, with the roles access.yaml gives now.
+      description: The refresh token used is spent. Using a spent one again ends the session (it may have been stolen).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshTokenBody' }
+      responses:
+        '200':
+          description: The next tokens.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tokens' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '415': { $ref: '#/components/responses/BadRequest' }
+
+  /auth/token:
+    post:
+      tags: [Sign-in]
+      operationId: serviceToken
+      summary: Client credentials for an integration service (`settings/integrations/<client_id>.yaml`).
+      description: The secret is compared with the value of the environment variable `client_secret_ref` names. The token carries the integration's scopes (read, write) and has no refresh token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientCredentials' }
+      responses:
+        '200':
+          description: A service token.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServiceToken' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '415': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /auth/me:
+    get:
+      tags: [Sign-in]
+      operationId: whoAmI
+      summary: Who is calling, with their roles and permissions.
+      responses:
+        '200':
+          description: The caller.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Caller' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /products:
+    get:
+      tags: [Products]
+      operationId: listProducts
+      summary: Products in the folder (`products/<id>/product.md`).
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/status'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Products]
+      operationId: createProduct
+      summary: Adds a product.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /products/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Products]
+      operationId: getProduct
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Products]
+      operationId: updateProduct
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /work-items:
+    get:
+      tags: [Work items]
+      operationId: listWorkItems
+      summary: Ideas, epics, features, stories, tasks and defects.
+      x-permission: read
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string, enum: [idea, epic, feature, story, task, defect] }
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/epic'
+        - $ref: '#/components/parameters/status'
+        - name: external
+          in: query
+          description: |
+            The work item linked to a key from another system (K07.2): a Jira key (`DEL-311`), a Bitbucket pull request
+            (`bitbucket:acme/checkout-web#42`) or a Target Process card (`tp:1234`). Matches the record's `external` list
+            and its `pull_request.key`, ignoring case. Link a record by adding the key to `external` with a PATCH.
+          schema: { type: string }
+        - name: assignee
+          in: query
+          description: The work items assigned to this person or teammate; `me` for the caller (K07.6).
+          schema: { type: string }
+        - name: review
+          in: query
+          description: The work items with an open pull request naming this reviewer; `me` for the caller (K07.6).
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Work items]
+      operationId: createWorkItem
+      summary: Adds a work item. The API gives it the next id of its type (EP-, ST-, TK- …) and puts it in its folder.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkItemCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /work-items/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Work items]
+      operationId: getWorkItem
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Work items]
+      operationId: updateWorkItem
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /artifacts:
+    get:
+      tags: [Artifacts]
+      operationId: listArtifacts
+      summary: PRDs, ADRs, designs, test cases and the other documents a stage produces.
+      x-permission: read
+      parameters:
+        - name: kind
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/epic'
+        - $ref: '#/components/parameters/status'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Artifacts]
+      operationId: createArtifact
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ArtifactCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /artifacts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Artifacts]
+      operationId: getArtifact
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Artifacts]
+      operationId: updateArtifact
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /approvals:
+    get:
+      tags: [Approvals]
+      operationId: listApprovals
+      summary: The gates (product-package, design-package, build-package, go-live) and where each stands.
+      x-permission: read
+      parameters:
+        - name: gate
+          in: query
+          schema: { $ref: '#/components/schemas/GateKind' }
+        - name: mine
+          in: query
+          description: Only the gates waiting for the caller, or for an approver who delegated to them (R7.1). Oldest first.
+          schema: { type: boolean }
+        - name: over_target
+          in: query
+          description: Only the gates waiting longer than their target hours.
+          schema: { type: boolean }
+        - name: record
+          in: query
+          description: The work item the gate is for.
+          schema: { type: string }
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/status'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    post:
+      tags: [Approvals]
+      operationId: requestApproval
+      summary: Opens a gate for a work item. Its id is the gate's prefix and the item's number (PP-031 for EP-031); its votes start with the item's named approvers.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ApprovalCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /approvals/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Approvals]
+      operationId: getApproval
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Approvals]
+      operationId: updateApproval
+      summary: Changes a gate's description or contents. `votes`, `status`, `gate` and `record` cannot change here; votes are cast through the gate's own actions (K05).
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /handovers:
+    get:
+      tags: [Handovers]
+      operationId: listHandovers
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/epic'
+        - $ref: '#/components/parameters/status'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Handovers]
+      operationId: createHandover
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HandoverCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /handovers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Handovers]
+      operationId: getHandover
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Handovers]
+      operationId: updateHandover
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /teammates:
+    get:
+      tags: [Teammates]
+      operationId: listTeammates
+      summary: Teammate definitions (`settings/teammates/<id>.yaml`).
+      x-permission: commons
+      parameters:
+        - name: stage
+          in: query
+          schema: { $ref: '#/components/schemas/TeammateStage' }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    post:
+      tags: [Teammates]
+      operationId: createTeammate
+      summary: Adds a teammate definition, at stage draft unless another is given. The hire flow (K04.9) builds on this.
+      x-permission: hire
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TeammateCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /teammates/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Teammates]
+      operationId: getTeammate
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Teammates]
+      operationId: updateTeammate
+      x-permission: hire
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /teammates/{id}/hire-steps:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Teammates]
+      operationId: recordHireStep
+      summary: Records the next hire step (template, configure, evaluate, activate) in order, with who and when (K04.9, R7.1). Activate needs a passed evaluation.
+      x-permission: hire
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HireStep' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /teammates/{id}/memory:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Teammates]
+      operationId: listMemory
+      summary: A teammate's memory notes, newest first. Only the teammate itself and its owner may read them (R5.1); anyone else gets 404.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Teammates]
+      operationId: createMemory
+      summary: Adds one memory note, as a markdown file under the teammate's memory folder. Only the teammate itself and its owner may write one.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemoryCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /teammates/{id}/memory/{note}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+      - name: note
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [Teammates]
+      operationId: getMemory
+      summary: One memory note, read from its file.
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /runs:
+    get:
+      tags: [Runs]
+      operationId: listRuns
+      summary: Agent runs, newest first. Each is one markdown file (`runs/<day>/RUN-n.md`).
+      x-permission: read
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [queued, running, done, failed] }
+        - name: record
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Runs]
+      operationId: startRun
+      summary: Starts a run. Answers at once with the queued run; progress arrives as events, and the run's file holds the full record.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RunCreate' }
+      responses:
+        '202':
+          description: The run, queued.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Run' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /runs/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Runs]
+      operationId: getRun
+      x-permission: read
+      responses:
+        '200':
+          description: The run.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Run' }
+            text/markdown:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /commons/channels:
+    get:
+      tags: [Commons]
+      operationId: listChannels
+      summary: Commons channels you can see. A restricted channel (Security's) is listed only for its members and Admins.
+      x-permission: commons
+      parameters:
+        - name: kind
+          in: query
+          schema: { $ref: '#/components/schemas/ChannelKind' }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Commons]
+      operationId: createChannel
+      summary: Opens a channel for a work item (`epic-EP-031`), a studio (`studio-build`) or Security (`security`, restricted).
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChannelCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /commons/channels/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Commons]
+      operationId: getChannel
+      x-permission: commons
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /commons/posts:
+    get:
+      tags: [Commons]
+      operationId: listPostsForPerson
+      summary: The posts addressed to a person across the channels they may see, newest first (K07.4, notifications).
+      description: |
+        A post is addressed to a person when its `notify` or `mentions` list names them; their own posts are left out.
+        Only your own notifications can be read (an Admin may name anyone). A restricted channel's posts are left out
+        for anyone who cannot see it.
+      x-permission: commons
+      parameters:
+        - name: notify
+          in: query
+          required: true
+          description: '`me`, or the id of the person.'
+          schema: { type: string }
+        - name: since
+          in: query
+          description: Only posts created after this date and time (ISO 8601).
+          schema: { type: string, format: date-time }
+        - name: kind
+          in: query
+          schema: { type: string, enum: [working-on, question, advice, proposal, decision, blocker, handover] }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /commons/channels/{id}/posts:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Commons]
+      operationId: listPosts
+      summary: A channel's posts, oldest first, each with its body (a list of other records leaves bodies out); `thread` gives one post and its replies.
+      x-permission: commons
+      parameters:
+        - name: thread
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Commons]
+      operationId: createPost
+      x-permission: commons
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PostCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /approvals/{id}/votes:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Approvals]
+      operationId: castVote
+      summary: Approve the gate, or send it back with a reason (K05, R1 to R3, R6). Only a named approver, or a delegate in force, holding the Approver role may vote. A blocked approval is refused with the reason in words (approval-blocked); a send-back posts its reason to the work item's thread.
+      x-permission: approve
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VoteCreate' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /delegations:
+    get:
+      tags: [Approvals]
+      operationId: listDelegations
+      summary: "Approval delegations: who votes for whom, and when (K05, R4.1)."
+      x-permission: read
+      parameters:
+        - name: from
+          in: query
+          schema: { type: string }
+        - name: active
+          in: query
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Approvals]
+      operationId: createDelegation
+      summary: An Approver delegates their approvals to another Approver for a range of dates. Recorded, and shown in the gate's votes.
+      x-permission: approve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DelegationCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /delegations/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Approvals]
+      operationId: getDelegation
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /settings:
+    get:
+      tags: [Settings]
+      operationId: listSettings
+      summary: The settings files (`settings/*.yaml`, not teammate definitions).
+      x-permission: admin
+      parameters:
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /settings/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: The file under settings/ without `.yaml`, with dots for folders (`models`, `integrations.bitbucket`).
+        schema: { type: string }
+    get:
+      tags: [Settings]
+      operationId: getSettings
+      x-permission: admin
+      responses:
+        '200':
+          description: The settings file.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+            application/yaml:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Settings]
+      operationId: updateSettings
+      x-permission: admin
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200':
+          description: The settings file as it now is.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Settings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /search:
+    get:
+      tags: [Search and index]
+      operationId: search
+      summary: BM25 keyword search over every record you can see (settings are never searched).
+      x-permission: read
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string }
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/epic'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /index:
+    get:
+      tags: [Search and index]
+      operationId: getIndex
+      summary: How many records the in-memory index holds, by type, and the files it could not read.
+      x-permission: read
+      responses:
+        '200':
+          description: The index.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IndexStats' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /index/rebuild:
+    post:
+      tags: [Search and index]
+      operationId: rebuildIndex
+      summary: Throws the index away and builds it again from the files. The index is never the source of truth, so nothing is lost.
+      x-permission: admin
+      responses:
+        '200':
+          description: The index as built again.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IndexStats' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /events:
+    get:
+      tags: [Events]
+      operationId: streamEvents
+      summary: The event log as server-sent events. Reconnect with Last-Event-ID (or `last_event_id`) to get every later event once.
+      description: |
+        Each message is `id: <event id>`, `event: <event type>` and `data: <Event as JSON>`. Event types:
+        `record.created`, `record.updated`, `record.changed` (an edit made to the file by hand), `record.removed`,
+        `index.rebuilt`. A comment line is sent every 25 seconds to keep the connection open.
+      x-permission: commons
+      parameters:
+        - $ref: '#/components/parameters/product'
+        - name: work_item
+          in: query
+          description: Events of this work item, and of records under it when it is an epic.
+          schema: { type: string }
+        - name: channel
+          in: query
+          schema: { type: string }
+        - name: last_event_id
+          in: query
+          schema: { type: string }
+        - name: Last-Event-ID
+          in: header
+          schema: { type: string }
+      responses:
+        '200':
+          description: The stream.
+          content:
+            text/event-stream:
+              schema: { type: string }
+              x-event: { $ref: '#/components/schemas/Event' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    factoryToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: A factory token from `POST /v1/auth/session`, `POST /v1/auth/token` or the orchestrator (K03).
+    session:
+      type: apiKey
+      in: cookie
+      name: noobly.sid
+      description: The web portal's session (D3), with the CSRF header on writes. Roles still come from access.yaml.
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+    ifMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The revision you read, as the ETag gave it (`"14"`). `*` is refused.
+      schema: { type: string }
+    product:
+      name: product
+      in: query
+      schema: { type: string }
+    epic:
+      name: epic
+      in: query
+      schema: { type: string }
+    status:
+      name: status
+      in: query
+      schema: { type: string }
+    q:
+      name: q
+      in: query
+      description: Keywords; the list is then ordered by BM25 score and each entry has a `score`.
+      schema: { type: string }
+    limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 500, default: 50 }
+    cursor:
+      name: cursor
+      in: query
+      description: The previous page's `next_cursor`.
+      schema: { type: string }
+  headers:
+    NoStore:
+      description: no-store. Tokens are never cached.
+      schema: { type: string, const: no-store }
+    ETag:
+      description: The record's revision, quoted.
+      schema: { type: string }
+    Location:
+      schema: { type: string }
+  requestBodies:
+    MergePatch:
+      required: true
+      description: |
+        A JSON merge patch (RFC 7396) of the record: the fields to change, `null` to remove one, `body` for the
+        markdown. `id`, `type`, `revision`, `path`, `product`, `epic`, `created_at` and `created_by` cannot change
+        (sending their current value is fine).
+        As `text/markdown` the body is the whole file, front matter and body: the fields it drops are removed (K07.8).
+      content:
+        application/merge-patch+json:
+          schema: { type: object }
+        application/json:
+          schema: { type: object }
+        text/markdown:
+          schema: { type: string }
+  responses:
+    Record:
+      description: The record.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Record' }
+        text/markdown:
+          schema: { type: string }
+    Created:
+      description: The record as written, at revision 1.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+        Location: { $ref: '#/components/headers/Location' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Record' }
+    RecordList:
+      description: A page of records (front matter only, no body).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/RecordList' }
+    BadRequest:
+      description: The request could not be read.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Nobody is signed in, or the token has expired, is not this factory's, or its session has ended. A bad token also gets a `WWW-Authenticate` header.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    SignInRefused:
+      description: The sign-in was refused. The detail says why, for the sign-in page.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ProviderUnavailable:
+      description: The identity provider could not be reached, or sign-in with it is not set up.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: The caller's roles (or a teammate's or service's fixed limits) lack the permission the route needs. The refusal is audited.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: No such record or route.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Something with that id is already there.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    StaleRevision:
+      description: The record changed since you read it. `current` is the record now; its ETag header is its revision.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+      content:
+        application/problem+json:
+          schema:
+            allOf:
+              - { $ref: '#/components/schemas/Problem' }
+              - type: object
+                required: [current]
+                properties:
+                  current: { $ref: '#/components/schemas/Record' }
+    Invalid:
+      description: A field is missing, not allowed, or cannot change.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RevisionRequired:
+      description: If-Match was missing (or `*`).
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Busy:
+      description: The record's lock was not free within 10 seconds. Nothing was written.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string, description: '`/v1/problems/<code>`' }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        field: { type: string, description: The field a 422 is about. }
+        current: { $ref: '#/components/schemas/Record' }
+    ProblemType:
+      type: object
+      required: [type, code, status, title, help]
+      properties:
+        type: { type: string }
+        code: { type: string }
+        status: { type: integer }
+        title: { type: string }
+        help: { type: string }
+    Record:
+      type: object
+      description: A record's front matter fields, plus `body` (markdown records) and `path`.
+      required: [id, type, revision, path]
+      properties:
+        id: { type: string }
+        type: { type: string }
+        revision: { type: integer, minimum: 1 }
+        path: { type: string }
+        body: { type: string }
+        title: { type: string }
+        status: { type: string }
+        product: { type: string }
+        epic: { type: string }
+        created_at: { type: string }
+        created_by: { type: string }
+        updated_at: { type: string }
+        updated_by: { type: string }
+      additionalProperties: true
+    RecordSummary:
+      type: object
+      description: 'A list entry, from the index: the front matter without the body.'
+      required: [id, type, revision, path]
+      properties:
+        id: { type: string }
+        type: { type: string }
+        revision: { type: integer }
+        path: { type: string }
+        score: { type: number, description: The BM25 score, when the list was searched. }
+      additionalProperties: true
+    RecordList:
+      type: object
+      required: [items, total, next_cursor]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/RecordSummary' } }
+        total: { type: integer }
+        next_cursor: { type: [string, 'null'] }
+    Settings:
+      allOf:
+        - { $ref: '#/components/schemas/Record' }
+        - type: object
+          required: [name]
+          properties:
+            name: { type: string }
+    Run:
+      allOf:
+        - { $ref: '#/components/schemas/Record' }
+        - type: object
+          required: [kind, status]
+          properties:
+            kind: { type: string }
+            status: { type: string, enum: [queued, running, done, failed] }
+            attempts: { type: integer }
+            steps:
+              type: array
+              items:
+                type: object
+                required: [name, status]
+                properties:
+                  name: { type: string }
+                  status: { type: string }
+                  at: { type: string }
+                  output: {}
+    WorkStatus:
+      type: string
+      enum: [draft, in-progress, waiting-for-approval, approved, sent-back, done]
+    GateKind:
+      type: string
+      enum: [product-package, design-package, build-package, go-live]
+    TeammateStage:
+      type: string
+      enum: [draft, onboarding, evaluation, active, paused, retired]
+    HireStep:
+      type: object
+      required: [step]
+      properties:
+        step: { type: string, enum: [template, configure, evaluate, activate] }
+        note: { type: string }
+        set: { type: object, description: For configure, the fields to set (never id, stage, evaluation or hire_steps). }
+        result: { type: string, enum: [passed, failed], description: For evaluate. }
+        score: { type: number, minimum: 0, maximum: 1, description: For evaluate. }
+    MemoryCreate:
+      type: object
+      required: [title, body]
+      properties:
+        title: { type: string }
+        body: { type: string }
+        source: { type: string, description: Where the note came from, such as an assignment, a reviewer comment or a document. }
+    VoteCreate:
+      type: object
+      required: [vote]
+      properties:
+        vote: { type: string, enum: [approve, send-back] }
+        reason: { type: string, description: Required for a send-back. It is posted to the work item's thread (R3.2). }
+    DelegationCreate:
+      type: object
+      required: [delegate, from_date, to_date]
+      properties:
+        delegate: { type: string, description: A person holding the Approver role, other than the one delegating. }
+        from_date: { type: string, format: date }
+        to_date: { type: string, format: date }
+        reason: { type: string }
+    ChannelKind:
+      type: string
+      enum: [work-item, studio, security]
+    ProductCreate:
+      type: object
+      required: [title]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,63}$' }
+        title: { type: string }
+        status: { type: string }
+        body: { type: string }
+      additionalProperties: true
+    WorkItemCreate:
+      type: object
+      required: [type, title, product]
+      properties:
+        type: { type: string, enum: [idea, epic, feature, story, task, defect] }
+        title: { type: string }
+        product: { type: string }
+        epic: { type: string, description: Required for a feature, story or task. }
+        story: { type: string, description: A task's story. }
+        status: { $ref: '#/components/schemas/WorkStatus' }
+        approvers: { type: array, items: { type: string } }
+        body: { type: string }
+      additionalProperties: true
+    ArtifactCreate:
+      type: object
+      required: [kind, title, product]
+      properties:
+        kind: { type: string, description: 'prd, adr, design, test-case …: adr gives ADR- ids, test-case TC-, the rest AR-' }
+        title: { type: string }
+        product: { type: string }
+        epic: { type: string }
+        status: { type: string }
+        body: { type: string }
+      additionalProperties: true
+    ApprovalCreate:
+      type: object
+      required: [gate, record]
+      properties:
+        gate: { $ref: '#/components/schemas/GateKind' }
+        record: { type: string }
+        title: { type: string }
+        target_hours: { type: number }
+        contents: { type: array, items: { type: object } }
+        next_teammates: { type: array, items: { type: string } }
+        body: { type: string }
+    HandoverCreate:
+      type: object
+      required: [record, from, to]
+      properties:
+        record: { type: string }
+        from: { type: string }
+        to: { type: string }
+        gate: { type: string }
+        title: { type: string }
+        body: { type: string }
+      additionalProperties: true
+    SignIn:
+      type: object
+      properties:
+        provider: { type: string, enum: [google, entra, local], description: Defaults to the provider in settings/auth.yaml. }
+        id_token: { type: string, description: The provider's ID token, from a code exchange the client made with PKCE. }
+        code: { type: string }
+        code_verifier: { type: string, minLength: 43, maxLength: 128 }
+        redirect_uri: { type: string }
+        email: { type: string, description: Local sign-in only. }
+        password: { type: string, description: Local sign-in only. }
+      additionalProperties: false
+    Tokens:
+      type: object
+      required: [access_token, token_type, expires_in, refresh_token]
+      properties:
+        access_token: { type: string }
+        token_type: { const: Bearer }
+        expires_in: { type: integer, description: Seconds the access token lasts. }
+        refresh_token: { type: string }
+    Session:
+      allOf:
+        - { $ref: '#/components/schemas/Tokens' }
+        - type: object
+          required: [person]
+          properties:
+            person:
+              type: object
+              required: [id, name, roles, permissions]
+              properties:
+                id: { type: string }
+                name: { type: string }
+                email: { type: [string, 'null'] }
+                roles: { type: array, items: { $ref: '#/components/schemas/Role' } }
+                permissions: { type: array, items: { $ref: '#/components/schemas/Permission' } }
+    RefreshTokenBody:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token: { type: string }
+    ClientCredentials:
+      type: object
+      required: [grant_type, client_id, client_secret]
+      properties:
+        grant_type: { const: client_credentials }
+        client_id: { type: string, description: The integration's name, as in settings/integrations/<client_id>.yaml. }
+        client_secret: { type: string }
+    ServiceToken:
+      type: object
+      required: [access_token, token_type, expires_in, scope]
+      properties:
+        access_token: { type: string }
+        token_type: { const: Bearer }
+        expires_in: { type: integer }
+        scope: { type: string, description: The scopes, space separated (read, write). }
+    Caller:
+      type: object
+      required: [id, kind, name, roles, permissions, via]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [person, teammate, service] }
+        name: { type: string }
+        roles: { type: array, items: { $ref: '#/components/schemas/Role' } }
+        permissions: { type: array, items: { $ref: '#/components/schemas/Permission' } }
+        via: { type: string, enum: [token, session] }
+    Role:
+      type: string
+      enum: [Product Owner, Architect, Engineer, Tester, DevOps, Approver, Security Lead, Admin]
+    Permission:
+      type: string
+      enum: [read, write, approve, deploy, security, hire, admin, commons]
+    TeammateCreate:
+      type: object
+      required: [name]
+      properties:
+        id: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,63}$' }
+        template: { type: string, description: One of the sixteen starting templates (K04.8). A teammate hired from one starts in onboarding, with its template step recorded. }
+        name: { type: string }
+        job_title: { type: string }
+        studio: { type: string }
+        stage: { $ref: '#/components/schemas/TeammateStage' }
+        owner: { type: string }
+        model: { type: object }
+        budget: { type: object }
+        skills: { type: array, items: { type: string } }
+        roles:
+          type: array
+          description: Never Approver or Admin (K03). Without roles a teammate is an Engineer.
+          items: { type: string, enum: [Product Owner, Architect, Engineer, Tester, DevOps, Security Lead] }
+      additionalProperties: true
+    RunCreate:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, description: 'A registered kind of run; K02 has index-check.' }
+        record: { type: string }
+        input: { type: object }
+    ChannelCreate:
+      type: object
+      required: [kind]
+      properties:
+        kind: { $ref: '#/components/schemas/ChannelKind' }
+        id: { type: string }
+        record: { type: string, description: The work item, for a work-item channel. }
+        studio: { type: string, description: The studio, for a studio channel. }
+        title: { type: string }
+        restricted: { type: boolean }
+        members: { type: array, items: { type: string } }
+      additionalProperties: true
+    PostCreate:
+      type: object
+      required: [kind, body]
+      description: A teammate's reply counts against its thread's AI reply budget (six by default, set on the first post); past it the post is refused with budget-spent (R3.2). A post notifies only the people it names and the author of the post it replies to (R3.1).
+      properties:
+        kind: { type: string, enum: [working-on, question, advice, proposal, decision, blocker, handover] }
+        body: { type: string }
+        title: { type: string }
+        reply_to: { type: string }
+        mentions: { type: array, items: { type: string } }
+        send_back: { type: boolean, description: A send-back is a decision post in a work item channel whose body is the reason (R2.4). }
+    IndexStats:
+      type: object
+      required: [records, types, built_at, problems]
+      properties:
+        records: { type: integer }
+        types: { type: object, additionalProperties: { type: integer } }
+        built_at: { type: [string, 'null'] }
+        problems:
+          type: array
+          items:
+            type: object
+            required: [path, reason]
+            properties:
+              path: { type: string }
+              reason: { type: string }
+    Event:
+      type: object
+      required: [id, at, type, actor, source]
+      properties:
+        id: { type: string, description: '`<day>.<sequence>`, in time order (2026-12-05.000042)' }
+        at: { type: string }
+        type: { type: string }
+        actor: { type: string }
+        source: { type: string, enum: [api, file, run, seed] }
+        record: { type: string }
+        record_type: { type: string }
+        product: { type: string }
+        epic: { type: string }
+        channel: { type: string }
+        path: { type: string }
+        revision: { type: integer }
+        detail: { type: object }
+security:
+  - factoryToken: []
+  - session: []

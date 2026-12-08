@@ -40,7 +40,7 @@ export function createSync({ store, config, jira, bitbucket, writes, links, serv
     await store.writeYaml(WORK, { ...doc, [id]: { ...next, updatedAt: now() } });
     return next;
   });
-  const tell = (type, payload) => events?.emit?.(type, { actorName: 'Kraal', system: 'lifecycle', ...payload }, { actor: 'system' })
+  const tell = (type, payload) => events?.emit?.(type, { actorName: 'KombuisCo', system: 'lifecycle', ...payload }, { actor: 'system' })
     .catch((err) => log?.warn?.(`devtools sync: ${type}: ${err.message}`));
   let ownAccount; // the Bitbucket account NooblyJS's token belongs to (its merges are not a person's)
   let polling = null;
@@ -74,7 +74,7 @@ export function createSync({ store, config, jira, bitbucket, writes, links, serv
         cause: { handoffId: handoff.id, workItemId: w.id },
         payload: {
           project, type: cfg.writes.issueType, summary: clip(w.title, 250), labels: ['noobly', handoff.itemId],
-          description: [`Work item ${w.id} of ${item?.ref ?? handoff.itemId}${item?.title ? ` · ${item.title}` : ''}, handed over to the Software Factory in Kraal.`, `Repository: ${w.repo}`, link ? `Kraal: ${link}` : null].filter(Boolean).join('\n'),
+          description: [`Work item ${w.id} of ${item?.ref ?? handoff.itemId}${item?.title ? ` · ${item.title}` : ''}, handed over to the Software Factory in KombuisCo.`, `Repository: ${w.repo}`, link ? `KombuisCo: ${link}` : null].filter(Boolean).join('\n'),
         },
       });
       await update(w.id, (cur) => ({ ...cur, issueWrite: { id: r.entry?.id ?? null, state: r.state, reason: r.message ?? null } }));
@@ -111,7 +111,7 @@ export function createSync({ store, config, jira, bitbucket, writes, links, serv
     if (ORDER[current] >= ORDER[want]) return { state: 'already', category: current };
     if (seen && ORDER[current] < ORDER[seen]) {
       await auditLog?.record?.({ actor: 'system', action: 'devtools.sync_conflict', target: key, itemId: entry?.itemId ?? null, system: 'devtools', workItemId, jira: live.issue.status, wanted: CATEGORY_WORDS[want], reason: why });
-      await tell('devtools.sync_conflict', { itemId: entry?.itemId ?? null, workItemId, issue: key, summary: `left ${key} at "${live.issue.status}": someone moved it back in Jira, so Kraal did not move it to ${CATEGORY_WORDS[want]} (${why})` });
+      await tell('devtools.sync_conflict', { itemId: entry?.itemId ?? null, workItemId, issue: key, summary: `left ${key} at "${live.issue.status}": someone moved it back in Jira, so KombuisCo did not move it to ${CATEGORY_WORDS[want]} (${why})` });
       return { state: 'conflict', category: current };
     }
     const moves = await jira.transitions(key);
@@ -142,7 +142,7 @@ export function createSync({ store, config, jira, bitbucket, writes, links, serv
     const r = await writes.send({
       kind: 'jira.comment', key: `workitem:${workItemId}:issue:${key}:pr:${slug}:${id}`, actor: ACTOR, itemId, target: key,
       summary: `comment on ${key} that pull request #${id} is open`, cause: { workItemId, pr: `${slug}#${id}` },
-      payload: { key, text: `Kraal: the Software Factory opened pull request #${id}${title ? ` "${clip(title, 160)}"` : ''} on ${slug}.${url ? `\n${url}` : ''}\nA person reviews and merges it; Kraal never merges.` },
+      payload: { key, text: `KombuisCo: the Software Factory opened pull request #${id}${title ? ` "${clip(title, 160)}"` : ''} on ${slug}.${url ? `\n${url}` : ''}\nA person reviews and merges it; KombuisCo never merges.` },
     });
     return { state: r.state };
   }
@@ -207,7 +207,7 @@ export function createSync({ store, config, jira, bitbucket, writes, links, serv
   async function onMerged(workItemId, entry, pr) {
     const ours = Boolean(ownAccount && pr.mergedBy?.uuid && pr.mergedBy.uuid === ownAccount);
     if (ours || !pr.mergedBy?.name) {
-      const reason = ours ? 'it was merged with Kraal\'s own Bitbucket account, and Kraal never merges' : 'Bitbucket did not say who merged it';
+      const reason = ours ? 'it was merged with KombuisCo\'s own Bitbucket account, and KombuisCo never merges' : 'Bitbucket did not say who merged it';
       await update(workItemId, (cur) => ({ ...cur, pr: { ...cur.pr, mergeIgnored: reason } }));
       await auditLog?.record?.({ actor: 'system', action: 'devtools.merge_ignored', target: `${entry.pr.slug}#${entry.pr.id}`, itemId: entry.itemId ?? null, system: 'devtools', workItemId, status: 'refused', reason });
       await tell('merge.refused', { itemId: entry.itemId ?? null, workItemId, reason, summary: `did not count the merge of pull request #${entry.pr.id} on ${entry.pr.slug}: ${reason}` });

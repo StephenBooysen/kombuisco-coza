@@ -288,7 +288,7 @@ template as Markdown with **Save**. Everyone signed in can read them.
 - **No standalone product strategy** (CHG-017, 2026-12-07). Phase 25b's strategy documents (vision, positioning,
   personas, competitors, one set for the whole workspace on the Portfolios page) are removed, with their templates,
   their API (`/strategy-docs`) and what the drafting agents read from them. A product's vision and positioning belong
-  to the product itself (Kraal's PM-STR-01, in K08).
+  to the product itself (KombuisCo's PM-STR-01, in K08).
 - **Metrics** shows the Product reports: feedback by month and portfolio, planned days by objective and horizon, key
   results.
 

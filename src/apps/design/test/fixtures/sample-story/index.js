@@ -1,5 +1,5 @@
 // The sample story's designs (Phase 16c): PRD-027's design, whose stories the lifecycle story has as items. PRD-031
-// starts Design from its Product handoff, so it has none. A test fixture (CHG-019): Kraal itself never writes it. Its
+// starts Design from its Product handoff, so it has none. A test fixture (CHG-019): KombuisCo itself never writes it. Its
 // times are written as if "now" were the story's ANCHOR (as the lifecycle story has it); writing them moves them all by
 // the same amount, so "drafted yesterday" stays true.
 import fs from 'node:fs/promises';

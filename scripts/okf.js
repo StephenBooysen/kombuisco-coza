@@ -1,4 +1,4 @@
-// npm run docs:okf            makes every Kraal document follow the Open Knowledge Format (OKF) v0.2
+// npm run docs:okf            makes every KombuisCo document follow the Open Knowledge Format (OKF) v0.2
 // npm run docs:okf -- --check changes nothing; exits 1 if a document or an index does not conform
 //
 // OKF (https://github.com/GoogleCloudPlatform/open-knowledge-format, SPEC.md v0.2): a knowledge bundle is a folder of
@@ -27,7 +27,7 @@ const APPS = path.join('src', 'apps');
 const BUNDLE_DIRS = ['.claude', 'docs', '.docs'];
 const ROOT_DOCS = ['README.md', 'CLAUDE.md', 'SECURITY.md'];
 // Projects outside the solution are other repositories with their own documents (the harness and the desktop app, in
-// ../nooblyjs-apps since the move to kraalco-coza on 2026-12-05): none is indexed from here.
+// ../nooblyjs-apps since the move to kombuisco-coza on 2026-12-05): none is indexed from here.
 const EXTERNAL = [];
 const SKIP = new Set(['node_modules', '.git']);
 const RESERVED = new Set(['index.md', 'log.md']);
