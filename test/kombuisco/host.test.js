@@ -1,4 +1,4 @@
-// KombuisCo K02 in the host (K02-1, K02-11): /v1 is mounted by src/noobly.js over DATA_DIR/kombuisco, the caller is the person
+// Kombuis K02 in the host (K02-1, K02-11): /v1 is mounted by src/noobly.js over DATA_DIR/kombuisco, the caller is the person
 // signed in to the host, writes carry the CSRF header like every other change, and the API's permissions come from
 // the person's access role. Every refusal is in the host's audit log.
 import { test, before, after } from 'node:test';
@@ -64,12 +64,12 @@ test('K03: the factory API signs in with local accounts while auth.yaml allows i
   // Thabo's local account, with a password the test knows (the seed gives each one a random password).
   const authservice = app.noobly.authservice;
   await authservice.deleteUser('thabo-n@noobly.local');
-  await authservice.createUser({ email: 'thabo-n@noobly.local', fullName: 'Thabo N.', password: 'KombuisCo-test-9!pass', role: 'user' });
+  await authservice.createUser({ email: 'thabo-n@noobly.local', fullName: 'Thabo N.', password: 'Kombuis-test-9!pass', role: 'user' });
   const c = app.client();
   const wrong = await c.request('/v1/auth/session', { method: 'POST', csrf: false, json: { provider: 'local', email: 'thabo-n@noobly.local', password: 'wrong' } });
   assert.equal(wrong.status, 401);
   assert.equal((await wrong.json()).type, '/v1/problems/sign-in-refused');
-  const res = await c.request('/v1/auth/session', { method: 'POST', csrf: false, json: { provider: 'local', email: 'thabo-n@noobly.local', password: 'KombuisCo-test-9!pass' } });
+  const res = await c.request('/v1/auth/session', { method: 'POST', csrf: false, json: { provider: 'local', email: 'thabo-n@noobly.local', password: 'Kombuis-test-9!pass' } });
   assert.equal(res.status, 200);
   const session = await res.json();
   assert.deepEqual(session.person.roles, ['Architect', 'Approver']);

@@ -22,7 +22,7 @@ const clip = (text, max) => { const s = String(text ?? ''); return s.length > ma
 const ZERO_USAGE = () => ({ inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 });
 
 /** The refusal when no model is configured for a task: said in words, nothing billed. */
-export const noModel = (teammate) => new HttpError(409, 'no_model', `${teammate.name} is offline. No model is configured, so ${teammate.name} can't do this. An Owner sets one in KombuisCo Platform · Settings. Nothing was billed.`);
+export const noModel = (teammate) => new HttpError(409, 'no_model', `${teammate.name} is offline. No model is configured, so ${teammate.name} can't do this. An Owner sets one in Kombuis Platform · Settings. Nothing was billed.`);
 
 export class InvocationService {
   constructor(repos, providers, { now = () => isoDate(), log = console, events = null, alerts = null, tools = null, webhooks = null, metrics = null } = {}) {

@@ -220,7 +220,7 @@ test('a kind switched off is refused, and an Owner\'s change of mode or rule is 
     assert.ok(t.audit.some((a) => a.action === 'devtools.write_refused' && /switched off/.test(a.reason)));
     await assert.rejects(() => t.devtools.writes.setMode('jira', 'send', { id: 'ada-quill', kind: 'agent' }), /Only a person/);
     await assert.rejects(() => t.devtools.writes.setMode('github', 'send', { id: 'stevie' }), /jira or bitbucket/);
-    await assert.rejects(() => t.devtools.writes.setRule('bitbucket.merge-pr', 'automatic', { id: 'stevie' }), /a kind of write KombuisCo has/);
+    await assert.rejects(() => t.devtools.writes.setRule('bitbucket.merge-pr', 'automatic', { id: 'stevie' }), /a kind of write Kombuis has/);
     const status = await t.devtools.writes.setMode('jira', 'record', { id: 'stevie', name: 'Stevie' });
     assert.equal(status.systems.jira.mode, 'record');
     assert.ok(t.audit.some((a) => a.action === 'devtools.write_mode_changed' && a.actor === 'stevie' && a.before === 'send' && a.after === 'record'));
@@ -417,7 +417,7 @@ test('refuses: a merge made with NooblyJS\'s own Bitbucket account does not coun
     await t.devtools.sync.poll();
     assert.equal(t.moved.length, 0, 'the item did not move');
     assert.equal(t.item.stage, 'build');
-    assert.ok(t.audit.some((a) => a.action === 'devtools.merge_ignored' && /KombuisCo never merges/.test(a.reason)));
+    assert.ok(t.audit.some((a) => a.action === 'devtools.merge_ignored' && /Kombuis never merges/.test(a.reason)));
     assert.ok(t.events.some((e) => e.type === 'merge.refused'));
     assert.equal(t.fetch.state.issues.get('DTE-500').status, 'To Do', 'its issue was not moved to Done either');
   } finally { await t.stop(); await g.stop(); }

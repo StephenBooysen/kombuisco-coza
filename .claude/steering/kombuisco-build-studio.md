@@ -35,7 +35,7 @@ Twelve proposed decisions shape Build Studio. Each is a recommendation for Stevi
 | ID | Question | Proposed decision | Why |
 | --- | --- | --- | --- |
 | BD-D1 | Where does code live? | Code lives in Git repositories in Bitbucket, not in the markdown store. The markdown store holds the technical design, the testing documents and a code record per work item that links to the repository, branches, pull requests, commits and builds | Code needs branches, diffs, merges and history, which only Git gives. The markdown store stays a plain folder, as decided, and still shows the whole picture |
-| BD-D2 | Where must a person step in? | Three points: the application architect accepts each technical design (an in-team check), an engineer reviews and merges every pull request (teammates never merge to a protected branch), and the assigned approver signs off the build package to Ops (the team handover) | Matches the rule that agents go as far as they can, while keeping a named human accountable for every line that reaches the main branch |
+| BD-D2 | Where must a person step in? | Three points: the application architect accepts each technical design (an in-team check), an engineer reviews and merges every pull request (teammates never merge to a protected branch; decided 2026-12-08: a person may merge through the write gate, and the merge write is built in K12), and the assigned approver signs off the build package to Ops (the team handover) | Matches the rule that agents go as far as they can, while keeping a named human accountable for every line that reaches the main branch |
 | BD-D3 | What is a technical design document? | One per epic per affected system, written in markdown from a template: scope, component changes, code structure, data changes and migrations, contract implementation, error handling, configuration and feature flags, observability, test approach, rollout and rollback | Gives engineers and coding teammates an unambiguous brief. System designs from Architecture and Design say what; the technical design says how, inside the code base |
 | BD-D4 | How is work split for coding? | Spec-driven: the technical design and stories are broken into small tasks, each sized for one pull request. Each task has its own branch, sandbox and coding teammate | Small, well-specified tasks are where coding agents are most reliable, and small pull requests are faster to review |
 | BD-D5 | When are tests designed? | Tests come first: test cases are derived from acceptance criteria and contracts before code is written, and automated tests ship in the same pull request as the code | Acceptance criteria become executable checks; reviewers see the tests that prove each change |
@@ -309,3 +309,11 @@ Opened on 5 Dec 2026:
 - [Coding agent workflow (CodeRabbit)](https://coderabbit.ai/guides/coding-agent-workflow)
 
 Other standards named in this doc (OpenAPI, AsyncAPI, Gherkin, Playwright, WCAG 2.2, OWASP ASVS, CycloneDX, ISO/IEC 25010) are cited from general knowledge, not re-checked today.
+
+
+## Decisions of 2026-12-08 (gap review)
+
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+
+- **Merging** (decided): only a person merges, through the write gate. The Pull requests screen shows the Merge button to people only. A Critical finding or a failing must-pass check blocks it, and the screen says why.
+- **Screens** (K12): technical designs (one per epic per system, accepted by the application architect); tasks (list, dependency graph and board, definition of done, assign to a teammate, take over, hand back); the line (unchanged, nine stations, folded empty stations); pull requests (evidence pack, AI and security review results, gates, live preview, diff); testing (acceptance-criteria coverage matrix, runs by level, quarantine decisions); defects (severity suggested by a teammate, set by the test lead); the build package gate (release candidate, SBOM, must-pass gates).

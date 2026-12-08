@@ -67,7 +67,8 @@ export const DEV = {
   ui: { entry: '/js/modules/dev.js', styles: ['/css/styleguide.css', '/css/kombuisco-gallery.css', '/css/teams-simulator.css'] },
   nav: [
     { key: 'styleguide', label: 'Styleguide', path: '/styleguide', icon: 'grid' },
-    { key: 'kombuisco', label: 'KombuisCo components', path: '/kombuisco', icon: 'grid' },
+    { key: 'kombuisco', label: 'Kombuis components', path: '/kombuisco', icon: 'grid' },
+    { key: 'layouts', label: 'Kombuis layouts', path: '/layouts', icon: 'layers' },
     { key: 'clock', label: 'Dev clock', path: '/clock', icon: 'clock' },
     { key: 'teams', label: 'Teams simulator', path: '/teams', icon: 'chat' },
   ],
@@ -103,7 +104,9 @@ export function statusFor(app, { shell, services, activity, profiles }) {
       if (firstWeek?.card) {
         return {
           badges,
+          // Pinned: the frame shows it above the factory's card while the first week lasts (K08 keeps only this one).
           card: {
+            pinned: true,
             meter: { label: 'Getting started', value: `${firstWeek.done} of ${firstWeek.total}`, ratio: firstWeek.done / firstWeek.total, tone: 'live' },
             lines: [firstWeek.onboardingOpen ? 'Next: pick your role and teams' : `Next: ${firstWeek.next}`],
           },

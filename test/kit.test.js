@@ -102,10 +102,8 @@ test('shell renderers: rail order, current item, states, nav groups and badges, 
   assert.match(rail, /data-app="home" aria-current="page"/);
   assert.match(rail, /Not installed yet/);
   assert.doesNotMatch(rail, /data-app="dev"/);
-  // The logo names the product the host passes (createShell's brand, CHG-001); with none it is the kit's own.
+  // The kit's rail carries the kit's own mark. Kombuis draws its own rail since K08, with its brand (frame.spec.js).
   assert.match(rail, /aria-label="NooblyJS home"><img src="\/ui\/img\/logo\.svg"/);
-  const branded = String(s.renderRail(apps, 'home', { name: 'KombuisCo', logo: '/kombuisco/brand/kombuisco-mark-dark.svg' }));
-  assert.match(branded, /aria-label="KombuisCo home"><img src="\/kombuisco\/brand\/kombuisco-mark-dark\.svg"/);
 
   const app = { name: 'platform', label: 'Platform', mountPath: '/platform', nav: [
     { key: 'repos', label: 'Repositories', path: '/repositories', group: 'Build' },

@@ -1,8 +1,8 @@
-// BUG-004: KombuisCo starts on a data folder that lost its data. A data folder that is also a git repository (its .git,
+// BUG-004: Kombuis starts on a data folder that lost its data. A data folder that is also a git repository (its .git,
 // README and setup scripts at the top) and has no data starts fresh, and a folder that lost a capability folder or a
 // default file (hosted-apps.yaml, a template, a policy) gets it back at the next start: the default, never over a file
 // that is there.
-// CHG-019: KombuisCo writes no sample content, ever: the Acme Retail story is a test fixture (test/fixtures/sample-story/).
+// CHG-019: Kombuis writes no sample content, ever: the Acme Retail story is a test fixture (test/fixtures/sample-story/).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';

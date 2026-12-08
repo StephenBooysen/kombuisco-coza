@@ -58,7 +58,7 @@ try {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
 
-  console.log(`KombuisCo's files-only store at ${kombuisco.index.size.toLocaleString('en')} records (${written.toLocaleString('en')} work items in ${epics.toLocaleString('en')} epics).`);
+  console.log(`Kombuis's files-only store at ${kombuisco.index.size.toLocaleString('en')} records (${written.toLocaleString('en')} work items in ${epics.toLocaleString('en')} epics).`);
   console.log(`  written in ${writeMs} ms · index built at start-up in ${buildMs} ms · about ${heapMb} MB of heap for the index\n`);
   const PAGES = [
     ['One page of stories', '/v1/work-items?type=story&limit=50'],

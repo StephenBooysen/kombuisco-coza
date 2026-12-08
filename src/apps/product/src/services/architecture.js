@@ -76,7 +76,7 @@ export function createArchitectureService({ repos, host, log }) {
     const names = [];
     for (const ref of f.repositories) {
       const found = typeof platform?.repository === 'function' ? await platform.repository(ref) : null;
-      if (!found) throw new HttpError(422, 'unknown_repository', `${ref} is not a repository KombuisCo knows. Platform · Repositories lists them.`, { repositories: ref });
+      if (!found) throw new HttpError(422, 'unknown_repository', `${ref} is not a repository Kombuis knows. Platform · Repositories lists them.`, { repositories: ref });
       if (found.gone) throw new HttpError(422, 'repository_gone', `${found.name} is no longer in Bitbucket.`, { repositories: found.name });
       if (!names.includes(found.name)) names.push(found.name);
     }

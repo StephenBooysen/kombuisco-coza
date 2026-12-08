@@ -1,0 +1,151 @@
+# The words of the frame and the shared layouts (K08, R5.1): UI text that is not data. Screens read it from here and
+# never hardcode it; the product's name comes from the brand. Change a line here to change what people read.
+# {name} in a line is filled in by the screen (a count, a product, a person). Keep each line short and plain.
+frame:
+  rail_label: "{brand} studios"
+  studio_nav: "{studio} navigation"
+  skip: Skip to content
+  loading: Loading…
+  search:
+    open: Search
+    placeholder: Search records, people, teammates
+    shortcut: Ctrl K
+    title: Search
+    hint: Type an ID such as EP-031, or a few words from a title.
+    searching: Searching…
+    none: "Nothing matches “{q}”."
+    failed: Search isn't answering right now. Try again in a moment.
+    close: Close search
+    types:
+      people: People
+      teammate: Teammates
+      product: Products
+      epic: Epics
+      idea: Ideas
+      feature: Features
+      story: Stories
+      task: Tasks
+      defect: Defects
+      gate: Approvals
+      artifact: Artifacts
+      channel: Commons channels
+      post: Commons posts
+      run: Runs
+      handover: Handovers
+      other: Other records
+  needs_you:
+    label: Needs you
+    none: Nothing needs you right now
+    count: "{n} waiting on you"
+  notifications:
+    open: Notifications
+    title: Notifications
+    unread: "{n} new"
+    empty: Nothing new. When someone names you in the Commons or a notice is sent to you, it appears here.
+    failed: Notifications couldn't load. Your work is safe.
+    open_item: Open
+    all: Open the Commons
+  portfolio:
+    label: Portfolio
+    all: All portfolios
+    none: No portfolios yet
+    none_hint: Portfolios appear here once someone adds one in Product Studio.
+    holds: "Products {products} · Value streams {streams}"
+    switched: "Showing {portfolio} in every studio."
+  budget:
+    label: Factory spend today
+    no_factory: The Software Factory isn't running here, so there is no factory spend to show.
+    stop_failed: "Stop all runs didn't go through: {reason}"
+    resume_failed: "Resume work didn't go through: {reason}"
+  user:
+    menu: Your settings
+    theme: Theme
+    theme_light: Light
+    theme_dark: Dark
+    theme_system: Same as this device
+    density: Density
+    density_comfortable: Comfortable
+    density_compact: Compact
+    sign_out: Sign out
+  pages:
+    not_found: Page not found
+    not_found_text: "Nothing in {brand} lives at {path}."
+    app_not_found_text: "{app} has no page at {path}."
+    not_installed: "{app} isn't installed yet"
+    not_installed_text: "The {app} app joins {brand} in Phase {phase}. Its screens will appear here."
+    unavailable: "{app} is unavailable"
+    unavailable_text: "{app} didn't start, so its screens can't load right now. The rest of {brand} works. An administrator can check the log."
+    failed: "{app} couldn't load this page."
+    failed_text: "Something went wrong while loading it. The rest of {brand} keeps working. Try again, and if it keeps failing, tell an administrator."
+    retry: Retry
+    not_for_role: Not for your role
+    not_for_role_text: "This page needs the “{permission}” permission. Your access role is {role}."
+    start_failed: "{brand} couldn't start"
+  states:
+    not_installed: Not installed yet
+    unavailable: Unavailable
+    not_running_here: Not running here
+
+layouts:
+  list:
+    search: Search this list
+    modes:
+      list: List
+      board: Board
+      timeline: Timeline
+    saved_all: All
+    save_view: Save view
+    save_view_name: Name this view
+    save_view_saved: "Saved the view “{name}”."
+    loading: Loading the list
+    error_heading: "This list couldn't load"
+    error_body: The server didn't answer.
+    retry: Try again
+    empty_heading: Nothing here yet
+    filtered_heading: Nothing matches these filters
+    filtered_body: Clear a filter or the search to see more.
+    rows: "{n} rows"
+    no_date: No date yet
+  record:
+    properties: Properties
+    body: Description
+    body_empty: This record has no description yet.
+    tabs:
+      activity: Activity
+      commons: Commons
+      links: Links
+    activity_empty: Nothing has happened to this record yet. Changes by people and teammates appear here.
+    commons_empty: No posts about this record yet. Post in its Commons channel to start one.
+    links_empty: This record links to nothing yet. Links to the records it came from and leads to appear here.
+    loading: Loading the record
+    not_found: "There is no record {id}."
+    error_heading: "This record couldn't load"
+    revision: "Revision {n}"
+    open_commons: Open in the Commons
+  flow:
+    label: Delivery flow
+  gate:
+    loading: Loading the approval
+    error_heading: "This approval couldn't load"
+    decided: "Your decision is recorded: {decision}."
+    failed: "Your decision wasn't recorded: {reason}"
+    status:
+      approved: approved
+      sent-back: sent back
+      waiting-for-approval: waiting for the other approvers
+  dashboard:
+    loading: Loading
+    error_heading: "This panel couldn't load"
+# The Home pages K08 adds: a person, from a search result.
+home:
+  person:
+    eyebrow: Person
+    loading: Loading the person
+    not_found: "There is no person {id}."
+    error_heading: "This person couldn't load"
+    left: No longer active here
+    job_title: Job title
+    work_role: Work role
+    access_role: Access role
+    teams: Teams
+    not_set: Not set

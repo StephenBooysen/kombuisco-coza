@@ -8,7 +8,8 @@
 //   blocked    Approve disabled, and a box that says exactly why and what unblocks it. A failing must-pass check blocks
 //              even when the attribute says review.
 // The element decides nothing: it fires kr-approve, kr-send-back { reason }, kr-delegate and kr-undo, and the page sets
-// `state` once the server has answered. Only people approve; the server enforces it (K05).
+// `state` once the server has answered. Only people approve; the server enforces it (K05). `no-undo` and `no-delegate`
+// leave out a control the page has no action for (K08: the portal's gate page offers neither yet).
 // .data = { id, gate, route: { from, to }, status, title, requested, contents: [{ label, href, status, statusLabel }],
 //           checks: [{ name, passed, mustPass, reason }], evidence: {…}, approvers: [{ name, role, vote, at, you }],
 //           cost: { spent, budget }, approveLabel, blockedReason, next: { studio, teammates: [{ name, job, ground, hair }] },
@@ -49,7 +50,7 @@ function approversBlock(d) {
   return `<div class="aps"><span class="cap">Approvers · ${approved} of ${list.length}</span><ul>${rows}</ul></div>`;
 }
 
-function decision({ d, state, blocker, compact, reason, undo }) {
+function decision({ d, state, blocker, compact, reason, delegate }) {
   if (state === 'approved' || state === 'sent-back') return '';
   const parts = [approversBlock(d)];
   if (d.cost) parts.push(meter({ label: 'Cost so far', spent: d.cost.spent, budget: d.cost.budget }));
@@ -65,7 +66,7 @@ function decision({ d, state, blocker, compact, reason, undo }) {
     const label = compact ? 'Approve' : (d.approveLabel || 'Approve');
     parts.push(`<div class="btns"><button class="btn btn-primary" type="button" data-action="approve" data-key="approve"${blocker ? ' disabled' : ''}>${icon('check')}${esc(label)}</button>`
       + `<button class="btn" type="button" data-action="send-back" data-key="send-back">${icon('send-back')}Send back</button></div>`);
-    if (!compact) parts.push(`<button class="btn btn-ghost btn-sm del" type="button" data-action="delegate">${icon('person-add', { size: 16 })}Delegate to someone else</button>`);
+    if (!compact && delegate) parts.push(`<button class="btn btn-ghost btn-sm del" type="button" data-action="delegate">${icon('person-add', { size: 16 })}Delegate to someone else</button>`);
     if (compact) parts.push(`<p class="cap note">Send back asks for a reason, which is posted to the ${esc(d.thread ?? 'record')} Commons thread.</p>`);
   }
   if (!compact && state !== 'send-back' && d.next?.teammates?.length) {
@@ -122,7 +123,7 @@ export function render(m) {
 }
 
 export class KrApprovalGate extends KrElement {
-  static attrs = ['variant', 'state', 'gate-id'];
+  static attrs = ['variant', 'state', 'gate-id', 'no-undo', 'no-delegate'];
   static css = `:host { display: block; container-type: inline-size; }
 .gate { display: flex; flex-direction: column; gap: 14px; }
 .chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -178,7 +179,8 @@ ${METER_CSS}`;
     const blocker = blockerOf(d);
     let state = this.attr('state');
     if (!STATES.includes(state)) state = blocker ? 'blocked' : 'review';
-    return { d, variant: VARIANTS.includes(this.attr('variant')) ? this.attr('variant') : 'full', state, blocker, reason: this._reason ?? '', undo: this._undo !== false };
+    return { d, variant: VARIANTS.includes(this.attr('variant')) ? this.attr('variant') : 'full', state, blocker, reason: this._reason ?? '',
+      undo: this._undo !== false && !this.flag('no-undo'), delegate: !this.flag('no-delegate') };
   }
 
   afterRender() {

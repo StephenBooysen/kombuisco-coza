@@ -36,7 +36,7 @@ test('picking Lerato signs her in, says who she is, and is audited and evented',
   await c.signIn('lerato-m');
   const home = await c.get('/');
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /<script type="module" src="\/ui\/js\/frame\.js">/, 'the frame page');
+  assert.match(await home.text(), /<script type="module" src="\/js\/frame\/frame\.js">/, 'the frame page');
   const shell = await c.json('/api/v1/shell');
   assert.deepEqual(shell.body.person, { id: 'lerato-m', name: 'Lerato M.', accessRole: 'Approver', workRole: 'product-manager', teams: ['delivery-squad'] });
   const me = await c.json('/api/v1/me');

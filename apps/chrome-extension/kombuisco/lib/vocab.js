@@ -1,4 +1,4 @@
-// The fixed vocabularies of the KombuisCo elements (K01, brief §7 and the reference screens): every status is a word, an
+// The fixed vocabularies of the Kombuis elements (K01, brief §7 and the reference screens): every status is a word, an
 // icon and a tone, so status is never colour alone (R3.2). Tones map to pill classes in lib/styles.js.
 
 /** Status pill: word, icon and tone per status (brief §7; icons and tones as the reference screens draw them). */

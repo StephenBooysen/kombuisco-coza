@@ -31,12 +31,12 @@ test('steps 1 and 2: Naledi goes straight to onboarding, Product manager is pre-
   await expect(main.locator('h1')).toHaveText('Welcome, Naledi. What do you do?');
   await expect(main).toContainText('We picked one from your profile\'s job title ("Product Manager, Digital").');
   await expect(main.getByRole('radio', { name: /Product manager/ })).toBeChecked();
-  await expect(main.getByRole('radio')).toHaveCount(6);
+  await expect(main.getByRole('radio')).toHaveCount(14); // the work roles in onboarding's roles file
   await expect(page.locator('#onboarding-steps [aria-current="step"]')).toContainText('Your role');
   await expectNoAxeViolations(page, 'onboarding step 1');
 
   await main.getByRole('button', { name: 'Continue' }).click();
-  await expect(main.locator('h1')).toHaveText("Here's what you'll do in KombuisCo");
+  await expect(main.locator('h1')).toHaveText("Here's what you'll do in Kombuis");
   await expect(main.locator('h1')).toBeFocused();
   await expect(main).toContainText('Agents research and draft; you shape the problem and approve what moves on.');
   await expect(main).toContainText('Shape ideas from signals');
@@ -52,7 +52,7 @@ test('steps 1 and 2: Naledi goes straight to onboarding, Product manager is pre-
   await expectNoAxeViolations(page, 'onboarding step 3');
   // Back keeps what was chosen, and the browser's Back button works too.
   await main.getByRole('button', { name: 'Back' }).click();
-  await expect(main.locator('h1')).toHaveText("Here's what you'll do in KombuisCo");
+  await expect(main.locator('h1')).toHaveText("Here's what you'll do in Kombuis");
   await page.goBack();
   await expect(main.locator('h1')).toHaveText('Your teams and tools');
   await expect(main.getByRole('checkbox', { name: /Delivery squad/ })).toBeChecked();
@@ -82,7 +82,7 @@ test('step 3: the PM home filters to her team, Show everything widens the counts
   await expect(content(page).getByRole('region', { name: 'Top signals' })).toContainText(/slot availability/i);
   await expect(content(page).getByRole('region', { name: 'Your first week' }).locator('.first-week__task--done')).toHaveCount(1);
   await expect(page.locator('#noobly-sidebar .status-card')).toContainText('Getting started');
-  await expect(page.locator('#noobly-sidebar .status-card')).toContainText('1 of 4');
+  await expect(page.locator('#noobly-sidebar .status-card')).toContainText('1 of 3');
   await expect(page.locator('#noobly-sidebar .status-card')).toContainText('Next: review your first spec');
   await expectNoAxeViolations(page, 'For you · PM');
 
@@ -93,7 +93,7 @@ test('step 3: the PM home filters to her team, Show everything widens the counts
   await noSidewaysScroll(page, 'For you · PM at 375px');
 });
 
-test('step 5: Lerato\'s home leads with what waits on her; Nudge works once; her first week is at 2 of 4', async ({ page }) => {
+test('step 5: Lerato\'s home leads with what waits on her; Nudge works once; her first week is at 2 of 3', async ({ page }) => {
   await signIn(page, 'lerato-m');
   await expect(content(page).locator('h1')).toHaveText(/, Lerato$/);
   const waiting = content(page).getByRole('region', { name: 'Waiting on you' });
@@ -103,8 +103,8 @@ test('step 5: Lerato\'s home leads with what waits on her; Nudge works once; her
   await expect(content(page).getByRole('region', { name: 'Your agent' })).toContainText('Ada Quill is working for you');
   const week = content(page).getByRole('region', { name: 'Your first week' });
   await expect(week.locator('.first-week__task--done')).toHaveCount(2);
-  await expect(week).toContainText('2 of 4');
-  await expect(page.locator('#noobly-sidebar .status-card')).toContainText('2 of 4');
+  await expect(week).toContainText('2 of 3'); // a product manager's first week has three tasks
+  await expect(page.locator('#noobly-sidebar .status-card')).toContainText('2 of 3');
   const nudge = waiting.getByRole('button', { name: /^Nudge about Store pickup lockers/ });
   if (await nudge.count()) {
     await nudge.click();
@@ -112,7 +112,8 @@ test('step 5: Lerato\'s home leads with what waits on her; Nudge works once; her
   }
   await week.getByRole('button', { name: 'Hide' }).click();
   await expect(content(page).getByRole('region', { name: 'Your first week' })).toHaveCount(0);
-  await expect(page.locator('#noobly-sidebar .status-card')).toContainText('Agents working now');
+  // K08: the sidebar shows an app's card only while it is pinned (the first week); once hidden, it goes.
+  await expect(page.locator('#noobly-sidebar .status-card')).toHaveCount(0);
 });
 
 test('step 6: Thabo\'s Architect home shows the decisions with Accept and Discuss; accepting one ticks his first week', async ({ page }) => {
@@ -141,17 +142,20 @@ test('step 6: Thabo\'s Architect home shows the decisions with Accept and Discus
     await expect(content(page).locator('.flash')).toContainText('Approved');
     // The event ticks the task; the page hears it and redraws.
     await expect(week.locator('.first-week__task--done')).toHaveCount(done + 1);
-    await expect(week.locator('.first-week__task--done').last()).toContainText('Decide on ADR-014');
+    await expect(week.locator('.first-week__task--done').last()).toContainText('Accept or challenge ADR-014');
     await expect(page.locator('#noobly-sidebar .status-card')).toContainText(`${done + 1} of 4`);
   }
 });
 
-test('steps 7 and 8: Priya\'s Developer home; after Change role to Architect the home changes but she still can\'t accept', async ({ page }) => {
+test('steps 7 and 8: Priya\'s Developer home; after Change role to Architect the home changes but her permissions do not', async ({ page }) => {
   await signIn(page, 'priya-s');
+  const permissions = () => page.evaluate(async () => (await (await fetch('/api/v1/shell')).json()).permissions.sort());
+  const before = await permissions();
   await expect(content(page).locator('.eyebrow')).toHaveText('For you · Developer · Checkout squad');
   const prs = content(page).getByRole('region', { name: 'Pull requests to review' });
   await expect(prs).toContainText('web-storefront #481');
-  await expect(content(page).getByRole('region', { name: 'A run is asking you' })).toContainText('Software Factory is not running here'); // the specs run with the Factory off; software-factory.story.js has it on
+  // The Software Factory is hosted in the e2e run (serve.js); no run is stuck in the story.
+  await expect(content(page).getByRole('region', { name: 'A run is asking you' })).toContainText('No run is stuck.');
   await expect(content(page).getByRole('region', { name: 'Your teammate' })).toContainText('Juno never merges to main.');
   await expectNoAxeViolations(page, 'For you · Developer');
   await page.setViewportSize({ width: 375, height: 812 });
@@ -161,9 +165,10 @@ test('steps 7 and 8: Priya\'s Developer home; after Change role to Architect the
   await content(page).getByRole('link', { name: 'Change role' }).click();
   await expect(page).toHaveURL(/\/onboarding/);
   const main = page.locator('#onboarding');
-  await expect(main.getByRole('radio', { name: /Developer/ })).toBeChecked();
+  await expect(main.locator('input[type="radio"][value="developer"]')).toBeChecked();
   await main.getByText('Architect', { exact: true }).click();
-  await expect(main.getByRole('radio', { name: /Architect/ })).toBeChecked();
+  // Solution Architect and Application Architect are roles of their own; this is the Architect.
+  await expect(main.locator('input[type="radio"][value="architect"]')).toBeChecked();
   await page.locator('#onboarding-steps').getByRole('button', { name: /Your home/ }).click();
   await expect(main).toContainText('Your home is tuned for an architect');
   await main.getByRole('button', { name: 'Open my home' }).click();
@@ -172,15 +177,11 @@ test('steps 7 and 8: Priya\'s Developer home; after Change role to Architect the
 
   await content(page).getByRole('link', { name: 'Show everything' }).click();
   const decisions = content(page).getByRole('region', { name: 'Decisions' });
-  // Whatever decisions are still open (earlier tests may have settled them all), none offers her Accept.
+  // Whatever decisions are still open (earlier tests may have settled them all), none waits on her, so none offers Accept.
   await expect(decisions.locator('h2')).toHaveText('Decisions awaiting sign-off');
   await expect(decisions.getByRole('button', { name: /^Accept/ })).toHaveCount(0);
-  const status = await page.evaluate(async () => {
-    const token = decodeURIComponent(/noobly\.csrf=([^;]+)/.exec(document.cookie)[1]);
-    const res = await fetch('/workflows/api/v1/approvals/apr_adr015/decision', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': token }, body: JSON.stringify({ decision: 'approve' }) });
-    return res.status;
-  });
-  expect([403, 409]).toContain(status); // 403 for her role; 409 only if an earlier test already withdrew it
+  // A work role shapes the home only: her permissions come from her access role (Contributor), before and after.
+  expect(await permissions()).toEqual(before);
 });
 
 test('Teams & roles: teams, the matrix and members; an Owner invites a person, who skips onboarding and is offered it again (step 4)', async ({ page }) => {
@@ -189,7 +190,7 @@ test('Teams & roles: teams, the matrix and members; an Owner invites a person, w
   await page.goto('/home/teams');
   await expect(content(page).locator('h1')).toHaveText('Teams & roles');
   await expect(content(page).locator('.team')).toHaveCount(3);
-  await expect(content(page).getByRole('region', { name: 'Roles and permissions' }).first().locator('tbody tr')).toHaveCount(7);
+  await expect(content(page).getByRole('region', { name: 'Roles and permissions' }).first().locator('tbody tr')).toHaveCount(14); // one per work role
   await expect(content(page).getByRole('region', { name: 'Members' }).first()).toContainText('Ada Quill');
   await expectNoAxeViolations(page, 'Teams & roles');
   await page.setViewportSize({ width: 375, height: 812 });
@@ -214,7 +215,7 @@ test('Teams & roles: teams, the matrix and members; an Owner invites a person, w
   await expect(page.locator('#onboarding').getByRole('radio', { name: /Designer/ })).toBeChecked();
   await page.locator('#onboarding').getByRole('button', { name: 'Skip for now' }).click();
   await expect(content(page).locator('h1')).toBeVisible();
-  await expect(content(page)).toContainText('Finish setting up KombuisCo');
+  await expect(content(page)).toContainText('Finish setting up Kombuis');
   await expect(page.locator('#noobly-sidebar .status-card')).toContainText('Next: pick your role and teams');
   await content(page).getByRole('link', { name: 'Pick your role and teams' }).click();
   await expect(page).toHaveURL(/\/onboarding/);

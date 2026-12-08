@@ -1,4 +1,4 @@
-// K07.6: the VS Code KombuisCo view (apps/vscode-extension/extension.js) with a stub `vscode` module, over a live KombuisCo.
+// K07.6: the VS Code Kombuis view (apps/vscode-extension/extension.js) with a stub `vscode` module, over a live Kombuis.
 // The stub records what the extension registers, so the test can ask the tree what it shows: the sections, the records
 // and where a click opens. The request carries the test person's header through a wrapped fetch, since the extension
 // sends a factory token, not a test header.
@@ -46,7 +46,7 @@ after(async () => {
   await k?.stop();
 });
 
-test('with the address and a token, the KombuisCo view shows its sections in order', async () => {
+test('with the address and a token, the Kombuis view shows its sections in order', async () => {
   captured.config = { 'kombuisco.url': base };
   token = 'test-person';
   const tree = await activate('test-person');
@@ -94,7 +94,7 @@ test('without a token, the view offers to sign in (K03), or to set a token', asy
   token = null;
   const tree = await activate(undefined);
   const roots = await tree.getChildren();
-  assert.deepEqual(labelsOf(roots), ['Sign in to KombuisCo', 'Or set a factory token']);
+  assert.deepEqual(labelsOf(roots), ['Sign in to Kombuis', 'Or set a factory token']);
   assert.equal(roots[0].command.command, 'kombuisco.signIn');
   assert.equal(roots[1].command.command, 'kombuisco.setToken');
 });
@@ -107,13 +107,13 @@ test('without an address, the view says so instead of failing', async () => {
   assert.equal(roots[0].label, 'Set kombuisco.url in the settings to your factory address.');
 });
 
-test('BUG-001: an address the server does not speak (https for a plain-http KombuisCo) names the address and the scheme to check', async () => {
+test('BUG-001: an address the server does not speak (https for a plain-http Kombuis) names the address and the scheme to check', async () => {
   // The factory listens on plain http; with https in kombuisco.url the TLS handshake fails. The view must say which address
   // it tried and what to check, not "fetch failed".
   captured.config = { 'kombuisco.url': base.replace(/^http:/, 'https:') };
   const tree = await activate('test-person');
   const roots = await tree.getChildren();
   assert.equal(roots.length, 1);
-  assert.match(roots[0].label, /^KombuisCo did not answer at https:\/\/.+\. Check kombuisco\.url/);
+  assert.match(roots[0].label, /^Kombuis did not answer at https:\/\/.+\. Check kombuisco\.url/);
   assert.doesNotMatch(roots[0].label, /fetch failed/, 'no raw network error text in the label');
 });

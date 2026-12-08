@@ -1,16 +1,16 @@
-// The KombuisCo VS Code extension (K07.6 to K07.8). Thin: every call goes through the clients' shared library
+// The Kombuis VS Code extension (K07.6 to K07.8). Thin: every call goes through the clients' shared library
 // (media/kombuisco-client/, copied from apps/kombuisco-client/ by npm run clients:sync), which calls the Factory API only (K07.9).
 //
 //   The `kombuisco:` file system   factory records open and save as markdown, with the revision check (K07.8).
-//   The KombuisCo view             in its own activity-bar container (the one-colour mark): Waiting for me, My tasks, My
+//   The Kombuis view             in its own activity-bar container (the one-colour mark): Waiting for me, My tasks, My
 //                              work, Pull requests to review, Work items, Products, Teammates, Runs and Commons.
 //   Commands                   pick up a task, hand it to a coding teammate, take it back, open the technical design,
 //                              post to the Commons; open the approvals and a run's detail in a webview (R4.2, R4.3).
 //   The status bar item        the one-colour mark and the count of gates waiting for you (K07.7).
 //
-// Sign-in (K03, R6.2): "KombuisCo: Sign in" signs in with the factory's local accounts and keeps the factory token and its
+// Sign-in (K03, R6.2): "Kombuis: Sign in" signs in with the factory's local accounts and keeps the factory token and its
 // refresh token in VS Code's SecretStorage; an expired token is refreshed once, then the person is asked to sign in.
-// "KombuisCo: Set factory token" stays for a token from elsewhere. No secret is in settings or in this file.
+// "Kombuis: Set factory token" stays for a token from elsewhere. No secret is in settings or in this file.
 
 const vscode = require('vscode');
 
@@ -208,7 +208,7 @@ async function activate(context) {
       const rows = await fetchRows(await treeClient());
       return rows.length ? rows : [message(empty)];
     } catch (err) {
-      return [message(`Could not read KombuisCo: ${err.message}`, 'warning')];
+      return [message(`Could not read Kombuis: ${err.message}`, 'warning')];
     }
   }
 
@@ -230,12 +230,12 @@ async function activate(context) {
       if (!address()) return [message('Set kombuisco.url in the settings to your factory address.', 'warning')];
       if (err.status === 401) {
         return [
-          node('Sign in to KombuisCo', { icon: 'account', command: { command: 'kombuisco.signIn', title: 'Sign in' } }),
+          node('Sign in to Kombuis', { icon: 'account', command: { command: 'kombuisco.signIn', title: 'Sign in' } }),
           node('Or set a factory token', { icon: 'key', command: { command: 'kombuisco.setToken', title: 'Set factory token' } }),
         ];
       }
-      // A network failure (fetch failed, a TLS error) means the address does not answer as KombuisCo: say which address and what to check.
-      return [message(`KombuisCo did not answer at ${address()}. Check kombuisco.url: it must use the scheme KombuisCo serves (http for a local KombuisCo). ${err.cause?.code ?? err.message}`, 'warning')];
+      // A network failure (fetch failed, a TLS error) means the address does not answer as Kombuis: say which address and what to check.
+      return [message(`Kombuis did not answer at ${address()}. Check kombuisco.url: it must use the scheme Kombuis serves (http for a local Kombuis). ${err.cause?.code ?? err.message}`, 'warning')];
     }
     return [
       node('Waiting for me', { icon: 'bell', load: () => listOf(async (c) => (await c.waitingForMe()).map(gateNode), 'Nothing waits for you.') }),
@@ -286,7 +286,7 @@ async function activate(context) {
       updateStatus();
       return out;
     } catch (err) {
-      vscode.window.showErrorMessage(`KombuisCo: ${err.message}`);
+      vscode.window.showErrorMessage(`Kombuis: ${err.message}`);
       return null;
     }
   }
@@ -304,10 +304,10 @@ async function activate(context) {
     try {
       coding = (await c.teammates()).filter(isCodingTeammate);
     } catch (err) {
-      vscode.window.showErrorMessage(`KombuisCo: ${err.message}`);
+      vscode.window.showErrorMessage(`Kombuis: ${err.message}`);
       return;
     }
-    if (!coding.length) { vscode.window.showWarningMessage('No coding teammate is active. Hire one in KombuisCo first.'); return; }
+    if (!coding.length) { vscode.window.showWarningMessage('No coding teammate is active. Hire one in Kombuis first.'); return; }
     const pick = await vscode.window.showQuickPick(coding.map((t) => ({ label: t.name ?? t.id, description: t.job_title ?? '', detail: t.model ? `Model: ${t.model}` : undefined, id: t.id })), { placeHolder: `Hand ${id} to` });
     if (!pick) return;
     await attempt(() => c.handToTeammate(id, pick.id), `${id} handed to ${pick.label}. It proposes; you decide what is merged.`);
@@ -337,11 +337,11 @@ async function activate(context) {
     let channel = arg?.contextValue === 'kombuisco.channel' ? arg.recordId : null;
     let record = null;
     if (!channel && arg?.recordId && WORK_ID.test(arg.recordId)) {
-      try { record = (await c.record('work-items', arg.recordId)).record; } catch (err) { vscode.window.showErrorMessage(`KombuisCo: ${err.message}`); return; }
+      try { record = (await c.record('work-items', arg.recordId)).record; } catch (err) { vscode.window.showErrorMessage(`Kombuis: ${err.message}`); return; }
     }
     if (!channel && !record) {
       let channels;
-      try { channels = await c.channels(); } catch (err) { vscode.window.showErrorMessage(`KombuisCo: ${err.message}`); return; }
+      try { channels = await c.channels(); } catch (err) { vscode.window.showErrorMessage(`Kombuis: ${err.message}`); return; }
       const pick = await vscode.window.showQuickPick(channels.map((ch) => ({ label: ch.title ?? ch.id, description: ch.id, id: ch.id })), { placeHolder: 'Post to which channel?' });
       if (!pick) return;
       channel = pick.id;
@@ -379,9 +379,9 @@ async function activate(context) {
     if (approvalsPanel) {
       approvalsPanel.reveal();
     } else {
-      approvalsPanel = vscode.window.createWebviewPanel('kombuisco.approvals', 'KombuisCo: Approvals', vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
+      approvalsPanel = vscode.window.createWebviewPanel('kombuisco.approvals', 'Kombuis: Approvals', vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
       approvalsPanel.iconPath = vscode.Uri.joinPath(context.extensionUri, 'media', 'kombuisco', 'brand', 'kombuisco-mark-mono.svg');
-      approvalsPanel.webview.html = webviewHtml(approvalsPanel.webview, 'KombuisCo: Approvals');
+      approvalsPanel.webview.html = webviewHtml(approvalsPanel.webview, 'Kombuis: Approvals');
       approvalsPanel.onDidDispose(() => { approvalsPanel = null; });
       approvalsPanel.webview.onDidReceiveMessage((msg) => approvalsMessage(msg));
     }
@@ -407,14 +407,14 @@ async function activate(context) {
         state: gate ? views.gateState(gate) : null,
       });
     } catch (err) {
-      panel.webview.postMessage({ type: 'error', text: `Could not read KombuisCo: ${err.message}` });
+      panel.webview.postMessage({ type: 'error', text: `Could not read Kombuis: ${err.message}` });
     }
   }
 
   async function approvalsMessage(msg) {
     if (msg?.type === 'ready') return renderApprovals();
     if (msg?.type === 'select') { approvalsPanel.selected = msg.id; return renderApprovals(); }
-    if (msg?.type === 'delegate') return approvalsPanel?.webview.postMessage({ type: 'notice', text: 'Set a delegate in KombuisCo\'s approvals settings: it votes for you between two dates.' });
+    if (msg?.type === 'delegate') return approvalsPanel?.webview.postMessage({ type: 'notice', text: 'Set a delegate in Kombuis\'s approvals settings: it votes for you between two dates.' });
     if (msg?.type === 'vote') {
       try {
         const saved = await (await client()).vote(msg.id, msg.vote, msg.reason);
@@ -432,8 +432,8 @@ async function activate(context) {
   async function openRun(runId) {
     const id = typeof runId === 'string' ? runId : (await vscode.window.showInputBox({ prompt: 'Run id', placeHolder: 'RUN-0001' }))?.trim();
     if (!id) return;
-    const panel = vscode.window.createWebviewPanel('kombuisco.run', `KombuisCo: ${id}`, vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
-    panel.webview.html = webviewHtml(panel.webview, `KombuisCo: ${id}`);
+    const panel = vscode.window.createWebviewPanel('kombuisco.run', `Kombuis: ${id}`, vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')] });
+    panel.webview.html = webviewHtml(panel.webview, `Kombuis: ${id}`);
     panel.webview.onDidReceiveMessage(async (msg) => {
       if (msg?.type !== 'ready') return;
       try {
@@ -454,18 +454,18 @@ async function activate(context) {
   // ---------- the status bar item (K07.7): the mark and what waits for the person ----------
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
-  status.name = 'KombuisCo';
+  status.name = 'Kombuis';
   status.command = 'kombuisco.openApprovals';
   async function updateStatus() {
     if (!address()) { status.hide(); return; }
     try {
       const waiting = await (await treeClient()).waitingForMe();
       status.text = waiting.length ? `$(kombuisco-mark) ${waiting.length}` : '$(kombuisco-mark)';
-      status.tooltip = waiting.length ? `KombuisCo: ${waiting.length} gate${waiting.length === 1 ? '' : 's'} wait${waiting.length === 1 ? 's' : ''} for you` : 'KombuisCo: nothing waits for you';
+      status.tooltip = waiting.length ? `Kombuis: ${waiting.length} gate${waiting.length === 1 ? '' : 's'} wait${waiting.length === 1 ? 's' : ''} for you` : 'Kombuis: nothing waits for you';
       status.command = 'kombuisco.openApprovals';
     } catch (err) {
       status.text = '$(kombuisco-mark)';
-      status.tooltip = err.status === 401 ? 'KombuisCo: sign in' : `KombuisCo did not answer at ${address()}`;
+      status.tooltip = err.status === 401 ? 'Kombuis: sign in' : `Kombuis did not answer at ${address()}`;
       status.command = err.status === 401 ? 'kombuisco.signIn' : 'kombuisco.refresh';
     }
     status.show();
@@ -478,9 +478,9 @@ async function activate(context) {
   async function doSignIn() {
     let base;
     try { base = needAddress(); } catch (err) { vscode.window.showErrorMessage(err.message); return; }
-    const email = await vscode.window.showInputBox({ prompt: 'Your KombuisCo email address', ignoreFocusOut: true });
+    const email = await vscode.window.showInputBox({ prompt: 'Your Kombuis email address', ignoreFocusOut: true });
     if (!email) return;
-    const password = await vscode.window.showInputBox({ prompt: 'Your KombuisCo password (sent to KombuisCo only, never kept)', password: true, ignoreFocusOut: true });
+    const password = await vscode.window.showInputBox({ prompt: 'Your Kombuis password (sent to Kombuis only, never kept)', password: true, ignoreFocusOut: true });
     if (!password) return;
     try {
       const out = await signIn(base, { email: email.trim(), password });
@@ -489,9 +489,9 @@ async function activate(context) {
       files = null;
       treeEmitter.fire();
       updateStatus();
-      vscode.window.showInformationMessage(`Signed in to KombuisCo${out.person?.name ? ` as ${out.person.name}` : ''}.`);
+      vscode.window.showInformationMessage(`Signed in to Kombuis${out.person?.name ? ` as ${out.person.name}` : ''}.`);
     } catch (err) {
-      vscode.window.showErrorMessage(`KombuisCo sign-in: ${err.message}`);
+      vscode.window.showErrorMessage(`Kombuis sign-in: ${err.message}`);
     }
   }
 
@@ -529,7 +529,7 @@ async function activate(context) {
       await context.secrets.store(TOKEN_KEY, token);
       await context.secrets.delete?.(REFRESH_KEY);
       refresh();
-      vscode.window.showInformationMessage('KombuisCo token saved.');
+      vscode.window.showInformationMessage('Kombuis token saved.');
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('kombuisco.url')) refresh();

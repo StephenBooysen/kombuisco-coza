@@ -55,7 +55,7 @@ export function createDefects({ repos, host, now, emit, audit, personFor, itemOr
     const story = await itemOr404(storyId);
     if (story.type !== 'story') throw badRequest(`${story.ref ?? story.id} is not a story: a defect breaks a story (and its requirements).`);
     const raiser = actor.kind === 'agent' ? { id: actor.id, name: actor.name ?? actor.id, kind: 'agent' } : await host.people.get(actor.id).then((p) => (p ? { id: p.id, name: p.name, kind: 'person', accessRole: p.accessRole } : null));
-    if (!raiser) throw forbidden('unknown_person', 'Only people and agents with a KombuisCo record can raise a defect.');
+    if (!raiser) throw forbidden('unknown_person', 'Only people and agents with a Kombuis record can raise a defect.');
     if (raiser.kind === 'person' && !(await host.can(raiser.accessRole, 'draft'))) {
       await audit({ actor: raiser.id, action: 'access.refused', target: storyId, reason: 'raising a defect needs draft' });
       throw forbidden('forbidden', `You can't raise a defect: it needs the "draft" permission, and your access role is ${raiser.accessRole}.`, { permission: 'draft' });

@@ -1,4 +1,4 @@
-// <kr-icon name="gate" label="…">: one icon of the KombuisCo set. Decorative unless it has a label.
+// <kr-icon name="gate" label="…">: one icon of the Kombuis set. Decorative unless it has a label.
 import { KrElement, define } from '../lib/base.js';
 import { icon, ICONS } from '../icons.js';
 

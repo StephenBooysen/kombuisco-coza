@@ -1,4 +1,4 @@
-// <kr-mark size="32" variant="mark|lockup">: the KombuisCo mark, drawn from its construction (brief §4): eleven stakes on a
+// <kr-mark size="32" variant="mark|lockup">: the Kombuis mark, drawn from its construction (brief §4): eleven stakes on a
 // 12-point circle, the gap at six o'clock is the approval gate, the gate posts and centre are teal. The lockup adds the
 // wordmark. Colours come from tokens, so the dark mark (lighter stakes and teal) follows the theme.
 import { KrElement, define } from '../lib/base.js';
@@ -6,7 +6,7 @@ import { esc } from '../lib/format.js';
 
 export const TAG = 'kr-mark';
 
-export function markSvg(size = 32, label = 'KombuisCo') {
+export function markSvg(size = 32, label = 'Kombuis') {
   const stakes = [];
   for (let i = 0; i < 12; i += 1) {
     if (i === 6) continue; // the gate: never close the ring
@@ -21,8 +21,8 @@ export function markSvg(size = 32, label = 'KombuisCo') {
 
 export function render({ size, variant, label }) {
   if (variant !== 'lockup') return markSvg(size, label);
-  return `<span class="lockup" part="lockup" role="img" aria-label="${esc(label || 'KombuisCo Software Factory')}" style="gap:${Math.round(size * 0.38)}px">`
-    + `${markSvg(size, '')}<span class="words" aria-hidden="true"><span class="wm" style="font-size:${Math.round(size * 0.62)}px">KombuisCo</span>`
+  return `<span class="lockup" part="lockup" role="img" aria-label="${esc(label || 'Kombuis Software Factory')}" style="gap:${Math.round(size * 0.38)}px">`
+    + `${markSvg(size, '')}<span class="words" aria-hidden="true"><span class="wm" style="font-size:${Math.round(size * 0.62)}px">Kombuis</span>`
     + `<span class="sub" style="font-size:${Math.max(9, Math.round(size * 0.2))}px">Software Factory</span></span></span>`;
 }
 

@@ -1,4 +1,4 @@
-// nooblyjs-core's AI service in KombuisCo (D9): app.js creates it from AI_PROVIDER and hands it to the hosted apps as
+// nooblyjs-core's AI service in Kombuis (D9): app.js creates it from AI_PROVIDER and hands it to the hosted apps as
 // host.service('ai'). With AI_PROVIDER=claude-code (the local `claude` command, development only) every teammate's
 // task is answered through it. A fake `claude` (test/fixtures/fake-claude.mjs) answers here: no model is called.
 import { test, before, after } from 'node:test';
@@ -55,7 +55,7 @@ test('a teammate task is answered by Claude Code through the AI service, and rec
   assert.ok(calls.some((c) => c.prompt.includes('Who is the room booked for?')), 'the task reached the claude command');
   for (const c of calls) {
     assert.equal(c.args[c.args.indexOf('--tools') + 1], '', 'no Claude Code tool is ever turned on');
-    assert.match(c.cwd, /nooblyjs-claude-code-/, 'it runs in an empty folder, not in KombuisCo\'s');
+    assert.match(c.cwd, /nooblyjs-claude-code-/, 'it runs in an empty folder, not in Kombuis\'s');
   }
   const finished = (await today(env.store, 'events')).find((e) => e.type === 'teammate.task_finished' && e.payload.workId === result.workId);
   assert.equal(finished.actor, 'pip-okafor');

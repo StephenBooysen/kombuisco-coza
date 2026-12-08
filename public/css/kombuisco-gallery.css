@@ -1,4 +1,4 @@
-/* /dev/kombuisco only (scoped to the dev module): the KombuisCo component gallery's layout. The elements style themselves. */
+/* /dev/kombuisco only (scoped to the dev module): the Kombuis component gallery's layout. The elements style themselves. */
 [data-module="dev"] .krg { border-radius: 24px; padding: 20px; border: 1px solid var(--kr-border); margin-top: 16px; }
 [data-module="dev"] .krg-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding-bottom: 16px; margin-bottom: 8px; border-bottom: 1px solid var(--kr-border); position: sticky; top: 0; background: var(--kr-bg); z-index: 2; }
 [data-module="dev"] .krg-toggle { display: flex; align-items: center; gap: 8px; }

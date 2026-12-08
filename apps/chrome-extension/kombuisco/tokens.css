@@ -1,4 +1,4 @@
-/* KombuisCo design tokens (K01, .claude/specs/kombuisco-01-brand-and-components). Values from the reference stylesheet
+/* Kombuis design tokens (K01, .claude/specs/kombuisco-01-brand-and-components). Values from the reference stylesheet
    .claude/steering/design/styles/kombuisco-reference.css and the brief §5, renamed --kr-* (D2).
 
    Three layers:
@@ -163,7 +163,7 @@ body.vscode-dark, body.vscode-high-contrast {
 :root, [data-density="comfortable"] { --kr-pad-card: 24px; --kr-row-y: 14px; --kr-gap: 20px; --kr-body: 16px; }
 [data-density="compact"] { --kr-pad-card: 16px; --kr-row-y: 7px; --kr-gap: 12px; --kr-body: 15px; }
 
-/* ---- A KombuisCo surface: the page ground is never pure white (R2.5) ---- */
+/* ---- A Kombuis surface: the page ground is never pure white (R2.5) ---- */
 .kr-surface {
   font-family: var(--kr-font-body); font-size: var(--kr-body); line-height: 1.55;
   color: var(--kr-ink); background: var(--kr-bg);

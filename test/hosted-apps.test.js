@@ -66,7 +66,7 @@ test('deep links get the frame (signed in) or go to /login, and public files are
   for (const p of ['/hello', '/hello/', '/hello/anything/here']) {
     const res = await c.get(p);
     assert.equal(res.status, 200, p);
-    assert.match(await res.text(), /src="\/ui\/js\/frame\.js"/, `${p} gets the frame`);
+    assert.match(await res.text(), /src="\/js\/frame\/frame\.js"/, `${p} gets the frame`);
   }
   const mod = await c.get('/hello/js/module.js');
   assert.equal(mod.status, 200);

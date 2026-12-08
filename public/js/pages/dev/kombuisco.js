@@ -1,7 +1,7 @@
-// /dev/kombuisco (development sign-in only): the KombuisCo component gallery (K01, R6.1). Every element of
+// /dev/kombuisco (development sign-in only): the Kombuis component gallery (K01, R6.1). Every element of
 // /kombuisco/components/manifest.json in every state it lists, from the samples in kombuisco-samples.js, in light or dark,
 // comfortable or compact, at full width or side-panel width. /dev/styleguide stays the NooblyJS kit's page until the
-// frame moves to KombuisCo (K17). Actions fired by the elements are written to the event log; the approval gate's are
+// frame moves to Kombuis (K17). Actions fired by the elements are written to the event log; the approval gate's are
 // played back so its states can be walked through.
 import { pageHead } from '/ui/js/components/index.js';
 import { esc } from '/kombuisco/lib/format.js';
@@ -78,7 +78,7 @@ export async function render(view, { ctx }) {
     return `<section class="krg-group" aria-labelledby="g-${esc(g.replace(/\W+/g, '-'))}"><h2 class="krg-h2" id="g-${esc(g.replace(/\W+/g, '-'))}">${esc(g)}</h2>${comps.map(componentSection).join('')}</section>`;
   }).join('');
 
-  view.innerHTML = `${pageHead({ eyebrow: 'KombuisCo · Development', title: 'KombuisCo components',
+  view.innerHTML = `${pageHead({ eyebrow: 'Kombuis · Development', title: 'Kombuis components',
     lead: `Every kr- element in every state of Components.html: ${manifest.components.length} elements. Switch theme, density and width to check each.` })}`
     + `<div class="krg kr-surface" data-theme="light" data-density="comfortable" data-width="full">`
     + `<div class="krg-bar">${toggles(state)}<p class="krg-log" role="status" aria-live="polite">Actions you take appear here.</p></div>`

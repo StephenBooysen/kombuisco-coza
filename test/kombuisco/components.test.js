@@ -1,4 +1,4 @@
-// KombuisCo K01: the tokens, fonts, icons and kr- elements (.claude/specs/kombuisco-01-brand-and-components). Offline, no
+// Kombuis K01: the tokens, fonts, icons and kr- elements (.claude/specs/kombuisco-01-brand-and-components). Offline, no
 // browser: each element's model() and render() run in Node against the gallery's samples. The browser half (axe in
 // both themes, 380 px, reduced motion, fonts from the host) is test/e2e/kombuisco.spec.js.
 import { test } from 'node:test';
@@ -18,7 +18,7 @@ const { ICONS, icon } = await import('../../public/kombuisco/icons.js');
 const { esc, safeUrl, money, ago, initials } = await import('../../public/kombuisco/lib/format.js');
 const { SHARED_CSS } = await import('../../public/kombuisco/lib/styles.js');
 
-// The elements brief §7 asks for, with the KombuisCo prefix (D2).
+// The elements brief §7 asks for, with the Kombuis prefix (D2).
 const BRIEF = ['status-pill', 'severity-badge', 'model-badge', 'teammate-chip', 'human-chip', 'avatar-stack', 'vote', 'record-card',
   'run-card', 'run-stepper', 'flow-breadcrumb', 'approval-gate', 'readiness-checks', 'evidence-pack', 'trace-chain', 'commons-post',
   'cost-meter', 'sync-badge', 'diff-viewer', 'properties', 'markdown-editor', 'list-toolbar', 'data-table', 'kanban', 'state',
@@ -119,7 +119,7 @@ test('icon-only buttons have an accessible name, and every icon used exists', ()
       for (const m of html.matchAll(/<svg class="icon"[^>]*>/g)) assert.ok(/aria-hidden="true"|aria-label="/.test(m[0]), `${c.tag}: an icon is neither hidden nor named`);
     }
   }
-  assert.throws(() => icon('no-such-icon'), /No KombuisCo icon/);
+  assert.throws(() => icon('no-such-icon'), /No Kombuis icon/);
   assert.equal(Object.keys(ICONS).length, 74);
   for (const [n, body] of Object.entries(ICONS)) assert.doesNotMatch(body, /<script|on\w+=/i, `icon ${n} carries script`);
 });
@@ -267,7 +267,7 @@ test('focus ring, targets and reduced motion (R4)', async () => {
   assert.match(err, /Try again/);
 });
 
-test('the brand assets and favicon set are in place, and nothing in KombuisCo carries an emoji', async () => {
+test('the brand assets and favicon set are in place, and nothing in Kombuis carries an emoji', async () => {
   for (const f of ['kombuisco-mark.svg', 'kombuisco-mark-dark.svg', 'kombuisco-mark-mono.svg', 'kombuisco-lockup.svg', 'favicon/favicon.svg', 'favicon/favicon.ico',
     'favicon/apple-touch-icon.png', 'favicon/icon-192.png', 'favicon/icon-512.png', 'favicon/site.webmanifest']) await fs.access(path.join(KOMBUISCO, 'brand', f));
   const manifestJson = JSON.parse(await fs.readFile(path.join(KOMBUISCO, 'brand', 'favicon', 'site.webmanifest'), 'utf8'));

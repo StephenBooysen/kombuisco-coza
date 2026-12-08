@@ -19,7 +19,7 @@ async function metricsView(p) {
   if (!m.runs) {
     return [
       pageHead('Metrics', period === '2000-01-01' ? 'Delivery figures for every run.' : `Delivery figures for the last ${PERIODS.find(([id]) => id === period)[1]}.`, segmented),
-      empty(period === '2000-01-01' ? 'No runs yet' : 'No runs in this period', 'When a run finishes, its lead time, its gate results and its cost are counted here. A handoff approved in KombuisCo starts runs; so does factory submit.'),
+      empty(period === '2000-01-01' ? 'No runs yet' : 'No runs in this period', 'When a run finishes, its lead time, its gate results and its cost are counted here. A handoff approved in Kombuis starts runs; so does factory submit.'),
     ];
   }
   const st = m.stations;

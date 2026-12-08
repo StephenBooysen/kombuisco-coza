@@ -41,7 +41,7 @@ test('steps 1 to 3: Lerato asks @Ada for a rollout plan; Thabo sees it live; App
   await expect(reply).toContainText("Here's a rollout plan for PRD-029");
   await expect(reply.locator('.chat-msg__tag')).toHaveText('Agent');
   await expect(reply.getByRole('region', { name: 'Plan: Rollout plan' }).locator('li')).toHaveCount(4);
-  await expect(reply.getByRole('list', { name: 'Sources' }).locator('li')).toHaveCount(3);
+  await expect(reply.getByRole('list', { name: 'Sources' }).locator('li')).toHaveCount(2); // the script's two citations
   await expect(reply).toContainText('$0.42 for this answer');
   await expect(chat(lerato).getByRole('status')).toHaveText('');
   await expect(box).toHaveValue('');
@@ -57,7 +57,7 @@ test('steps 1 to 3: Lerato asks @Ada for a rollout plan; Thabo sees it live; App
   await expect(chat(lerato).locator('.chat-line').last()).toHaveText(/Lerato M\. applied the rollout plan to the spec · spec v3/);
   await expect(reply.getByRole('region', { name: 'Plan: Rollout plan' })).toContainText('Applied by Lerato M. · spec v3');
   await expect(reply.getByRole('button', { name: /Apply to spec/ })).toHaveCount(0);
-  await expect(content(lerato)).toContainText('Roll out region by region once the pilot meets its targets.');
+  await expect(content(lerato)).toContainText('Open to every store in the pilot region once both hold for a week.');
   expect(await lerato.evaluate(() => window.__nooblyNoReload)).toBe('still here');
   await expect(chat(thabo).locator('.chat-line').last()).toContainText('spec v3');
   await lerato.context().close();
@@ -73,7 +73,7 @@ test('the panel stays open, with what is typed, when the next page is about the 
   await expect(page).toHaveURL(/\/product\/specs\/PRD-029/);
   await expect(content(page).locator('h1')).toBeVisible();
   await expect(box).toHaveValue('half a thought');
-  await page.locator('#noobly-rail [data-app="home"]').click();
+  await page.locator('#noobly-rail [data-group="home"]').click();
   await expect(content(page).locator('h1')).toBeVisible();
   await expect(chat(page)).toBeHidden();
 });
@@ -85,7 +85,7 @@ test('steps 4 and 5: Rhea answers with a comparison card and asks for access; Pr
   const box = chat(lerato).getByRole('textbox', { name: /Message PRD-029/ });
   await box.fill('@Rhea can we hit 300 ms without Redis?');
   await chat(lerato).getByRole('button', { name: 'Send' }).click();
-  await expect(chat(lerato).getByRole('region', { name: 'Comparison: Redis cache vs read replica' }).locator('tbody tr')).toHaveCount(4);
+  await expect(chat(lerato).getByRole('region', { name: 'Comparison: Slot list at the 18:00 peak' }).locator('tbody tr')).toHaveCount(4);
   const ask = chat(lerato).getByRole('region', { name: 'Approval needed: Read access to delivery-planner' });
   await expect(ask).toContainText('Only someone with the "change-repo-access" permission can answer this.');
   await expect(ask.getByRole('button')).toHaveCount(0);

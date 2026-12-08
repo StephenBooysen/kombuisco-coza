@@ -1,5 +1,5 @@
 // @ts-check
-// NooblyJS Phase 7: THE DEMO REPOSITORY, a test fixture since CHG-019 (KombuisCo itself never writes it). Something small
+// NooblyJS Phase 7: THE DEMO REPOSITORY, a test fixture since CHG-019 (Kombuis itself never writes it). Something small
 // and real for the tests' runs to work on. It stands in for `web-storefront`, the repository two
 // of the seed story's work items name (PRD-028 · Slot picker screens): a tiny Node package
 // with one function, a test suite, and a .factory/config.json that declares one gate.
@@ -49,7 +49,7 @@ export function ensureDemoRepo(dir) {
   // Line endings as written, so the first commit is the same on every machine.
   git(dir, ['config', 'core.autocrlf', 'false']);
   git(dir, ['add', '-A']);
-  git(dir, ['-c', 'user.name=KombuisCo demo', '-c', 'user.email=demo@noobly.invalid', 'commit', '-q', '-m', 'web-storefront demo: formatSlot()']);
+  git(dir, ['-c', 'user.name=Kombuis demo', '-c', 'user.email=demo@noobly.invalid', 'commit', '-q', '-m', 'web-storefront demo: formatSlot()']);
   return { dir, created: true };
 }
 

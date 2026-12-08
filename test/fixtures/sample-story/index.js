@@ -1,5 +1,5 @@
 // The Acme Retail sample story, "PRD-031 Same-day delivery slots": the data the tests run on. A test fixture only
-// (CHG-019): KombuisCo never writes sample content. The tests write the host's part with writeHostStory() before KombuisCo
+// (CHG-019): Kombuis never writes sample content. The tests write the host's part with writeHostStory() before Kombuis
 // starts, and hand `sampleStory` to createApp({ sampleStory }), which passes it to the lifecycle engine, the factory
 // core and each hosted app (host.sampleStory); each writes its own part when its folder is new, after its defaults.
 //

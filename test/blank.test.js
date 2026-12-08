@@ -1,5 +1,5 @@
 // Starting from scratch (npm run seed:blank): a data folder with the system files and NO sample content. NooblyJS and
-// every hosted app start on it, every main page answers with nothing in it, and it stays blank. CHG-019: KombuisCo writes
+// every hosted app start on it, every main page answers with nothing in it, and it stays blank. CHG-019: Kombuis writes
 // no sample content in any mode; the Acme Retail story is a test fixture (test/fixtures/sample-story/).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,6 +43,9 @@ before(async () => {
     { package: 'nooblyjs-ai-factory', mountPath: '/factory', enabled: true },
     { package: 'nooblyjs-ai-infrastructure', mountPath: '/infrastructure', enabled: true },
     { package: 'nooblyjs-ai-teammate', mountPath: '/teammates', enabled: true },
+    // K08: every studio has its app, as in the seed's hosted-apps.yaml.
+    { package: 'nooblyjs-ai-security', mountPath: '/security', enabled: true },
+    { package: 'nooblyjs-ai-operations', mountPath: '/operations', enabled: true },
   ] });
   noobly = await createApp({ config: testConfig(dataDir) });
   server = noobly.app.listen(0, '127.0.0.1');
@@ -57,7 +60,7 @@ after(async () => {
   await fs.rm(path.dirname(dataDir), { recursive: true, force: true }).catch(() => {});
 });
 
-// The onboarding copy names example agents by role, and KombuisCo shows the teammate hired here (or "your agent teammate")
+// The onboarding copy names example agents by role, and Kombuis shows the teammate hired here (or "your agent teammate")
 // in their place (src/services/work-roles.js withTeammate): copy, not data.
 const COPY = new Set(['system/config/work-roles.yaml']);
 
@@ -69,6 +72,16 @@ async function holdsSample(dir) {
   }
   return null;
 }
+
+test('K08: on the blank folder the rail is the nine studios in shell.yaml\'s order, and nothing the frame shows names the design\'s sample product', async () => {
+  const { body } = await stevie.json('/api/v1/shell');
+  assert.deepEqual(body.rail.map((g) => g.key), ['home', 'product', 'design', 'build', 'ops', 'security', 'commons', 'teammates', 'console']);
+  assert.deepEqual(body.rail[0].items.map((i) => i.label), ['For you', 'Approvals inbox', 'Activity', 'Metrics']);
+  const names = (await fs.readFile(new URL('./fixtures/design-sample-names.txt', import.meta.url), 'utf8')).split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const shown = JSON.stringify(body) + await (await stevie.get('/')).text() + JSON.stringify((await stevie.json('/api/v1/shell/notices')).body);
+  assert.deepEqual(names.filter((n) => shown.includes(n)), []);
+  assert.equal(SAMPLE.test(JSON.stringify(body.rail)), false, 'and no Acme Retail story either');
+});
 
 test('the blank folder has the system files and one person: the Owner the script was given', async () => {
   const store = new FsStore(dataDir);
@@ -173,7 +186,7 @@ test('without --delete the script never deletes: a folder with something in it i
 test('CHG-019: npm run seed writes the system files only, into a new folder or the missing ones into an old one', async () => {
   const dir = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-seed-')), 'data');
   const run = (...args) => execFileSync(process.execPath, ['scripts/seed.js', ...args], { env: { ...process.env, DATA_DIR: dir }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  assert.match(run(), /KombuisCo writes no sample content/);
+  assert.match(run(), /Kombuis writes no sample content/);
   const files = await filesOf(dir);
   assert.ok(files.includes('system/config/hosted-apps.yaml') && files.includes('system/access/roles.yaml'));
   assert.ok(!files.some((f) => /^teams\/people\/|^system\/(events|metrics|platform\/spend|platform\/repositories)\//.test(f)), files.join(', '));
@@ -194,7 +207,7 @@ test('CHG-019: npm run seed writes the system files only, into a new folder or t
 test('--delete (npm run seed:clear) deletes what was there instead of moving it aside, and leaves the system files', async () => {
   const dir = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-clear-')), 'data');
   await fs.mkdir(dir, { recursive: true });
-  // A folder with sample content in it (written by an earlier version of KombuisCo).
+  // A folder with sample content in it (written by an earlier version of Kombuis).
   await seedFiles(new FsStore(dir));
   await writeHostStory(new FsStore(dir), { now: new Date().toISOString() });
   assert.ok(await holdsSample(dir));

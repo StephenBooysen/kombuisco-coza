@@ -1,4 +1,4 @@
-// K07.6 (the VS Code tree views): apps/kombuisco-client/tree.js over a live KombuisCo server. Every view reads the factory
+// K07.6 (the VS Code tree views): apps/kombuisco-client/tree.js over a live Kombuis server. Every view reads the factory
 // through the contract, follows every page, and filters what it must filter here. Reads only.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

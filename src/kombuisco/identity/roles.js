@@ -1,4 +1,4 @@
-// Roles and permissions (K03, R4). The roles are the KombuisCo set, assigned in settings/access.yaml; what each role may
+// Roles and permissions (K03, R4). The roles are the Kombuis set, assigned in settings/access.yaml; what each role may
 // do is fixed here, in code, so an edit to a settings file cannot widen it. A teammate or an integration service can
 // never hold Approver or Admin, and never gets approve, admin, hire or deploy, whatever a file says (R5.2, D10).
 

@@ -1,4 +1,4 @@
-// KombuisCo K02: the in-memory index, BM25 search and the file watcher (R4), and agent runs that resume after a crash (R5.3).
+// Kombuis K02: the in-memory index, BM25 search and the file watcher (R4), and agent runs that resume after a crash (R5.3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';

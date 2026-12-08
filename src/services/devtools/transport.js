@@ -47,7 +47,7 @@ export function createReader({ origin, authorization = null, fetch: fetchFn = gl
 
   async function get(url) {
     // Checked here, last, whatever built the URL: the same origin, and no credentials smuggled in.
-    if (url.origin !== fixed.origin || url.username || url.password) return failure('refused', `KombuisCo only reads ${fixed.origin}; it will not call ${url.origin}.`);
+    if (url.origin !== fixed.origin || url.username || url.password) return failure('refused', `Kombuis only reads ${fixed.origin}; it will not call ${url.origin}.`);
     let res;
     try {
       res = await fetchFn(url.href, {

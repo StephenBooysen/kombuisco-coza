@@ -1,9 +1,9 @@
-// The tree views' data for the VS Code extension (K07.6): what the explorer's KombuisCo views list. It reads the factory
+// The tree views' data for the VS Code extension (K07.6): what the explorer's Kombuis views list. It reads the factory
 // through the Factory API contract only (`/v1`, src/kombuisco/api/openapi.yaml) and holds no secret. The caller passes a
 // token (K03) and the factory's address.
 //
 // No VS Code import here: the extension maps these plain objects to tree items, so this module runs and is tested in
-// Node against a live KombuisCo. Reads only: nothing here writes to the factory.
+// Node against a live Kombuis. Reads only: nothing here writes to the factory.
 
 import { ApiProblem } from './records.js';
 
@@ -126,7 +126,7 @@ export class FactoryTree {
     const res = await this.fetch(url, { headers: this.#headers() });
     if (!res.ok) {
       const problem = await res.json().catch(() => ({}));
-      throw new ApiProblem({ status: res.status, type: problem.type, title: problem.title, detail: problem.detail ?? `KombuisCo answered ${res.status}.` });
+      throw new ApiProblem({ status: res.status, type: problem.type, title: problem.title, detail: problem.detail ?? `Kombuis answered ${res.status}.` });
     }
     return res.json();
   }

@@ -59,7 +59,7 @@ test('steps 4 to 8: @NooblyJS asks who to add; Ada joins and answers Lerato with
   await stevie.goto('/dev/teams');
   await expect(content(stevie).getByRole('heading', { level: 1, name: 'Teams simulator' })).toBeVisible();
   await expect(content(stevie).getByRole('heading', { level: 2, name: 'Slot rollout sync' })).toBeVisible();
-  await expect(log(stevie)).toContainText("Agenda: where are we on the slot rollout, and what's still blocking the pilot?");
+  await expect(log(stevie)).toContainText('Morning all. Agenda is the slot pilot and what still blocks the spec.'); // test/fixtures/teams-simulator-meetings.yaml
   await expect(log(stevie)).toContainText('Earlier messages are not sent to the bot');
   await expect(content(stevie).getByRole('status')).toHaveText('No teammate is in this chat. Type @NooblyJS to add one.');
   await expectNoAxeViolations(stevie, 'the simulator before the bot is added');
@@ -72,8 +72,10 @@ test('steps 4 to 8: @NooblyJS asks who to add; Ada joins and answers Lerato with
   await expect(pick).toContainText(/Research Analyst · (On a task|Available) · [$]48[/]hr/);
   await expect(pick).toContainText(/Architect · (On a task|Available) · [$]52[/]hr/);
   await expect(pick).toContainText('The teammate sees messages from the moment they join, not before. Time is billed to Delivery squad.');
-  await expect(pick.getByRole('button', { name: 'Add' })).toHaveCount(7);
+  // Ten teammates; Sable is paused and Rook is off shift at the story's pinned time (BUG-001), so eight can join.
+  await expect(pick.getByRole('button', { name: 'Add' })).toHaveCount(8);
   await expect(pick.locator('.ac-columns', { hasText: 'Sable Reyes' })).toContainText("Can't join now");
+  await expect(pick.locator('.ac-columns', { hasText: 'Rook Vale' })).toContainText("Can't join now");
   await expect(box(stevie)).toHaveValue('');
   await expectNoAxeViolations(stevie, 'the pick-a-teammate card');
 

@@ -143,7 +143,7 @@ function qaCard(qa) {
   });
 }
 
-const repoMeta = (r) => [r.source === 'bitbucket' ? 'Bitbucket' : r.sampleData ? 'Sample' : 'KombuisCo record', r.project, r.stack, r.branch].filter(Boolean).join(' · ');
+const repoMeta = (r) => [r.source === 'bitbucket' ? 'Bitbucket' : r.sampleData ? 'Sample' : 'Kombuis record', r.project, r.stack, r.branch].filter(Boolean).join(' · ');
 
 function repoRow(r, { action, canChoose }) {
   const name = r.url ? html`<a href="${r.url}" target="_blank" rel="noopener">${r.name}</a>` : r.name;

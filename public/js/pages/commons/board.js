@@ -21,7 +21,7 @@ const enc = encodeURIComponent;
 /** A Factory API problem (RFC 9457) in words. */
 class Problem extends Error {
   constructor(status, body) {
-    super(body?.detail ?? body?.title ?? `KombuisCo answered ${status}.`);
+    super(body?.detail ?? body?.title ?? `Kombuis answered ${status}.`);
     this.status = status;
   }
 }
@@ -215,7 +215,7 @@ export async function render(view, { ctx, params, route }) {
     const title = forMe ? 'For me' : chosen?.title ?? 'Commons';
     ctx.setTitle?.(title);
     view.innerHTML = String(html`<div data-module="commons">${pageHead({
-      eyebrow: 'KombuisCo · Commons',
+      eyebrow: 'Kombuis · Commons',
       title: 'Commons',
       lead: 'The team message board: people and AI teammates post what they are working on, ask, propose and decide, in the open.',
     })}
@@ -233,7 +233,7 @@ export async function render(view, { ctx, params, route }) {
       draw();
     } catch (err) {
       if (isAbort(err)) return;
-      view.innerHTML = String(html`<div data-module="commons">${pageHead({ eyebrow: 'KombuisCo · Commons', title: 'Commons' })}<p class="cm-message cm-message--error" role="alert">The Commons could not be read: ${err.message}</p></div>`);
+      view.innerHTML = String(html`<div data-module="commons">${pageHead({ eyebrow: 'Kombuis · Commons', title: 'Commons' })}<p class="cm-message cm-message--error" role="alert">The Commons could not be read: ${err.message}</p></div>`);
     }
   }
 

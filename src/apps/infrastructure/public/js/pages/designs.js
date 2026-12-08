@@ -13,7 +13,7 @@ export async function render(view, { ctx }) {
       return 0;
     }
     if (!ctx.isCurrent()) return 0;
-    view.innerHTML = String(html`${pageHead({ eyebrow: 'KombuisCo · Infrastructure', title: 'Designs', lead: 'Infrastructure designs, drafted from an approved architecture. An environment is only ever built from one of these.' })}
+    view.innerHTML = String(html`${pageHead({ eyebrow: 'Kombuis · Infrastructure', title: 'Designs', lead: 'Infrastructure designs, drafted from an approved architecture. An environment is only ever built from one of these.' })}
       <section class="card" aria-label="Designs">${dataTable({
         caption: 'Infrastructure designs',
         empty: 'No designs yet. One is drafted when an architecture is accepted.',

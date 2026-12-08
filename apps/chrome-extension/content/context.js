@@ -4,7 +4,7 @@
 //
 // What it gives the panel: the item's key, in the form the factory stores it in a work item's `external` list
 // (`DEL-311`, `bitbucket:acme/checkout-web#42`, `tp:1234`), and a few facts to show. The panel sends only the key to
-// KombuisCo, to find the linked record; the facts stay in the browser.
+// Kombuis, to find the linked record; the facts stay in the browser.
 (() => {
   const JIRA_KEY = /\b([A-Z][A-Z0-9]{1,9}-\d+)\b/;
   const text = (selector) => document.querySelector(selector)?.textContent?.trim() || null;

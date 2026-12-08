@@ -1,4 +1,4 @@
-// KombuisCo K02 task 14 (R1.1, R1.2): the OpenAPI 3.1 file is the contract. Every route the API serves is in it and every
+// Kombuis K02 task 14 (R1.1, R1.2): the OpenAPI 3.1 file is the contract. Every route the API serves is in it and every
 // operation in it is served, with the same permission; every operation answers with a documented status, body shape and
 // headers; every error is a documented problem document.
 import { test, before, after } from 'node:test';
@@ -130,6 +130,8 @@ const PLAN = [
   ['GET /settings/{name}', () => ({ url: '/v1/settings/quality-gates' })],
   ['PATCH /settings/{name}', () => ({ url: '/v1/settings/factory', etag: '"1"', json: { instance_name: 'Acme Retail factory (test)' } })],
   ['GET /search', () => ({ url: '/v1/search?q=slot' })],
+  ['GET /records/{id}', () => ({ url: '/v1/records/EP-031' })],
+  ['GET /records/{id}/activity', () => ({ url: '/v1/records/EP-031/activity' })],
   ['GET /index', () => ({ url: '/v1/index' })],
   ['POST /index/rebuild', () => ({ url: '/v1/index/rebuild' })],
 ];

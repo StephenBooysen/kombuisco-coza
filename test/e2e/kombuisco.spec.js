@@ -1,4 +1,4 @@
-// KombuisCo K01 in a real browser (.claude/specs/kombuisco-01-brand-and-components, test script): the component gallery at
+// Kombuis K01 in a real browser (.claude/specs/kombuisco-01-brand-and-components, test script): the component gallery at
 // /dev/kombuisco shows every kr- element, passes WCAG 2.2 AA with axe in light and dark, comfortable and compact, holds at
 // 380 px and 1280 px, stops the pulse and shimmer under reduced motion, and loads its fonts from this host only.
 import { test, expect } from '@playwright/test';
@@ -28,7 +28,7 @@ async function expectNoAxeViolations(page, label) {
 async function openGallery(page) {
   await signIn(page, 'stevie');
   await page.goto('/dev/kombuisco');
-  await expect(page.getByRole('heading', { level: 1, name: 'KombuisCo components' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Kombuis components' })).toBeVisible();
   await page.waitForFunction((tags) => tags.every((t) => customElements.get(t)), manifest.components.map((c) => c.tag));
 }
 
@@ -43,7 +43,7 @@ test('the gallery shows every element in every state the manifest lists', async 
     expect(rendered.length, `${c.tag} has no specimens`).toBeGreaterThan(0);
     expect(rendered.every((n) => n > 0), `${c.tag} rendered an empty shadow root`).toBe(true);
   }
-  await expect(page).toHaveTitle(/KombuisCo components/);
+  await expect(page).toHaveTitle(/Kombuis components/);
 });
 
 test('axe finds no AA violations in light and dark, comfortable and compact, full and side-panel width', async ({ page }) => {
@@ -98,7 +98,7 @@ test('the fonts come from this host only', async ({ page }) => {
   const origin = new URL(page.url()).origin;
   expect(fonts.length).toBeGreaterThan(0);
   for (const url of fonts) expect(url.startsWith(origin), `${url} is not from this host`).toBe(true);
-  expect(fonts.some((u) => u.includes('/kombuisco/fonts/')), 'no KombuisCo font was loaded').toBe(true);
+  expect(fonts.some((u) => u.includes('/kombuisco/fonts/')), 'no Kombuis font was loaded').toBe(true);
 });
 
 test('send back needs a reason; the kill switch asks first with focus on Cancel', async ({ page }) => {

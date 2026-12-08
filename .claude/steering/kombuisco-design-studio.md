@@ -295,3 +295,11 @@ Opened on 5 December 2026:
 - [C4 model introduction](https://c4model.com/introduction) (diagram levels)
 
 Other standards and tools named in the Benchmark columns (BABOK, BPMN, MADR, OpenAPI, AsyncAPI, ISO/IEC 25010, STRIDE, LeanIX, Ardoq, Spectral, Jama Connect) are cited as widely used patterns, from general knowledge.
+
+
+## Decisions of 2026-12-08 (gap review)
+
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+
+- **Screens** (K09): design work item (intake checklist, open questions, early-look advice, Ask Product); business requirements (BPMN, business rules with IDs, glossary, trace to stories); solution architecture (arc42 sections, C4 context, options analysis); system design (components, data model, runtime views per system); contracts (OpenAPI and AsyncAPI, with diff, consumers and acknowledgements); decisions (an ADR register in MADR format, with proposed, accepted and superseded); quality and threats (quality scenarios, STRIDE with mitigations linked to tasks).
+- **Design package gate:** the Architecture Reviewer's findings are shown in the gate, and Approve is disabled while a must-pass check fails.

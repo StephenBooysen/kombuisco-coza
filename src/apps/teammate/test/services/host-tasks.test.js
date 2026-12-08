@@ -106,7 +106,7 @@ test('a team NooblyJS names becomes a cost centre; without one the teammate\'s o
   const own = await tasks.runTask({ slug: 'pip-okafor', workType: 'meeting.answer', input: { task: 'Book the room again' }, scripted: async () => ({ output: 'Done.' }) });
   assert.equal(own.team, 'Operations');
   // No caller: the work was asked for by NooblyJS itself.
-  assert.equal((await app.repos.work.get('pip-okafor', own.workId)).caller.name, 'KombuisCo');
+  assert.equal((await app.repos.work.get('pip-okafor', own.workId)).caller.name, 'Kombuis');
 });
 
 test('a task needs words and a work type', async () => {

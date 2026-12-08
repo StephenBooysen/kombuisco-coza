@@ -39,8 +39,8 @@ There is no build step and no linter. On Windows, two assertions in `test/core.t
 
 ## Where the code is against the contract
 
-Teammates **runs inside the NooblyJS frame**. It is the first hosted app, and the worked example in
-`../../../.claude/guides/porting-an-app.md`:
+Teammates **runs inside the NooblyJS frame**. It is the first hosted app, and the worked example of the hosted-app
+contract (`.claude/steering/kombuisco.md`):
 
 - **Server.** `register()` returns `ui: { entry: 'js/module.js', styles: ['css/teammates.css'] }`, kit icon
   names and a status card in the shell shape. The router answers every page URL with `host.frame`, sets no CSP

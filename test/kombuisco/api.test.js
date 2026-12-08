@@ -1,4 +1,4 @@
-// KombuisCo K02: the /v1 Factory API on its own node:http server (no host). Revisions over HTTP (R2), problem details
+// Kombuis K02: the /v1 Factory API on its own node:http server (no host). Revisions over HTTP (R2), problem details
 // (R1.3), creating records with ids and paths (K02-8, K02-9), the Commons' restricted channel, settings, and the event
 // stream with Last-Event-ID (R5.2). The test script of the spec is steps 1, 2, 3 and 5 here; step 4 is in index.test.js.
 import { test, before, after } from 'node:test';

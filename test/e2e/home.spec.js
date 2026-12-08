@@ -19,17 +19,18 @@ async function expectNoAxeViolations(page, label) {
   expect(summary, `axe on ${label}`).toEqual([]);
 }
 
-test('step 1: Overview shows 12 in flight, the stage strip and four waiting on Stevie', async ({ page }) => {
+test('step 1: Overview shows 15 in flight, the stage strip and four waiting on Stevie', async ({ page }) => {
   await signIn(page, 'stevie');
   await page.goto('/home/overview');
-  await expect(content(page).locator('.lead')).toHaveText('12 items in flight across 2 systems. Four are waiting on you.');
-  await expect(content(page).locator('.stage__count')).toHaveText(['3', '4', '2', '0', '1', '1', '1']);
-  await expect(content(page).locator('.system')).toHaveCount(5);
+  await expect(content(page).locator('.lead')).toHaveText('15 items in flight across 2 systems. Four are waiting on you.');
+  await expect(content(page).locator('.stage__count')).toHaveText(['3', '4', '5', '1', '1', '1', '0', '0']);
+  await expect(content(page).locator('.system')).toHaveCount(4);
   await expect(content(page).locator('.wait')).toHaveCount(4);
   await expect(content(page).locator('.wait').first()).toContainText('Drafted by Ada Quill · readiness 6 of 7 checks');
   await expect(content(page).getByRole('region', { name: 'Recent activity' })).toContainText('Ada Quill clustered 412 support tickets into 5 themes');
   await expect(page.locator('#noobly-sidebar [data-nav="approvals"] .nav__badge')).toContainText('4');
-  await expect(page.locator('#noobly-sidebar .status-card')).toContainText('2 agents · 12 items in flight');
+  // K08: the top bar's Needs you counts what waits on this person, in the lifecycle and at the gates.
+  await expect(page.locator('#noobly-topbar [data-needs-you]')).toContainText(/\d/);
   await expectNoAxeViolations(page, 'Overview');
 });
 
@@ -37,15 +38,15 @@ test('Lifecycle: the swimlane says who has each item, the filters count, and an 
   await signIn(page, 'stevie');
   await page.goto('/home/lifecycle');
   const rows = content(page).locator('.swimlane tbody tr');
-  await expect(rows).toHaveCount(12);
+  await expect(rows).toHaveCount(15); // with PRD-027's three stories
   await expect(rows.filter({ hasText: 'PRD-031' })).toContainText('Your review');
   await expect(rows.filter({ hasText: 'PRD-027' })).toContainText('Rhea drafting');
   await expect(rows.filter({ hasText: 'PRD-025' })).toContainText('Waiting 4 d');
-  await expect(rows.filter({ hasText: 'slots-api #482' })).toContainText('Your merge');
+  await expect(rows.filter({ hasText: 'slots-api #482' })).toContainText('Your Build approval');
   await expect(rows.filter({ hasText: 'IDEA-018' })).toContainText('RICE 42');
-  await expect(content(page).locator('.health__stage')).toHaveCount(7);
+  await expect(content(page).locator('.health__stage')).toHaveCount(8);
   await expect(content(page).locator('.health__stage--slowest')).toHaveCount(1);
-  await expect(content(page).getByRole('region', { name: 'Where work waits' })).toContainText('Spec approval');
+  await expect(content(page).getByRole('region', { name: 'Where work waits' })).toContainText('Product handoff');
   await expect(content(page).getByRole('region', { name: 'Handoffs this week' })).toContainText('Sent back for changes');
   await expectNoAxeViolations(page, 'Lifecycle');
 
@@ -58,7 +59,7 @@ test('Lifecycle: the swimlane says who has each item, the filters count, and an 
   await expect(content(page).locator('h1')).toHaveText('Same-day delivery slots');
   await expect(content(page)).toContainText('6 of 7 checks');
   await expect(content(page)).toContainText('Rollout plan missing');
-  await expect(page).toHaveTitle('PRD-031 · Same-day delivery slots · Home · KombuisCo');
+  await expect(page).toHaveTitle('PRD-031 · Same-day delivery slots · Home · Kombuis');
   await expectNoAxeViolations(page, 'Lifecycle item');
 });
 
@@ -76,15 +77,15 @@ test('step 2: Approvals shows the PRD-031 approval with its readiness, reviewers
   await expect(detail).toContainText('1 of 1 approved');
   await expect(detail).toContainText('Lerato M.');
   await expect(detail).toContainText('$7.40');
-  await expect(detail.getByRole('button', { name: 'Approve & send to Architecture' })).toBeVisible();
-  await expect(content(page).getByRole('region', { name: 'Approval rules' }).locator('tbody tr')).toHaveCount(7); // with the infrastructure design rule (9a) and a write to Jira or Bitbucket (13)
+  await expect(detail.getByRole('button', { name: 'Approve & hand off to Design' })).toBeVisible();
+  await expect(content(page).getByRole('region', { name: 'Approval rules' }).locator('tbody tr')).toHaveCount(13); // one per stage handoff, the ADR, infrastructure, writes, threat models and risk
   await expectNoAxeViolations(page, 'Approvals');
 
   await content(page).locator('.queue__item', { hasText: 'ADR-014' }).click();
   await expect(detail.locator('h2')).toHaveText('ADR-014 · Cache slot availability in Redis');
   await expect(detail.locator('h2')).toBeFocused();
   await page.getByRole('button', { name: /^Done this week/ }).click();
-  await expect(content(page).locator('.queue__item')).toHaveCount(3);
+  await expect(content(page).locator('.queue__item')).toHaveCount(5);
   await expectNoAxeViolations(page, 'Approvals · done');
 });
 
@@ -130,21 +131,21 @@ test('Metrics (Phase 10): the seeded numbers are the mockup story, the charts ha
   // The same numbers as a table, for people who do not see the columns.
   await expect(lead.locator('table tbody tr')).toHaveCount(6);
   await expect(lead.locator('table tbody tr').last().locator('td')).toHaveText(['2.4', '2.6', '1.6', '1.9', '8.5']);
-  await expect(lead).toContainText('Architecture is the largest share every week');
+  await expect(lead).toContainText('Design is the largest share every week');
   // The tallest column is the first week's: 11.2 of 12 days of a 240px chart.
   const height = await lead.locator('.leadtime__col').first().evaluate((el) => el.getBoundingClientRect().height);
   expect(Math.round(height)).toBeGreaterThanOrEqual(224);
   expect(Math.round(height)).toBeLessThanOrEqual(232);
 
   const spend = content(page).getByRole('region', { name: 'Spend by system' });
-  await expect(spend).toContainText('$3,782');
+  await expect(spend).toContainText('$3,686');
   await expect(spend.locator('.spend__row')).toHaveText([/Digital Teammates\s*\$1,816/, /Platform compute\s*\$1,140/, /Product Factory\s*\$412/, /Software Factory\s*\$318/]);
 
   const rows = content(page).getByRole('region', { name: 'Who does the work', exact: true }).locator('tbody tr');
-  await expect(rows).toHaveCount(5);
+  await expect(rows).toHaveCount(7); // one per stage after Discover
   await expect(rows.nth(0)).toContainText('78% agents · 22% people');
-  await expect(rows.nth(1).locator('td')).toHaveText([/^Architecture/, '62% agents · 38% people', '2.6 d', /^5\.8 d/, '12%']);
-  await expect(rows.nth(4).locator('td')).toHaveText([/^Ship/, '35% agents · 65% people', '0.4 d', '1.1 d', '3%']);
+  await expect(rows.nth(1).locator('td')).toHaveText([/^Design/, '62% agents · 38% people', '2.6 d', /^5\.8 d/, '12%']);
+  await expect(rows.nth(4).locator('td')).toHaveText([/^Test/, '35% agents · 65% people', '0.4 d', '1.1 d', '3%']);
   await expectNoAxeViolations(page, 'Metrics');
 
   // Another period: the page stays (no reload), the numbers and the address follow.
@@ -177,19 +178,30 @@ test('at phone width the Home screens have no sideways scroll and controls stay 
   }
 });
 
-test('step 6: Priya (Contributor) is told she can\'t approve the ADR, and the API refuses her too', async ({ page }) => {
-  await signIn(page, 'priya-s');
-  await page.goto('/home/approvals?tab=others&id=apr_adr014');
-  const detail = content(page).getByRole('region', { name: 'Selected approval' });
-  await expect(detail).toContainText('You can\'t approve this: Architecture decision needs the "accept-decisions" permission, and your access role is Contributor.');
-  await expect(detail.getByRole('button', { name: /Accept|Approve/ })).toHaveCount(0);
-  const status = await page.evaluate(async () => {
+test('step 6: Priya (Contributor) may decide the ADR on behalf of a reviewer; Naledi (Viewer) is refused by the API', async ({ browser }) => {
+  // Phase 16b: any person but a Viewer may give an approval, for themselves or on behalf of someone it waits on.
+  const priya = await (await browser.newContext()).newPage();
+  await signIn(priya, 'priya-s');
+  await priya.goto('/home/approvals?tab=others&id=apr_adr014');
+  const detail = content(priya).getByRole('region', { name: 'Selected approval' });
+  await expect(detail.getByLabel('On behalf of').locator('option')).toHaveText(['Stevie · Engineering', 'Thabo N. · Architect']);
+  await expect(detail.getByRole('button', { name: 'Accept the decision' })).toBeVisible();
+  await expectNoAxeViolations(priya, 'Approvals as a Contributor');
+  await priya.context().close();
+
+  // Naledi hasn't onboarded (people.spec.js does that), so every page sends her to onboarding; the API still answers her.
+  const naledi = await (await browser.newContext()).newPage();
+  await naledi.goto('/login');
+  await naledi.locator('button[name="personId"][value="naledi-k"]').click();
+  await expect(naledi).toHaveURL(/\/onboarding/);
+  const refused = await naledi.evaluate(async () => {
     const token = decodeURIComponent(/noobly\.csrf=([^;]+)/.exec(document.cookie)[1]);
     const res = await fetch('/workflows/api/v1/approvals/apr_adr014/decision', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': token }, body: JSON.stringify({ decision: 'approve' }) });
-    return res.status;
+    return { status: res.status, body: await res.json() };
   });
-  expect(status).toBe(403);
-  await expectNoAxeViolations(page, 'Approvals as a Contributor');
+  expect(refused.status).toBe(403);
+  expect(refused.body.error.message).toBe("Viewers can't approve, for themselves or on anyone's behalf. Your access role is Viewer.");
+  await naledi.context().close();
 });
 
 test('steps 3 and 4: approving needs an override reason, then PRD-031 moves and a second browser sees it live', async ({ browser }) => {
@@ -203,22 +215,22 @@ test('steps 3 and 4: approving needs an override reason, then PRD-031 moves and 
 
   await stevie.goto('/home/approvals');
   const detail = content(stevie).getByRole('region', { name: 'Selected approval' });
-  await detail.getByRole('button', { name: 'Approve & send to Architecture' }).click();
+  await detail.getByRole('button', { name: 'Approve & hand off to Design' }).click();
   await expect(detail.getByRole('alert')).toContainText("PRD-031 isn't ready: 6 of 7 checks pass (Rollout plan missing)");
   await detail.getByLabel(/To approve anyway, say why/).fill('Rollout plan follows in the pilot review');
-  await detail.getByRole('button', { name: 'Approve & send to Architecture' }).click();
-  await expect(detail.getByRole('status')).toHaveText('Approved. PRD-031 moved to Architect.');
+  await detail.getByRole('button', { name: 'Approve & hand off to Design' }).click();
+  await expect(detail.getByRole('status')).toHaveText('Approved. PRD-031 moved to Design.');
   await expect(stevie.getByRole('button', { name: 'Waiting on you 3' })).toBeVisible();
   await expect(stevie.locator('#noobly-sidebar [data-nav="approvals"] .nav__badge')).toContainText('3');
 
   // Step 4: Lerato's Activity page shows it without a refresh.
   const timeline = content(lerato).getByRole('region', { name: 'Timeline' });
   await expect(timeline).toContainText('Stevie approved PRD-031 · Same-day delivery slots with a readiness override');
-  await expect(timeline).toContainText('Stevie moved PRD-031 · Same-day delivery slots to Architect');
+  await expect(timeline).toContainText('Stevie moved PRD-031 · Same-day delivery slots to Design');
   expect(await lerato.evaluate(() => window.__nooblyNoReload)).toBe('still here');
 
   await stevie.goto('/home/lifecycle');
-  await expect(content(stevie).locator('.swimlane tbody tr', { hasText: 'PRD-031' }).locator('td').nth(2)).toContainText(/review|Architect/);
+  await expect(content(stevie).locator('.swimlane tbody tr', { hasText: 'PRD-031' }).locator('td').nth(2)).toContainText(/review|Design/);
   await stevie.context().close();
   await lerato.context().close();
 });
@@ -226,7 +238,8 @@ test('steps 3 and 4: approving needs an override reason, then PRD-031 moves and 
 test('step 7: the dev clock moves time on; the reminder and the escalation show on the approval and in Lifecycle', async ({ page }) => {
   await signIn(page, 'stevie');
   await page.goto('/dev/clock');
-  await expect(content(page)).toContainText('The clock has not been moved.');
+  // The e2e server starts on the story's weekday (BUG-001, serve.js), so the clock is already moved ahead.
+  await expect(content(page)).toContainText('Moved ahead');
   await expectNoAxeViolations(page, 'Dev clock');
   // Two working days on a weekday (the roadmap's script); a third covers a run on a weekend.
   await page.getByRole('button', { name: '+2 working days' }).click();
@@ -247,21 +260,21 @@ test('step 7: the dev clock moves time on; the reminder and the escalation show 
   await expect(content(page).locator('.swimlane tbody tr', { hasText: 'PRD-029' }).locator('.swimlane__cell--waiting')).toBeVisible();
   await expect(content(page).locator('.swimlane tbody tr', { hasText: 'PRD-027' }).locator('.swimlane__cell--waiting')).toBeVisible();
   await page.goto('/home/activity');
-  await expect(content(page).getByRole('region', { name: 'Timeline' })).toContainText("escalated PRD-029's spec approval to stevie");
+  await expect(content(page).getByRole('region', { name: 'Timeline' })).toContainText("escalated PRD-029's product handoff to stevie");
 });
 
-test('step 8: PRD-027 is sent back to Specify with a reason, and Sent back for changes goes up by 1', async ({ page }) => {
+test('step 8: PRD-027 is sent back to Product with a reason, and Sent back for changes goes up by 1', async ({ page }) => {
   await signIn(page, 'stevie');
   await page.goto('/home/lifecycle');
   const sentBack = content(page).locator('.tally__sent-back dd');
   const before = Number(await sentBack.textContent());
   await page.goto('/home/lifecycle/PRD-027');
   const form = content(page).locator('[data-form="send-back"]');
-  await form.getByLabel('Send back to').selectOption('specify');
+  await form.getByLabel('Send back to').selectOption('product');
   await form.getByLabel('Why is it going back?').fill('Needs the courier privacy review first');
   await form.getByRole('button', { name: 'Send back' }).click();
-  await expect(content(page).getByRole('status')).toHaveText('PRD-027 is back in Specify.');
-  await expect(content(page).locator('.history__row').first()).toContainText('Sent back from Architect to Specify: Needs the courier privacy review first');
+  await expect(content(page).getByRole('status')).toHaveText('PRD-027 is back in Product.');
+  await expect(content(page).locator('.history__row').first()).toContainText('Sent back from Design to Product: Needs the courier privacy review first');
   await page.goto('/home/lifecycle');
   await expect(sentBack).toHaveText(String(before + 1));
   await expect(content(page).locator('.swimlane tbody tr', { hasText: 'PRD-027' }).locator('td').nth(1).locator('.swimlane__cell')).toBeVisible();

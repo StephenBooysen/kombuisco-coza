@@ -43,7 +43,8 @@ test.afterAll(async () => {
 test('before anything runs: Factory Metrics has an empty state, and every Factory page is in the frame and passes axe', async () => {
   // Hosted-app checklist: from Home, the rail opens the Factory without reloading the page; a deep link works.
   await priya.evaluate(() => { window.__nooblyNoReload = 'still here'; });
-  await priya.locator('#noobly-rail').getByRole('link', { name: /Factory/ }).last().click();
+  await priya.locator('#noobly-rail [data-group="build"]').click();
+  await priya.locator('#noobly-sidebar').getByRole('link', { name: 'The line' }).click();
   await expect(priya).toHaveURL(/\/factory\/line$/);
   await expect(content(priya).locator('h1')).toHaveText('The line');
   expect(await priya.evaluate(() => window.__nooblyNoReload)).toBe('still here');

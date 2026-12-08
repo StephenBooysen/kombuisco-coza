@@ -31,7 +31,7 @@ export function onChange(ctx, fn, { types = null, wait = 300, every = 2000 } = {
 export function engineMissing(view, head) {
   view.innerHTML = String(html`${pageHead(head)}${notice({
     title: 'The lifecycle engine is not running',
-    text: 'Items, stages and approvals come from the lifecycle engine, which is part of KombuisCo. It did not start: check the KombuisCo log. The rest of KombuisCo works.',
+    text: 'Items, stages and approvals come from the lifecycle engine, which is part of Kombuis. It did not start: check the Kombuis log. The rest of Kombuis works.',
     tone: 'error',
   })}`);
 }

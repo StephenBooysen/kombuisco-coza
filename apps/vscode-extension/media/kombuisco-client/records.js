@@ -1,4 +1,4 @@
-// The records client (K07.8, K07.9): how a KombuisCo client opens a factory record as markdown and saves it back with its
+// The records client (K07.8, K07.9): how a Kombuis client opens a factory record as markdown and saves it back with its
 // revision check. Shared by the Chrome side panel and the VS Code virtual file system. It calls only the OpenAPI
 // contract of the Factory API (`/v1`, src/kombuisco/api/openapi.yaml); it holds no secret: the caller passes a token (K03).
 //

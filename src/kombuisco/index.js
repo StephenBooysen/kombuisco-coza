@@ -1,4 +1,4 @@
-// KombuisCo's factory core (K02): the files store, the in-memory index, the watcher, agent runs and the /v1 API over one
+// Kombuis's factory core (K02): the files store, the in-memory index, the watcher, agent runs and the /v1 API over one
 // factory folder. createKombuisCo() starts them in order: seed an empty folder, read where the event log ends, build the
 // index, watch the folder, then resume the runs a crash or a restart left open.
 import fs from 'node:fs/promises';
@@ -28,10 +28,11 @@ import { createIdentity } from './identity/index.js';
  * @param {Function} [o.personByEmail]       the host's people, by email: { id, name, email, active }
  * @param {Function} [o.verifyLocal]         local sign-in (D4): (email, password) => person or null
  * @param {string[]} [o.admins]              people made Admin in access.yaml when the factory has no Admin (BUG-006)
+ * @param {Function} [o.searchPeople]        the host's people matching words (K08 search): [{ id, name, workRole }]
  */
 export async function createKombuisCo({
   root, clock, auth, log = console, audit, story = null, watch = true, resume = true, lockOptions,
-  tokenSecret, env, fetch: fetchFn, now, personByEmail, verifyLocal, admins = [],
+  tokenSecret, env, fetch: fetchFn, now, personByEmail, verifyLocal, admins = [], searchPeople = null,
 } = {}) {
   await fs.mkdir(root, { recursive: true });
   const locks = createLocks(root, lockOptions);
@@ -49,7 +50,7 @@ export async function createKombuisCo({
   const watcher = watch ? createWatcher({ root, store, index, log }) : null;
   await watcher?.ready;
   const identity = createIdentity({ root, index, locks, secret: tokenSecret, env, fetch: fetchFn, now, personByEmail, verifyLocal, audit, log });
-  const handler = createHandler({ store, index, ids, runs, clock, identity, auth, log, audit });
+  const handler = createHandler({ store, index, ids, runs, clock, identity, auth, log, audit, searchPeople });
   const resumed = resume ? await runs.resumeAll() : [];
   if (resumed.length) log.info?.(`kombuisco: resumed ${resumed.length} run(s) left open: ${resumed.join(', ')}`);
 

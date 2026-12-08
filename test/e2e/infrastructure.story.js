@@ -46,14 +46,13 @@ test.afterAll(async () => {
   for (const page of [stevie, priya]) await page?.context().close();
 });
 
-test('step 1: Infra is on the rail between Factory and Teammates, with "1 drift detected"; opening it does not reload the page', async () => {
-  const rail = await stevie.locator('#noobly-rail [data-app]').evaluateAll((els) => els.map((el) => el.dataset.app));
-  expect(rail.indexOf('infrastructure')).toBe(rail.indexOf('factory') + 1);
-  expect(rail.indexOf('teammates')).toBe(rail.indexOf('infrastructure') + 1);
+test('step 1: Infrastructure is the Ops studio\'s Platform section, after Build on the rail; opening it does not reload the page', async () => {
+  const rail = await stevie.locator('#noobly-rail [data-group]').evaluateAll((els) => els.map((el) => el.dataset.group));
+  expect(rail.indexOf('ops')).toBe(rail.indexOf('build') + 1);
   await stevie.evaluate(() => { window.__nooblyNoReload = 'still here'; });
-  await stevie.locator('#noobly-rail [data-app="infrastructure"]').click();
+  await stevie.locator('#noobly-rail [data-group="ops"]').click();
   await expect(content(stevie).locator('h1')).toHaveText('Environments');
-  await expect(stevie.locator('#noobly-sidebar')).toContainText('1 drift detected');
+  await expect(stevie.locator('#noobly-sidebar [data-item^="infrastructure:"]').first()).toBeVisible();
   expect(await stevie.evaluate(() => window.__nooblyNoReload)).toBe('still here');
   await expectNoAxeViolations(stevie, 'Environments');
   await expectFitsPhone(stevie, 'Environments');
@@ -176,7 +175,7 @@ test('step 7: Platform · Environments lists Infrastructure\'s environments, eac
   await expectNoAxeViolations(stevie, 'Platform · Environments from Infrastructure');
   await content(stevie).getByRole('link', { name: 'staging', exact: true }).click();
   await expect(content(stevie).locator('h1')).toHaveText('staging');
-  await expect(stevie.locator('#noobly-rail [data-app="infrastructure"]')).toHaveAttribute('aria-current', 'page');
+  await expect(stevie.locator('#noobly-rail [data-group="ops"]')).toHaveAttribute('aria-current', 'page');
 });
 
 test('the other Infrastructure screens read well at any width', async () => {

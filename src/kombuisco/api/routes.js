@@ -37,7 +37,7 @@ const OPENAPI_FILE = fileURLToPath(new URL('./openapi.yaml', import.meta.url));
 
 const created = (record, location) => ({ status: 201, body: represent(record), headers: { ETag: etag(record.revision), Location: location } });
 
-export function registerRoutes(router, { store, index, ids, runs, clock, events, refuse, audit = () => {} }) {
+export function registerRoutes(router, { store, index, ids, runs, clock, events, refuse, audit = () => {}, searchPeople = null }) {
   /** Who acted, for the event log: the id and whether a person, a teammate or a service (R5.3). */
   const by = (actor) => ({ actor: actor.id, actorKind: actor.kind });
   const stampNew = (actor) => {
@@ -651,14 +651,57 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
 
   // ---------- search, the index, the event stream ----------
 
+  // K08: `types` (a comma-separated list) narrows the search like `type`; `groups` gives the best hits of each type,
+  // best group first, for the frame's Ctrl K. People come from the host (searchPeople), as their own group.
   router.add('GET', '/search', async ({ query, actor }) => {
     const q = query.get('q');
     if (!q || !q.trim()) throw new Problem('bad-request', 'q is required: the words to search for.');
-    const type = query.get('type');
-    const hits = index.query(q, { types: type ? [type] : null, product: query.get('product') || null, epic: query.get('epic') || null, where: (e) => e.type !== 'settings' }, 5000);
+    const listed = [query.get('type'), ...String(query.get('types') ?? '').split(',')].map((t) => (t ?? '').trim()).filter(Boolean);
+    const recordTypes = listed.filter((t) => t !== 'person');
+    const hits = listed.length && !recordTypes.length ? [] : index.query(q, { types: recordTypes.length ? recordTypes : null, product: query.get('product') || null, epic: query.get('epic') || null, where: (e) => e.type !== 'settings' }, 5000);
     const visible = [];
     for (const h of hits) if (!h.channel || (await canSeeChannel(actor, h.channel))) visible.push(h);
-    return page(query, visible);
+    // K08: a record whose id is the whole query comes first, whatever BM25 makes of it (Ctrl K finds a record by its id).
+    const exact = visible.findIndex((h) => h.id.toLowerCase() === q.trim().toLowerCase());
+    if (exact > 0) visible.unshift(...visible.splice(exact, 1));
+    const out = page(query, visible);
+    const per = Math.min(Math.max(Number(query.get('per_group')) || 5, 1), 20);
+    const groups = new Map();
+    for (const h of visible) {
+      if (!groups.has(h.type)) groups.set(h.type, { type: h.type, total: 0, items: [] });
+      const g = groups.get(h.type);
+      g.total += 1;
+      if (g.items.length < per) g.items.push(summarize(h));
+    }
+    const wantPeople = typeof searchPeople === 'function' && (!listed.length || listed.includes('person')) && !query.get('product') && !query.get('epic');
+    const people = wantPeople ? ((await searchPeople(q).catch(() => [])) ?? []) : [];
+    const all = [...groups.values()];
+    if (people.length) all.unshift({ type: 'person', total: people.length, items: people.slice(0, per).map((p) => ({ id: p.id, type: 'person', title: p.name, name: p.name, work_role: p.workRole ?? null })) });
+    out.body.groups = all;
+    return out;
+  }, { permission: 'read' });
+  // K08: any record by its id, for the record page (R3.2), whatever its type: settings are the Admin's (GET /settings),
+  // and a post or channel in a restricted channel is found only by those who may see it.
+  async function anyRecord(actor, id) {
+    const entry = index.get(id);
+    if (!entry || entry.type === 'settings' || (entry.channel && !(await canSeeChannel(actor, entry.channel)))) throw new Problem('not-found', `No record ${id}.`);
+    return entry;
+  }
+  router.add('GET', '/records/{id}', async ({ req, params, actor }) => readOne(req, await anyRecord(actor, params.id)), { permission: 'read' });
+  // Its activity tab: the events of the log about it, newest first (`limit` 1 to 200, default 50; the last 90 days).
+  router.add('GET', '/records/{id}/activity', async ({ query, params, actor }) => {
+    const entry = await anyRecord(actor, params.id);
+    const limit = Math.min(Math.max(Number(query.get('limit')) || 50, 1), 200);
+    const oldest = new Date(Date.parse(clock.iso()) - 90 * 86_400_000).toISOString().slice(0, 10);
+    const items = [];
+    for (const day of (await events.days()).filter((d) => d >= oldest).reverse()) {
+      for (const e of (await events.readDay(day)).reverse()) {
+        if (e.record === entry.id || (e.path && e.path === entry.path)) items.push(e);
+        if (items.length >= limit) break;
+      }
+      if (items.length >= limit) break;
+    }
+    return { status: 200, body: { items } };
   }, { permission: 'read' });
   router.add('GET', '/index', async () => ({ status: 200, body: index.stats() }), { permission: 'read' });
   router.add('POST', '/index/rebuild', async ({ actor }) => {

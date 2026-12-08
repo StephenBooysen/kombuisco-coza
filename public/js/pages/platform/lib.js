@@ -4,7 +4,7 @@ import { html } from '/ui/js/html.js';
 import { pageHead } from '/ui/js/components/index.js';
 export { onChange } from '../home/lib.js';
 
-export const EYEBROW = 'KombuisCo · Platform';
+export const EYEBROW = 'Kombuis · Platform';
 
 export const head = (title, lead, actions) => pageHead({ eyebrow: EYEBROW, title, lead, actions });
 

@@ -91,9 +91,9 @@ try {
   await jira.goto('https://smoke.atlassian.net/browse/DTE-42');
   await panel.reload();
 
-  check('the side panel finds KombuisCo', (await text(panel.locator('#status'), /Connected|reachable|answer/)) === 'Connected to KombuisCo');
+  check('the side panel finds Kombuis', (await text(panel.locator('#status'), /Connected|reachable|answer/)) === 'Connected to Kombuis');
   const who = await text(panel.locator('#who'), /Signed in|Sign in/);
-  check('the side panel knows who you are from your KombuisCo session', who.startsWith('Signed in as Stevie'), who);
+  check('the side panel knows who you are from your Kombuis session', who.startsWith('Signed in as Stevie'), who);
   const needs = await text(panel.locator('#needs'), /\d+ needs? you/);
   check('the header counts the gates that need you', /^[1-9]\d* needs? you$/.test(needs), needs);
   check('the header has the mark, search, full-tab button and avatar', await panel.locator('.bar kr-mark').count() === 1 && await panel.locator('#q').isVisible() && await panel.locator('#full-tab').isVisible() && await panel.locator('#avatar').isVisible());
@@ -187,13 +187,13 @@ try {
   state.signedIn = false;
   await panel.reload();
   const out = await text(panel.locator('#who'), /Sign in/);
-  check('signed out, the panel offers KombuisCo\'s sign-in', out.startsWith('Sign in to KombuisCo'), out);
+  check('signed out, the panel offers Kombuis\'s sign-in', out.startsWith('Sign in to Kombuis'), out);
 
   server.closeAllConnections?.();
   server.close();
   await panel.reload();
   const down = await text(panel.locator('#status'), /Connected|reachable|answer/);
-  check('the side panel says when KombuisCo is not there', down !== 'Connected to KombuisCo', down);
+  check('the side panel says when Kombuis is not there', down !== 'Connected to Kombuis', down);
 } catch (err) {
   check('the smoke ran to the end', false, err.message.split('\n')[0]);
   if (process.env.SMOKE_DEBUG) for (const p of context.pages()) console.log(p.url(), '\n', (await p.locator('body').textContent().catch(() => '')).replace(/\s+/g, ' ').slice(0, 600));

@@ -1,4 +1,4 @@
-// Registers every KombuisCo element once (K01). Pages load this file and /kombuisco/tokens.css; app modules use the elements and
+// Registers every Kombuis element once (K01). Pages load this file and /kombuisco/tokens.css; app modules use the elements and
 // never redefine them. components/manifest.json lists the same elements with their attributes, events and states.
 export * as icon from './icon.js';
 export * as mark from './mark.js';

@@ -107,12 +107,12 @@ async function securityScan(ctx, dir, changed, sha) {
     // No scanner configured (CHG-009): scanning is Unavailable, so there are no security gates to show.
     if (!r || r.unavailable) return null;
     const results = r.results.map((g) => ({
-      name: g.name, command: `KombuisCo Security · ${g.label} (${r.scanner}${r.real ? '' : ' scanner: not a real scan'})`, status: g.status,
+      name: g.name, command: `Kombuis Security · ${g.label} (${r.scanner}${r.real ? '' : ' scanner: not a real scan'})`, status: g.status,
       exitCode: null, durationMs: Date.now() - started, excerpt: g.status === 'passed' ? '' : g.excerpt,
     }));
     return { results, scanId: r.scanId, scanner: r.scanner, real: r.real, sbom: r.sbom };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { results: [{ name: 'security', command: 'KombuisCo Security', status: 'error', exitCode: null, durationMs: Date.now() - started, excerpt: `The scan could not be made: ${message}` }], scanId: null, scanner: null, real: false, sbom: null };
+    return { results: [{ name: 'security', command: 'Kombuis Security', status: 'error', exitCode: null, durationMs: Date.now() - started, excerpt: `The scan could not be made: ${message}` }], scanId: null, scanner: null, real: false, sbom: null };
   }
 }

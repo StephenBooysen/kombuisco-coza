@@ -1,6 +1,6 @@
-// KombuisCo writes no sample content (CHG-019): every mode writes only the system files KombuisCo needs to run (roles, work
+// Kombuis writes no sample content (CHG-019): every mode writes only the system files Kombuis needs to run (roles, work
 // roles, budgets, guardrails, model routes, approval rules). No people, teams, items or history. Each app writes its own
-// default files into its folder the first time KombuisCo starts.
+// default files into its folder the first time Kombuis starts.
 //
 // npm run seed                    writes the system files that are missing from DATA_DIR. Never deletes, never overwrites.
 // npm run seed:blank              the same, into an EMPTY data folder (refused if it has something in it)
@@ -8,7 +8,7 @@
 //   -- --reset                    DATA_DIR already has something in it: move it aside (never deleted), then start blank
 // npm run seed:clear              deletes everything in DATA_DIR, then starts blank as seed:blank does (--blank --delete).
 //                                 Takes --owner and --name too.
-// Stop KombuisCo first. Sign-in accounts are created the next time KombuisCo starts.
+// Stop Kombuis first. Sign-in accounts are created the next time Kombuis starts.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -43,7 +43,7 @@ try {
   if (!startBlank) {
     const store = new FsStore(config.dataDir);
     const written = await seedFiles(store);
-    console.log(`Wrote the system files missing from ${config.dataDir}: ${written.length} file${written.length === 1 ? '' : 's'}. KombuisCo writes no sample content.`);
+    console.log(`Wrote the system files missing from ${config.dataDir}: ${written.length} file${written.length === 1 ? '' : 's'}. Kombuis writes no sample content.`);
     const owner = value('--owner');
     if (owner) {
       const person = await writeOwner(store, owner, value('--name'));
@@ -52,7 +52,7 @@ try {
   } else {
     if (!remove && !(await isEmptyDir(config.dataDir))) {
       if (!reset) {
-        throw new ConfigError(`${config.dataDir} is not empty. To start blank, stop KombuisCo and run: npm run seed:blank -- --reset\n(the folder is moved aside, not deleted), npm run seed:clear (it is deleted), or point DATA_DIR at a new folder.`);
+        throw new ConfigError(`${config.dataDir} is not empty. To start blank, stop Kombuis and run: npm run seed:blank -- --reset\n(the folder is moved aside, not deleted), npm run seed:clear (it is deleted), or point DATA_DIR at a new folder.`);
       }
       // Without --delete, never deleted: the whole folder is moved next to itself, with the time in its name.
       const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
@@ -60,7 +60,7 @@ try {
       try {
         await fs.rename(config.dataDir, aside);
       } catch (err) {
-        throw new ConfigError(`${config.dataDir} could not be moved aside (${err.code ?? err.message}). Stop KombuisCo and anything else that has it open, then try again. Nothing was changed.`);
+        throw new ConfigError(`${config.dataDir} could not be moved aside (${err.code ?? err.message}). Stop Kombuis and anything else that has it open, then try again. Nothing was changed.`);
       }
       await fs.mkdir(config.dataDir, { recursive: true });
       console.log(`Moved what was there to ${aside}.`);
@@ -78,7 +78,7 @@ try {
     } else {
       console.log('No Owner yet. With Microsoft sign-in, put your email in NOOBLY_OWNERS so your first sign-in makes you one;\nor run again with: npm run seed:blank -- --reset --owner you@example.com --name "Your Name"');
     }
-    console.log('Each app writes its own system files into its folder the first time KombuisCo starts. Start it with: npm start');
+    console.log('Each app writes its own system files into its folder the first time Kombuis starts. Start it with: npm start');
   }
 } catch (err) {
   console.error(err instanceof ConfigError ? `Refused: ${err.message}` : err);

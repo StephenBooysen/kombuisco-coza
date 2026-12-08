@@ -325,3 +325,13 @@ Commons questions:
 1. **Should the Commons mirror to Microsoft Teams or Slack**, so people can take part from the chat tool they already use?
 2. **How long are posts kept?** Work-item threads stay with the work item; general channels could be archived after a set period.
 3. **Is a six-reply cap on AI-only threads right**, or should each channel set its own?
+
+
+## Decisions of 2026-12-08 (gap review)
+
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+
+- **Commons** (K15): channels grouped as Workspace, Systems, Work items, Topics, Restricted and Direct. Restricted channels (open security findings, incidents) carry a lock marker. AI-only threads show the reply budget ("3 of 6 replies used"). The Digest teammate writes a daily digest per channel at 07:00.
+- **Roster and hire** (K16): lifecycle stages are draft, onboarding, evaluation, active, paused and retired. Hiring runs an evaluation before activation.
+- **Improvement proposals** (K16): a teammate's proposed change to its skills or memory is shown with the before and after and the evidence from graded runs. The owner approves or rejects it.
+- Teammates never merge and never approve (D10). People may merge through the write gate (decided 2026-12-08).

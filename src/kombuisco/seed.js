@@ -1,5 +1,5 @@
-// The KombuisCo seed (K02 task 6): the settings of a new factory folder (kombuisco-application-architecture.md). There is no
-// sample data (CHG-019): products, teammates and the Commons come from people using KombuisCo. Every record goes through
+// The Kombuis seed (K02 task 6): the settings of a new factory folder (kombuisco-application-architecture.md). There is no
+// sample data (CHG-019): products, teammates and the Commons come from people using Kombuis. Every record goes through
 // the store, so each has revision 1 and an event in the day's log. The tests' sample story is a test fixture
 // (test/fixtures/sample-story/kombuisco.js), handed in as `story`.
 //

@@ -197,3 +197,14 @@ Suggested next steps:
 - [ ] Pick a thin first slice, for example Product Studio to Build Studio for one repository: story in, approved pull request out
 - [ ] Detailed design of the Agent Orchestrator and the Delivery Flow Engine
 - [ ] Create the repository and the module layout
+
+
+## Decisions of 2026-12-08 (gap review)
+
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+
+- **A4** is unchanged in substance. Sign-in is local first, then Google; Microsoft Entra ID comes later.
+- **Integration services** are four: Jira, Bitbucket, Target Process and Figma. Each is a separate process working only through `system/kombuisco/integrations/<system>/` (A8).
+- **Sandbox Runners** run on the local VM provided by the infrastructure accelerator (`nooblyjs-accl-infrastructure`), decided 2026-12-08. Data residency for model providers stays open (D9).
+- **Merging** is allowed for people only, through the write gate (K12). Teammates never merge.
+- **Findings** expire: a High risk accepted by an approver expires and must be accepted again when it lapses (D11, decided 2026-12-08).

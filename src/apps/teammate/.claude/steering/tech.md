@@ -26,7 +26,7 @@ tags: [nooblyjs-ai-teammate, steering]
 | Standalone | **None** (§2). Express is the solution's; the tests' stand-in host uses it |
 | `agent.action` | `system: 'teammates'`, or the calling app's system for a `runTask` on its behalf |
 | `services` | `host.service('teammates')`: `roster`, `get`, `availability`, `provider`, **`runTask`**, listed in noobly `tech.md` §8b. Every agent action in NooblyJS is a `runTask`, so keep them small and stable |
-| Pages | The old pages run unchanged through `public/js/bridge.js` (`legacyPage`); port them to the frame's contract one at a time (`../../../.claude/guides/porting-an-app.md`, which uses this repo as the worked example) |
+| Pages | The old pages run unchanged through `public/js/bridge.js` (`legacyPage`); port them to the frame's contract one at a time (the hosted-app contract in `kombuisco.md`; this repo is its worked example) |
 
 ## 2. Hosted only
 

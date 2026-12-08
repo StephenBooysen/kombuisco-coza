@@ -1,4 +1,4 @@
-// The stylesheet every KombuisCo element adopts (K01). The classes of the reference stylesheet
+// The stylesheet every Kombuis element adopts (K01). The classes of the reference stylesheet
 // (.claude/steering/design/styles/kombuisco-reference.css), reading --kr-* tokens from tokens.css. Inside a shadow root
 // these names cannot clash with the page.
 

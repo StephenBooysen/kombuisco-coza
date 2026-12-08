@@ -1,7 +1,7 @@
 {
   "name": "kombuisco-vscode",
-  "displayName": "KombuisCo",
-  "description": "KombuisCo in the editor: factory records as markdown (K07.8), the KombuisCo view, task commands, approvals and run detail (K07.6), and the status bar item (K07.7).",
+  "displayName": "Kombuis",
+  "description": "Kombuis in the editor: factory records as markdown (K07.8), the Kombuis view, task commands, approvals and run detail (K07.6), and the status bar item (K07.7).",
   "version": "0.2.0",
   "publisher": "kombuisco",
   "private": true,
@@ -18,7 +18,7 @@
   "contributes": {
     "icons": {
       "kombuisco-mark": {
-        "description": "The one-colour KombuisCo mark",
+        "description": "The one-colour Kombuis mark",
         "default": {
           "fontPath": "./media/kombuisco-icons.ttf",
           "fontCharacter": "\\E001"
@@ -29,7 +29,7 @@
       "activitybar": [
         {
           "id": "kombuisco",
-          "title": "KombuisCo",
+          "title": "Kombuis",
           "icon": "media/kombuisco/brand/kombuisco-mark-mono.svg"
         }
       ]
@@ -38,28 +38,28 @@
       "kombuisco": [
         {
           "id": "kombuisco.tree",
-          "name": "KombuisCo",
+          "name": "Kombuis",
           "icon": "media/kombuisco/brand/kombuisco-mark-mono.svg"
         }
       ]
     },
     "commands": [
-      { "command": "kombuisco.signIn", "title": "KombuisCo: Sign in" },
-      { "command": "kombuisco.setToken", "title": "KombuisCo: Set factory token" },
-      { "command": "kombuisco.open", "title": "KombuisCo: Open a record" },
-      { "command": "kombuisco.refresh", "title": "KombuisCo: Refresh", "icon": "$(refresh)" },
-      { "command": "kombuisco.openApprovals", "title": "KombuisCo: Open approvals", "icon": "$(kombuisco-mark)" },
-      { "command": "kombuisco.openRun", "title": "KombuisCo: Open a run" },
-      { "command": "kombuisco.pickUp", "title": "KombuisCo: Pick up a task" },
-      { "command": "kombuisco.handToTeammate", "title": "KombuisCo: Hand a task to a coding teammate" },
-      { "command": "kombuisco.takeBack", "title": "KombuisCo: Take a task back" },
-      { "command": "kombuisco.openDesign", "title": "KombuisCo: Open the technical design" },
-      { "command": "kombuisco.postToCommons", "title": "KombuisCo: Post to the Commons" },
-      { "command": "kombuisco.openRecord", "title": "KombuisCo: Open the record" },
-      { "command": "kombuisco.openChannel", "title": "KombuisCo: Open a Commons channel" }
+      { "command": "kombuisco.signIn", "title": "Kombuis: Sign in" },
+      { "command": "kombuisco.setToken", "title": "Kombuis: Set factory token" },
+      { "command": "kombuisco.open", "title": "Kombuis: Open a record" },
+      { "command": "kombuisco.refresh", "title": "Kombuis: Refresh", "icon": "$(refresh)" },
+      { "command": "kombuisco.openApprovals", "title": "Kombuis: Open approvals", "icon": "$(kombuisco-mark)" },
+      { "command": "kombuisco.openRun", "title": "Kombuis: Open a run" },
+      { "command": "kombuisco.pickUp", "title": "Kombuis: Pick up a task" },
+      { "command": "kombuisco.handToTeammate", "title": "Kombuis: Hand a task to a coding teammate" },
+      { "command": "kombuisco.takeBack", "title": "Kombuis: Take a task back" },
+      { "command": "kombuisco.openDesign", "title": "Kombuis: Open the technical design" },
+      { "command": "kombuisco.postToCommons", "title": "Kombuis: Post to the Commons" },
+      { "command": "kombuisco.openRecord", "title": "Kombuis: Open the record" },
+      { "command": "kombuisco.openChannel", "title": "Kombuis: Open a Commons channel" }
     ],
     "configuration": {
-      "title": "KombuisCo",
+      "title": "Kombuis",
       "properties": {
         "kombuisco.url": {
           "type": "string",

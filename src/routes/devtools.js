@@ -10,7 +10,7 @@ const STATUS = { 'not-configured': 503, unauthorised: 502, scope: 403, 'not-foun
 /** A connector's refusal as an API error, in words that say which tool and why. */
 function fail(tool, r) {
   const scope = r.scope ? ` (it needs ${r.scope})` : '';
-  const message = r.reason === 'scope' ? `KombuisCo's ${tool} token cannot read this${scope}.` : r.message;
+  const message = r.reason === 'scope' ? `Kombuis's ${tool} token cannot read this${scope}.` : r.message;
   return new HttpError(STATUS[r.reason] ?? 502, `${tool.toLowerCase()}_${String(r.reason).replace(/-/g, '_')}`, message, { tool, reason: r.reason, ...(r.scope ? { scope: r.scope } : {}) });
 }
 
@@ -30,7 +30,7 @@ export function devtoolsRoutes({ express, devtools, auditLog, events, requireSig
     Object.assign(res.locals.audit, { from: before, to: after });
     await events.emit('devtools.config_changed', {
       system: 'platform',
-      summary: `changed what KombuisCo reads: Jira ${after.jira.projects.join(', ') || 'nothing'}; Bitbucket ${[...after.bitbucket.projects, ...after.bitbucket.repositories].join(', ') || 'nothing'}`,
+      summary: `changed what Kombuis reads: Jira ${after.jira.projects.join(', ') || 'nothing'}; Bitbucket ${[...after.bitbucket.projects, ...after.bitbucket.repositories].join(', ') || 'nothing'}`,
     }, { actor: req.person.id });
     res.json({ config: after });
   }));

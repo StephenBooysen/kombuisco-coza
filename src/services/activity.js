@@ -42,7 +42,7 @@ export function createActivity({ store, people, clock = Date }) {
     if (event.actor && event.actor !== 'system' && (dir.agents.has(event.actor) || p.actorKind === 'agent')) {
       return { id: event.actor, name: p.actorName ?? titleCase(event.actor), kind: 'agent' };
     }
-    return { id: event.actor ?? 'system', name: p.actorName ?? 'KombuisCo', kind: 'system' };
+    return { id: event.actor ?? 'system', name: p.actorName ?? 'Kombuis', kind: 'system' };
   }
 
   /** A sentence for an event that carries no summary: "spec.updated" on PRD-031 → "updated spec PRD-031". */

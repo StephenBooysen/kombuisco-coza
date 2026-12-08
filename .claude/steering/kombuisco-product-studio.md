@@ -280,3 +280,14 @@ Opened on 5 December 2026:
 
 - [Aha! product overview](https://support.aha.io/aha-software/overview/aha-product-overview)
 - [Introducing Productboard Spark](https://www.productboard.com/blog/introducing-spark-agentic-product-system/) (22 June 2026)
+
+
+## Decisions of 2026-12-08 (gap review)
+
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+
+- **Strategy, portfolios and the value layer are in scope** (decided, K09): strategic themes (with measures, horizon and executive owner), value streams (steps and the products that deliver each step, with target and actual flow time), portfolios, a products register (stage, owner, budget, gate approvers, integrations, environments, teammates), and portfolio epics.
+- **Lean portfolio management** (decided, K09): portfolio epics go through Captured, Reviewing, Analysing, Ready, Implementing and Done. A go/no-go decision sits between Analysing and Ready, and between Ready and Implementing. A portfolio's WIP limit caps the epics in Implementing.
+- **Default prioritisation method:** [PLACEHOLDER: the owner confirms the default method]. The design shows RICE for ideas and WSJF for portfolio epics.
+- **The public ideas portal is in scope** (decided, K10): public, no sign-in, with voting and comments; promotion to an epic keeps the link.
+- **Product vision and positioning belong to the product** (CHG-017), entered in the product's Strategy screen.

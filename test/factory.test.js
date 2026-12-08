@@ -43,7 +43,7 @@ test('every page URL under /factory is the frame; its module, pages and scoped s
   for (const page of ['/factory', '/factory/line', '/factory/runs', '/factory/runs/run-214', '/factory/inbox', '/factory/metrics?since=30d']) {
     const res = await c.get(page);
     assert.equal(res.status, 200, page);
-    assert.match(await res.text(), /<script type="module" src="\/ui\/js\/frame\.js">/, page);
+    assert.match(await res.text(), /<script type="module" src="\/js\/frame\/frame\.js">/, page);
   }
   const mod = await c.get('/factory/js/module.js');
   assert.equal(mod.status, 200);

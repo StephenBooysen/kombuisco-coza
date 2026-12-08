@@ -8,4 +8,4 @@ okf_version: "0.2"
 
 ## Steering
 
-* [KombuisCo: the shared rules](steering/kombuisco.md) - The rules every part of the KombuisCo solution follows (the host, src/kombuisco/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kombuisco.md by npm run steering:sync.
+* [Kombuis: the shared rules](steering/kombuisco.md) - The rules every part of the Kombuis solution follows (the host, src/kombuisco/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kombuisco.md by npm run steering:sync.

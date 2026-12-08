@@ -1,7 +1,7 @@
 // What to notify a person of (K07.4, R3): approvals waiting for them, blockers and replies addressed to them. A pure
 // function of what was seen before and what the factory says now, so the Chrome service worker (and any other client)
 // only fetches and shows. A notification names the record and the person, never the content of a post (design,
-// "Notifications"): a private thread's words stay in KombuisCo.
+// "Notifications"): a private thread's words stay in Kombuis.
 //
 // The first check after install records what is there without notifying, so a person is not told about a backlog
 // they already know about. After that each gate and post is told once.
@@ -40,7 +40,7 @@ export function notificationsFor(state, { inbox = [], posts = [], at = null }) {
     out.push({
       id: `post:${p.id}`, kind, record: p.record ?? null,
       title: kind === 'blocker' ? `Blocker on ${on}` : kind === 'reply' ? `${who} replied on ${on}` : `${who} mentioned you on ${on}`,
-      message: kind === 'blocker' ? `${who} raised a blocker. Open it in KombuisCo.` : 'Open the thread in KombuisCo to read it.',
+      message: kind === 'blocker' ? `${who} raised a blocker. Open it in Kombuis.` : 'Open the thread in Kombuis to read it.',
     });
   }
 

@@ -41,13 +41,25 @@ test('the rail has Product, then Design, then the Factory after Home and the Com
   for (const name of [by.product.icon, by.design.icon, ...by.product.nav.map((n) => n.icon), ...by.design.nav.map((n) => n.icon)]) assert.match(kitIcons, new RegExp(`\\b${name}:`), `kit icon ${name}`);
 });
 
+test('the frame\'s portfolio switcher lists Product Studio\'s portfolios with their products and value streams (K08, owner decision 2026-12-08)', async () => {
+  const c = env.client();
+  await c.signIn('priya-s');
+  const { items } = (await c.json('/api/v1/shell/portfolios')).body;
+  // The test run's sample catalogue (CHG-019: in a test run only).
+  assert.deepEqual(items.map((p) => p.name), ['Digital', 'Buying', 'Banking']);
+  const digital = items.find((p) => p.name === 'Digital');
+  assert.equal(digital.id, 'pfl_digital');
+  assert.ok(digital.products.includes('Delivery') && digital.products.includes('Checkout'), JSON.stringify(digital.products));
+  assert.deepEqual(digital.valueStreams, ['Digital Commerce', 'Media and Advertising', 'Rewards', 'Data Monetisation']);
+});
+
 test('every page URL under /product is the frame; its module and scoped styles load; missing files are 404s', async () => {
   const c = env.client();
   await c.signIn('lerato-m');
   for (const page of ['/product', '/product/board', '/product/specs/PRD-031', '/product/board?product=Delivery']) {
     const res = await c.get(page);
     assert.equal(res.status, 200, page);
-    assert.match(await res.text(), /<script type="module" src="\/ui\/js\/frame\.js">/, page);
+    assert.match(await res.text(), /<script type="module" src="\/js\/frame\/frame\.js">/, page);
   }
   const mod = await c.get('/product/js/module.js');
   assert.equal(mod.status, 200);
@@ -99,7 +111,7 @@ test('Design shows the Product app\'s Architecture pages; an old /factory/produc
   for (const page of ['/design/architecture', '/design/architecture/PRD-031', '/factory/product/specs/PRD-031', '/factory/design/stories/PRD-031']) {
     const res = await c.get(page);
     assert.equal(res.status, 200, page);
-    assert.match(await res.text(), /<script type="module" src="\/ui\/js\/frame\.js">/, page);
+    assert.match(await res.text(), /<script type="module" src="\/js\/frame\/frame\.js">/, page);
   }
   // The pages Design draws are served from Product's folder.
   for (const file of ['/product/js/pages/architecture.js', '/product/js/pages/stage-list.js', '/design/js/product-pages.js']) assert.equal((await c.get(file)).status, 200, file);

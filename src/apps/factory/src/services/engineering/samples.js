@@ -1,7 +1,7 @@
 // @ts-check
 // The test runs and defects the Engineering and Test pages show (CHG-008), from the Factory's folder:
 // data/build/testing/runs.yaml and data/build/testing/defects/*.md, Markdown with YAML front matter and YAML, so a person
-// can read and change them. Phases 16e and 20 record them for real. KombuisCo writes no sample ones (CHG-019): the tests
+// can read and change them. Phases 16e and 20 record them for real. Kombuis writes no sample ones (CHG-019): the tests
 // bring the seed story's (test/fixtures/sample-story/samples.js).
 //
 //   readSamples(home)   the runs and defects that are there

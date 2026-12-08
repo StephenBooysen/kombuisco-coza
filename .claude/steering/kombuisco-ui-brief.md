@@ -91,7 +91,7 @@ A left rail grouped by studio, with the same order everywhere. In the side panel
 8. **Teammates**
 9. **Factory Console** (admins)
 
-A global top bar holds search (records, people, teammates), the product switcher, a "Needs you" counter, notifications and the user menu. A delivery-flow breadcrumb (Product > Design > Build > Ops) appears on every work item and shows which gate it is at.
+A global top bar holds search (records, people, teammates), the portfolio switcher (a portfolio holds the products, objectives and epics; owner decision 2026-12-08), a "Needs you" counter, notifications and the user menu. A delivery-flow breadcrumb (Product > Design > Build > Ops) appears on every work item and shows which gate it is at.
 
 ## Shared components
 
@@ -269,3 +269,15 @@ There are four gates in the flow (product package, design package, build package
 6. The nine key flows as clickable prototypes.
 
 Start with Home and the Approvals inbox, the Product Studio epic page, and the four approval gates, because they carry the factory's core idea.
+
+
+## Decisions of 2026-12-08 (gap review)
+
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+
+- **Home** has four items, as this brief lists them: For you, Approvals inbox, Activity, Metrics. The current Overview, Lifecycle and Teams & roles items are not part of the target.
+- **Campaigns** is removed from the rail. Its page is not carried into the new frame.
+- **Platform** is the Ops-side screen of environments, infrastructure changes, drift and golden paths (see the Ops Studio section of this brief), and the Console carries the factory settings.
+- **Chrome:** one extension, with the side panel extended per studio (not five extensions).
+- **Name:** the platform is Kombuis; the project is kombuisco.
+- **Data:** every screen reads its content from the data folder. The design's sample content is reference only.

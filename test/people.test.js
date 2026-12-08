@@ -28,7 +28,7 @@ test('step 1: Naledi (no profile) is sent to onboarding from any page, with Prod
   }
   const page = await c.get('/onboarding');
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /Set up KombuisCo around the work you actually do\./);
+  assert.match(await page.text(), /Set up Kombuis around the work you actually do\./);
   const { body } = await c.json('/api/v1/me/onboarding');
   assert.deepEqual(body.suggested, { role: 'product-manager', jobTitle: 'Product Manager, Digital' });
   assert.deepEqual(body.roles.map((r) => r.name), [

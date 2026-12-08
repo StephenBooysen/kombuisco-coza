@@ -71,7 +71,7 @@ export function createNotify({ store, people, profiles, connector, cards, events
       conversationId = await connector.createPersonal({ serviceUrl: ref.serviceUrl, tenantId: ref.tenantId, userId: ref.userId });
       await store.writeYaml([...PEOPLE_DIR, `${person.id}.yaml`], { ...ref, conversationId, updatedAt: new Date(clock.now()).toISOString() });
     }
-    const a = { via: 'teams', serviceUrl: ref.serviceUrl, conversationId, recipient: { id: ref.botId ?? `28:${config.teams?.appId}`, name: 'KombuisCo' }, from: { id: ref.userId, name: person.name } };
+    const a = { via: 'teams', serviceUrl: ref.serviceUrl, conversationId, recipient: { id: ref.botId ?? `28:${config.teams?.appId}`, name: 'Kombuis' }, from: { id: ref.userId, name: person.name } };
     await connector.send(a, activity);
     return { sent: true };
   }
@@ -94,12 +94,12 @@ export function createNotify({ store, people, profiles, connector, cards, events
 
   async function email(person, approval) {
     if (!emailReady) return { sent: false, why: 'email is not set up (MS_GRAPH_* in NooblyJS\'s environment)' };
-    if (!person.email) return { sent: false, why: 'they have no email address in KombuisCo' };
-    const html = `<p style="font-family:Segoe UI,Arial,sans-serif;color:#241C1A">An approval in KombuisCo is waiting for you.</p>
+    if (!person.email) return { sent: false, why: 'they have no email address in Kombuis' };
+    const html = `<p style="font-family:Segoe UI,Arial,sans-serif;color:#241C1A">An approval in Kombuis is waiting for you.</p>
 <p style="font-family:Segoe UI,Arial,sans-serif;font-size:16px;color:#241C1A"><strong>${escapeHtml(approval.title)}</strong></p>
 <p style="font-family:Segoe UI,Arial,sans-serif;color:#3A4456">${escapeHtml(approval.kind)} · ${escapeHtml(approval.item)} · asked by ${escapeHtml(approval.requestedBy)}</p>
 <p><a href="${escapeHtml(approval.url)}" style="font-family:Segoe UI,Arial,sans-serif;background:#C2471F;color:#FFFFFF;padding:10px 18px;border-radius:999px;text-decoration:none">Open the approval</a></p>
-<p style="font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#4A5466">Decide it in KombuisCo. Replying to this email does nothing.</p>`;
+<p style="font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#4A5466">Decide it in Kombuis. Replying to this email does nothing.</p>`;
     const res = await fetchImpl(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(graph.sender)}/sendMail`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${await graphAccessToken()}` },
@@ -125,7 +125,7 @@ export function createNotify({ store, people, profiles, connector, cards, events
       title: String(p.summary ?? '').replace(/^asked for (the )?review of /i, '') || p.itemId || 'An approval',
       item: p.itemId ?? '',
       kind: KIND_WORDS[p.type] ?? 'Approval',
-      requestedBy: asker?.name ?? p.actorName ?? 'KombuisCo',
+      requestedBy: asker?.name ?? p.actorName ?? 'Kombuis',
       url: linkTo(`/home/approvals?id=${encodeURIComponent(p.approvalId)}`),
     };
     const results = [];
@@ -171,7 +171,7 @@ export function createNotify({ store, people, profiles, connector, cards, events
     let result;
     try {
       if (onCall?.serviceUrl && onCall?.conversationId && connector.configured) {
-        await connector.send({ via: 'teams', serviceUrl: onCall.serviceUrl, conversationId: onCall.conversationId, recipient: { id: `28:${config.teams?.appId}`, name: 'KombuisCo' }, from: { id: 'on-call', name: 'On call' } }, activity);
+        await connector.send({ via: 'teams', serviceUrl: onCall.serviceUrl, conversationId: onCall.conversationId, recipient: { id: `28:${config.teams?.appId}`, name: 'Kombuis' }, from: { id: 'on-call', name: 'On call' } }, activity);
         result = { sent: true, where: 'teams' };
       } else if (onCallSimulator) {
         await connector.send({ via: 'simulator', conversationId: onCallSimulator }, activity);
@@ -207,7 +207,7 @@ export function createNotify({ store, people, profiles, connector, cards, events
     for (const id of [...new Set(to.filter((x) => typeof x === 'string' && x))]) {
       const person = await people.get(id).catch(() => null);
       if (!person?.active) {
-        results.push({ person: id, told: false, why: 'no active KombuisCo record' });
+        results.push({ person: id, told: false, why: 'no active Kombuis record' });
         continue;
       }
       const notice = { id: `ntc_${crypto.randomBytes(6).toString('hex')}`, key: key ? String(key).slice(0, 200) : null, title: words, text: body, link, system, itemId, at };

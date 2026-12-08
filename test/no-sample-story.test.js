@@ -1,5 +1,5 @@
-// CHG-019: KombuisCo writes no sample content. The Acme Retail story lives only in test fixtures (test/fixtures/sample-story/
-// and src/apps/<app>/test/fixtures/sample-story/), and reaches KombuisCo only through createApp({ sampleStory }) in a test
+// CHG-019: Kombuis writes no sample content. The Acme Retail story lives only in test fixtures (test/fixtures/sample-story/
+// and src/apps/<app>/test/fixtures/sample-story/), and reaches Kombuis only through createApp({ sampleStory }) in a test
 // run. A shipped file that imports a story, or a seed folder that holds one, fails here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,7 +34,7 @@ test('CHG-019: no shipped code imports a sample story', () => {
 
 test('CHG-019: no seed folder holds the sample story: its people, items, findings, designs or teammates', () => {
   const SAMPLE = /PRD-0\d\d|IDEA-0\d\d|INF-0\d\d|FND-0\d\d|STORY-0\d\d|lerato-m|thabo-n|priya-s|naledi-k|delivery-squad|web-storefront|slots-api|Juno Park|Otis Fern|sampleData: true/;
-  // The onboarding copy names example agents, which KombuisCo swaps for the teammate hired here (work-roles.js).
+  // The onboarding copy names example agents, which Kombuis swaps for the teammate hired here (work-roles.js).
   const COPY = new Set(['src/seed/data/system/config/work-roles.yaml']);
   const seedDirs = [path.join(ROOT, 'src', 'seed', 'data'), path.join(ROOT, 'src', 'lifecycle', 'seed', 'data')];
   for (const app of fs.readdirSync(path.join(ROOT, 'src', 'apps'))) {

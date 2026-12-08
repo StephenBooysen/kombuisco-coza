@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: KombuisCo Factory API
+  title: Kombuis Factory API
   version: 0.1.0
   summary: The factory is an API (APP-2). Both extensions and every other client use only these routes.
   description: |
@@ -997,6 +997,10 @@ paths:
       tags: [Search and index]
       operationId: search
       summary: BM25 keyword search over every record you can see (settings are never searched).
+      description: >-
+        Lists the hits, best first, a page at a time (items, total, next_cursor). K08 adds `groups`: the best hits of
+        each type, best group first, with a group of people (type `person`) from the host when no product or epic is
+        named. `types` narrows the search to several types; `person` asks for people only.
       x-permission: read
       parameters:
         - name: q
@@ -1006,15 +1010,87 @@ paths:
         - name: type
           in: query
           schema: { type: string }
+        - name: types
+          in: query
+          description: Comma-separated record types (and `person`), as `type` for several.
+          schema: { type: string }
+        - name: per_group
+          in: query
+          description: How many hits each group carries (1 to 20, default 5).
+          schema: { type: integer, minimum: 1, maximum: 20 }
         - $ref: '#/components/parameters/product'
         - $ref: '#/components/parameters/epic'
         - $ref: '#/components/parameters/limit'
         - $ref: '#/components/parameters/cursor'
       responses:
-        '200': { $ref: '#/components/responses/RecordList' }
+        '200':
+          description: The hits, a page at a time, and the best of each type.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total, next_cursor, groups]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/RecordSummary' } }
+                  total: { type: integer }
+                  next_cursor: { type: [string, 'null'] }
+                  groups:
+                    type: array
+                    items:
+                      type: object
+                      required: [type, total, items]
+                      properties:
+                        type: { type: string }
+                        total: { type: integer }
+                        items: { type: array, items: { type: object } }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+
+  /records/{id}:
+    get:
+      tags: [Search and index]
+      operationId: getRecord
+      summary: Any record by its id, whatever its type (K08, the record page). Settings are not served here.
+      x-permission: read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /records/{id}/activity:
+    get:
+      tags: [Search and index]
+      operationId: getRecordActivity
+      summary: The events of the log about one record, newest first, from the last 90 days (K08, the record page's Activity tab).
+      x-permission: read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: The record's events.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { type: object } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /index:
     get:

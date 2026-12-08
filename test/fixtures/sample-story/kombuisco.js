@@ -2,7 +2,7 @@
 // starting teammates (the nine named teammates of the design active, the other seven drafts) and the epic EP-031,
 // "Same-day delivery slots", with its features, stories, tasks, artifacts, a defect and its channel in the Commons.
 //
-// A test fixture (CHG-019): KombuisCo itself never writes it. createKombuisCo({ story }) calls writeKombuisCoStory() on an empty
+// A test fixture (CHG-019): Kombuis itself never writes it. createKombuisCo({ story }) calls writeKombuisCoStory() on an empty
 // factory folder in place of its default settings; every record goes through the store, so each has revision 1 and an
 // event in the day's log.
 import { TEMPLATES, templateOf } from '../../../src/kombuisco/teammates/catalogue.js';
@@ -113,7 +113,7 @@ function sample(now) {
     [`${E}/tasks/TK-117-slot-api-contract.md`, { id: 'TK-117', type: 'task', title: 'Slot API contract', status: 'done', product: 'delivery', epic: 'EP-031', story: 'ST-311', assignee: 'bo', ...by('priya-s') }, ''],
     [`${E}/tasks/TK-118-slot-picker-component.md`, {
       id: 'TK-118', type: 'task', title: 'Slot picker component', status: 'in-progress', product: 'delivery', epic: 'EP-031', story: 'ST-311', assignee: 'bo',
-      // K07.6: Bo's pull request, waiting for two people's review (KombuisCo never merges it, D10).
+      // K07.6: Bo's pull request, waiting for two people's review (Kombuis never merges it, D10).
       pull_request: { key: 'bitbucket:acme/checkout-web#42', url: 'https://bitbucket.org/acme/checkout-web/pull-requests/42', title: 'TK-118 Slot picker component', state: 'open', author: 'bo', reviewers: ['priya-s', 'stevie'] },
       ...by('priya-s'),
     }, ''],
@@ -155,7 +155,7 @@ function sample(now) {
 }
 
 /**
- * Writes the story into an empty factory folder through `store`, from KombuisCo's default settings rows ([rel, data]).
+ * Writes the story into an empty factory folder through `store`, from Kombuis's default settings rows ([rel, data]).
  * Returns the paths written.
  */
 export async function writeKombuisCoStory(store, { now = new Date().toISOString(), settings = [] } = {}) {

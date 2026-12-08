@@ -23,11 +23,12 @@ process.env.AI_PROVIDER = 'mock';
 const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), 'noobly-e2e-'));
 const store = new FsStore(dataDir);
 // On the seed story's weekday, whatever day the run is (BUG-001): the dev clock is moved there before NooblyJS starts.
-// CHG-019: KombuisCo writes no sample content; the stories run on the Acme Retail story, a test fixture.
+// CHG-019: Kombuis writes no sample content; the stories run on the Acme Retail story, a test fixture.
 const now = await pinClock(store);
 await seedFiles(store);
 await writeHostStory(store, { now });
-await store.writeYaml(['config', 'hosted-apps.yaml'], {
+// BUG-008: the host reads system/config/hosted-apps.yaml; the old config/ path left the e2e host on the default apps.
+await store.writeYaml(['system', 'config', 'hosted-apps.yaml'], {
   apps: [
     { package: 'nooblyjs-ai-product', mountPath: '/product', enabled: true },
     { package: 'nooblyjs-ai-design', mountPath: '/design', enabled: true },

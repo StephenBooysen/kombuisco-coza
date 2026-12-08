@@ -223,7 +223,7 @@ test('step 6: Summarise thread posts what was said and what changed; the other c
   assert.equal(adrs.message.cards[0].rows[0].label, 'ADR-014');
   assert.equal((await post(lerato, '/api/v1/chat/threads/thr_PRD-031/actions', { action: 'gate-failed' })).status, 400, 'not a chip on an item thread');
   const gate = await (await post(lerato, '/api/v1/chat/threads/thr_repo-acme__slots-api/actions', { action: 'gate-failed' })).json();
-  assert.match(gate.message.text, /Software Factory, which joins KombuisCo in Phase 7/);
+  assert.match(gate.message.text, /Software Factory, which joins Kombuis in Phase 7/);
 });
 
 test('step 7: every message is in data/chat/messages/thr_PRD-031/<today>.yaml with author, mentions and cost, and never edited', async () => {
@@ -295,7 +295,7 @@ test('a paused teammate does not answer: NooblyJS says why, nothing is billed, a
   await settled();
   const { messages, working } = await threadOf(lerato);
   const line = messages.at(-1);
-  assert.deepEqual(line.author, { id: 'system', name: 'KombuisCo', kind: 'system' });
+  assert.deepEqual(line.author, { id: 'system', name: 'Kombuis', kind: 'system' });
   assert.equal(line.text, "Sable Reyes didn't pick this up. Sable Reyes is paused. Resume them to assign work. Nothing was billed.");
   assert.equal(line.replyTo, message.id);
   assert.equal(line.costUsd, undefined);

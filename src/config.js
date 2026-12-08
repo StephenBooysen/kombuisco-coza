@@ -105,7 +105,7 @@ export function loadConfig(env = process.env, { cwd = process.cwd() } = {}) {
     host: env.HOST || DEFAULT_HOST,
     port,
     dataDir: path.resolve(cwd, env.DATA_DIR || 'data'),
-    // The KombuisCo factory folder (K02-3): the files /v1 serves. Inside DATA_DIR unless KOMBUISCO_DIR says otherwise.
+    // The Kombuis factory folder (K02-3): the files /v1 serves. Inside DATA_DIR unless KOMBUISCO_DIR says otherwise.
     kombuiscoTokenSecret,
     kombuiscoDir: env.KOMBUISCO_DIR ? path.resolve(cwd, env.KOMBUISCO_DIR) : path.resolve(cwd, env.DATA_DIR || 'data', 'system', 'kombuisco'),
     devLogin,

@@ -1,6 +1,6 @@
 // The sample story's Teammates side (the design mockups' roster, with the PRD-031 story's architect and Infrastructure's
 // drafting agent): ten hired teammates, their memory, timesheets and invoices, automation, a schedule and the Team
-// board. A test fixture (CHG-019): KombuisCo itself never writes it.
+// board. A test fixture (CHG-019): Kombuis itself never writes it.
 import { SETTINGS as DEFAULT_SETTINGS } from '../../../src/config/seed-data.js';
 
 /** The story's settings: Stevie owns the team; the last three cost centres are the story's teams. */

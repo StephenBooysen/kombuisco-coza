@@ -1,4 +1,4 @@
-// KombuisCo K03: identity and access. Google and Entra ID sign-in (an ID token, or a code with its PKCE verifier), the
+// Kombuis K03: identity and access. Google and Entra ID sign-in (an ID token, or a code with its PKCE verifier), the
 // factory token and its refresh, roles from access.yaml, teammates and services that never approve, secrets by name,
 // and the test script: a person outside the allowed domain is refused; a teammate asked to approve is refused and
 // audited; a service's change names the service; a known secret value is nowhere in what the factory says or keeps.

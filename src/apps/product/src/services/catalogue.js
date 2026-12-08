@@ -493,7 +493,7 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
       repos = [];
       for (const ref of repositories) {
         const found = typeof platform?.repository === 'function' ? await platform.repository(String(ref)) : null;
-        if (!found) throw new HttpError(422, 'unknown_repository', `${String(ref).slice(0, 80)} is not a repository KombuisCo knows. Platform · Repositories lists them.`, { repositories: String(ref).slice(0, 80) });
+        if (!found) throw new HttpError(422, 'unknown_repository', `${String(ref).slice(0, 80)} is not a repository Kombuis knows. Platform · Repositories lists them.`, { repositories: String(ref).slice(0, 80) });
         if (found.gone) throw new HttpError(422, 'repository_gone', `${found.name} is no longer in Bitbucket.`, { repositories: found.name });
         if (!repos.includes(found.name)) repos.push(found.name);
       }
@@ -505,7 +505,7 @@ export function createCatalogue({ repos, host, log, documents = null, hierarchy 
         if (!JIRA_PROJECT.test(jira)) throw new HttpError(400, 'bad_request', `"${String(jiraProject).slice(0, 30)}" is not a Jira project key.`, { jiraProject: 'invalid' });
         const devtools = host.service('devtools');
         const readable = devtools ? (await devtools.config()).jira.projects : null;
-        if (readable && !readable.includes(jira)) throw new HttpError(422, 'jira_project_not_read', `KombuisCo does not read the Jira project ${jira}. An Owner adds it in Platform · Settings · Integrations.`, { jiraProject: jira });
+        if (readable && !readable.includes(jira)) throw new HttpError(422, 'jira_project_not_read', `Kombuis does not read the Jira project ${jira}. An Owner adds it in Platform · Settings · Integrations.`, { jiraProject: jira });
       }
     }
     const result = await change((c) => {

@@ -35,7 +35,7 @@ export const page = ({ title, body }) => html`<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · KombuisCo</title>
+<title>${title} · Kombuis</title>
 <link rel="icon" href="/kombuisco/brand/favicon/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/ui/css/tokens.css">
 <link rel="stylesheet" href="/ui/css/base.css">

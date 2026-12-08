@@ -1,4 +1,4 @@
-// npm run docs:okf            makes every KombuisCo document follow the Open Knowledge Format (OKF) v0.2
+// npm run docs:okf            makes every Kombuis document follow the Open Knowledge Format (OKF) v0.2
 // npm run docs:okf -- --check changes nothing; exits 1 if a document or an index does not conform
 //
 // OKF (https://github.com/GoogleCloudPlatform/open-knowledge-format, SPEC.md v0.2): a knowledge bundle is a folder of

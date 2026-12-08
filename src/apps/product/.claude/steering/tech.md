@@ -35,7 +35,7 @@ tags: [nooblyjs-ai-product, steering]
 
 ## 2. Screens (this repo's UI module)
 
-The Product Factory screens are this repo's, like Teammates' (`../../../.claude/guides/porting-an-app.md`).
+The Product Factory screens are this repo's, like Teammates' (the hosted-app contract in `.claude/steering/kombuisco.md`).
 `public/js/module.js` exports the route table; each page in `public/js/pages/` takes
 `render(view, { params, query, ctx, route })` and talks to the API only through `ctx.api` (which sends the
 host's CSRF token). Rules:

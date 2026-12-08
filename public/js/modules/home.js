@@ -1,5 +1,6 @@
 // Home (built-in app at /): the cross-cutting screens (product.md §5.2). For you and Teams & roles (Phase 3) and Overview,
-// Lifecycle, Approvals and Activity (Phase 2) and Metrics (Phase 10) are built.
+// Lifecycle, Approvals and Activity (Phase 2) and Metrics (Phase 10) are built. K08 puts For you, Approvals, Activity and
+// Metrics on the rail (shell.yaml); Overview, Lifecycle and Teams & roles stay routable, linked from other pages.
 
 export const routes = [
   { path: '/', nav: 'for-you', title: 'For you', page: () => import('../pages/home/for-you.js') },
@@ -11,4 +12,8 @@ export const routes = [
   { path: '/home/activity', nav: 'activity', title: 'Activity', page: () => import('../pages/home/activity.js') },
   { path: '/home/metrics', nav: 'metrics', title: 'Metrics', page: () => import('../pages/home/metrics.js') },
   { path: '/home/teams', nav: 'teams', title: 'Teams & roles', page: () => import('../pages/home/teams.js') },
+  // K08: the pages a search result or a record id opens, on the record and gate layouts; off the rail.
+  { path: '/home/records/:id', title: 'Record', page: () => import('../pages/home/record.js') },
+  { path: '/home/gates/:id', title: 'Approval', page: () => import('../pages/home/gate.js') },
+  { path: '/home/people/:id', title: 'Person', page: () => import('../pages/home/person.js') },
 ];

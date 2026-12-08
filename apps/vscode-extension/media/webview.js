@@ -1,4 +1,4 @@
-// The KombuisCo webviews in VS Code (K07.6, R4.3): approvals and run detail, drawn with the K01 components (media/kombuisco/,
+// The Kombuis webviews in VS Code (K07.6, R4.3): approvals and run detail, drawn with the K01 components (media/kombuisco/,
 // copied from public/kombuisco/ by npm run clients:sync). The webview holds no token and calls nothing: the extension reads
 // the factory and posts ready data here (apps/kombuisco-client/views.js); a vote is posted back to the extension, which
 // sends it to the Factory API and posts the answer.

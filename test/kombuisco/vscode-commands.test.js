@@ -1,6 +1,6 @@
 // K07.6, K07.7 and K03 in VS Code: the commands (pick up, hand to a coding teammate, take back, open the technical design,
 // post to the Commons), the approvals and run webviews, the status bar item and sign-in, driven through a stub `vscode`
-// (test/kombuisco/vscode-stub.js) over a live KombuisCo. The test 2 of the K07 test script (a stale save opens the merge choice)
+// (test/kombuisco/vscode-stub.js) over a live Kombuis. The test 2 of the K07 test script (a stale save opens the merge choice)
 // is in client-vfs.test.js and client-records.test.js.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -185,7 +185,7 @@ test('K03: sign in keeps the factory token and its refresh token in SecretStorag
   await captured.commands['kombuisco.signIn']();
   assert.equal(captured.secrets.get('kombuisco.token'), 'test-person');
   assert.equal(captured.secrets.get('kombuisco.refresh'), 'r1');
-  assert.match(lastMessage().text, /Signed in to KombuisCo as Stevie/);
+  assert.match(lastMessage().text, /Signed in to Kombuis as Stevie/);
 });
 
 test('K03: an expired token is refreshed once, the new refresh token kept, and the call made again', async () => {

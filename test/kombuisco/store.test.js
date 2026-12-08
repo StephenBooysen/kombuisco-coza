@@ -1,4 +1,4 @@
-// KombuisCo K02: the store library (R2, R3, R5.1). Revisions, atomic writes, lock files, the daily event log and ids.
+// Kombuis K02: the store library (R2, R3, R5.1). Revisions, atomic writes, lock files, the daily event log and ids.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';

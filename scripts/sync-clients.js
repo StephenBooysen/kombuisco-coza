@@ -1,4 +1,4 @@
-// npm run clients:sync: copies KombuisCo's components (public/kombuisco/, K01) and the clients' shared library
+// npm run clients:sync: copies Kombuis's components (public/kombuisco/, K01) and the clients' shared library
 // (apps/kombuisco-client/) into the two extensions, which cannot load files from outside their own folder (K07, R4.3):
 //
 //   public/kombuisco/        -> apps/chrome-extension/kombuisco/      and apps/vscode-extension/media/kombuisco/

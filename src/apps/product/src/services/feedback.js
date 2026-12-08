@@ -93,7 +93,7 @@ export function createFeedback({ repos, host, log }) {
       jiraKey = String(body.jiraKey ?? '').trim().toUpperCase();
       if (!JIRA_KEY.test(jiraKey)) throw invalid('Give the Jira issue key, like DTE-60.', { jiraKey: 'a Jira issue key' });
       const jira = host.service?.('devtools')?.jira;
-      const read = jira?.issue ? await jira.issue(jiraKey).catch((err) => ({ ok: false, message: err.message })) : { ok: false, message: 'KombuisCo is not connected to Jira here.' };
+      const read = jira?.issue ? await jira.issue(jiraKey).catch((err) => ({ ok: false, message: err.message })) : { ok: false, message: 'Kombuis is not connected to Jira here.' };
       if (!read?.ok) throw new HttpError(422, 'jira_unreadable', `${jiraKey} could not be read from Jira: ${read?.message ?? 'no answer'}. Paste its text instead, with the source "Typed in".`);
       const issue = read.issue ?? {};
       text = clean([issue.summary, issue.description].filter(Boolean).join('\n\n'), TEXT_MAX) || text;
@@ -102,7 +102,7 @@ export function createFeedback({ repos, host, log }) {
     let from = null;
     if (body.from?.id) {
       const person = await host.people.get(String(body.from.id)).catch(() => null);
-      if (!person) throw invalid(`${String(body.from.id).slice(0, 40)} is not someone in KombuisCo.`, { from: 'a person, or a name' });
+      if (!person) throw invalid(`${String(body.from.id).slice(0, 40)} is not someone in Kombuis.`, { from: 'a person, or a name' });
       from = { id: person.id, name: person.name };
     } else if (clean(body.from?.name, NAME_MAX)) from = { name: redact(clean(body.from.name, NAME_MAX)) };
     const product = await productNamed(clean(body.product, 40) || null);

@@ -4,7 +4,7 @@ import { html } from '/ui/js/html.js';
 import { pageHead, chips, swimlane, notice } from '/ui/js/components/index.js';
 import { workflowsApi, onChange, engineMissing, isMissing } from './lib.js';
 
-const HEAD = { eyebrow: 'KombuisCo · Lifecycle', title: 'Lifecycle', lead: 'Every item from idea to production, and where it is waiting.' };
+const HEAD = { eyebrow: 'Kombuis · Lifecycle', title: 'Lifecycle', lead: 'Every item from idea to production, and where it is waiting.' };
 const FILTERS = ['all', 'mine', 'waiting'];
 
 const health = (stages) => html`<section class="health" aria-label="Stage health">${stages.map((s) => html`<div class="health__stage${s.slowest ? ' health__stage--slowest' : ''}">

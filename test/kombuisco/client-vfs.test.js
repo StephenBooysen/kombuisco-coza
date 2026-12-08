@@ -1,4 +1,4 @@
-// K07.8 (the VS Code file system) and K07.9 (contract only): apps/kombuisco-client/vfs.js over a live KombuisCo server. The
+// K07.8 (the VS Code file system) and K07.9 (contract only): apps/kombuisco-client/vfs.js over a live Kombuis server. The
 // extension wraps this class; these tests cover the paths, listing, reading, saving and the stale save.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';

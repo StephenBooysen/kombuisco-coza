@@ -147,7 +147,7 @@ export function createBridge({ store, env, host, mountPath = '/factory', log = c
     const run = store.get('runs', item.pr.runId);
     if (!run) throw httpError(409, 'no_run', `${item.ref}'s run is not in this factory's log.`);
     if (item.pr.forge === 'bitbucket') {
-      throw httpError(409, 'merge_in_bitbucket', `${item.ref} is a Bitbucket pull request: merge it in Bitbucket. KombuisCo never merges there; it counts the merge once both approvals are given.`);
+      throw httpError(409, 'merge_in_bitbucket', `${item.ref} is a Bitbucket pull request: merge it in Bitbucket. Kombuis never merges there; it counts the merge once both approvals are given.`);
     }
     const sha = await branchHead(run);
     if (sha && sha !== item.pr.sha && sha !== run.steps?.deliver?.result?.sha) {
@@ -162,10 +162,10 @@ export function createBridge({ store, env, host, mountPath = '/factory', log = c
     const base = run.steps?.build?.result?.workspace?.baseRef ?? 'main';
     const result = await createLocalForge({ env }).merge(path.resolve(run.request.repo), {
       head: run.head, base, author: { name: person.name ?? person.id, email: `${person.id}@noobly.invalid` },
-      message: `Merge ${run.head}: ${run.title}\n\nMerged by ${person.name ?? person.id} in KombuisCo (${item.ref}), after ${names.join(' and ')}.`,
+      message: `Merge ${run.head}: ${run.title}\n\nMerged by ${person.name ?? person.id} in Kombuis (${item.ref}), after ${names.join(' and ')}.`,
     });
     if (!result.merged) throw httpError(409, 'not_merged', `${item.ref} was not merged: ${result.reason}.`);
-    store.append(`run:${run.id}`, 'run.merged', { runId: run.id, itemId: run.itemId, sha: result.sha, by: `${person.name ?? person.id} (KombuisCo)` }, { key: `noobly:merged:${run.id}:${item.pr.sha}` });
+    store.append(`run:${run.id}`, 'run.merged', { runId: run.id, itemId: run.itemId, sha: result.sha, by: `${person.name ?? person.id} (Kombuis)` }, { key: `noobly:merged:${run.id}:${item.pr.sha}` });
     ({ item } = await w.pullRequestMerged({ prId, sha: result.sha, actor: person }));
     return { item, sha: result.sha, text: `${item.ref} is merged into ${base} (${s7(result.sha)}).` };
   }

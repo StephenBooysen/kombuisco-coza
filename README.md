@@ -1,13 +1,13 @@
 ---
 type: Readme
-title: KombuisCo
-description: 'KombuisCo, a software factory for the engineering lifecycle (idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide): the host, its apps and the factory core.'
+title: Kombuis
+description: 'Kombuis, a software factory for the engineering lifecycle (idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide): the host, its apps and the factory core.'
 tags: [nooblyjs-ai]
 ---
 
-# KombuisCo
+# Kombuis
 
-**KombuisCo** (it was NooblyJS AI until 2026-12-05, then Kraal until 2026-12-08) is a software factory for the engineering lifecycle: idea → product
+**Kombuis** (it was NooblyJS AI until 2026-12-05, then Kraal until 2026-12-08) is a software factory for the engineering lifecycle: idea → product
 package → design package → build → go-live → operate, where AI teammates draft and people decide. It is **one
 solution**: this folder is the host, the apps it hosts live in `src/apps/`, the factory core and its API (`/v1`) live
 in `src/kombuisco/`, and there is one `package.json` and one `node_modules`. One process serves one frame (rail, sidebar,
@@ -25,7 +25,7 @@ NooblyJS names (`nooblyjs-ai-*`, `NOOBLY_*`) until the rename in K17.
 | [`src/apps/operations`](src/apps/operations) | Operations: releases, deployments, SLOs and incidents (at `/operations`) |
 | [`src/apps/teammate`](src/apps/teammate) | Digital Teammates: hire, configure, budget and bill named AI agents (at `/teammates`) |
 | [`src/kombuisco`](src/kombuisco) | The factory core: the files store, the index, agent runs and the Factory API at `/v1` (`src/kombuisco/api/openapi.yaml`) |
-| [`public/kombuisco`](public/kombuisco) | KombuisCo's brand, tokens, fonts, icons and `kr-` web components (the gallery is at `/dev/kombuisco`) |
+| [`public/kombuisco`](public/kombuisco) | Kombuis's brand, tokens, fonts, icons and `kr-` web components (the gallery is at `/dev/kombuisco`) |
 | [`apps/`](apps) | The Edge extension, and the Electron window and Teams app (both to be removed, D3) |
 
 ## Run it

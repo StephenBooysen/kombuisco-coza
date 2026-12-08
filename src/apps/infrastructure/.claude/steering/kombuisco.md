@@ -1,19 +1,19 @@
 ---
 type: Steering
-title: 'KombuisCo: the shared rules'
-description: The rules every part of the KombuisCo solution follows (the host, src/kombuisco/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kombuisco.md by npm run steering:sync.
+title: 'Kombuis: the shared rules'
+description: The rules every part of the Kombuis solution follows (the host, src/kombuisco/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kombuisco.md by npm run steering:sync.
 tags: [kombuisco, steering, shared]
 ---
 
-# KombuisCo: the shared rules
+# Kombuis: the shared rules
 
 > The solution root owns these rules. `npm run steering:sync` copies this file, byte for byte, into each app as
 > `src/apps/<app>/.claude/steering/kombuisco.md`; never edit a copy. Every path below is from the solution root.
 > Replaces `nooblyjs-ai-shared-rules.md`, removed with the other NooblyJS steering documents under D1 (2026-12-05).
 
-## What KombuisCo is, and where its design lives
+## What Kombuis is, and where its design lives
 
-KombuisCo (the product's name since 2026-12-08; before that Kraal, from 2026-12-05, and NooblyJS) is a software factory for the engineering lifecycle: idea,
+Kombuis is the platform's name and kombuisco the project's (owner decision, 2026-12-08; before that KombuisCo, Kraal from 2026-12-05, and NooblyJS). It is a software factory for the engineering lifecycle: idea,
 product package, design package, build, go-live and operate, where AI teammates draft and people decide. The design is
 the target; the code is moving to it phase by phase.
 
@@ -26,7 +26,7 @@ the target; the code is moving to it phase by phase.
 | `.claude/steering/kombuisco-design-studio.md`, `kombuisco-build-studio.md`, `kombuisco-ops-studio.md` | The Design, Build and Ops studios |
 | `.claude/steering/kombuisco-security-and-gaps.md` | The Security capability and the ranked features |
 | `.claude/steering/kombuisco-ui-brief.md` and `.claude/steering/design/` | The UI brief, the design brief (`KOMBUISCO-DESIGN-BRIEF.md`), 65 reference screens, styles and brand |
-| `.claude/specs/kombuisco-roadmap.md` | **The one roadmap**: every phase (K01 to K18), the owner's decisions (D1 to D11), status |
+| `.claude/specs/kombuisco-roadmap.md` | **The one roadmap**: every phase (K01 to K20), the owner's decisions (D1 to D11, and the answers of 2026-12-08 in `.claude/steering/design/gap.md` §16), status |
 | `.claude/specs/kombuisco-NN-<name>/` | Each phase's requirements, design and tasks |
 
 Where the design brief and a studio document disagree on a screen, the brief wins for layout and copy and the studio
@@ -34,19 +34,20 @@ document for behaviour. When work changes scope or architecture, update the docu
 
 ## The code today
 
-- **The host** (`app.js`, `src/`) is the NooblyJS host: one process that signs people in, serves one frame from the
-  `nooblyjs-core` UI kit (`/ui/`) and loads the apps in `src/apps/` (Product, Design, the Software Factory,
+- **The host** (`app.js`, `src/`) is the NooblyJS host: one process that signs people in, serves one frame, drawn by
+  the host since K08 (`src/shell/`, `public/js/frame/`; its rail from `system/config/shell.yaml`, its words from
+  `copy.yaml`) on the `nooblyjs-core` UI kit (`/ui/`) and loads the apps in `src/apps/` (Product, Design, the Software Factory,
   Infrastructure, Security, Operations, Teammates, Knowledge). Its lifecycle engine is in `src/lifecycle/`.
-- **KombuisCo's factory core** (`src/kombuisco/`, K02) is the target's store and API: the factory folder (`data/kombuisco/`), the
+- **Kombuis's factory core** (`src/kombuisco/`, K02) is the target's store and API: the factory folder (`data/kombuisco/`), the
   store library, the in-memory index, runs, and the Factory API at `/v1` (`src/kombuisco/api/openapi.yaml`). New work goes
   through it; the old routes move onto it over K08 to K11. Who may call `/v1` and do what comes from the factory's
   `settings/access.yaml` and `src/kombuisco/identity/` (K03), whether the caller has a factory token or the portal's session.
-- **Names.** Everything a person sees says KombuisCo. Code identifiers (package names such as `nooblyjs-ai-product`, the
+- **Names.** Everything a person sees says Kombuis. Code identifiers (package names such as `nooblyjs-ai-product`, the
   `NOOBLY_*` environment variables, cookie names, data folder names) keep their NooblyJS names until K17 (D2).
 
 ## Stack (non-negotiable)
 
-- **Node.js, ES modules, no build step.** The host uses Express 5; KombuisCo's core uses plain `node:http` handlers with an
+- **Node.js, ES modules, no build step.** The host uses Express 5; Kombuis's core uses plain `node:http` handlers with an
   in-house router. The front end is plain HTML, CSS and JS with native ES modules and web components (`kr-` elements in
   `public/kombuisco/`). No React, JSX, TypeScript, bundlers or CSS frameworks.
 - **Storage is files only** (APP-1, A8): markdown with YAML front matter for records, `.yaml` for settings, append-only
@@ -60,7 +61,8 @@ document for behaviour. When work changes scope or architecture, update the docu
 ## Governance the server enforces
 
 - Agents propose, people decide. Teammates never merge and never approve anything (D10), from any client. A teammate
-  or integration service never holds the Approver or Admin role, whatever a file says (K03).
+  or integration service never holds the Approver or Admin role, whatever a file says (K03). People may merge, through the
+  write gate only (owner decision, 2026-12-08); the merge write is not built yet.
 - Every write is audited; every agent action records its actor, item, system, model route and cost.
 - Models are reached only through the AI module (`nooblyjs-core/ai`). Which provider, and where data may live, is open
   (D9); direct consumer APIs are for development only.
@@ -80,10 +82,11 @@ entry and navigation as data. An app never calls `serverManager.initialize()`, n
 never writes outside its own data folder, never draws the rail or sidebar, and scopes its CSS under
 `[data-module="<name>"]`. The app seeds its own folder: the host calls `seed({ reset: false })` when the folder is empty,
 which writes the app's default files and nothing else, and at every other start the optional `restoreDefaults()`, which
-writes back any default file the folder lost (templates, standards, policies), never over a file (BUG-004). KombuisCo writes
+writes back any default file the folder lost (templates, standards, policies), never over a file (BUG-004). Kombuis writes
 no sample content (CHG-019): in a test run only, the host carries the sample story as `host.sampleStory.<name>`, and
-`seed()` writes the app's part after its defaults. How to bring an app into the frame:
-`.claude/guides/porting-an-app.md`; why the host owns the frame: `.claude/adr/ADR-001-host-owned-shell.md`.
+`seed()` writes the app's part after its defaults. The host owns the frame so that every app sits in one rail, one
+sidebar and one sign-in; since K08 the rail and each studio's sidebar come from `system/config/shell.yaml`, so an app
+adds a page to a studio there, not in its own code.
 
 ## Working agreement
 
@@ -94,6 +97,8 @@ no sample content (CHG-019): in a test run only, the host carries the sample sto
   `title`, `description` and `tags`. After adding or renaming one, run `npm run docs:okf`.
 - Diagrams in steering and spec documents are Mermaid.
 - Unknown company facts are `[PLACEHOLDER]`, never invented.
-- KombuisCo writes no sample data (CHG-019). Test data follows the fictional Acme Retail and its sample story, PRD-031
+- Screens read their content from the data folder. No screen hardcodes records, names, labels that are data, or sample content;
+  each app's folders are initialised from the seed, as the rest are (owner decision, 2026-12-08).
+- Kombuis writes no sample data (CHG-019). Test data follows the fictional Acme Retail and its sample story, PRD-031
   Same-day delivery slots (EP-031 in the factory folder), kept in test fixtures; never the reference screens' sample
   product.

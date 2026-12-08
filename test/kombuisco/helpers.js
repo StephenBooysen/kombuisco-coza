@@ -1,4 +1,4 @@
-// Helpers for the KombuisCo core tests: a factory folder in a temp directory, the API on its own node:http server (no
+// Helpers for the Kombuis core tests: a factory folder in a temp directory, the API on its own node:http server (no
 // host), and a reader for server-sent events.
 import fs from 'node:fs/promises';
 import http from 'node:http';
@@ -44,7 +44,7 @@ export const auth = async (req) => {
 };
 
 /**
- * createKombuisCo on a temp folder (or `root`), served on port 0. CHG-019: KombuisCo writes no sample content; `story` (the
+ * createKombuisCo on a temp folder (or `root`), served on port 0. CHG-019: Kombuis writes no sample content; `story` (the
  * default) writes the sample story (test/fixtures/sample-story/kombuisco.js) into a new folder, `story: false` the
  * settings only, as a real start does.
  */

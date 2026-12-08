@@ -1,4 +1,4 @@
-// The seed story's Software Factory side, a test fixture (CHG-019): KombuisCo itself never writes it. The Factory's seed()
+// The seed story's Software Factory side, a test fixture (CHG-019): Kombuis itself never writes it. The Factory's seed()
 // calls it (host.sampleStory.factory) after the sections have written their defaults, in a test run only.
 //
 //   demo-repo.js   the web-storefront demo repository, repos.yaml that names it, and the scripted agents (./scripts/)

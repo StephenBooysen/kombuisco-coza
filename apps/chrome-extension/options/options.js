@@ -1,4 +1,4 @@
-// Settings: where KombuisCo is. Any address other than the localhost default needs the person's permission for that one
+// Settings: where Kombuis is. Any address other than the localhost default needs the person's permission for that one
 // origin (optional_host_permissions), asked for when they save.
 import { checkKombuisCo, kombuiscoUrl, setKombuisCoUrl } from '../shared.js';
 
@@ -36,5 +36,5 @@ form.addEventListener('submit', async (event) => {
   }
   await setKombuisCoUrl(url.origin);
   const check = await checkKombuisCo();
-  result.textContent = check.ok ? `Saved. Connected to KombuisCo at ${check.url}.` : `Saved, but ${check.reason?.toLowerCase() || 'KombuisCo is not reachable'} at ${check.url}.`;
+  result.textContent = check.ok ? `Saved. Connected to Kombuis at ${check.url}.` : `Saved, but ${check.reason?.toLowerCase() || 'Kombuis is not reachable'} at ${check.url}.`;
 });

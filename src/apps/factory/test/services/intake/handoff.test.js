@@ -214,7 +214,7 @@ test('step 4: hosted in NooblyJS the merge station refuses, at any autonomy leve
   assert.equal(isHosted(hostedStore.env), true);
   const ctx = (store) => ({ store, runId: 'r1', run: { attempt: 1 }, results: { deliver: { status: 'delivered' } }, autonomy: { level: 'L3' }, log() {} });
   const result = await mergeStation(/** @type {any} */ (ctx(hostedStore)));
-  assert.deepEqual([result.merged, result.reason], [false, 'hosted in KombuisCo: agents never merge, a person does']);
+  assert.deepEqual([result.merged, result.reason], [false, 'hosted in Kombuis: agents never merge, a person does']);
   assert.deepEqual(hostedStore.read({ types: ['merge.refused'] }).map((e) => [e.data.runId, e.data.autonomy]), [['r1', 'L3']]);
   // Not hosted: L2 says "a person merges" by the old rule, with no refusal event.
   const plain = openStore({ env: testEnv() });

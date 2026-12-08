@@ -1,5 +1,5 @@
 // The sample story's Product side: PRD-031 "Same-day delivery slots" (product.md §7), with its portfolios, value
-// streams, objectives, specs, ideas, signals, drafts, architecture, UX and UI. A test fixture (CHG-019): KombuisCo itself
+// streams, objectives, specs, ideas, signals, drafts, architecture, UX and UI. A test fixture (CHG-019): Kombuis itself
 // never writes it. The files are laid out exactly like data/product/, so they read as they will appear; writing them
 // replaces the app's defaults where both have a file (the catalogue, the budget, the standards).
 import fs from 'node:fs/promises';

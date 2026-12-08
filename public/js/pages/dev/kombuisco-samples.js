@@ -1,4 +1,4 @@
-// Sample data for the KombuisCo component gallery at /dev/kombuisco (K01). Development only. It follows the Acme Retail seed story
+// Sample data for the Kombuis component gallery at /dev/kombuisco (K01). Development only. It follows the Acme Retail seed story
 // (PRD-031 Same-day delivery slots) and the seed's people, never the reference set's sample product (R6.2). Each entry is
 // one specimen: the state it shows, its attributes, its .data and, for pills, its text.
 

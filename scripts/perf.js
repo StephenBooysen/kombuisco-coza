@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { createApp } from '../app.js';
 import { loadConfig } from '../src/config.js';
 import { seedFiles } from '../src/seed/index.js';
-// CHG-019: KombuisCo writes no sample content; the check runs on the Acme Retail story (a test fixture), in test mode.
+// CHG-019: Kombuis writes no sample content; the check runs on the Acme Retail story (a test fixture), in test mode.
 import { writeHostStory, sampleStory } from '../test/fixtures/sample-story/index.js';
 import { client } from '../test/helpers.js';
 
@@ -48,13 +48,13 @@ const PAGES = [
   ['Platform · Settings', '/api/v1/platform/settings'],
   ['Teammates', '/teammates/api/v1/teammates'],
   ['Infrastructure · Environments', '/infrastructure/api/v1/environments'],
-  // KombuisCo's factory API (K02, R6.1): lists answer from the in-memory index, a record from its file.
-  ['KombuisCo · Work items', '/v1/work-items?limit=500'],
-  ['KombuisCo · An epic\'s stories', '/v1/work-items?type=story&epic=EP-031'],
-  ['KombuisCo · Approvals', '/v1/approvals'],
-  ['KombuisCo · Commons posts', '/v1/commons/channels/epic-EP-031/posts'],
-  ['KombuisCo · Search', '/v1/search?q=slot+hold'],
-  ['KombuisCo · A record', '/v1/work-items/ST-311'],
+  // Kombuis's factory API (K02, R6.1): lists answer from the in-memory index, a record from its file.
+  ['Kombuis · Work items', '/v1/work-items?limit=500'],
+  ['Kombuis · An epic\'s stories', '/v1/work-items?type=story&epic=EP-031'],
+  ['Kombuis · Approvals', '/v1/approvals'],
+  ['Kombuis · Commons posts', '/v1/commons/channels/epic-EP-031/posts'],
+  ['Kombuis · Search', '/v1/search?q=slot+hold'],
+  ['Kombuis · A record', '/v1/work-items/ST-311'],
 ];
 const ENTITY_DIRS = ['system/workflows/items', 'system/workflows/approvals', 'product/specs', 'product/ideas', 'product/signals'];
 const STREAM_DIRS = ['system/events', 'system/audit'];
@@ -103,7 +103,7 @@ async function multiply(dataDir, n) {
 }
 
 /**
- * KombuisCo's factory folder ×n: the sample product and its work-item channel are copied n-1 more times as products
+ * Kombuis's factory folder ×n: the sample product and its work-item channel are copied n-1 more times as products
  * delivery-c1 … with every id renumbered (ST-311 becomes ST-1311 in copy 1), so ids stay unique and keep their form.
  */
 async function multiplyKombuisCo(dataDir, n) {
@@ -157,10 +157,10 @@ try {
     await stevie.signIn('stevie');
     const items = (await stevie.json('/workflows/api/v1/items')).body;
     const itemCount = (items.items ?? items.rows ?? items).length;
-    console.log(`KombuisCo on ${TIMES}× the seed: ${all.length} files, ${(bytes / 1024 / 1024).toFixed(1)} MB (the seed is ${(seedBytes / 1024 / 1024).toFixed(1)} MB).`);
+    console.log(`Kombuis on ${TIMES}× the seed: ${all.length} files, ${(bytes / 1024 / 1024).toFixed(1)} MB (the seed is ${(seedBytes / 1024 / 1024).toFixed(1)} MB).`);
     console.log(`  ${ENTITY_DIRS.map((d) => `${d} ${before[d]} → ${after[d]}`).join(' · ')}`);
     console.log(`  every day of events and audit records ×${TIMES} · the lifecycle lists ${itemCount} items · started in ${startMs} ms`);
-    console.log(`  KombuisCo: the factory folder's index holds ${app.noobly.kombuisco.index.size} records\n`);
+    console.log(`  Kombuis: the factory folder's index holds ${app.noobly.kombuisco.index.size} records\n`);
     console.log(`${'Page'.padEnd(34)}${'median'.padStart(9)}${'slowest'.padStart(9)}   target ${TARGET_MS} ms`);
     for (const [label, url] of PAGES) {
       const warm = await stevie.request(url);

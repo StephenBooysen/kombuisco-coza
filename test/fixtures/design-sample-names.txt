@@ -1,0 +1,13 @@
+# The reference screens' sample product (.claude/steering/design/): names no screen of Kombuis may show (K08 task 13).
+# Screens read their content from the data folder; test data is Acme Retail's story (PRD-031, EP-031). One name a line.
+Warehouse OS
+Retail Supply Chain
+Wave picking
+Cycle counting
+Priya Naidoo
+Lindiwe Dube
+Thandi Mokoena
+inventory-api
+wave-service
+picker-app
+EP-042

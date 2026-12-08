@@ -1,6 +1,6 @@
-// The side panel (K07.1, K07.2, K07.5): is KombuisCo there, who you are, what waits for you (with the compact approval gate),
+// The side panel (K07.1, K07.2, K07.5): is Kombuis there, who you are, what waits for you (with the compact approval gate),
 // and the factory record linked to the page you have open, with its gate, approvals, Commons thread and teammate
-// activity. From the page only its key goes to KombuisCo, to find the linked record. Every element is built with text or
+// activity. From the page only its key goes to Kombuis, to find the linked record. Every element is built with text or
 // with the K01 components (page content never goes through innerHTML).
 import { checkKombuisCo, kombuiscoUrl, waitingForMe, whoAmI, gateLabel, factory, openPage, RECORD_EVENTS } from '../shared.js';
 import { gateView, gateState, recordView, postView, runView } from '../kombuisco-client/views.js';
@@ -30,19 +30,19 @@ function kr(tag, data, attrs = {}) {
 }
 
 const hours = (h) => (h < 1 ? 'under an hour' : h < 48 ? `${Math.round(h)} h` : `${Math.round(h / 24)} days`);
-const problemText = (err) => err?.message || 'KombuisCo refused it.';
+const problemText = (err) => err?.message || 'Kombuis refused it.';
 
 async function showStatus() {
   const status = $('status');
   const result = await checkKombuisCo();
   status.className = `pill ${result.ok ? 'pill-ok' : 'pill-danger'}`;
-  status.textContent = result.ok ? 'Connected to KombuisCo' : result.reason || 'Not connected';
+  status.textContent = result.ok ? 'Connected to Kombuis' : result.reason || 'Not connected';
   status.title = result.url;
   $('open-kombuisco').href = result.url;
   return result.ok;
 }
 
-/** Who you are: the KombuisCo session you already have in this browser. If there is none, the link opens KombuisCo's sign-in. */
+/** Who you are: the Kombuis session you already have in this browser. If there is none, the link opens Kombuis's sign-in. */
 async function showWho() {
   const who = $('who');
   const avatar = $('avatar');
@@ -64,7 +64,7 @@ async function showWho() {
     who.replaceChildren(el('span', { className: 'muted-inline', text: res.reason }));
     return false;
   }
-  who.replaceChildren(el('a', { text: 'Sign in to KombuisCo', href: `${url}/login` }), el('span', { className: 'muted-inline', text: ' (in a tab, with your Microsoft or Google account)' }));
+  who.replaceChildren(el('a', { text: 'Sign in to Kombuis', href: `${url}/login` }), el('span', { className: 'muted-inline', text: ' (in a tab, with your Microsoft or Google account)' }));
   return false;
 }
 
@@ -171,7 +171,7 @@ async function showPage() {
     .flatMap(([label, value]) => [el('dt', { text: label }), el('dd', { text: value })]);
   const facts = el('dl', { className: 'facts' }, ...rows);
   if (!me) {
-    page.replaceChildren(facts, el('p', { className: 'muted', text: 'Sign in to KombuisCo to see the factory record linked to it.' }));
+    page.replaceChildren(facts, el('p', { className: 'muted', text: 'Sign in to Kombuis to see the factory record linked to it.' }));
     return;
   }
   const client = await factory();
@@ -274,7 +274,7 @@ async function search(q) {
 async function refresh() {
   const ok = await showStatus();
   const signedIn = ok && await showWho();
-  if (!ok) { me = null; $('who').replaceChildren(el('span', { className: 'muted-inline', text: 'KombuisCo is not reachable.' })); }
+  if (!ok) { me = null; $('who').replaceChildren(el('span', { className: 'muted-inline', text: 'Kombuis is not reachable.' })); }
   await showForYou(ok && signedIn);
   await showPage();
   if (ok && signedIn) listen();

@@ -1,0 +1,138 @@
+# The rail and each studio's sidebar (K08, R1). The frame draws them from this file, so a change to the navigation is
+# made here and not in code. Groups are drawn in this order; each group's items in theirs.
+#
+# A group:  key, label (on the rail), title (beside the name in the sidebar), icon, roles (optional), divider (a gap
+#           above it on the rail), items.
+# An item:  label, route (the page's full path), icon (optional: the app's own icon for that page otherwise),
+#           section (optional: a heading the item sits under), roles (optional).
+# roles:    the access roles that see the group or item (Owner, Approver, Contributor, Viewer). Leave it out and
+#           everyone sees it. The server still decides what each person may do.
+#
+# Every route must be a page of an app the host serves: the host checks each one against the apps' own pages at
+# start and logs the ones it can't find. A page that is no app's is left off the rail.
+# The studios' screens follow the new design phase by phase (K09 to K17): each phase updates its group here.
+groups:
+  - key: home
+    label: Home
+    title: Home
+    icon: home
+    items:
+      - { label: For you, route: / }
+      - { label: Approvals inbox, route: /home/approvals }
+      - { label: Activity, route: /home/activity }
+      - { label: Metrics, route: /home/metrics }
+
+  - key: product
+    label: Product
+    title: Product Studio
+    icon: product
+    items:
+      - { label: Overview, route: /product }
+      - { label: Portfolios, route: /product/portfolios, section: Strategy }
+      - { label: Roadmap, route: /product/roadmap, section: Strategy }
+      - { label: Feedback, route: /product/feedback, section: Customers }
+      - { label: Ideas portal, route: /product/portal, section: Customers }
+      - { label: Product board, route: /product/board, section: Delivery }
+      - { label: Epics and specs, route: /product/specs, section: Delivery }
+      - { label: UX design, route: /product/ux, section: Delivery }
+      - { label: UI design, route: /product/ui, section: Delivery }
+      - { label: Reviews, route: /product/reviews, section: Flow }
+      - { label: Handoffs, route: /product/handoffs, section: Flow }
+      - { label: Settings, route: /product/settings, section: Setup }
+
+  - key: design
+    label: Design
+    title: Design Studio
+    icon: design
+    items:
+      - { label: Architecture, route: /design/architecture }
+      - { label: Business requirements, route: /design/requirements }
+      - { label: Solution architecture, route: /design/solution }
+      - { label: Functional analysis, route: /design/functional }
+      - { label: Stories, route: /design/stories }
+      - { label: Handoff to Build, route: /design/handoff }
+
+  - key: build
+    label: Build
+    title: Build Studio
+    icon: build
+    items:
+      - { label: Technical designs, route: /factory/engineering/architecture, section: Engineering }
+      - { label: Test analysis, route: /factory/quality/test-analysis, section: Engineering }
+      - { label: Engineering sign-off, route: /factory/engineering/sign-off, section: Engineering }
+      - { label: The line, route: /factory/line, section: Build }
+      - { label: Runs, route: /factory/runs, section: Build }
+      - { label: Pull requests, route: /factory/pull-requests, section: Build }
+      - { label: Inbox, route: /factory/inbox, section: Build }
+      - { label: Repositories, route: /platform/repositories, section: Build }
+      - { label: Test approvals, route: /factory/test/approvals, section: Testing }
+      - { label: Test runs, route: /factory/test/runs, section: Testing }
+      - { label: Coverage, route: /factory/test/coverage, section: Testing }
+      - { label: Defects, route: /factory/test/defects, section: Testing }
+      - { label: Build metrics, route: /factory/metrics, section: Testing }
+
+  - key: ops
+    label: Ops
+    title: Ops Studio
+    icon: ops
+    items:
+      - { label: Environments, route: /infrastructure/environments, section: Platform }
+      - { label: Infrastructure designs, route: /infrastructure/designs, section: Platform }
+      - { label: Provisioning runs, route: /infrastructure/runs, section: Platform }
+      - { label: Testing in environments, route: /infrastructure/testing, section: Platform }
+      - { label: Containers, route: /platform/containers, section: Platform }
+      - { label: Blueprints, route: /infrastructure/blueprints, section: Platform }
+      - { label: Cloud cost, route: /infrastructure/cost, section: Platform }
+      - { label: Releases and go-live, route: /operations/releases, section: Operations }
+      - { label: Deployments, route: /operations/deployments, section: Operations }
+      - { label: SLOs, route: /operations/slos, section: Operations }
+      - { label: Incidents, route: /operations/incidents, section: Operations }
+      - { label: Outcome reviews, route: /operations/outcome-reviews, section: Operations }
+      - { label: Infrastructure policies, route: /infrastructure/policies, section: Govern }
+      - { label: Release policies, route: /operations/policies, section: Govern }
+
+  - key: security
+    label: Security
+    title: Security
+    icon: security
+    items:
+      - { label: Findings, route: /security/findings }
+      - { label: Threat models, route: /security/threat-models }
+      - { label: Risk register, route: /security/risks }
+      - { label: Policies, route: /security/policies }
+
+  - key: commons
+    label: Commons
+    title: Commons
+    icon: commons
+    divider: true
+    items:
+      - { label: Channels, route: /commons }
+      - { label: For me, route: /commons/for-me }
+
+  - key: teammates
+    label: Teammates
+    title: Teammates
+    icon: teammates
+    items:
+      - { label: Team roster, route: /teammates/team }
+      - { label: Profiles, route: /teammates/profiles }
+      - { label: Work timeline, route: /teammates/timeline }
+      - { label: Team board, route: /teammates/board }
+      - { label: Billing and timesheets, route: /teammates/billing }
+      - { label: Hire a teammate, route: /teammates/hire }
+      - { label: Team memory, route: /teammates/team-memory }
+      - { label: Settings, route: /teammates/settings }
+      - { label: Admin, route: /teammates/admin }
+
+  - key: console
+    label: Console
+    title: Factory Console
+    icon: console
+    roles: [Owner]
+    items:
+      - { label: Settings, route: /platform/settings }
+      - { label: Members, route: /platform/members }
+      - { label: Secrets, route: /platform/secrets }
+      - { label: Audit log, route: /platform/audit }
+      - { label: Environment targets, route: /platform/environments }

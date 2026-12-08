@@ -1,4 +1,4 @@
-// The base class for every KombuisCo element (K01, ADR-002). Shadow DOM with the shared stylesheet and the element's own
+// The base class for every Kombuis element (K01). Shadow DOM with the shared stylesheet and the element's own
 // stylesheet adopted once per document; tokens (--kr-*) inherit through the shadow boundary. An element renders its
 // shadow tree from `static render(model)`, a pure function of strings, so Node tests can call it without a DOM.
 //

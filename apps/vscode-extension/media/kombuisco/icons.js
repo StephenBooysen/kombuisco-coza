@@ -1,4 +1,4 @@
-// The KombuisCo icon set: the stroke icons of the reference screens (24 viewBox, 1.8 stroke, round caps, currentColor).
+// The Kombuis icon set: the stroke icons of the reference screens (24 viewBox, 1.8 stroke, round caps, currentColor).
 // Extracted once from .claude/steering/design/screens/*.html (K01, R3.4); add new icons by hand in the same style.
 // Plain strings, so Node tests can import this file.
 
@@ -89,7 +89,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ESC[c]);
  */
 export function icon(name, { size = 18, label } = {}) {
   const body = ICONS[name];
-  if (!body) throw new Error(`No KombuisCo icon called "${name}".`);
+  if (!body) throw new Error(`No Kombuis icon called "${name}".`);
   const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
   return `<svg class="icon" part="icon" viewBox="0 0 24 24" width="${size}" height="${size}" style="width:${size}px;height:${size}px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false" ${a11y}>${body}</svg>`;
 }

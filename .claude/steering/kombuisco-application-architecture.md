@@ -2,7 +2,7 @@
 inclusion: manual
 type: Steering
 title: 'KombuisCo: application architecture'
-description: 'Target application design: API first, files only (no database), Chrome and VS Code clients, Google or Entra sign-in, separate integration services.'
+description: 'Target application design: API first, files only (no database), Chrome and VS Code clients, Google or Entra local then Google sign-in (Entra ID later), separate integration services.'
 tags: [kombuisco, steering, target]
 ---
 
@@ -27,7 +27,7 @@ This document describes how the factory is built as an application. It turns Ste
 | APP-1 | No database of any kind. Settings are YAML files; everything else is structured markdown with YAML front matter |
 | APP-2 | The platform is primarily an API |
 | APP-3 | Clients are a Chrome extension and a VS Code extension |
-| APP-4 | Users sign in with Google OAuth; a corporate edition uses Microsoft Entra ID |
+| APP-4 | Users sign in locally first, then with Google OAuth; Microsoft Entra ID is added later for the corporate edition (decided 2026-12-08) |
 | APP-5 | The factory core connects mainly to the file system |
 | APP-6 | Separate integration services sync with the master data systems: Target Process, Jira and Bitbucket |
 
@@ -221,3 +221,15 @@ The review also lists rules the code follows that our docs leave out (for exampl
 6. **Both editions at once:** should one installation be able to accept Google and Entra ID sign-ins together, for example for partners?
 7. **Live updates:** server-sent events (proposed) or keep socket.io from the existing code?
 8. **Customer-facing ideas portal:** Product Studio follows Aha! and Productboard, which both offer a public ideas portal for customers. Customers will not install an extension, so this needs a small public web page served by the API, or it is dropped.
+
+
+## Decisions of 2026-12-08 (gap review)
+
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+
+- **One Chrome extension** (decided). One MV3 build with one side panel, extended per studio: the side panel shows the studio's queue and a context card for the page. Five extensions are not built. Edge runs the same build.
+- **Sign-in order** (decided): local sign-in first, then Google. Microsoft Entra ID comes later for the corporate edition. The Console shows the edition and sign-in provider from `settings/auth.yaml`.
+- **Integrations in scope** (decided; supersedes rows 2 and 4 of the conflicts table): Jira, Bitbucket, Target Process and Figma each have an integration service. Each writes only under `system/kombuisco/integrations/<system>/` (`links.md`, `conflicts/`). Jira and Target Process sync are in the first build, with field ownership and the merge teammate, as this document describes.
+- **Merging** (decided): people may merge a pull request through the write gate. Teammates and services never merge. The merge write is built in K12.
+- **Public ideas portal** (decided): customers use a public page with no sign-in (K10).
+- **Screens read from the data folder** (decided): no screen hardcodes records or sample content; folders are initialised from the seed.

@@ -1,6 +1,6 @@
 // @ts-check
 // The seed story's sample engineering and test files (CHG-008): STORY-027-1's application architecture, its test runs
-// and its defects. A test fixture (CHG-019): KombuisCo itself never writes them.
+// and its defects. A test fixture (CHG-019): Kombuis itself never writes them.
 //
 //   seedSamples(home, { now })   copies ./samples/ into the Factory's folder, times moved to now
 import fs from 'node:fs';

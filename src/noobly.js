@@ -52,19 +52,22 @@ import { platformRoutes } from './routes/platform.js';
 import { createMembers, createAuditQuery } from './services/platform/governance.js';
 import { createKombuisCo } from './kombuisco/index.js';
 import { BRAND } from './brand.js';
+import { createKombuisShell } from './shell/index.js';
 
 const require = createRequire(import.meta.url);
 const { FsStore } = require('nooblyjs-core/src/store/fs-store.js');
-const { createShell, UI_DIR } = require('nooblyjs-core/src/shell');
+const { UI_DIR } = require('nooblyjs-core/src/shell');
 export { FsStore };
 
 const PUBLIC_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+// K08: the clients' shared library (K07), beside /kombuisco/ as in the extensions, so the portal's pages draw records as they do.
+const CLIENT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'kombuisco-client');
 const STATIC = { index: false, redirect: false };
 
 /**
  * Creates DATA_DIR and its seven capability folders, and writes the system files that are missing. Runs before
  * nooblyjs-core starts, because core writes its own files (logs, sign-in accounts) into DATA_DIR. There is no sample
- * content (CHG-019): people, teams, items and history come from people using KombuisCo.
+ * content (CHG-019): people, teams, items and history come from people using Kombuis.
  */
 export async function prepareData(config) {
   await fs.mkdir(config.dataDir, { recursive: true });
@@ -119,7 +122,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
     if (created) {
       await auditLog.record({ actor: person.id, action: 'person.created', target: person.id, accessRole, source: 'sign-in' });
       await events.emit('person.created', { personId: person.id, email: person.email, accessRole, source: 'sign-in' }, { actor: person.id });
-      log.info(`created the KombuisCo record for ${person.email} (${person.id}, ${accessRole}) on first sign-in`);
+      log.info(`created the Kombuis record for ${person.email} (${person.id}, ${accessRole}) on first sign-in`);
     }
     return person;
   };
@@ -159,8 +162,15 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // apps ask host.service('devtools'); none holds a token.
   const devtools = createDevtools({ store, settings: config.devtools, fetch: devtoolsFetch, gitRemote: devtoolsGitRemote, clock, log, services, auditLog, events, publicBaseUrl: config.publicBaseUrl });
   services.set('devtools', devtools);
-  // The frame says KombuisCo (D2): what people see is renamed now; code identifiers keep their nooblyjs names until K17.
-  const shell = createShell({ express, auth: signedIn, can: roles.can, permissionsFor: roles.permissionsFor, features: { events: true, chat: true }, brand: BRAND, log });
+  // Kombuis's frame (K08): the host draws it from the brand, system/config/shell.yaml (the rail) and copy.yaml (its
+  // words); nooblyjs-core's createShell() underneath still keeps the apps and their status. The frame says Kombuis (D2);
+  // code identifiers keep their nooblyjs names until K19. Notices come from notify, made further down.
+  let notify = null;
+  const shell = createKombuisShell({
+    express, auth: signedIn, can: roles.can, permissionsFor: roles.permissionsFor, features: { events: true, chat: true }, brand: BRAND,
+    dataDir: config.dataDir, service: (name) => services.get(name), notices: (personId) => notify?.notices(personId, { limit: 20 }) ?? [], log,
+    workRoleName: async (key) => (key ? (await workRoles.get(key))?.name ?? null : null),
+  });
   shell.builtIn({ ...HOME, status: statusFor('home', { shell, services, activity, profiles }) });
   shell.builtIn(COMMONS); // the team message board, after Home (CHG-005)
   shell.builtIn({ ...PLATFORM, status: statusFor('platform', { shell, services }) }, { position: 'end' });
@@ -174,7 +184,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   const checks = createChecks({ store, services, events, log });
   const trace = createTrace({ store, services, events, log });
   app.use(homeRoutes({
-    express, shell, services, activity, metrics, forYou, checks, trace, teams, agents, events, clock, requireSignIn: signedIn, requireRole: roles.requireRole,
+    express, shell, services, activity, metrics, forYou, checks, trace, teams, agents, people, events, clock, requireSignIn: signedIn, requireRole: roles.requireRole,
     // An invited person can sign in straight away: their nooblyjs-core account is made now, not at the next start.
     onInvited: () => ensureCoreAccounts({ authservice, people }),
   }));
@@ -193,9 +203,9 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   }
   app.use(devtoolsRoutes({ express, devtools, auditLog, events, requireSignIn: signedIn, requireRole: roles.requireRole }));
   app.use(platformRoutes({ express, platform, services, devtools, notify: { status: () => notify.status() }, teamsConfig: config.teams, members, auditQuery, events, store, clock, roles, requireSignIn: signedIn, requireRole: roles.requireRole }));
-  // KombuisCo's factory core (K02): the files store, the index and the /v1 API over config.kombuiscoDir. Until K03 the caller is
+  // Kombuis's factory core (K02): the files store, the index and the /v1 API over config.kombuiscoDir. Until K03 the caller is
   // the person signed in here; the API's abstract permissions map to today's access roles (K02-11).
-  // KombuisCo's factory core at /v1 (K02). Who may do what comes from its own settings/access.yaml (K03): a factory token
+  // Kombuis's factory core at /v1 (K02). Who may do what comes from its own settings/access.yaml (K03): a factory token
   // from /v1/auth/session, or the portal's session (D3) for a signed-in person, whose host access role gives nothing.
   const personOf = (p) => (p ? { id: p.id, name: p.name, email: p.email, active: p.active !== false } : null);
   const activeOwners = async () => (await people.list()).filter((p) => p.active !== false && p.accessRole === 'Owner').map((p) => p.id);
@@ -221,6 +231,14 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
       return person && person.active !== false ? { id: person.id, name: person.name, email: person.email } : null;
     },
     auth: async (req) => personOf(req.person),
+    // K08: Ctrl K finds people too. Every word must be in the person's name, email or work role.
+    searchPeople: async (q) => {
+      const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) return [];
+      return (await people.list()).filter((p) => p.active !== false)
+        .filter((p) => words.every((w) => [p.name, p.email, p.workRole].filter(Boolean).join(' ').toLowerCase().includes(w)))
+        .map((p) => ({ id: p.id, name: p.name, workRole: p.workRole ?? null }));
+    },
     audit: (entry) => { auditLog.record({ ...entry, system: 'kombuisco' }).catch((err) => log.warn(`kombuisco audit: ${err.message}`)); },
   });
   // BUG-006: someone who becomes an Owner (the first sign-in, an invitation, a change of access role) is made the
@@ -245,7 +263,7 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   const connector = createConnector({ bot: config.teams, simulator: simulator?.connector ?? null, allowLocal: config.teams.devUnsigned, fetch: teamsFetch, log });
   const cards = await loadCards();
   // Approvals reach their reviewers in Teams and Outlook (Phase 12).
-  const notify = createNotify({ store, people, profiles, connector, cards, events, auditLog, config, fetch: graphFetch, clock, log, onCallSimulator: simulator ? 'sim-on-call' : null });
+  notify = createNotify({ store, people, profiles, connector, cards, events, auditLog, config, fetch: graphFetch, clock, log, onCallSimulator: simulator ? 'sim-on-call' : null });
   // Phase 23: on-call alerts in Teams, for the hosted apps (Operations' SLOs).
   services.set('oncall', { alert: (input) => notify.alert(input) });
   // Phase 25a: telling people what they asked to hear about (Product's closing the loop), on For you and in Teams.
@@ -269,13 +287,14 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
 
   // The shared UI kit (/ui/) and NooblyJS's own browser files (/js/modules, /js/pages, /css). Files only: no index pages.
   app.use('/ui', express.static(UI_DIR, STATIC));
+  app.use('/kombuisco-client', express.static(CLIENT_DIR, STATIC));
   app.use(express.static(PUBLIC_DIR, STATIC));
 
   // What every hosted app gets (structure.md §2a). NooblyJS already audits every write app-wide, so host.audit as
   // middleware only passes through; host.audit.record() adds records of its own.
   const audit = Object.assign((req, res, next) => next(), { record: (entry) => auditLog.record(entry) });
   const hostFor = (appDir) => ({
-    // CHG-019: KombuisCo writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story):
+    // CHG-019: Kombuis writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story):
     // each app writes its own part (sampleStory.<name>) into its new folder, after its default files.
     sampleStory,
     express,
@@ -324,6 +343,8 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // (Infrastructure, CHG-007). A failure is logged; the app then starts on an empty folder and the old one is left.
   await foldData(config.dataDir, log).catch((err) => log.error(`moving the data of folded apps failed: ${err.message}`));
   const hosted = await loadHostedApps({ app, serverManager, config, store, shell, hostFor, services, log });
+  // Each app's pages checked against the rail's file (K08, R1.5): an item no app serves is named in the log.
+  await shell.logCheck().catch((err) => log.warn(`shell.yaml: not checked (${err.message})`));
 
   // A Software Factory run that is stuck asks a person. The question is also a line in the item's thread, so the
   // people working on the item see it next to the work. The Factory never writes to a thread itself.

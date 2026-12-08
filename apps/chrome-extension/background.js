@@ -1,4 +1,4 @@
-// The service worker: the toolbar button opens the KombuisCo side panel, and notifications (K07.4, R3). It keeps no state
+// The service worker: the toolbar button opens the Kombuis side panel, and notifications (K07.4, R3). It keeps no state
 // in memory (Chrome and Edge stop an idle service worker): what it has told the person is in chrome.storage.local.
 //
 // Notifications: every minute (chrome.alarms), and whenever the side panel hears a change on the factory's event
@@ -40,12 +40,12 @@ async function run() {
     await chrome.action.setBadgeBackgroundColor({ color: '#C2471F' });
     if (await notificationsOn()) {
       for (const n of result.notifications) {
-        chrome.notifications.create(n.id, { type: 'basic', iconUrl: 'icons/icon-128.png', title: n.title, message: n.message, contextMessage: 'KombuisCo' });
+        chrome.notifications.create(n.id, { type: 'basic', iconUrl: 'icons/icon-128.png', title: n.title, message: n.message, contextMessage: 'Kombuis' });
       }
     }
     return result;
   } catch {
-    // Not signed in, or KombuisCo is not there: no badge, nothing told. The side panel says why.
+    // Not signed in, or Kombuis is not there: no badge, nothing told. The side panel says why.
     await chrome.action.setBadgeText({ text: '' });
     return null;
   }

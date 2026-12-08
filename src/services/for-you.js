@@ -218,7 +218,7 @@ export function createForYou({ services, profiles, workRoles, teams, agents = nu
           discussHref: `/design/architecture/${encodeURIComponent(a.itemId)}`, approvalHref: a.href,
         })),
         queue,
-        standards: { unavailable: later(7, 'Standards are checked on every pull request once the Software Factory joins KombuisCo.') },
+        standards: { unavailable: later(7, 'Standards are checked on every pull request once the Software Factory joins Kombuis.') },
       },
     };
   }

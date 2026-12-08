@@ -310,8 +310,8 @@ export async function register(app, serverManager, { mountPath = '/product', dat
         const place = record.feature ? await hierarchy.placeOf(record.feature).catch(() => null) : null;
         return { product: record.product ?? null, portfolio: product?.portfolio ?? place?.portfolio ?? null, valueStream: product?.valueStream ?? place?.valueStream ?? null, feature: place?.feature ?? null, epic: place?.epic ?? null };
       },
-      /** The portfolios and their value streams (Platform's budgets by portfolio, Metrics). */
-      portfolios: async () => (await catalogue.view()).portfolios.map((p) => ({ id: p.id, name: p.name, valueStreams: p.valueStreams.map((v) => v.name) })),
+      /** The portfolios with their value streams and products (Platform's budgets by portfolio, Metrics, the frame's switcher). */
+      portfolios: async () => (await catalogue.view()).portfolios.map((p) => ({ id: p.id, name: p.name, valueStreams: p.valueStreams.map((v) => v.name), products: p.products.map((x) => x.name) })),
       /** Every open idea's and every epic's business case, in words (the Business owner's home). */
       businessCases: () => businessCases.all(),
       /** The work hierarchy: { epics, features } (Phase 17). */

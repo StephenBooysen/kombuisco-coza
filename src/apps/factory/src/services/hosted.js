@@ -256,7 +256,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
       if (!permission) throw new Error(`${method} ${pattern} has no permission in PERMISSIONS.`);
       return pattern === '/api/inbox/:id' ? [host.requireRole(permission), inboxGate, host.audit] : [host.requireRole(permission), host.audit];
     };
-    const principal = (req) => ({ role: 'operator', by: `${req.person?.name ?? req.person?.id ?? 'someone'} (KombuisCo)` });
+    const principal = (req) => ({ role: 'operator', by: `${req.person?.name ?? req.person?.id ?? 'someone'} (Kombuis)` });
     router.use('/api/v1', host.auth, toExpressRouter(routes, { express: host.express, before, principal }));
     router.use('/js', host.express.static(path.join(PUBLIC_DIR, 'js'), STATIC));
     router.use('/css', host.express.static(path.join(PUBLIC_DIR, 'css'), STATIC));
@@ -295,7 +295,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
         await host.events.emit(type, { system: NAME, runId: e.data.runId ?? null, itemId: run?.request?.noobly?.itemId ?? null, workItemId: run?.request?.noobly?.workItemId ?? null, repo: run?.request?.noobly?.repoName ?? null, summary, ...extra });
       }
       // Phase 16e: a delivered pull request for a story is the lifecycle's, with its Build and Test approvals.
-      if (e.type === 'run.finished' && run?.pr) await bridge.record(run).catch((error) => log.warn?.(`factory: run ${run.id}'s pull request was not recorded in KombuisCo: ${error.message}`));
+      if (e.type === 'run.finished' && run?.pr) await bridge.record(run).catch((error) => log.warn?.(`factory: run ${run.id}'s pull request was not recorded in Kombuis: ${error.message}`));
       // NooblyJS Phase 20: each verify of a commit is a test run in the Test section; deliver adds the required tests.
       if (e.type === 'step.finished' && run?.request?.noobly) await testRun(e, run).catch((error) => log.warn?.(`factory: run ${run.id}'s test run was not recorded: ${error.message}`));
     }
@@ -329,7 +329,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
   async function syncCap() {
     const cap = (await platform()?.budgets?.read?.())?.systems?.find((s) => s.key === NAME && s.period === 'day')?.limit;
     if (Number.isFinite(cap) && cap >= 0 && cap !== config.dailyBudgetUsd) {
-      log.info?.(`factory: daily budget $${config.dailyBudgetUsd} → $${cap} (KombuisCo Platform)`);
+      log.info?.(`factory: daily budget $${config.dailyBudgetUsd} → $${cap} (Kombuis Platform)`);
       config.dailyBudgetUsd = cap;
     }
   }
@@ -466,13 +466,13 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
        */
       cancel: async (runId) => cancelRun(store, runId),
       /** The big red button (NooblyJS Platform → Stop all containers): no new runs start, running ones stop. */
-      stopAll: async ({ by = 'KombuisCo', reason = '' } = {}) => {
-        stopAll(store, `KombuisCo Platform: stop all containers by ${by}${reason ? ` (${reason})` : ''}`);
+      stopAll: async ({ by = 'Kombuis', reason = '' } = {}) => {
+        stopAll(store, `Kombuis Platform: stop all containers by ${by}${reason ? ` (${reason})` : ''}`);
         return { stopped: true };
       },
     },
     /**
-     * The sections seeded themselves when their folders were new (sections.js); a reset writes them again. KombuisCo writes
+     * The sections seeded themselves when their folders were new (sections.js); a reset writes them again. Kombuis writes
      * no sample content (CHG-019): repositories come from data/build/repos.yaml and runs need a real coding agent
      * (roadmap CHG-016). A test run's host may carry the seed story's demo repository, scripted agents and sample runs
      * (host.sampleStory.factory, test/fixtures/sample-story/), which only a test run writes.
@@ -489,7 +489,7 @@ export async function register(app, serverManager, { mountPath = '/factory', dat
       offDecided?.();
       offBudget?.();
       if (timer) clearInterval(timer);
-      await scheduler.stop('KombuisCo is stopping');
+      await scheduler.stop('Kombuis is stopping');
       await flush().catch(() => {});
       store.close();
       await sections.close();

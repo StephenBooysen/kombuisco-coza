@@ -44,7 +44,7 @@ test('every page URL under /teammates is the frame; its module, styles and kit l
   for (const page of ['/teammates', '/teammates/team', '/teammates/team/ada-quill', '/teammates/billing?tab=x']) {
     const res = await c.get(page);
     assert.equal(res.status, 200, page);
-    assert.match(await res.text(), /<script type="module" src="\/ui\/js\/frame\.js">/, page);
+    assert.match(await res.text(), /<script type="module" src="\/js\/frame\/frame\.js">/, page);
   }
   const mod = await c.get('/teammates/js/module.js');
   assert.equal(mod.status, 200);

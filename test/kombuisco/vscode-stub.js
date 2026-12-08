@@ -1,4 +1,4 @@
-// A stub `vscode` module for the KombuisCo VS Code extension's tests (K07.6 to K07.8). It records what the extension
+// A stub `vscode` module for the Kombuis VS Code extension's tests (K07.6 to K07.8). It records what the extension
 // registers (the tree, the commands, the status bar item, webview panels) and answers the prompts from queues the test
 // fills, so a test can drive a command as a person would. `loadExtension()` loads apps/vscode-extension/extension.js
 // with this stub in place of the real module.

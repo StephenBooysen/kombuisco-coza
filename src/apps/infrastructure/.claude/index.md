@@ -8,7 +8,7 @@ okf_version: "0.2"
 
 ## Steering
 
-* [KombuisCo: the shared rules](steering/kombuisco.md) - The rules every part of the KombuisCo solution follows (the host, src/kombuisco/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kombuisco.md by npm run steering:sync.
+* [Kombuis: the shared rules](steering/kombuisco.md) - The rules every part of the Kombuis solution follows (the host, src/kombuisco/ and each app under src/apps/), and where the design that owns each one lives. Copied into each app as .claude/steering/kombuisco.md by npm run steering:sync.
 * [Infrastructure (`nooblyjs-ai-infrastructure`)](steering/product.md) - What this repo is: NooblyJS's Infrastructure module.
 * [Infrastructure: stack, and this repo in NooblyJS](steering/stack.md) - Read `NOOBLY.md` first (in this folder; generated from noobly).
 * [Infrastructure: where things live](steering/structure.md) - `stack.md` has the platform rules and the `register()` contract; `product.md` says what the module does and shows.

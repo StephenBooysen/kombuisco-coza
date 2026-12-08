@@ -1,5 +1,5 @@
 // The starting set (K04.8, R6): the sixteen catalogue agents of kombuisco-architecture.md, four per studio, as templates
-// a teammate is hired from. Each template gives the id the registry uses for a teammate hired from it. KombuisCo hires
+// a teammate is hired from. Each template gives the id the registry uses for a teammate hired from it. Kombuis hires
 // none by itself (CHG-019): the starting set of the tests' sample story is in test/fixtures/sample-story/kombuisco.js.
 
 export const TEMPLATES = Object.freeze([

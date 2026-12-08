@@ -21,7 +21,7 @@ function cardLines(card) {
   ].filter(Boolean).slice(0, 2);
 }
 
-export function homeRoutes({ express, shell, services, activity, metrics, forYou, checks, trace, teams, agents, events, onInvited, clock, requireSignIn, requireRole }) {
+export function homeRoutes({ express, shell, services, activity, metrics, forYou, checks, trace, teams, agents, people, events, onInvited, clock, requireSignIn, requireRole }) {
   const router = express.Router();
   const read = [requireSignIn, requireRole('read')];
 
@@ -37,8 +37,8 @@ export function homeRoutes({ express, shell, services, activity, metrics, forYou
       const systems = SYSTEMS.map((s) => {
         const app = apps.get(s.app);
         let stats;
-        if (!app || app.state === 'not-installed') stats = ['Not installed yet', app?.phase ? `Joins KombuisCo in Phase ${app.phase}` : null];
-        else if (app.state !== 'ready') stats = ['Unavailable', 'It did not start: check the KombuisCo log'];
+        if (!app || app.state === 'not-installed') stats = ['Not installed yet', app?.phase ? `Joins Kombuis in Phase ${app.phase}` : null];
+        else if (app.state !== 'ready') stats = ['Unavailable', 'It did not start: check the Kombuis log'];
         else if (s.key === 'product' && lifecycle) stats = [`${lifecycle.productStats.inDesign} items in design`, `${lifecycle.productStats.approvalsPending} approvals pending`];
         else stats = cardLines(status[s.app]?.card);
         return { key: s.key, label: s.label, icon: s.icon, href: s.href, purpose: s.purpose, stats: stats.filter(Boolean) };
@@ -172,6 +172,19 @@ export function homeRoutes({ express, shell, services, activity, metrics, forYou
         members: { ...members, rows: members.rows.map((r) => (r.kind === 'agent' ? { ...named(r), kindText: modelOf(r.id) ? `Agent · ${modelOf(r.id)}` : r.kindText } : r)) },
         rules: rules?.rules ?? null,
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // K08: one person, for the page a search result opens: who they are, their work and access roles, and their teams.
+  // Their email and sign-in details stay out; someone who left (inactive) is still shown, as such.
+  router.get('/api/v1/home/people/:id', ...read, async (req, res, next) => {
+    try {
+      const person = await people?.get(String(req.params.id));
+      if (!person) return res.status(404).json({ error: { code: 'not_found', message: `No person ${req.params.id}.` } });
+      const inTeams = (await teams.list()).filter((t) => t.people.some((p) => p.id === person.id)).map((t) => ({ id: t.id, name: t.name }));
+      res.json({ id: person.id, name: person.name, workRole: person.workRole, jobTitle: person.jobTitle, accessRole: person.accessRole, active: person.active, teams: inTeams });
     } catch (err) {
       next(err);
     }

@@ -86,7 +86,7 @@ export class HostTaskService {
     const task = typeof input?.task === 'string' ? input.task.trim() : '';
     if (!task) throw badRequest('A task needs input.task: what the teammate is asked, in words');
     if (typeof workType !== 'string' || !/^[a-z][a-z0-9.-]{1,40}$/.test(workType)) throw badRequest('A task needs a workType such as "chat.reply"');
-    const who = caller?.id ? { type: caller.type ?? 'user', id: caller.id, name: caller.name ?? caller.id } : { type: 'system', id: 'noobly', name: 'KombuisCo' };
+    const who = caller?.id ? { type: caller.type ?? 'user', id: caller.id, name: caller.name ?? caller.id } : { type: 'system', id: 'noobly', name: 'Kombuis' };
     const context = { teammateId: String(slug ?? ''), itemId, system, workType };
 
     let teammate;
@@ -200,7 +200,7 @@ export class HostTaskService {
   /** The caller's context and the conversation so far, as one labelled block after the teammate's memory. */
   static contextBlock(input) {
     const parts = [];
-    if (typeof input?.context === 'string' && input.context.trim()) parts.push(`# What KombuisCo knows about this work\n${clip(input.context.trim(), MAX_CONTEXT)}`);
+    if (typeof input?.context === 'string' && input.context.trim()) parts.push(`# What Kombuis knows about this work\n${clip(input.context.trim(), MAX_CONTEXT)}`);
     const history = (Array.isArray(input?.history) ? input.history : []).filter((m) => m?.text);
     if (history.length) {
       const lines = history.map((m) => `- ${String(m.author ?? 'Someone').slice(0, 80)}: ${String(m.text).replace(/\s+/g, ' ').slice(0, 1500)}`);

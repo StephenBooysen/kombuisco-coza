@@ -1,0 +1,1007 @@
+{
+  "artboards": [
+    {
+      "file": "Flows.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1500,
+      "title": "Start here · Key flows",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Brand.dc.html",
+      "x": 0,
+      "y": 1920,
+      "w": 1440,
+      "h": 2800,
+      "title": "Kombuis brand · logo",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Tokens.dc.html",
+      "x": 1520,
+      "y": 1920,
+      "w": 1440,
+      "h": 1700,
+      "title": "Design tokens",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Components.dc.html",
+      "x": 3040,
+      "y": 1920,
+      "w": 1440,
+      "h": 2300,
+      "title": "Shared components",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ForYou.dc.html",
+      "x": 0,
+      "y": 5140,
+      "w": 1440,
+      "h": 1700,
+      "title": "Home · For you",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Approvals.dc.html",
+      "x": 1520,
+      "y": 5140,
+      "w": 1440,
+      "h": 1200,
+      "title": "Home · Approvals inbox",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "H-Activity.dc.html",
+      "x": 3040,
+      "y": 5140,
+      "w": 1440,
+      "h": 1300,
+      "title": "Home · Activity",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "H-Metrics.dc.html",
+      "x": 4560,
+      "y": 5140,
+      "w": 1440,
+      "h": 1700,
+      "title": "Home · Metrics",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "SidePanelForYou.dc.html",
+      "x": 6080,
+      "y": 5140,
+      "w": 400,
+      "h": 1250,
+      "title": "Side panel · For you + context card",
+      "is_interactive": true
+    },
+    {
+      "file": "SidePanelGate.dc.html",
+      "x": 6560,
+      "y": 5140,
+      "w": 400,
+      "h": 1000,
+      "title": "Side panel · Approve a package",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Strategy.dc.html",
+      "x": 0,
+      "y": 7260,
+      "w": 1440,
+      "h": 1700,
+      "title": "Product · Strategy",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Feedback.dc.html",
+      "x": 1520,
+      "y": 7260,
+      "w": 1440,
+      "h": 1250,
+      "title": "Product · Feedback inbox",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Ideas.dc.html",
+      "x": 3040,
+      "y": 7260,
+      "w": 1440,
+      "h": 1000,
+      "title": "Product · Ideas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Prioritise.dc.html",
+      "x": 4560,
+      "y": 7260,
+      "w": 1440,
+      "h": 1050,
+      "title": "Product · Prioritisation board",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Roadmap.dc.html",
+      "x": 6080,
+      "y": 7260,
+      "w": 1440,
+      "h": 1100,
+      "title": "Product · Roadmap",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Releases.dc.html",
+      "x": 7600,
+      "y": 7260,
+      "w": 1440,
+      "h": 1000,
+      "title": "Product · Releases",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Epic.dc.html",
+      "x": 9120,
+      "y": 7260,
+      "w": 1440,
+      "h": 2300,
+      "title": "Product · Epic page (PRD)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-UXFlows.dc.html",
+      "x": 10640,
+      "y": 7260,
+      "w": 1440,
+      "h": 1000,
+      "title": "Product · UX flows",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-UXPrototypes.dc.html",
+      "x": 12160,
+      "y": 7260,
+      "w": 1440,
+      "h": 1100,
+      "title": "Product · UX prototypes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-UXDesignSystem.dc.html",
+      "x": 13680,
+      "y": 7260,
+      "w": 1440,
+      "h": 1150,
+      "title": "Product · UX design system",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-UXAccessibility.dc.html",
+      "x": 15200,
+      "y": 7260,
+      "w": 1440,
+      "h": 1200,
+      "title": "Product · UX accessibility and research",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "GateProduct.dc.html",
+      "x": 16720,
+      "y": 7260,
+      "w": 1440,
+      "h": 1900,
+      "title": "Gate 1 · Product package",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "D-WorkItem.dc.html",
+      "x": 0,
+      "y": 10580,
+      "w": 1440,
+      "h": 1550,
+      "title": "Design · Work item",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "D-BusinessReq.dc.html",
+      "x": 1520,
+      "y": 10580,
+      "w": 1440,
+      "h": 1350,
+      "title": "Design · Business requirements",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "D-SolutionArch.dc.html",
+      "x": 3040,
+      "y": 10580,
+      "w": 1440,
+      "h": 1250,
+      "title": "Design · Solution architecture",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "D-SystemDesign.dc.html",
+      "x": 4560,
+      "y": 10580,
+      "w": 1440,
+      "h": 1250,
+      "title": "Design · System design",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "D-Contracts.dc.html",
+      "x": 6080,
+      "y": 10580,
+      "w": 1440,
+      "h": 1200,
+      "title": "Design · Integrations and contracts",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "D-ADRs.dc.html",
+      "x": 7600,
+      "y": 10580,
+      "w": 1440,
+      "h": 1150,
+      "title": "Design · Decisions (ADRs)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "D-TechReqs.dc.html",
+      "x": 9120,
+      "y": 10580,
+      "w": 1440,
+      "h": 1250,
+      "title": "Design · Technical requirements and threat model",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "GateDesign.dc.html",
+      "x": 10640,
+      "y": 10580,
+      "w": 1440,
+      "h": 1950,
+      "title": "Gate 2 · Design package (blocked)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "B-TechDesigns.dc.html",
+      "x": 0,
+      "y": 12950,
+      "w": 1440,
+      "h": 1050,
+      "title": "Build · Technical designs",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Main.dc.html",
+      "x": 1520,
+      "y": 12950,
+      "w": 1440,
+      "h": 1250,
+      "title": "Build · The line",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "B-Tasks.dc.html",
+      "x": 3040,
+      "y": 12950,
+      "w": 1440,
+      "h": 1300,
+      "title": "Build · Tasks",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RunDetail.dc.html",
+      "x": 4560,
+      "y": 12950,
+      "w": 1440,
+      "h": 1350,
+      "title": "Build · Run detail",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "B-PullRequests.dc.html",
+      "x": 6080,
+      "y": 12950,
+      "w": 1440,
+      "h": 900,
+      "title": "Build · Pull requests",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "B-PR.dc.html",
+      "x": 7600,
+      "y": 12950,
+      "w": 1440,
+      "h": 1700,
+      "title": "Build · Pull request (ready to merge)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "B-PRBlocked.dc.html",
+      "x": 9120,
+      "y": 12950,
+      "w": 1440,
+      "h": 1700,
+      "title": "Build · Pull request (blocked by Critical finding)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "B-Testing.dc.html",
+      "x": 10640,
+      "y": 12950,
+      "w": 1440,
+      "h": 1400,
+      "title": "Build · Testing",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "B-Defects.dc.html",
+      "x": 12160,
+      "y": 12950,
+      "w": 1440,
+      "h": 950,
+      "title": "Build · Defects",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "GateBuild.dc.html",
+      "x": 13680,
+      "y": 12950,
+      "w": 1440,
+      "h": 1950,
+      "title": "Gate 3 · Build package (Critical finding)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "O-Platform.dc.html",
+      "x": 0,
+      "y": 15320,
+      "w": 1440,
+      "h": 1500,
+      "title": "Ops · Platform",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "GateGoLive.dc.html",
+      "x": 1520,
+      "y": 15320,
+      "w": 1440,
+      "h": 2000,
+      "title": "Gate 4 · Go-live",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "O-Releases.dc.html",
+      "x": 3040,
+      "y": 15320,
+      "w": 1440,
+      "h": 1300,
+      "title": "Ops · Releases and go-live (try Simulate)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "O-Operations.dc.html",
+      "x": 4560,
+      "y": 15320,
+      "w": 1440,
+      "h": 1100,
+      "title": "Ops · Operations",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "O-Incidents.dc.html",
+      "x": 6080,
+      "y": 15320,
+      "w": 1440,
+      "h": 1600,
+      "title": "Ops · Incident (try Approve step)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "O-Feedback.dc.html",
+      "x": 7600,
+      "y": 15320,
+      "w": 1440,
+      "h": 900,
+      "title": "Ops · Feedback",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "S-Overview.dc.html",
+      "x": 0,
+      "y": 17740,
+      "w": 1440,
+      "h": 1100,
+      "title": "Security · Overview",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "S-Findings.dc.html",
+      "x": 1520,
+      "y": 17740,
+      "w": 1440,
+      "h": 1350,
+      "title": "Security · Findings (try Accept risk)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "S-Engagements.dc.html",
+      "x": 3040,
+      "y": 17740,
+      "w": 1440,
+      "h": 1150,
+      "title": "Security · Engagements",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "S-ThreatModels.dc.html",
+      "x": 4560,
+      "y": 17740,
+      "w": 1440,
+      "h": 950,
+      "title": "Security · Threat models",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "S-ScopeFiles.dc.html",
+      "x": 6080,
+      "y": 17740,
+      "w": 1440,
+      "h": 850,
+      "title": "Security · Scope files",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Commons.dc.html",
+      "x": 0,
+      "y": 19510,
+      "w": 1440,
+      "h": 1500,
+      "title": "Commons",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "T-Roster.dc.html",
+      "x": 1520,
+      "y": 19510,
+      "w": 1440,
+      "h": 1250,
+      "title": "Teammates · Roster",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "T-Profile.dc.html",
+      "x": 3040,
+      "y": 19510,
+      "w": 1440,
+      "h": 1600,
+      "title": "Teammates · Profile",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "T-Hire.dc.html",
+      "x": 4560,
+      "y": 19510,
+      "w": 1440,
+      "h": 1000,
+      "title": "Teammates · Hire flow (click through)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "T-Improvements.dc.html",
+      "x": 6080,
+      "y": 19510,
+      "w": 1440,
+      "h": 1000,
+      "title": "Teammates · Improvement proposals",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "C-Settings.dc.html",
+      "x": 7600,
+      "y": 19510,
+      "w": 1440,
+      "h": 1500,
+      "title": "Console · Settings",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "C-Conflicts.dc.html",
+      "x": 9120,
+      "y": 19510,
+      "w": 1440,
+      "h": 950,
+      "title": "Console · Sync conflict",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "C-Audit.dc.html",
+      "x": 10640,
+      "y": 19510,
+      "w": 1440,
+      "h": 900,
+      "title": "Console · Audit log",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "X-SignIn.dc.html",
+      "x": 0,
+      "y": 21530,
+      "w": 400,
+      "h": 680,
+      "title": "Chrome · Sign-in",
+      "is_interactive": true
+    },
+    {
+      "file": "SP-Approvals.dc.html",
+      "x": 480,
+      "y": 21530,
+      "w": 400,
+      "h": 1050,
+      "title": "Side panel · Approvals inbox",
+      "is_interactive": true
+    },
+    {
+      "file": "X-Notifications.dc.html",
+      "x": 960,
+      "y": 21530,
+      "w": 1000,
+      "h": 760,
+      "title": "Chrome · Notifications and badge",
+      "is_interactive": true
+    },
+    {
+      "file": "VS-Code.dc.html",
+      "x": 2040,
+      "y": 21530,
+      "w": 1440,
+      "h": 900,
+      "title": "VS Code · Tree views, CodeLens, command palette, status bar",
+      "is_interactive": true
+    },
+    {
+      "file": "VS-Webview.dc.html",
+      "x": 3560,
+      "y": 21530,
+      "w": 1440,
+      "h": 900,
+      "title": "VS Code · Webview panels (gate, run, evidence)",
+      "is_interactive": true
+    },
+    {
+      "file": "VS-Markdown.dc.html",
+      "x": 5080,
+      "y": 21530,
+      "w": 1440,
+      "h": 900,
+      "title": "VS Code · Markdown record with properties and stale-save warning",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Overview.dc.html",
+      "x": 0,
+      "y": 23000,
+      "w": 1440,
+      "h": 2200,
+      "title": "Studio extensions · Overview, detection and switcher",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Product-Jira.dc.html",
+      "x": 1520,
+      "y": 23000,
+      "w": 1180,
+      "h": 1500,
+      "title": "Product extension · on a Jira epic",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Product-Figma.dc.html",
+      "x": 2780,
+      "y": 23000,
+      "w": 1180,
+      "h": 1350,
+      "title": "Product extension · on a Figma design (UX)",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Product.dc.html",
+      "x": 4040,
+      "y": 23000,
+      "w": 400,
+      "h": 1300,
+      "title": "Product extension · Studio mode",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Design-Bitbucket.dc.html",
+      "x": 4520,
+      "y": 23000,
+      "w": 1180,
+      "h": 1350,
+      "title": "Design extension · on a Bitbucket file",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Design-Figma.dc.html",
+      "x": 5780,
+      "y": 23000,
+      "w": 1180,
+      "h": 1050,
+      "title": "Design extension · on an unlinked Figma board",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Design.dc.html",
+      "x": 7040,
+      "y": 23000,
+      "w": 400,
+      "h": 1150,
+      "title": "Design extension · Studio mode",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Build-Bitbucket.dc.html",
+      "x": 7520,
+      "y": 23000,
+      "w": 1180,
+      "h": 1400,
+      "title": "Build extension · on a Bitbucket pull request",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Build-Jira.dc.html",
+      "x": 8780,
+      "y": 23000,
+      "w": 1180,
+      "h": 1150,
+      "title": "Build extension · on a Jira story",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Build.dc.html",
+      "x": 10040,
+      "y": 23000,
+      "w": 400,
+      "h": 1050,
+      "title": "Build extension · Studio mode",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Ops-Jira.dc.html",
+      "x": 10520,
+      "y": 23000,
+      "w": 1180,
+      "h": 1200,
+      "title": "Ops extension · on a Jira change request",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Ops.dc.html",
+      "x": 11780,
+      "y": 23000,
+      "w": 400,
+      "h": 1000,
+      "title": "Ops extension · Studio mode",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Security-Bitbucket.dc.html",
+      "x": 12260,
+      "y": 23000,
+      "w": 1180,
+      "h": 1200,
+      "title": "Security extension · on a Bitbucket pull request",
+      "is_interactive": true
+    },
+    {
+      "file": "XP-Security.dc.html",
+      "x": 13520,
+      "y": 23000,
+      "w": 400,
+      "h": 1000,
+      "title": "Security extension · Studio mode",
+      "is_interactive": true
+    },
+    {
+      "file": "Runs.dc.html",
+      "x": 0,
+      "y": 25620,
+      "w": 1440,
+      "h": 1100,
+      "title": "Archive · Archive · Archive · Archive · Archive · Archive · Archive · Archive · Runs",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Inbox.dc.html",
+      "x": 1520,
+      "y": 25620,
+      "w": 1440,
+      "h": 1000,
+      "title": "Archive · Archive · Archive · Archive · Archive · Archive · Archive · Archive · Inbox",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Campaigns.dc.html",
+      "x": 3040,
+      "y": 25620,
+      "w": 1440,
+      "h": 1000,
+      "title": "Archive · Archive · Archive · Archive · Archive · Archive · Archive · Archive · Campaigns",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Metrics.dc.html",
+      "x": 4560,
+      "y": 25620,
+      "w": 1440,
+      "h": 1120,
+      "title": "Archive · Archive · Archive · Archive · Archive · Archive · Archive · Archive · Metrics",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Portfolios.dc.html",
+      "x": 18240,
+      "y": 7260,
+      "w": 1440,
+      "h": 1900,
+      "title": "Product · Portfolios (interactive)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-ThemeEdit.dc.html",
+      "x": 19760,
+      "y": 7260,
+      "w": 1440,
+      "h": 1750,
+      "title": "Product · Strategic themes · create and edit (interactive)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-ValueStreamEdit.dc.html",
+      "x": 21280,
+      "y": 7260,
+      "w": 1440,
+      "h": 1700,
+      "title": "Product · Value streams · create and edit (interactive)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-PortfolioEpics.dc.html",
+      "x": 22800,
+      "y": 7260,
+      "w": 1440,
+      "h": 2300,
+      "title": "Product · Portfolio epics (Kanban and epic detail)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-EpicCreate.dc.html",
+      "x": 24320,
+      "y": 7260,
+      "w": 1440,
+      "h": 1250,
+      "title": "Product · New portfolio epic (click through)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-Products.dc.html",
+      "x": 25840,
+      "y": 7260,
+      "w": 1440,
+      "h": 1150,
+      "title": "Product · Products list (maintenance)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "P-ProductEdit.dc.html",
+      "x": 27360,
+      "y": 7260,
+      "w": 1440,
+      "h": 2900,
+      "title": "Product · Product settings (interactive)",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "row-flows",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Start here",
+      "kind": "title1"
+    },
+    {
+      "id": "row-foundations",
+      "x": 0,
+      "y": 1620,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Foundations · tokens and shared components",
+      "kind": "title1"
+    },
+    {
+      "id": "row-home",
+      "x": 0,
+      "y": 4840,
+      "w": 240,
+      "maxW": 6960,
+      "text": "Home · For you, Approvals, Activity, Metrics, and side panel",
+      "kind": "title1"
+    },
+    {
+      "id": "row-product",
+      "x": 0,
+      "y": 6960,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Product Studio",
+      "kind": "title1"
+    },
+    {
+      "id": "row-design",
+      "x": 0,
+      "y": 10280,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Design Studio · Architecture and Design",
+      "kind": "title1"
+    },
+    {
+      "id": "row-build",
+      "x": 0,
+      "y": 12650,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Build Studio",
+      "kind": "title1"
+    },
+    {
+      "id": "row-ops",
+      "x": 0,
+      "y": 15020,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Ops Studio",
+      "kind": "title1"
+    },
+    {
+      "id": "row-security",
+      "x": 0,
+      "y": 17440,
+      "w": 240,
+      "maxW": 7520,
+      "text": "Security",
+      "kind": "title1"
+    },
+    {
+      "id": "row-collab",
+      "x": 0,
+      "y": 19210,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Commons, Teammates and Factory Console",
+      "kind": "title1"
+    },
+    {
+      "id": "row-ext",
+      "x": 0,
+      "y": 21230,
+      "w": 240,
+      "maxW": 6520,
+      "text": "Chrome extension and VS Code extension",
+      "kind": "title1"
+    },
+    {
+      "id": "row-studioext",
+      "x": 0,
+      "y": 22700,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Chrome side-panel extensions · one per studio (Product, Design, Build, Ops, Security)",
+      "kind": "title1"
+    },
+    {
+      "id": "row-archive",
+      "x": 0,
+      "y": 25320,
+      "w": 240,
+      "maxW": 6000,
+      "text": "Archive · first-pass screens (superseded)",
+      "kind": "title1"
+    },
+    {
+      "id": "note-xi4f1y",
+      "x": -806,
+      "y": 7873,
+      "w": 240,
+      "maxW": 816,
+      "text": "/home/stephen/Code/kraalco-coza/.temp/Portfolio Objectives.png",
+      "kind": "title1",
+      "size": 24,
+      "bold": false
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

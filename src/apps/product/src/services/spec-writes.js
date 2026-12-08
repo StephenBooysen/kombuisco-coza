@@ -222,7 +222,7 @@ export function createSpecWriteService({ repos, host, log, flow, catalogue }) {
     }
     const workflows = host.service('workflows');
     if (typeof workflows?.requestApproval !== 'function') {
-      throw new HttpError(503, 'workflows_unavailable', 'The KombuisCo lifecycle engine is not running here, so a review can\'t be requested. Nothing was changed.');
+      throw new HttpError(503, 'workflows_unavailable', 'The Kombuis lifecycle engine is not running here, so a review can\'t be requested. Nothing was changed.');
     }
     let result;
     try {
@@ -255,7 +255,7 @@ export function createSpecWriteService({ repos, host, log, flow, catalogue }) {
     }
     const workflows = host.service('workflows');
     if (typeof workflows?.decide !== 'function') {
-      throw new HttpError(503, 'workflows_unavailable', 'The KombuisCo lifecycle engine is not running here, so the decision can\'t be recorded. Nothing was changed.');
+      throw new HttpError(503, 'workflows_unavailable', 'The Kombuis lifecycle engine is not running here, so the decision can\'t be recorded. Nothing was changed.');
     }
     let result;
     try {

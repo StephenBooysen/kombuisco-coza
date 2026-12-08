@@ -1,4 +1,4 @@
-// Builds apps/vscode-extension/media/kombuisco-icons.ttf: a TrueType font with one glyph, the one-colour KombuisCo mark, so the
+// Builds apps/vscode-extension/media/kombuisco-icons.ttf: a TrueType font with one glyph, the one-colour Kombuis mark, so the
 // VS Code status bar can show it (K07.7). VS Code's status bar draws only font glyphs (`$(kombuisco-mark)`, contributed in
 // the extension's package.json `icons`), not SVG. No dependency: the mark's shapes (public/kombuisco/brand/
 // kombuisco-mark-mono.svg: eleven stadium stakes on a circle, the gap at six o'clock, and a centre disc) are drawn here with
@@ -122,7 +122,7 @@ function glyph(contours) {
 }
 
 function nameTable() {
-  const records = [[1, 'KombuisCo Icons'], [2, 'Regular'], [3, 'KombuisCo Icons Regular'], [4, 'KombuisCo Icons'], [5, 'Version 1.0'], [6, 'KombuisCoIcons']];
+  const records = [[1, 'Kombuis Icons'], [2, 'Regular'], [3, 'Kombuis Icons Regular'], [4, 'Kombuis Icons'], [5, 'Version 1.0'], [6, 'KombuisCoIcons']];
   const strings = records.map(([, s]) => Buffer.from(s, 'utf16le').swap16());
   let offset = 0;
   const recs = records.map(([id], i) => {

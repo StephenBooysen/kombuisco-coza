@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}}</title>
+<meta name="application-name" content="{{name}}">
+<link rel="icon" href="{{favicon}}" type="image/svg+xml">
+<link rel="preload" href="/ui/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/ui/css/tokens.css">
+<link rel="stylesheet" href="/kombuisco/tokens.css">
+<link rel="stylesheet" href="/ui/css/base.css">
+<link rel="stylesheet" href="/ui/css/shell.css">
+<link rel="stylesheet" href="/ui/css/components.css">
+<link rel="stylesheet" href="/css/frame.css">
+<link rel="stylesheet" href="/kombuisco/layouts/layouts.css">
+<script type="module" src="/js/frame/frame.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#noobly-content">Skip to content</a>
+<div class="shell kf" id="noobly-shell">
+  <nav class="kf-rail" id="noobly-rail" aria-label="{{name}} studios"></nav>
+  <aside class="kf-side" id="noobly-sidebar" aria-label="Navigation"></aside>
+  <main class="main kf-main" id="noobly-main">
+    <header class="kf-top" id="noobly-topbar"></header>
+    <div class="content" id="noobly-content" tabindex="-1"><p class="loading" role="status">Loading {{name}}…</p></div>
+  </main>
+  <aside class="chat-dock" id="noobly-chat" aria-label="Team chat" hidden></aside>
+</div>
+<div id="noobly-overlay"></div>
+<div class="visually-hidden" id="noobly-announce" aria-live="polite"></div>
+<noscript><p>{{name}} needs JavaScript turned on.</p></noscript>
+</body>
+</html>

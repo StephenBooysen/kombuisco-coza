@@ -86,5 +86,5 @@ test('app.js refuses to start with dev login in production', () => {
     timeout: 20_000,
   });
   assert.equal(run.status, 1);
-  assert.match(run.stderr, /KombuisCo refused to start: NOOBLY_DEV_LOGIN=true is not allowed/);
+  assert.match(run.stderr, /Kombuis refused to start: NOOBLY_DEV_LOGIN=true is not allowed/);
 });

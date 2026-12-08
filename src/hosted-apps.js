@@ -23,7 +23,7 @@ const RESERVED = new Set(['/api', '/services', '/ui', '/login', '/logout', '/hea
  * itself (src/lifecycle/) on 2026-10-10. (Product was folded into the Software Factory from 2026-10-19 until CHG-009.)
  */
 export const FOLDED = {
-  'nooblyjs-ai-workflows': { into: 'KombuisCo (src/lifecycle/)' },
+  'nooblyjs-ai-workflows': { into: 'Kombuis (src/lifecycle/)' },
 };
 
 /**
@@ -63,7 +63,7 @@ async function unlistRemoved(dataDir, log) {
   });
   if (!gone.length) return [];
   await fs.writeFile(file, lines.join('\n'));
-  for (const name of gone) log.info(`hosted-apps.yaml: removed ${name}, which KombuisCo no longer has (${REMOVED[name].removed}); its data folder is left as it was`);
+  for (const name of gone) log.info(`hosted-apps.yaml: removed ${name}, which Kombuis no longer has (${REMOVED[name].removed}); its data folder is left as it was`);
   return gone;
 }
 
@@ -138,7 +138,7 @@ function checkEntry(entry, { production }) {
   if (!entry || typeof entry !== 'object') throw new Error('each app needs package (or path) and mountPath');
   const { mountPath } = entry;
   if (!MOUNT.test(mountPath ?? '')) throw new Error(`mountPath must look like /factory, not ${JSON.stringify(mountPath)}`);
-  if (RESERVED.has(mountPath)) throw new Error(`${mountPath} is reserved for KombuisCo itself`);
+  if (RESERVED.has(mountPath)) throw new Error(`${mountPath} is reserved for Kombuis itself`);
   if (Boolean(entry.package) === Boolean(entry.path)) throw new Error(`${mountPath}: give either package or path`);
   if (entry.path && production) throw new Error(`${mountPath}: path: entries are for development only`);
   return { ...entry, name: entry.package ?? path.basename(entry.path) };
@@ -184,7 +184,7 @@ export function localAppUrl(packageName) {
 async function importApp(entry) {
   if (entry.package) return import(localAppUrl(entry.package) ?? entry.package);
   const dir = path.resolve(REPO_ROOT, entry.path);
-  if (dir !== REPO_ROOT && !dir.startsWith(REPO_ROOT + path.sep)) throw new Error(`${entry.path} is outside the KombuisCo folder`);
+  if (dir !== REPO_ROOT && !dir.startsWith(REPO_ROOT + path.sep)) throw new Error(`${entry.path} is outside the Kombuis folder`);
   return import(pathToFileURL(path.join(dir, 'index.js')).href);
 }
 

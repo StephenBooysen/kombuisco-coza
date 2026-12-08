@@ -22,7 +22,7 @@ test('app.js refuses to start in production with AI_PROVIDER=mock, and says what
     timeout: 20_000,
   });
   assert.equal(run.status, 1);
-  assert.match(run.stderr, /KombuisCo refused to start: AI_PROVIDER=mock gives scripted answers and is not allowed when NODE_ENV=production/);
+  assert.match(run.stderr, /Kombuis refused to start: AI_PROVIDER=mock gives scripted answers and is not allowed when NODE_ENV=production/);
   assert.match(run.stderr, /bedrock, vertex or azure/);
 });
 
@@ -59,7 +59,7 @@ test('Platform · Settings says in words whether a model is configured', () => {
   assert.match(activeModel('bedrock').text, /AWS Bedrock/);
 });
 
-test('CHG-007: the mock is for test runs only; asked for in development, KombuisCo refuses to start', () => {
+test('CHG-007: the mock is for test runs only; asked for in development, Kombuis refuses to start', () => {
   const saved = process.env.NODE_TEST_CONTEXT;
   delete process.env.NODE_TEST_CONTEXT;
   try {

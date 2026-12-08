@@ -21,7 +21,7 @@ export function chatState(teammateId) {
 /** Why this teammate can't answer now, or '' when it can. */
 function blocked(t) {
   if (t.retiredAt) return `${t.name} was retired.`;
-  if (t.status === 'offline') return `${t.name} is offline: no model is configured. An Owner sets one in KombuisCo Platform · Settings.`;
+  if (t.status === 'offline') return `${t.name} is offline: no model is configured. An Owner sets one in Kombuis Platform · Settings.`;
   if (t.status === 'paused') return `${t.name} is paused. Resume them to chat.`;
   if (t.status === 'off') return `${t.name} is off shift. Resume them to chat.`;
   return '';

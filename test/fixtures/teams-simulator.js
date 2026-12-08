@@ -1,4 +1,4 @@
-// CHG-009: a test fixture. The product has no Teams simulator; KombuisCo's tests and the Playwright server hand it to the
+// CHG-009: a test fixture. The product has no Teams simulator; Kombuis's tests and the Playwright server hand it to the
 // host (createApp({ adapters: { teamsSimulator } })), and only then, with dev sign-in, is /dev/teams there.
 // Its meetings are test/fixtures/teams-simulator-meetings.yaml, written into the data folder when it starts.
 //

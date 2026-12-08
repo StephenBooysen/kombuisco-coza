@@ -11,15 +11,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**KombuisCo** (the product's name since 2026-12-08; before that Kraal, from 2026-12-05, and NooblyJS) is a software factory for the engineering lifecycle:
+**Kombuis** is the platform's name and **kombuisco** the project's (owner decision, 2026-12-08). The name was KombuisCo from 2026-12-08, Kraal from 2026-12-05, and NooblyJS before that. It is a software factory for the engineering lifecycle:
 idea → product package → design package → build → go-live → operate, where AI teammates draft and people decide. This
 repository is one solution: the host (`app.js`, `src/`), the apps it hosts (`src/apps/<app>/`: product, design,
-factory, infrastructure, security, operations, teammate), and KombuisCo's factory core (`src/kombuisco/`). There is
+factory, infrastructure, security, operations, teammate), and Kombuis's factory core (`src/kombuisco/`). There is
 **one `package.json` and one `node_modules`, at this root**. The sample organisation is the fictional **Acme Retail**
 (repositories `acme/<repo>`).
 
-**Names (D2).** Everything a person sees says KombuisCo: the frame (`src/brand.js`, passed to `createShell({ brand })`),
-pages, messages, the Edge extension. Code identifiers keep their NooblyJS names until K17: package names
+**Names (D2, owner decision 2026-12-08).** Everything a person sees says Kombuis: the frame (`src/brand.js`, passed to
+`createShell({ brand })`), pages, messages, the Chrome and Edge extension. Screens read the name from `src/brand.js`; they
+never hardcode it. Code identifiers keep their NooblyJS names until K17: package names
 (`nooblyjs-ai-*`), `NOOBLY_*` environment variables, cookie names (`noobly.sid`, `noobly.csrf`), element ids, folder
 names, `src/noobly.js`. The Microsoft Teams app is still registered as NooblyJS (`apps/msteams/`), so the bot's own
 copy (`src/teams/`) keeps that name until D3 removes it.
@@ -32,7 +33,7 @@ changing it, and update it in the same change when you alter scope or architectu
 | File | Answers |
 | --- | --- |
 | `.claude/steering/kombuisco-shared-rules.md` | The rules every part of the solution follows (stack, storage, governance, the hosted-app contract, working agreement). Copied into each app as `.claude/steering/kombuisco.md` by `npm run steering:sync` |
-| `.claude/specs/kombuisco-roadmap.md` | **The one roadmap**: phases K01 to K18, the owner's decisions D1 to D11, status |
+| `.claude/specs/kombuisco-roadmap.md` | **The one roadmap**: phases K01 to K20, the owner's decisions D1 to D11, status |
 | `.claude/specs/kombuisco-NN-<name>/` | Each phase's requirements, design and tasks |
 | `.claude/steering/kombuisco-architecture.md` | The components (A1 to A8), principles, agent catalogue |
 | `.claude/steering/kombuisco-application-architecture.md` | API first, files only, the folder layout, clients, sign-in, integration services (APP-1 to APP-6) |
@@ -41,22 +42,29 @@ changing it, and update it in the same change when you alter scope or architectu
 | `.claude/steering/kombuisco-design-studio.md`, `kombuisco-build-studio.md`, `kombuisco-ops-studio.md` | The Design, Build and Ops studios |
 | `.claude/steering/kombuisco-security-and-gaps.md` | The Security capability and the ranked features |
 | `.claude/steering/kombuisco-ui-brief.md`, `.claude/steering/design/` | The UI brief, the design brief (`KOMBUISCO-DESIGN-BRIEF.md`), reference screens, styles and brand |
-| `.claude/phases/` | What each phase built: `kombuisco-NN-summary.md`, and `phase-NN-summary.md` for the NooblyJS phases before |
-| `.claude/adr/` | Decisions: ADR-001 (the host owns the frame), ADR-002 (KombuisCo's web components) |
+| `.claude/phases/` | What each phase built from K08 on: `kombuisco-NN-summary.md` |
 
 The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `roadmap.md`, `stack.md`,
 `factory-product.md`, `design.md`, `nooblyjs-ai-shared-rules.md`) and the NooblyJS phase specs were removed on
-2026-12-05 (D1) and are not coming back. The phase summaries remain as the record of what was built.
+2026-12-05 (D1) and are not coming back. The earlier phase summaries (NooblyJS 0 to 27, Kombuis K01 to K07), the
+guides, the audits and the ADRs were removed on 2026-12-08; git history keeps them. Their decisions stand: the host owns
+the frame and apps never draw it (the hosted-app contract in the shared rules), and Kombuis's own elements are the `kr-`
+web components in `public/kombuisco/`.
 
 ## Current state
 
-- **NooblyJS phases 0 to 27 are built** (summaries in `.claude/phases/`): the host and its frame, the lifecycle engine,
+- **NooblyJS phases 0 to 27 are built**: the host and its frame, the lifecycle engine,
   people and onboarding, team chat, the apps, Digital Teammates, the Software Factory, Platform, Metrics,
   read and gated write access to Jira and Bitbucket, Microsoft 365, Security, Quality, Release and Operate.
-- **KombuisCo K01 to K05 are built and verified** (brand and components, the Factory API and files store, identity, the
+- **Kombuis K01 to K05 are built and verified** (brand and components, the Factory API and files store, identity, the
   Commons and teammates, approvals and gates). **K06 (git sync) is deferred** by the owner. **K07 (the Chrome and VS Code
-  clients, `apps/`) is built, waiting for the owner's review**: `.claude/phases/kombuisco-07-summary.md`. K08 (Product
-  Studio) is next.
+  clients, `apps/`) is built, waiting for the owner's review**. **K08 (the
+  shell, navigation and layouts) is built, waiting for the owner's review**: `.claude/phases/kombuisco-08-summary.md`.
+  K09 (Product Studio's portfolio layer) is next.
+- **The frame reads its rail and words from the data folder** (K08): `system/config/shell.yaml` (the nine studio groups,
+  each listing pages by full path) and `system/config/copy.yaml` (the frame's and the layouts' words), read at each
+  request. A page that should be on a studio's sidebar goes in `shell.yaml`; the start logs pages no app serves and app
+  pages on no studio. Screens use the layouts in `public/kombuisco/layouts/` (list, record page, gate page, dashboard).
 - **The clients** (`apps/chrome-extension/`, `apps/vscode-extension/`) share `apps/kombuisco-client/` and the K01
   components through copies: change the source, then run `npm run clients:sync` (a test fails on a stale copy).
 - **No mock integrations (CHG-009).** The security scanner, test runner, provisioner, deployer, monitor and the Teams
@@ -64,15 +72,20 @@ The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `r
   live in the tests (`src/apps/*/test/fixtures/fake-*.js`, `test/fixtures/teams-simulator.js`) and reach the host only
   through `createApp({ adapters })` (`test/fixtures/adapters.js`, passed to apps as `host.adapters`). Never put a mock
   back in product code.
-- **No sample data (CHG-019).** KombuisCo writes only system files and each app's default files: no people, teams,
+- **No sample data (CHG-019).** Kombuis writes only system files and each app's default files: no people, teams,
   teammates, items or history. The Acme Retail story is a test fixture (`test/fixtures/sample-story/`, and each app's
   `src/apps/<app>/test/fixtures/sample-story/`) that reaches the host only through `createApp({ sampleStory })`, refused
   outside a test run, and the apps as `host.sampleStory.<name>`. Never put sample content in a seed folder
   (`test/no-sample-story.test.js`).
-- Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** KombuisCo reads them and writes to them
+- Source control is **Bitbucket**. **Jira and Bitbucket are production systems.** Kombuis reads them and writes to them
   only through the write gate (`src/services/devtools/writes.js`): nothing is sent unless `DEVTOOLS_WRITES=true`, an
-  Owner switched that system to Send, and a write token is set; otherwise it is recorded in the outbox. There is no
-  write that merges or deletes, and **tests never write: use `test/fixtures/atlassian.js`, never a real fetch**.
+  Owner switched that system to Send, and a write token is set; otherwise it is recorded in the outbox. **A merge is
+  allowed, but only a person may send it** (owner decision, 2026-12-08): it goes through the same gate, and a teammate or
+  service never sends it. **The merge write is not built yet**; until it is, a merge happens in Bitbucket. No write
+  deletes. **Tests never write: use `test/fixtures/atlassian.js`, never a real fetch.**
+- **Owner decisions of 2026-12-08** are recorded in `.claude/steering/design/gap.md` §16. The new design in
+  `.claude/steering/design/` is the target for every screen; each screen's structure and layout is matched to it in a
+  later pass.
 
 ## Data folder layout
 
@@ -97,6 +110,10 @@ DATA_DIR/
 - **The host store is rooted at `DATA_DIR`**: a path such as `['system', 'chat', ...]` or `['teams', 'people', ...]`
   names its folder. Hosted apps get a store rooted at their own folder (`build/` for `/factory`, `teams/teammates/`
   for `/teammates`, `operations/infrastructure/` for `/infrastructure`).
+- **Integrations' folders** (owner decision, 2026-12-08): each system's links and conflicts sit in
+  `system/kombuisco/integrations/<system>/` (`jira`, `bitbucket`, `target-process`, `figma`), each with `links.md` and a
+  `conflicts/` folder. The integration services write only there, through the store library. Not built yet (the
+  sync and Console phases).
 - **The seed mirrors this layout**: `src/seed/data/` (system files only) copies each file to the same relative path
   under `DATA_DIR`. See `seed.md` for the seeding process.
 - **Every start repairs the folder (BUG-004).** A folder whose seven capability folders are all empty is new and gets
@@ -107,8 +124,10 @@ DATA_DIR/
 ## Architecture: one host, hosted apps, and the factory core
 
 - `app.js` is the composition root and entry point (`npm start`); `src/noobly.js` mounts the platform. The host signs
-  people in (dev picker, local, Entra or Google, creating a person record on first sign-in) and serves **one frame**
-  from the `nooblyjs-core` UI kit (`../nooblyjs-core/public/ui/`, at `/ui/`), a separate repository beside this one.
+  people in (dev picker, local, Entra or Google, creating a person record on first sign-in) and serves **one frame**,
+  which it draws itself since K08 (`src/shell/`, `public/js/frame/`, `public/css/frame.css`) on the `nooblyjs-core` UI kit
+  (`../nooblyjs-core/public/ui/`, at `/ui/`), a separate repository beside this one; core's `createShell()` still keeps
+  the list of apps and their status.
   Home, Commons (the team message board, over `/v1/commons`), Platform and Dev are built-in modules
   (`src/built-in-apps.js`, `public/js/modules/`).
 - **Hosted apps.** The host initialises nooblyjs-core's `ServiceRegistry` (the `serverManager`) once, then loads each
@@ -118,12 +137,12 @@ DATA_DIR/
   Each serves a UI module (`public/js/module.js`) and its API
   under `<mountPath>/api/v1`, and returns its rail entry and nav as data. An app never calls
   `serverManager.initialize()`, never listens on a port, never writes outside its own data folder, never draws the
-  rail or sidebar, and scopes its CSS under `[data-module="<name>"]` (`.claude/adr/ADR-001-host-owned-shell.md`,
-  `.claude/guides/porting-an-app.md`).
+  rail or sidebar, and scopes its CSS under `[data-module="<name>"]` (the hosted-app contract in
+  `.claude/steering/kombuisco-shared-rules.md`).
 - **The lifecycle engine is part of the host** (`src/lifecycle/`: items, stages, approvals, handoffs, pull requests,
   defects). It answers at `/workflows/api/v1`, keeps its files in `data/system/workflows/`, and is
   `host.service('workflows')` to the apps. Its tests are in `test/lifecycle/`.
-- **KombuisCo's factory core** (`src/kombuisco/`, K02) is the target's store and API: the factory folder (`data/system/kombuisco/`,
+- **Kombuis's factory core** (`src/kombuisco/`, K02) is the target's store and API: the factory folder (`data/system/kombuisco/`,
   `KOMBUISCO_DIR` overrides), the store library (atomic writes, lock files, revisions, the daily event log), the in-memory
   index with BM25 search and a file watcher, agent runs that resume after a crash, and the **Factory API at `/v1`**
   (contract: `src/kombuisco/api/openapi.yaml`; every update is a `PATCH` with `If-Match`; errors are RFC 9457 problems;
@@ -171,7 +190,7 @@ the first Express app it sees.
 ## Governance rules the code must enforce server-side
 
 - Agents propose, people decide. Teammates are capped at the Contributor access role and **never merge or approve
-  anything** (D10), from any client. In `/v1` a teammate or service never holds Approver or Admin and never gets the
+  anything** (D10), from any client. **People may merge** (owner decision, 2026-12-08), through the write gate only. In `/v1` a teammate or service never holds Approver or Admin and never gets the
   approve, admin, hire or deploy permission, whatever a file says (K03-6).
 - Every write is audited, and every agent action records actor, item, system, model route and cost.
 - Models only through the AI module (`nooblyjs-core/ai`); which provider is open (D9). Direct consumer APIs are for
@@ -185,16 +204,19 @@ the first Express app it sees.
   passing, and **stops for the owner's review** before the next phase. Only the owner marks a phase verified.
 - Bugs and small changes go in the roadmap's Change log (`BUG-NNN`, `CHG-NNN`): a bug fix starts with a failing test,
   a commit message starts with the ID, and a change updates the document it alters.
-- **Every document goes under `.claude/`** (phase summaries in `.claude/phases/`, specs in `.claude/specs/`, ADRs in
-  `.claude/adr/`, how-tos in `.claude/guides/`, runbooks in `.claude/runbooks/`, audits in `.claude/audits/`).
+- **Every document goes under `.claude/`** (phase summaries in `.claude/phases/`, specs in `.claude/specs/`, runbooks in
+  `.claude/runbooks/`, how-tos in `.claude/guides/`, audits in `.claude/audits/`). Decisions are the owner's, recorded in
+  the roadmap (D1 to D11) and `.claude/steering/design/gap.md` §16; there are no separate ADR files.
 - **Every document follows the Open Knowledge Format (OKF) v0.2**: YAML front matter with `type`, `title`,
   `description` and `tags`; each `.claude/` folder has a generated `index.md`. After adding or renaming a document run
   `npm run docs:okf`, then `npm run steering:sync` if the shared rules changed; `test/okf.test.js` and
   `test/steering.test.js` fail until you do.
 - **Diagrams in steering and spec documents are Mermaid**; a folder layout may stay a text tree.
+- **Screens read their content from the data folder.** No screen hardcodes records, names, labels that are data, or sample
+  content. Each app's folders are initialised from the seed, as the rest are (CHG-019, BUG-004). Owner decision, 2026-12-08.
 - Use `[PLACEHOLDER]` for unknown company facts instead of inventing them.
 - Test data follows Acme Retail's sample story, "PRD-031 Same-day delivery slots" (EP-031 in the factory folder), in
-  the test fixtures; never the reference screens' sample product. KombuisCo itself writes no sample data (CHG-019).
+  the test fixtures; never the reference screens' sample product. Kombuis itself writes no sample data (CHG-019).
 
 ## Commands
 

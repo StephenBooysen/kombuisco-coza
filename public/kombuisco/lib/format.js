@@ -1,4 +1,4 @@
-// Small formatting helpers shared by the KombuisCo elements (K01). Pure functions: Node tests import them.
+// Small formatting helpers shared by the Kombuis elements (K01). Pure functions: Node tests import them.
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 

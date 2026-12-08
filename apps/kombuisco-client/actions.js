@@ -2,7 +2,7 @@
 // linking one, the task commands (pick up, hand to a coding teammate, take back), the technical design, posting to the
 // Commons, voting on a gate, and the reads behind notifications. Shared by the Chrome extension and the VS Code
 // extension. It calls only the OpenAPI contract of the Factory API (`/v1`, src/kombuisco/api/openapi.yaml), and holds no
-// secret: the caller passes a token (K03) or, in the browser, lets the person's KombuisCo session cookie go with the call.
+// secret: the caller passes a token (K03) or, in the browser, lets the person's Kombuis session cookie go with the call.
 //
 // The factory decides. Every write here is an ordinary API call with its revision check, so the server's rules apply
 // to it as to any other: a teammate never approves (D10), a vote needs the Approver role, a stale revision is a 409.
@@ -36,7 +36,7 @@ export async function refreshToken(base, refresh, fetchImpl = (...a) => globalTh
 async function authCall(base, path, body, fetchImpl) {
   const res = await fetchImpl(`${String(base).replace(/\/+$/, '')}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(body) });
   const out = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiProblem({ status: res.status, type: out.type, title: out.title, detail: out.detail ?? `KombuisCo answered ${res.status}.` });
+  if (!res.ok) throw new ApiProblem({ status: res.status, type: out.type, title: out.title, detail: out.detail ?? `Kombuis answered ${res.status}.` });
   return out;
 }
 
@@ -46,7 +46,7 @@ export class FactoryClient {
    * @param {string} o.base          the factory's address (no trailing slash)
    * @param {string} [o.token]       a factory token, sent as Bearer (VS Code). Leave out in the browser.
    * @param {object} [o.headers]     extra headers on every call
-   * @param {string} [o.credentials] fetch credentials: `include` in the browser, so the KombuisCo session goes with the call
+   * @param {string} [o.credentials] fetch credentials: `include` in the browser, so the Kombuis session goes with the call
    * @param {Function} [o.fetch]     the fetch to use (tests pass one)
    */
   constructor({ base, token, headers = {}, credentials, fetch: fetchImpl = (...args) => globalThis.fetch(...args) }) {
@@ -261,7 +261,7 @@ export class FactoryClient {
     });
     if (!res.ok) {
       const problem = await res.json().catch(() => ({}));
-      throw new ApiProblem({ status: res.status, type: problem.type, title: problem.title, detail: problem.detail ?? `KombuisCo answered ${res.status}.` });
+      throw new ApiProblem({ status: res.status, type: problem.type, title: problem.title, detail: problem.detail ?? `Kombuis answered ${res.status}.` });
     }
     return res;
   }

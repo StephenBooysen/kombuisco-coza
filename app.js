@@ -82,12 +82,12 @@ function parseSynonyms(raw) {
  * @param {{ config: ReturnType<typeof loadConfig> }} options
  */
 export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, teamsFetch, graphFetch, adapters = {}, sampleStory = null }) {
-  // CHG-019: KombuisCo writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story), as it
+  // CHG-019: Kombuis writes no sample content. Only a test run hands in a sample story (test/fixtures/sample-story), as it
   // hands in fake adapters (CHG-009); it is refused anywhere else.
-  if (sampleStory && !config.testRun) throw new Error('A sample story is for test runs only (NODE_ENV=test): KombuisCo writes no sample content.');
+  if (sampleStory && !config.testRun) throw new Error('A sample story is for test runs only (NODE_ENV=test): Kombuis writes no sample content.');
   const serviceRegistry = require('nooblyjs-core');
   if (serviceRegistry.initialized) {
-    throw new Error('nooblyjs-core is already initialised in this process. KombuisCo runs one app per process.');
+    throw new Error('nooblyjs-core is already initialised in this process. Kombuis runs one app per process.');
   }
 
   // ==========================================================================
@@ -146,7 +146,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
     legacyHeaders: false,
   });
   app.post('/login', signInLimiter);
-  app.post(['/v1/auth/session', '/v1/auth/token'], signInLimiter); // KombuisCo's factory API sign-in (K03)
+  app.post(['/v1/auth/session', '/v1/auth/token'], signInLimiter); // Kombuis's factory API sign-in (K03)
   app.use('/services/authservice/api/login', signInLimiter);
 
   // ==========================================================================
@@ -171,7 +171,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
   app.use(passport.initialize());
   app.use(passport.session());
   app.use('/api/', generalLimiter); // after the session, so it can tell who is signed in (STEP 3)
-  app.use('/v1/', generalLimiter); // KombuisCo's factory API (K02), counted the same way
+  app.use('/v1/', generalLimiter); // Kombuis's factory API (K02), counted the same way
 
   // ==========================================================================
   // STEP 5: Service registry and core services
@@ -449,7 +449,7 @@ export async function createApp({ config, devtoolsFetch, devtoolsGitRemote, team
     simulator: noobly.simulator,
     devKey: noobly.devKey,
     shell: noobly.shell,
-    // KombuisCo's factory core (K02): store, index, runs and the /v1 handler.
+    // Kombuis's factory core (K02): store, index, runs and the /v1 handler.
     kombuisco: noobly.kombuisco,
     serviceRegistry,
     authservice,
@@ -482,7 +482,7 @@ async function main() {
     config = loadConfig();
   } catch (err) {
     if (!(err instanceof ConfigError)) throw err;
-    console.error(`KombuisCo refused to start: ${err.message}`);
+    console.error(`Kombuis refused to start: ${err.message}`);
     process.exit(1);
   }
 
@@ -501,7 +501,7 @@ async function main() {
   server.listen(config.port, config.host, () => {
     startup.markListening();
     const { port } = server.address();
-    log.info(`KombuisCo is listening on ${protocol}://${config.host}:${port} (data: ${config.dataDir})`);
+    log.info(`Kombuis is listening on ${protocol}://${config.host}:${port} (data: ${config.dataDir})`);
     if (config.devLogin) log.info('Development sign-in is on: /login shows the person picker.');
   });
 
@@ -517,7 +517,7 @@ async function main() {
   const shutdown = async (signal) => {
     if (stopping) return;
     stopping = true;
-    log.info(`${signal}: stopping KombuisCo`);
+    log.info(`${signal}: stopping Kombuis`);
     setTimeout(() => process.exit(1), 10_000).unref();
     redirectServer?.close();
     server.close();
@@ -540,7 +540,7 @@ if (runDirectly) {
     process.exit(1);
   });
   main().catch((error) => {
-    console.error(`KombuisCo failed to start: ${error.stack ?? error.message}`);
+    console.error(`Kombuis failed to start: ${error.stack ?? error.message}`);
     process.exit(1);
   });
 }
