@@ -154,7 +154,8 @@ test('the user menu switches to the dark theme and compact density; the choice s
 });
 
 test('the notification centre opens from the bell, closes with Escape, and gives focus back', async ({ page }) => {
-  await signIn(page, 'naledi-k');
+  // Not Naledi: her first sign-in and onboarding belong to people.spec.js, which runs later on the same data.
+  await signIn(page, 'lerato-m');
   const bell = page.locator('#noobly-topbar [data-action="notices"]');
   await bell.click();
   const panel = page.locator('#kf-notices');
