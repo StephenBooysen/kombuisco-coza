@@ -53,8 +53,9 @@ test('labels are typed and added: a portfolio, a product in it, and a new idea f
   await box.press('Enter');
   await expect(content(page).getByRole('status')).toContainText('Prescriptions is a product in Pharmacy now.');
   // A product added to a value stream sits in it.
-  await content(page).getByLabel('Add a product to Rewards').fill('Vouchers');
-  await content(page).getByLabel('Add a product to Rewards').press('Enter');
+  await content(page).getByRole('group', { name: 'Value stream for the new product in Digital' }).getByRole('button', { name: 'Rewards', exact: true }).click();
+  await content(page).getByLabel('Add a product to Digital').fill('Vouchers');
+  await content(page).getByLabel('Add a product to Digital').press('Enter');
   await expect(content(page).getByRole('status')).toContainText('Vouchers is a product in Rewards now.');
   await expectNoAxeViolations(page, 'Portfolios with products');
   await page.setViewportSize({ width: 375, height: 800 });
@@ -124,6 +125,18 @@ test('the Portfolios page: themes, portfolios and value streams; a document fill
   await expect(themes).toContainText('Solve the every day');
   await expect(themes).toContainText('Leverage AI');
   await expectNoAxeViolations(page, 'Portfolios');
+
+  // A portfolio's themes are pills an Approver presses to add or remove one, saved at once (2026-12-08).
+  await expect(content(page).getByRole('button', { name: /Change themes/ })).toHaveCount(0);
+  const digitalThemes = content(page).locator('[data-themes-of="Digital"]');
+  const ai = digitalThemes.getByRole('button', { name: 'Leverage AI', exact: true });
+  await expect(ai).toHaveAttribute('aria-pressed', 'true');
+  await ai.click();
+  await expect(content(page).getByRole('status')).toContainText('Digital no longer works towards Leverage AI.');
+  await expect(ai).toHaveAttribute('aria-pressed', 'false');
+  await ai.click();
+  await expect(content(page).getByRole('status')).toContainText('Digital works towards Leverage AI now.');
+  await expect(ai).toHaveAttribute('aria-pressed', 'true');
 
   await content(page).getByLabel('Add a value stream to Banking').fill('Lending');
   await content(page).getByLabel('Add a value stream to Banking').press('Enter');

@@ -82,11 +82,59 @@ export function catalogueLabel(kind, item, ctx, editing) {
     : html`<span class="pf-chip pf-label"${about}>${item.name}${count}${built}</span>`;
 }
 
-/** A box that adds a product to a portfolio, or to one of its value streams. */
-export function productAdder(portfolio, valueStream = null) {
-  const key = `${portfolio}::${valueStream ?? ''}`;
-  const placeholder = `Add a product to ${valueStream ?? portfolio}`;
-  return html`<span class="pf-label-add"><input data-new-product-in="${key}" maxlength="40" autocomplete="off" placeholder="${placeholder}" aria-label="${placeholder}">${button({ label: 'Add', kind: 'secondary', small: true, attrs: { 'data-add-product-in': key } })}</span>`;
+/**
+ * A box that adds a product to a portfolio, and, when the portfolio has value streams, their pills: press one to add the
+ * product to it (2026-12-08; pressed again, it is let go). Nothing is saved until Add.
+ */
+export function productAdder(portfolio, streams = []) {
+  const placeholder = `Add a product to ${portfolio}`;
+  const pills = streams.length ? html`<div class="pf-labels__row pf-stream-pills" role="group" aria-label="Value stream for the new product in ${portfolio}">
+      <span class="pf-stream-pills__label" aria-hidden="true">In value stream</span>${streams.map((v) => html`<button type="button" class="pf-chip pf-label pf-chip--small" data-new-product-pick="${portfolio}" data-value="${v.name}" aria-pressed="false">${v.name}</button>`)}</div>` : '';
+  return html`<div class="pf-stack pf-product-add"><div class="pf-adder"><span class="pf-label-add"><input data-new-product-in="${portfolio}" maxlength="40" autocomplete="off" placeholder="${placeholder}" aria-label="${placeholder}">${button({ label: 'Add', kind: 'secondary', small: true, attrs: { 'data-add-product-in': portfolio } })}</span></div>${pills}</div>`;
+}
+
+/** A product's name in its row: pressed, it opens the form that changes it (as its label did, CHG-010). */
+function productName(x, ctx, editing) {
+  const built = where(x) ? html`<span class="pf-label__where">${where(x)}</span>` : '';
+  return ctx.can('approve') || ctx.can('draft')
+    ? html`<button type="button" class="row__title pf-product__name" data-edit="product" data-value="${x.name}" aria-expanded="${editing?.kind === 'product' && editing.name === x.name ? 'true' : 'false'}"><span class="pf-product__label">${x.name}</span>${built}</button>`
+    : html`<span class="row__title">${x.name}${built}</span>`;
+}
+
+/**
+ * The portfolio's value streams as pills in a product's row (2026-12-08, owner's request): an Approver presses one to
+ * put the product in it, or the pressed one to take it out, saved at once. A product is in one value stream at most.
+ */
+function streamPills(p, x, inStream) {
+  return html`<div class="pf-labels__row pf-stream-pills" role="group" aria-label="Value stream for ${x.name}">${p.valueStreams.map((v) => html`<button type="button" class="pf-chip pf-label pf-chip--small${v.name === inStream ? ' pf-chip--on' : ''}" data-stream-pick="${v.name}" data-product="${x.name}" aria-pressed="${v.name === inStream ? 'true' : 'false'}">${v.name}</button>`)}</div>`;
+}
+
+/**
+ * A portfolio's products as rows, like its epics (2026-12-08, owner's request): each with its value stream, and for an
+ * Approver the choice of another one or a new one; the product being changed has its form under its row; and the box
+ * that adds one. Rows follow the value streams' order, then those in none.
+ */
+export function productsSection(p, c, ctx, editing) {
+  const order = new Map(p.valueStreams.map((v, i) => [v.name, i]));
+  const rank = (x) => (order.has(x.valueStream) ? order.get(x.valueStream) : order.size);
+  const list = [...p.products].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const row = (x) => {
+    const inStream = order.has(x.valueStream) ? x.valueStream : null;
+    // An Approver sees the value stream as the pressed pill; anyone else reads it.
+    const pills = ctx.can('approve') && p.valueStreams.length;
+    const meta = [pills ? null : inStream ? `Value stream: ${inStream}` : 'In no value stream', x.description].filter(Boolean).join(' · ');
+    return html`<div class="row pf-product"><div class="row__main">${productName(x, ctx, editing)}${meta ? html`<span class="row__meta">${meta}</span>` : ''}${pills ? streamPills(p, x, inStream) : ''}</div></div>
+      ${editing?.kind === 'product' && editing.name === x.name ? labelEditForm(c, ctx, editing) : ''}`;
+  };
+  const hint = ctx.can('approve')
+    ? `Press a product's name to rename it, move it to another portfolio, remove it, or say where it is built.${p.valueStreams.length ? ' Press a value stream to put the product in it, or press it again to take it out.' : ' Add a value stream above to put products in it.'}`
+    : ctx.can('draft') ? 'Press a product\'s name to say where it is built.' : '';
+  return html`<div class="pf-stack" aria-label="${p.name}'s products">
+    <h3 class="card__title card__title--small pf-section-head">Products${list.length ? html` <span class="pf-count" aria-label="${list.length} ${list.length === 1 ? 'product' : 'products'}">${list.length}</span>` : ''}</h3>
+    ${hint && list.length ? html`<p class="pf-section-hint">${hint}</p>` : ''}
+    ${list.length ? html`<div class="rows">${list.map(row)}</div>` : html`<p class="muted">No products yet.</p>`}
+    ${ctx.can('draft') ? productAdder(p.name, p.valueStreams) : ''}
+  </div>`;
 }
 
 /** The form that changes the label being edited (`editing` from wirePortfolios' state), or '' when none is. */
@@ -139,6 +187,7 @@ export function wirePortfolios(view, ctx, { state, redraw, catalogue, message })
     if (focus) view.querySelector(focus)?.focus();
   };
   const fail = (err) => { if (!isAbort(err)) say(message(), err.message, 'error'); };
+  let movingProduct = false; // a product's value stream is being saved: presses wait until it is done
 
   /** The repositories Platform lists and the Jira projects NooblyJS reads (NooblyJS's own API), for a product's tools. */
   async function toolChoices() {
@@ -251,10 +300,43 @@ export function wirePortfolios(view, ctx, { state, redraw, catalogue, message })
     const add = t.closest('[data-labels] [data-add]');
     if (add) return addInForm(add.closest('[data-labels]'), add.dataset.add);
 
+    // The add box's value stream pills: one at most, pressed again to let it go; saved with the product.
+    const newPick = t.closest('[data-new-product-pick]');
+    if (newPick) {
+      const on = newPick.getAttribute('aria-pressed') !== 'true';
+      for (const b of view.querySelectorAll(`[data-new-product-pick="${CSS.escape(newPick.dataset.newProductPick)}"]`)) {
+        const pressed = on && b === newPick;
+        b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+        b.classList.toggle('pf-chip--on', pressed);
+      }
+      return undefined;
+    }
+    // A product row's value stream pill: puts the product in it, or (pressed) takes it out, saved at once.
+    const streamPick = t.closest('[data-stream-pick]');
+    if (streamPick) {
+      if (movingProduct) return undefined;
+      const { streamPick: stream, product } = streamPick.dataset;
+      const on = streamPick.getAttribute('aria-pressed') !== 'true';
+      movingProduct = true;
+      streamPick.closest('[role="group"]')?.setAttribute('aria-busy', 'true');
+      try {
+        await ctx.api.patch(`catalogue/products/${enc(product)}`, { valueStream: on ? stream : null });
+        state.editing = null;
+        await done(on ? `${product} is in ${stream} now.` : `${product} is in no value stream now.`,
+          `[data-stream-pick="${CSS.escape(stream)}"][data-product="${CSS.escape(product)}"]`);
+      } catch (err) {
+        fail(err);
+        streamPick.closest('[role="group"]')?.removeAttribute('aria-busy');
+      } finally {
+        movingProduct = false;
+      }
+      return undefined;
+    }
     const addIn = t.closest('[data-add-product-in]');
     if (addIn) {
       const key = addIn.dataset.addProductIn;
-      const [portfolio, valueStream] = key.split('::');
+      const portfolio = key;
+      const valueStream = view.querySelector(`[data-new-product-pick="${CSS.escape(key)}"][aria-pressed="true"]`)?.dataset.value || '';
       const input = view.querySelector(`[data-new-product-in="${CSS.escape(key)}"]`);
       if (!input.value.trim()) return input.focus();
       try {

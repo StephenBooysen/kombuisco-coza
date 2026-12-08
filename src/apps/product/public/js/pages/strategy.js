@@ -3,14 +3,15 @@
 // portfolio's work hierarchy too: its portfolio epics, epics and features, each with its document and (an epic) its
 // business case, and forms to add them (draft); each epic has its own box to add a feature under it (CHG-021). Since CHG-010 the products are set up here too, in their value streams
 // (they were in a panel on the Product board): add one (draft), press one to say where it is built (draft) or to rename,
-// move or remove it (approve); an Approver renames or removes a portfolio the same way (pages/portfolios.js).
+// move or remove it (approve). Since 2026-12-08 a portfolio's value streams and products are rows, like its epics, and an
+// Approver chooses each product's value stream beside it, or makes a new one; an Approver renames or removes a portfolio the same way (pages/portfolios.js).
 // Data: GET /catalogue, /hierarchy; POST /catalogue/epics, /catalogue/features.
 // Writes: POST /catalogue/themes, /catalogue/portfolios, /catalogue/value-streams, /catalogue/products (draft); PATCH
 // and DELETE /catalogue/themes/:name, /catalogue/portfolios/:name, /catalogue/products/:name (approve).
 import { html } from '/ui/js/html.js';
 import { pageHead, card, button, listRow } from '/ui/js/components/index.js';
 import { hrefFor, errorCard, isAbort, reloadable, say, featureAdder } from '../lib.js';
-import { catalogueLabel, productAdder, labelEditForm, wirePortfolios } from './portfolios.js';
+import { catalogueLabel, productsSection, labelEditForm, wirePortfolios } from './portfolios.js';
 import { objectivesSection, unfiledObjectives, wireObjectives, linkableItems } from '../objectives-panel.js';
 
 const enc = encodeURIComponent;
@@ -50,37 +51,30 @@ function themesView(c, ctx, editing) {
 
 // Buttons (2026-12-07, owner's rule): the portfolio's Change is the card's one primary (orange) button; every other
 // button in the card is secondary (clear), Remove stays danger.
-function portfolioView(p, c, ctx, editingThemes, editing, hierarchy = { epics: [], features: [] }, planning = { objectives: [], items: [] }) {
+function portfolioView(p, c, ctx, editing, hierarchy = { epics: [], features: [] }, planning = { objectives: [], items: [] }) {
   const canChange = ctx.can('approve');
   const canAdd = ctx.can('draft');
-  const looseProducts = p.products.filter((x) => !x.valueStream || !p.valueStreams.some((v) => v.name === x.valueStream));
-  // The label being changed is this portfolio, or one of its products: its form shows in this card.
-  const editingHere = editing && (editing.kind === 'portfolio' ? editing.name === p.name : p.products.some((x) => x.name === editing.name));
-  const productRow = (list, valueStream) => html`<div class="pf-labels__row">${list.length ? list.map((x) => catalogueLabel('product', x, ctx, editing)) : html`<span class="muted">No products yet.</span>`}${canAdd ? productAdder(p.name, valueStream) : ''}</div>`;
-  const themes = editingThemes
-    ? html`<fieldset class="pf-labels" data-themes-of="${p.name}"><legend>Strategic themes <span class="muted">press the ones ${p.name} works towards</span></legend>
-        <div class="pf-labels__row">${c.themes.map((t) => html`<button type="button" class="pf-chip pf-label${p.themes.includes(t.name) ? ' pf-chip--on' : ''}" data-pick-theme="${t.name}" aria-pressed="${p.themes.includes(t.name) ? 'true' : 'false'}">${t.name}</button>`)}</div>
-        <div class="actions">${button({ label: 'Save themes', kind: 'secondary', small: true, attrs: { 'data-action': 'save-themes', 'data-portfolio': p.name } })}${button({ label: 'Cancel', kind: 'secondary', small: true, attrs: { 'data-action': 'cancel' } })}</div>
-      </fieldset>`
-    : html`<p class="pf-portfolio__name">Works towards: <span class="muted">${p.themes.length ? listed(p.themes) : 'no strategic theme yet'}</span>
-        ${canChange && c.themes.length ? button({ label: 'Change themes', kind: 'secondary', small: true, attrs: { 'data-action': 'edit-themes', 'data-portfolio': p.name, 'aria-label': `Change themes: the ones ${p.name} works towards` } }) : ''}</p>`;
+  // 2026-12-08 (owner's request): every strategic theme is a pill; an Approver presses one to add it to or take it from
+  // what the portfolio works towards, saved at once. Others see the ones it works towards.
+  const themes = html`<fieldset class="pf-labels pf-themes-pick" data-themes-of="${p.name}">
+      <legend>Works towards${canChange && c.themes.length ? html` <span class="pf-hint">press a theme to add or remove it</span>` : ''}</legend>
+      <div class="pf-labels__row">${canChange
+    ? c.themes.map((t) => html`<button type="button" class="pf-chip pf-label${p.themes.includes(t.name) ? ' pf-chip--on' : ''}" data-toggle-theme="${t.name}" data-portfolio="${p.name}" aria-pressed="${p.themes.includes(t.name) ? 'true' : 'false'}"${t.description ? html` title="${t.description}"` : ''}>${t.name}</button>`)
+    : p.themes.map((name) => html`<span class="pf-chip pf-label pf-chip--on">${name}</span>`)}
+      ${(canChange ? c.themes : p.themes).length ? '' : html`<span class="muted">${c.themes.length ? 'No strategic theme yet.' : 'No strategic themes yet. Add them under Strategic themes.'}</span>`}</div>
+    </fieldset>`;
   return html`<section class="card pf-stack" aria-labelledby="pf-p-${p.id}">
     <div class="card__head"><h2 class="card__title" id="pf-p-${p.id}"><a href="${hrefFor(ctx, `/portfolios/${p.id}`)}">${p.name}</a></h2>
       <span class="card__meta">${plural(p.valueStreams.length, 'value stream')} · ${plural(p.products.length, 'product')}${canChange ? html` ${button({ label: 'Change', small: true, attrs: { 'data-edit': 'portfolio', 'data-value': p.name, 'aria-expanded': editing?.kind === 'portfolio' && editing.name === p.name ? 'true' : 'false', 'aria-label': `Change ${p.name}: rename it, describe it or remove it` } })}` : ''}</span></div>
     ${p.description ? html`<p class="pf-about">${p.description}</p>` : canChange ? html`<p class="pf-about muted">No description yet. Use Change to add one.</p>` : ''}
     ${themes}
-    ${p.valueStreams.map((v) => html`<div class="pf-stream" aria-label="${v.name}">
-      <h3 class="pf-stream__name"><a href="${hrefFor(ctx, `/value-streams/${v.id}`)}">${v.name}</a> <span class="muted">value stream · ${plural(v.products.length, 'product')}</span></h3>
-      ${productRow(p.products.filter((x) => x.valueStream === v.name), v.name)}
-    </div>`)}
-    ${p.valueStreams.length ? '' : html`<p class="muted">No value streams. A portfolio can have none.</p>`}
-    ${looseProducts.length || !p.valueStreams.length ? html`<div class="pf-stream" aria-label="${p.name}'s products in no value stream">
-      <h3 class="pf-stream__name">${p.valueStreams.length ? 'In no value stream' : 'Products'}</h3>
-      ${productRow(looseProducts, null)}
-    </div>` : ''}
-    ${editingHere ? labelEditForm(c, ctx, editing) : ''}
-    ${canAdd ? adder(`vs:${p.name}`, `Add a value stream to ${p.name}`) : ''}
-    ${canChange || canAdd ? html`<p class="muted">${canChange ? 'Press a product to rename it, move it to another value stream or portfolio, remove it, or say where it is built.' : 'Press a product to say where it is built.'}</p>` : ''}
+    ${editing?.kind === 'portfolio' && editing.name === p.name ? labelEditForm(c, ctx, editing) : ''}
+    <div class="pf-work"><div class="pf-stack" aria-label="${p.name}'s value streams">
+      <h3 class="card__title card__title--small pf-section-head">Value streams${p.valueStreams.length ? html` <span class="pf-count" aria-label="${plural(p.valueStreams.length, 'value stream')}">${p.valueStreams.length}</span>` : ''}</h3>
+      ${p.valueStreams.length ? html`<div class="rows">${p.valueStreams.map((v) => listRow({ title: v.name, meta: `Value stream · ${plural(v.products.length, 'product')}`, href: hrefFor(ctx, `/value-streams/${v.id}`) }))}</div>` : html`<p class="muted">No value streams. A portfolio can have none.</p>`}
+      ${canAdd ? adder(`vs:${p.name}`, `Add a value stream to ${p.name}`) : ''}
+    </div></div>
+    <div class="pf-work">${productsSection(p, c, ctx, editing)}</div>
     <div class="pf-work">${objectivesSection(p, planning.objectives, { ctx, items: planning.items, themes: p.themes.length ? p.themes : c.themes.map((t) => t.name) })}</div>
     <div class="pf-work">${workView(p, hierarchy, ctx)}</div>
   </section>`;
@@ -113,7 +107,7 @@ export async function render(view, { ctx }) {
   let hierarchy = { epics: [], features: [] };
   let planning = { objectives: [], items: [] }; // CHG-018: the objectives, in their portfolios' cards
   let editingTheme = null;    // the theme an Approver is changing
-  let editingThemesOf = null; // the portfolio whose themes an Approver is choosing
+  let savingThemes = false;   // a portfolio's themes are being saved: presses wait until it is done
   const labels = { editing: null }; // the portfolio or product whose form is open (pages/portfolios.js)
   const message = () => view.querySelector('[data-message]');
 
@@ -139,7 +133,7 @@ export async function render(view, { ctx }) {
     })}
       <p class="pf-message" role="status" aria-live="polite" data-message></p>
       ${themesView(c, ctx, editingTheme)}
-      ${c.portfolios.map((p) => html`${portfolioView(p, c, ctx, editingThemesOf === p.name, labels.editing, hierarchy, planning)}`)}
+      ${c.portfolios.map((p) => html`${portfolioView(p, c, ctx, labels.editing, hierarchy, planning)}`)}
       ${c.unfiled.length ? card({ title: 'Products in no portfolio', body: html`<div class="pf-labels__row">${c.unfiled.map((x) => catalogueLabel('product', x, ctx, labels.editing))}</div>${labels.editing?.kind === 'product' && c.unfiled.some((x) => x.name === labels.editing.name) ? labelEditForm(c, ctx, labels.editing) : ''}<p class="muted">${ctx.can('approve') ? 'Press a product to put it in a portfolio.' : 'An Approver can put these in a portfolio.'}</p>` }) : ''}
       ${unfiledObjectives(planning.objectives, c.portfolios, { ctx, items: planning.items })}
       ${c.portfolios.length ? '' : card({ title: 'Start with your portfolios', body: html`<p class="muted">A portfolio is a large area of the business, such as Buying or Banking. Add yours, then their value streams and products.</p>` })}
@@ -152,7 +146,6 @@ export async function render(view, { ctx }) {
     try {
       const result = await fn();
       editingTheme = null;
-      editingThemesOf = null;
       labels.editing = null;
       await draw();
       say(message(), typeof text === 'function' ? text(result) : text, 'success');
@@ -183,37 +176,34 @@ export async function render(view, { ctx }) {
     const editTheme = t.closest('[data-action="edit-theme"]');
     if (editTheme) {
       editingTheme = editTheme.dataset.name;
-      editingThemesOf = null;
       labels.editing = null;
       await draw();
       view.querySelector('[data-form="theme"] input')?.focus();
       return undefined;
     }
-    const editThemes = t.closest('[data-action="edit-themes"]');
-    if (editThemes) {
-      editingThemesOf = editThemes.dataset.portfolio;
-      editingTheme = null;
-      await draw();
-      view.querySelector('[data-pick-theme]')?.focus();
-      return undefined;
-    }
     if (t.closest('[data-action="cancel"]')) {
       editingTheme = null;
-      editingThemesOf = null;
       return draw();
     }
-    const pick = t.closest('[data-pick-theme]');
-    if (pick) {
-      const on = pick.getAttribute('aria-pressed') !== 'true';
-      pick.setAttribute('aria-pressed', on ? 'true' : 'false');
-      pick.classList.toggle('pf-chip--on', on);
+    // A theme pill in a portfolio's card: pressed, it is added to or taken from what the portfolio works towards.
+    const toggle = t.closest('[data-toggle-theme]');
+    if (toggle) {
+      if (savingThemes) return undefined;
+      const { toggleTheme: theme, portfolio } = toggle.dataset;
+      const group = toggle.closest('[data-themes-of]');
+      const on = toggle.getAttribute('aria-pressed') !== 'true';
+      const themes = [...group.querySelectorAll('[data-toggle-theme]')]
+        .filter((b) => (b === toggle ? on : b.getAttribute('aria-pressed') === 'true')).map((b) => b.dataset.toggleTheme);
+      savingThemes = true;
+      group.setAttribute('aria-busy', 'true');
+      try {
+        await act(() => ctx.api.patch(`catalogue/portfolios/${enc(portfolio)}`, { themes }),
+          (r) => `${r.portfolio} ${on ? `works towards ${theme} now` : `no longer works towards ${theme}`}.`,
+          `[data-themes-of="${CSS.escape(portfolio)}"] [data-toggle-theme="${CSS.escape(theme)}"]`);
+      } finally {
+        savingThemes = false;
+      }
       return undefined;
-    }
-    const save = t.closest('[data-action="save-themes"]');
-    if (save) {
-      const portfolio = save.dataset.portfolio;
-      const themes = [...view.querySelectorAll(`[data-themes-of="${CSS.escape(portfolio)}"] [data-pick-theme][aria-pressed="true"]`)].map((b) => b.dataset.pickTheme);
-      return act(() => ctx.api.patch(`catalogue/portfolios/${enc(portfolio)}`, { themes }), (r) => (r.themes.length ? `${r.portfolio} works towards ${listed(r.themes)}.` : `${r.portfolio} works towards no strategic theme now.`));
     }
     const remove = t.closest('[data-action="remove-theme"]');
     if (remove) return act(() => ctx.api.del(`catalogue/themes/${enc(remove.dataset.name)}`), `${remove.dataset.name} was removed.`);

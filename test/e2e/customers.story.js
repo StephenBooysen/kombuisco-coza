@@ -171,9 +171,24 @@ test('the Roadmap: capacity in Now, moving PRD-027 to Next, and a saved view\'s 
 test('Portfolios: a product added to a value stream; no standalone product strategy (CHG-017)', async ({ page }) => {
   await signIn(page, 'lerato-m');
   await page.goto('/product/portfolios');
-  await content(page).getByLabel('Add a product to Rewards').fill('Vouchers');
-  await content(page).getByLabel('Add a product to Rewards').press('Enter');
+  // Products are rows, like epics (2026-12-08): one box per portfolio, whose value stream pills choose where it goes.
+  await content(page).getByRole('group', { name: 'Value stream for the new product in Digital' }).getByRole('button', { name: 'Rewards', exact: true }).click();
+  await content(page).getByLabel('Add a product to Digital').fill('Vouchers');
+  await content(page).getByLabel('Add a product to Digital').press('Enter');
   await expect(status(page)).toContainText('Vouchers is a product in Rewards now.');
+  // An Approver moves it to another value stream by pressing its pill, and takes it out by pressing it again.
+  const pills = () => content(page).getByRole('group', { name: 'Value stream for Vouchers' });
+  await expect(pills().getByRole('button', { name: 'Rewards', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await content(page).getByLabel('Add a value stream to Digital').fill('Gift cards');
+  await content(page).getByLabel('Add a value stream to Digital').press('Enter');
+  await expect(status(page)).toContainText('Gift cards is a value stream in Digital now, with its document.');
+  await pills().getByRole('button', { name: 'Gift cards', exact: true }).click();
+  await expect(status(page)).toContainText('Vouchers is in Gift cards now.');
+  await expect(pills().getByRole('button', { name: 'Gift cards', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(pills().getByRole('button', { name: 'Rewards', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await pills().getByRole('button', { name: 'Gift cards', exact: true }).click();
+  await expect(status(page)).toContainText('Vouchers is in no value stream now.');
+  await expect(pills().locator('[aria-pressed="true"]')).toHaveCount(0);
   await expect(content(page).locator('section.card', { hasText: 'Product strategy' })).toHaveCount(0);
   await axe(page, 'Portfolios with products');
   await phoneWidth(page, 'Portfolios');

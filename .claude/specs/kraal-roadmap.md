@@ -611,6 +611,31 @@ starts with the ID, and a change updates the document it alters. Only the owner 
       portfolio, **Put in**). A Now objective has the accent colour on its left edge; the Objectives heading has a
       count. Layout only: the same data, writes and labels (`public/js/objectives-panel.js`, `css/product.css`).
 
+- [x] **CHG-023. A portfolio's value streams and products are rows, and a product is put in a value stream from its row**
+      (owner's request, 2026-12-08: "have [products] under a Products header in rows like Epics and allow them to be
+      assigned to value streams or add a new value stream"). On Portfolios each portfolio card has a **Value streams**
+      section (a row per value stream, linking to its document, with its products' count, and the box that adds one) and
+      a **Products** section (a row per product, in the value streams' order: its name, which opens its form as its label
+      did, where it is built, and its value stream). Beside each product an Approver chooses another value stream, none,
+      or **New value stream…**, which makes it (`POST /catalogue/value-streams`, draft) and moves the product into it
+      (`PATCH /catalogue/products/:name`, approve). The box that adds a product is one per portfolio, with an optional
+      value stream. No API change.
+
+- [x] **CHG-024. A portfolio's strategic themes are pills, pressed to choose them** (owner's request, 2026-12-08: "show me
+      the pills of available themes and I can just select or deselect them … and remove the change themes screen"). Each
+      portfolio card shows every strategic theme as a pill under **Works towards**; an Approver presses one to add it or
+      take it away, saved at once (`PATCH /catalogue/portfolios/:name { themes }`), and the page says what changed.
+      Anyone else sees the themes the portfolio works towards. The **Change themes** button and its Save and Cancel are
+      gone. No API change.
+
+- [x] **CHG-025. A product's value stream is a pill in its row** (owner's request, 2026-12-08: "remove the assign and drop
+      down of value stream in the product panel and instead show available value stream pills"). Each product row shows
+      the portfolio's value streams as pills, its own pressed; an Approver presses one to put the product in it, or the
+      pressed one to take it out, saved at once (`PATCH /catalogue/products/:name { valueStream }`). Anyone else reads
+      the value stream in the row. The box that adds a product has the same pills, chosen before Add (anyone who may
+      draft). Replaces CHG-023's drop-down, its Assign button and its New value stream option: a new value stream is
+      added in the Value streams section above, and shows as a pill in every row. No API change.
+
 ## Change log
 
 - **2026-12-05.** Created. Read the Kraal steering docs and the design brief, checked the code against them, and recorded
@@ -646,6 +671,9 @@ starts with the ID, and a change updates the document it alters. Only the owner 
 - **2026-12-07.** CHG-018: objectives sit in their portfolio's card on the Portfolios page, above its work, and the Objectives page is gone (owner's request). An objective names its portfolio; one with none shows in Objectives in no portfolio. Each portfolio's work moved inside its card too. Tests: the CHG-018 test in `src/apps/product/test/routes/planning.test.js` and the Objectives step of `test/e2e/customers.story.js`.
 - **2026-12-07.** BUG-004: Kraal did not work after its data folder was deleted (owner's report): no app loaded, and `product/`, `design/` and the other folders never came back. The owner's data folder is also a git repository, so its `.git`, README and setup scripts stayed, the folder was not empty, and the start skipped the first-start seed; `system/config/hosted-apps.yaml` and the other system files were never written again. Now a data folder is new when none of its seven capability folders has anything in it (`isFreshDataDir()` in `src/seed/index.js`), whatever else sits at its top. At every start the host makes any capability folder that is missing (`ensureCapabilityFolders()`) and writes back any system file that is missing as its default (`seedDefaults()`: the blank version where the seed copy carries samples). The lifecycle engine, Product, Design, Operations, Infrastructure, Security and the Factory's Test section each get `restoreDefaults()`, which the host calls when their folder is not new: the templates, standards, policies and rules they need to run come back, never over a file that is there and never the sample story. Documented in `seed.md`, the hosted-app contract (`kraal-shared-rules.md`) and the porting guide. Test: `test/data-folder.test.js` (BUG-004).
 - **2026-12-07.** CHG-019: no sample data (owner's request, after the BUG-004 work seeded the Acme story and ten teammates into the owner's real data folder: each app took a folder without a "blank" marker for one that wanted the samples). Kraal now writes only the system files and each app's default files; the Acme Retail story is a test fixture, written only by the tests (`writeHostStory()` before the start, then `createApp({ sampleStory })`, which the host hands to the lifecycle engine, the factory core and each app as `host.sampleStory.<name>`; `createApp` refuses it unless `config.testRun`). Moved to fixtures: the host's people, teams, repositories, activity, spend and metrics history; the lifecycle items and approvals; the factory core's EP-031 and named teammates (`NAMED`); Product's 53 story files; Design's PRD-027 design; Security's findings; Infrastructure's INF-031 design, environments, run, drift and cost; the Factory's demo repository, scripted agents and sample runs (`examples/noobly/` is gone); the Test section's analysis; the Teammates roster, timesheets, invoices, schedule and board. Removed: `NOOBLY_SAMPLE_DATA`, `isBlank()`/`BLANK_FILES` and the seed marker, the `content` option, and the `POST /seed` endpoints of Product, Security, Infrastructure and Operations. `scripts/seed.js` writes system files in every mode; `--reset` moves the folder aside. Documented in `seed.md`, `CLAUDE.md`, the hosted-app contract (`kraal-shared-rules.md`) and the porting guide. Tests: `test/no-sample-story.test.js` (no shipped code imports a story, no seed folder holds one), `test/data-folder.test.js`, `test/blank.test.js`, `test/seed.test.js`, and each app's seed tests.
+- **2026-12-08.** CHG-025: a product's value stream is a pill in its row; the drop-down and Assign are gone (owner's request).
+- **2026-12-08.** CHG-024: a portfolio's strategic themes are pills, pressed to choose them; the Change themes screen is gone (owner's request).
+- **2026-12-08.** CHG-023: a portfolio's value streams and products are rows; a product is put in a value stream, or a new one, from its row (owner's request).
 - **2026-12-07.** CHG-022: a portfolio's objectives are laid out in distinct sections (owner's request).
 - **2026-12-07.** CHG-021: features are added under their epic, on Portfolios and on the epic's page, also while it is
   being edited (owner's request).
