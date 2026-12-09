@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-09-product-portfolio-layer]
 
 # Kombuis K09: Product Studio, the portfolio layer: requirements
 
-> **Status: built 2026-12-09, waiting for the owner's review** (`../../phases/kombuisco-09-summary.md`; where the build differs, the design's "As built"). Roadmap K09. Sources: `../../steering/kombuisco-product-studio.md` (Strategy, Portfolio and record hierarchy, Prioritisation); `../../steering/design/gap.md` §5 (P-01, P-14 to P-19); design artboards `P-Strategy`, `P-Portfolios`, `P-PortfolioEpics`, `P-EpicCreate`, `P-Products`, `P-ProductEdit`, `P-ThemeEdit`, `P-ValueStreamEdit`. Decision G6 (in scope, 2026-12-08); CHG-017 and CHG-018.
+> **Status: built 2026-12-09, waiting for the owner's review** (`../../phases/kombuisco-09-summary.md`; where the build differs, the design's "As built"). Roadmap K09. Sources: `../../steering/kombuisco-product-studio.md` (Strategy, Portfolio and record hierarchy, Prioritisation); `../../steering/design-gap.md` §5 (P-01, P-14 to P-19); design artboards `P-Strategy`, `P-Portfolios`, `P-PortfolioEpics`, `P-EpicCreate`, `P-Products`, `P-ProductEdit`, `P-ThemeEdit`, `P-ValueStreamEdit`. Decision G6 (in scope, 2026-12-08); CHG-017 and CHG-018.
 
 Goal: the layer above the product's work. It says why the product exists, which value it delivers, which portfolio carries it, and how portfolio epics move from an idea to delivery.
 

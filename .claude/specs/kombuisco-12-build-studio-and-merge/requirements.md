@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-12-build-studio-and-merge]
 
 # Kombuis K12: Build Studio and the merge write: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K12. Sources: `../../steering/kombuisco-build-studio.md` (BD-D2, Review and merge, Testing, Quality gates); `../../steering/design/gap.md` §7 (B-01 to B-10); design artboards `B-TechDesigns`, `B-Tasks`, `B-PullRequests`, `B-PR`, `B-PRBlocked`, `B-Testing`, `B-Defects`, `RunDetail`, `Runs`, `Inbox`, `Campaigns` (not carried: decision G9). Decision G2 (people may merge through the gate, 2026-12-08); D10.
+> **Status: spec written 2026-12-08, not started.** Roadmap K12. Sources: `../../steering/kombuisco-build-studio.md` (BD-D2, Review and merge, Testing, Quality gates); `../../steering/design-gap.md` §7 (B-01 to B-10); design artboards `B-TechDesigns`, `B-Tasks`, `B-PullRequests`, `B-PR`, `B-PRBlocked`, `B-Testing`, `B-Defects`, `RunDetail`, `Runs`, `Inbox`, `Campaigns` (not carried: decision G9). Decision G2 (people may merge through the gate, 2026-12-08); D10.
 
 Goal: the build runs from accepted technical designs to merged code, with people merging and teammates never merging.
 

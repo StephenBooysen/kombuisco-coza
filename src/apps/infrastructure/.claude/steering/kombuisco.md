@@ -25,8 +25,8 @@ the target; the code is moving to it phase by phase.
 | `.claude/steering/kombuisco-product-studio.md`, `kombuisco-product-studio-ux.md` | Product Studio, with UI/UX |
 | `.claude/steering/kombuisco-design-studio.md`, `kombuisco-build-studio.md`, `kombuisco-ops-studio.md` | The Design, Build and Ops studios |
 | `.claude/steering/kombuisco-security-and-gaps.md` | The Security capability and the ranked features |
-| `.claude/steering/kombuisco-ui-brief.md` and `.claude/steering/design/` | The UI brief, the design brief (`KOMBUISCO-DESIGN-BRIEF.md`), 65 reference screens, styles and brand |
-| `.claude/specs/kombuisco-roadmap.md` | **The one roadmap**: every phase (K01 to K20), the owner's decisions (D1 to D11, and the answers of 2026-12-08 in `.claude/steering/design/gap.md` §16), status |
+| `.claude/steering/kombuisco-ui-brief.md` and `.claude/steering/design/` | The UI brief; the design export (90 artboards, `*.dc.html`, named by studio: `P-`, `D-`, `B-`, `O-`, `S-`, `C-`, `T-`, `H-`, `X-`, `XP-`, `VS-`, `Gate…`), its `canvas.json`, tokens and brand |
+| `.claude/specs/kombuisco-roadmap.md` | **The one roadmap**: every phase (K01 to K20), the owner's decisions (D1 to D11, and the answers of 2026-12-08 in `.claude/steering/design-gap.md` §16), status |
 | `.claude/specs/kombuisco-NN-<name>/` | Each phase's requirements, design and tasks |
 
 Where the design brief and a studio document disagree on a screen, the brief wins for layout and copy and the studio

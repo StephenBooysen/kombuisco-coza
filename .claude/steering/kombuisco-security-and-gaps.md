@@ -223,7 +223,7 @@ All pages opened 5 Dec 2026.
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **Findings:** a High risk accepted by the item's approver **expires** (D11, decided). The expiry date is required, and the risk is accepted again when it lapses. A Critical finding blocks the merge and the go-live with no expiry.
 - **Screens** (K14): overview (open findings by severity and product, engagements running, items blocked by Critical findings); findings (triaged, accepted risk, fixed, rejected; proof, reproduction, suggested fix, retest); engagements (white, gray and black box, scope, live log, budget, halt as the kill switch); threat models (built from code and the running system, with gaps against the design); scope files (in and out of scope, approved by the Security Lead and the product's approver).

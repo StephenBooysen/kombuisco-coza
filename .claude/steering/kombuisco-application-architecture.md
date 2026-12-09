@@ -242,7 +242,7 @@ The review also lists rules the code follows that our docs leave out (for exampl
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **One Chrome extension** (decided). One MV3 build with one side panel, extended per studio: the side panel shows the studio's queue and a context card for the page. Five extensions are not built. Edge runs the same build.
 - **Sign-in order** (decided): local sign-in first, then Google. Microsoft Entra ID comes later for the corporate edition. The Console shows the edition and sign-in provider from `settings/auth.yaml`.

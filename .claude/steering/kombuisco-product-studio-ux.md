@@ -246,7 +246,7 @@ Other tools named in the Benchmark columns (Storybook, zeroheight, Maze, Dovetai
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **UX is part of Product Studio** (K10): flows per epic (diagrams with decision points), prototypes (live preview at device sizes, numbered comments on a spot), the design system (tokens and components, with change proposals that a person approves), and accessibility and research (WCAG 2.2 AA criteria with results, and usability findings with severity and a record fix).
 - The UX screens follow the new design's Product Studio artboards. Their content comes from the store, not from the artboards.

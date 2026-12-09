@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-06-integrations]
 
 # Kombuis K06: integrations and git sync: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K06 in `../kombuisco-roadmap.md`. Was deferred; scheduled by decision G4 (2026-12-08). Sources: `../../steering/kombuisco-application-architecture.md` (Integration services, APP-6); `../../steering/kombuisco-architecture.md` (Integration services, A8); `../../steering/design/gap.md` §16 (answer 4).
+> **Status: spec written 2026-12-08, not started.** Roadmap K06 in `../kombuisco-roadmap.md`. Was deferred; scheduled by decision G4 (2026-12-08). Sources: `../../steering/kombuisco-application-architecture.md` (Integration services, APP-6); `../../steering/kombuisco-architecture.md` (Integration services, A8); `../../steering/design-gap.md` §16 (answer 4).
 
 Goal: outside tools (Jira, Bitbucket, Target Process, Figma) stay in step with the factory folder. Each runs as its own service, and the core never calls them. Every outbound write goes through the write gate, and no integration writes a record except through the store library.
 

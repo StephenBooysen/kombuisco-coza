@@ -1,3 +1,10 @@
+---
+type: Steering
+title: Kombuis Software Factory — entire project
+description: This project’s pages, files, and uploads as this browser tab had them at export.
+tags: [nooblyjs-ai, steering, design]
+---
+
 # Kombuis Software Factory — entire project
 
 This project’s pages, files, and uploads as this browser tab had them at export.

@@ -1,5 +1,5 @@
 // The Kombuis icon set: the stroke icons of the reference screens (24 viewBox, 1.8 stroke, round caps, currentColor).
-// Extracted once from .claude/steering/design/screens/*.html (K01, R3.4); add new icons by hand in the same style.
+// Extracted once from the design artboards (.claude/steering/design/*.dc.html, K01, R3.4); add new icons by hand in the same style.
 // Plain strings, so Node tests can import this file.
 
 export const ICONS = Object.freeze({

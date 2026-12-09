@@ -313,7 +313,7 @@ Other standards named in this doc (OpenAPI, AsyncAPI, Gherkin, Playwright, WCAG 
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **Merging** (decided): only a person merges, through the write gate. The Pull requests screen shows the Merge button to people only. A Critical finding or a failing must-pass check blocks it, and the screen says why.
 - **Screens** (K12): technical designs (one per epic per system, accepted by the application architect); tasks (list, dependency graph and board, definition of done, assign to a teammate, take over, hand back); the line (unchanged, nine stations, folded empty stations); pull requests (evidence pack, AI and security review results, gates, live preview, diff); testing (acceptance-criteria coverage matrix, runs by level, quarantine decisions); defects (severity suggested by a teammate, set by the test lead); the build package gate (release candidate, SBOM, must-pass gates).

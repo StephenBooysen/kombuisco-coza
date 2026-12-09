@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-16-teammates-and-improvement]
 
 # Kombuis K16: Teammates and the improvement loop: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K16. Builds on K04 (the registry and the Commons, built). Sources: `../../steering/kombuisco-teammates.md` (Lifecycle and governance, Skills, Memory, Evaluation); `../../steering/kombuisco-security-and-gaps.md` (Self-improvement loop); `../../steering/design/gap.md` §11 (T-01 to T-04); design artboards `T-Roster`, `T-Profile`, `T-Hire`, `T-Improvements`.
+> **Status: spec written 2026-12-08, not started.** Roadmap K16. Builds on K04 (the registry and the Commons, built). Sources: `../../steering/kombuisco-teammates.md` (Lifecycle and governance, Skills, Memory, Evaluation); `../../steering/kombuisco-security-and-gaps.md` (Self-improvement loop); `../../steering/design-gap.md` §11 (T-01 to T-04); design artboards `T-Roster`, `T-Profile`, `T-Hire`, `T-Improvements`.
 
 Goal: teammates are colleagues with a name, a role, skills, memory and a budget. They are hired after an evaluation, and they improve only when their owner approves the change.
 

@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-13-ops-studio]
 
 # Kombuis K13: Ops Studio: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K13. Sources: `../../steering/kombuisco-ops-studio.md`; `../../steering/design/gap.md` §8 (O-01 to O-06); design artboards `O-Platform`, `O-Releases`, `O-Operations`, `O-Incidents`, `O-Feedback`, `GateGoLive`. Decisions G8 (the infrastructure accelerator on a local VM) and G9 (Platform on the rail).
+> **Status: spec written 2026-12-08, not started.** Roadmap K13. Sources: `../../steering/kombuisco-ops-studio.md`; `../../steering/design-gap.md` §8 (O-01 to O-06); design artboards `O-Platform`, `O-Releases`, `O-Operations`, `O-Incidents`, `O-Feedback`, `GateGoLive`. Decisions G8 (the infrastructure accelerator on a local VM) and G9 (Platform on the rail).
 
 Goal: production changes are planned, approved and watched in the factory, and production problems go back to Build as work with evidence.
 

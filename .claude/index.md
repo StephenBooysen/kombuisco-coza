@@ -105,8 +105,8 @@ okf_version: "0.2"
 
 ## Steering
 
+* [KombuisCo: gap from the existing platform to the new UI design](steering/design-gap.md) - Screen by screen, token by token and decision by decision comparison of the new design export in `.claude/steering/design/` (90 artboards) with the steering documents, the roadmap and the code as it stands, with the phase that closes each gap.
 * [Kombuis Software Factory — entire project](steering/design/README.md) - This project’s pages, files, and uploads as this browser tab had them at export.
-* [KombuisCo: gap from the existing platform to the new UI design](steering/design/design-gap.md) - Screen by screen, token by token and decision by decision comparison of the new design export in this folder (90 artboards) with the steering documents, the roadmap and the code as it stands, with the phase that closes each gap.
 * [KombuisCo: application architecture](steering/kombuisco-application-architecture.md) - Target application design: API first, files only (no database), Chrome and VS Code clients, Google or Entra local then Google sign-in (Entra ID later), separate integration services.
 * [KombuisCo: high-level component architecture](steering/kombuisco-architecture.md) - Target architecture: four studios over one agent platform, decisions A1 to A8, services, agents and handover approvals.
 * [KombuisCo: Build Studio](steering/kombuisco-build-studio.md) - Build: technical design documents, test documents and code from the design package; decisions BD-D1 to BD-D12, requirements and teammates.

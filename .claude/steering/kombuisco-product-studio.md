@@ -284,7 +284,7 @@ Opened on 5 December 2026:
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **Strategy, portfolios and the value layer are in scope** (decided, K09): strategic themes (with measures, horizon and executive owner), value streams (steps and the products that deliver each step, with target and actual flow time), portfolios, a products register (stage, owner, budget, gate approvers, integrations, environments, teammates), and portfolio epics.
 - **Lean portfolio management** (decided, K09): portfolio epics go through Captured, Reviewing, Analysing, Ready, Implementing and Done. A go/no-go decision sits between Analysing and Ready, and between Ready and Implementing. A portfolio's WIP limit caps the epics in Implementing.

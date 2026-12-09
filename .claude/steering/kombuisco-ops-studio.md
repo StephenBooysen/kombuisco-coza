@@ -318,7 +318,7 @@ Other practices named in this doc (GitOps, Argo CD, Flux, OpenTelemetry, OpenSLO
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **Platform** (K13): the environment catalogue (preview per pull request, test, staging, production) with version and drift; infrastructure changes with plan, policy and cost; drift alerts with "adopt into code" or "revert"; golden-path templates. Infrastructure runs on the local VM from the infrastructure accelerator (`nooblyjs-accl-infrastructure`).
 - **Releases and go-live:** release plans; the go-live gate (staging results, rollout steps, change risk, runbook, open issues); rollout progress with canary health and automatic rollback.

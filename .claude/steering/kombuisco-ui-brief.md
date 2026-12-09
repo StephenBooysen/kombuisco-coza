@@ -18,7 +18,7 @@ tags: [kombuisco, steering, target]
 
 ## How to use this brief
 
-Paste everything below this section into Claude Design as one prompt. For the best match with what already exists, also attach the six existing Factory screens and `factory-design-brief.md` from `src/apps/factory/.claude/steering/design/` in the KombuisCo code, and the design tokens in `factory.css`. Ask for the screens studio by studio rather than all at once.
+Paste everything below this section into Claude Design as one prompt. For the best match with the design export, also attach its artboards `Main.dc.html`, `Components.dc.html` and `Tokens.dc.html` from `.claude/steering/design/` (the export is the reference for every screen), and `factory-design-brief.md` from `src/apps/factory/.claude/steering/design/`.. Ask for the screens studio by studio rather than all at once.
 
 ---
 
@@ -273,7 +273,7 @@ Start with Home and the Approvals inbox, the Product Studio epic page, and the f
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **Home** has four items, as this brief lists them: For you, Approvals inbox, Activity, Metrics. The current Overview, Lifecycle and Teams & roles items are not part of the target.
 - **Campaigns** is removed from the rail. Its page is not carried into the new frame.

@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-15-commons]
 
 # Kombuis K15: Commons: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K15. Builds on K04 (built). Sources: `../../steering/kombuisco-teammates.md` (The Commons); `../../steering/design/gap.md` §10 (C-01 to C-06); design artboard `Commons`. The post types and "For me" are built in K04.
+> **Status: spec written 2026-12-08, not started.** Roadmap K15. Builds on K04 (built). Sources: `../../steering/kombuisco-teammates.md` (The Commons); `../../steering/design-gap.md` §10 (C-01 to C-06); design artboard `Commons`. The post types and "For me" are built in K04.
 
 Goal: the Commons is a message board, not a chat, with the channel structure, limits and digests the design shows.
 

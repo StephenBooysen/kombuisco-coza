@@ -41,7 +41,7 @@ changing it, and update it in the same change when you alter scope or architectu
 | `.claude/steering/kombuisco-product-studio.md`, `kombuisco-product-studio-ux.md` | Product Studio, with UI/UX |
 | `.claude/steering/kombuisco-design-studio.md`, `kombuisco-build-studio.md`, `kombuisco-ops-studio.md` | The Design, Build and Ops studios |
 | `.claude/steering/kombuisco-security-and-gaps.md` | The Security capability and the ranked features |
-| `.claude/steering/kombuisco-ui-brief.md`, `.claude/steering/design/` | The UI brief, the design brief (`KOMBUISCO-DESIGN-BRIEF.md`), reference screens, styles and brand |
+| `.claude/steering/kombuisco-ui-brief.md`, `.claude/steering/design/` | The UI brief; the design export (90 artboards, `*.dc.html`, named by studio: `P-`, `D-`, `B-`, `O-`, `S-`, `C-`, `T-`, `H-`, `X-`, `XP-`, `VS-`, `Gate…`), its `canvas.json`, tokens and brand |
 | `.claude/phases/` | What each phase built from K08 on: `kombuisco-NN-summary.md` |
 
 The old NooblyJS steering documents (`product.md`, `tech.md`, `structure.md`, `roadmap.md`, `stack.md`,
@@ -88,7 +88,7 @@ web components in `public/kombuisco/`.
   allowed, but only a person may send it** (owner decision, 2026-12-08): it goes through the same gate, and a teammate or
   service never sends it. **The merge write is not built yet**; until it is, a merge happens in Bitbucket. No write
   deletes. **Tests never write: use `test/fixtures/atlassian.js`, never a real fetch.**
-- **Owner decisions of 2026-12-08** are recorded in `.claude/steering/design/gap.md` §16. The new design in
+- **Owner decisions of 2026-12-08** are recorded in `.claude/steering/design-gap.md` §16. The new design in
   `.claude/steering/design/` is the target for every screen; each screen's structure and layout is matched to it in a
   later pass.
 
@@ -211,7 +211,7 @@ the first Express app it sees.
   a commit message starts with the ID, and a change updates the document it alters.
 - **Every document goes under `.claude/`** (phase summaries in `.claude/phases/`, specs in `.claude/specs/`, runbooks in
   `.claude/runbooks/`, how-tos in `.claude/guides/`, audits in `.claude/audits/`). Decisions are the owner's, recorded in
-  the roadmap (D1 to D11) and `.claude/steering/design/gap.md` §16; there are no separate ADR files.
+  the roadmap (D1 to D11) and `.claude/steering/design-gap.md` §16; there are no separate ADR files.
 - **Every document follows the Open Knowledge Format (OKF) v0.2**: YAML front matter with `type`, `title`,
   `description` and `tags`; each `.claude/` folder has a generated `index.md`. After adding or renaming a document run
   `npm run docs:okf`, then `npm run steering:sync` if the shared rules changed; `test/okf.test.js` and

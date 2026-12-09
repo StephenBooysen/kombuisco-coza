@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-17-console-and-sign-in]
 
 # Kombuis K17: Factory Console and sign-in: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K17. Sources: `../../steering/kombuisco-application-architecture.md` (Authentication and access, Conflicts 5); `../../steering/design/gap.md` §12 and §13 (C-O1 to C-O8, X-10); design artboards `C-Settings`, `C-Audit`, `C-Conflicts`, `X-SignIn`. Decisions G7 (local first, then Google) and D4; D3 (web portal for Admin only).
+> **Status: spec written 2026-12-08, not started.** Roadmap K17. Sources: `../../steering/kombuisco-application-architecture.md` (Authentication and access, Conflicts 5); `../../steering/design-gap.md` §12 and §13 (C-O1 to C-O8, X-10); design artboards `C-Settings`, `C-Audit`, `C-Conflicts`, `X-SignIn`. Decisions G7 (local first, then Google) and D4; D3 (web portal for Admin only).
 
 Goal: admins run the factory from one Console, and people sign in with local sign-in first, then Google, and Entra ID later.
 

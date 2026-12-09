@@ -1,5 +1,5 @@
-/* Kombuis design tokens (K01, .claude/specs/kombuisco-01-brand-and-components). Values from the reference stylesheet
-   .claude/steering/design/styles/kombuisco-reference.css and the brief §5, renamed --kr-* (D2).
+/* Kombuis design tokens (K01, .claude/specs/kombuisco-01-brand-and-components). Values from the design's Tokens artboard
+   .claude/steering/design/Tokens.dc.html and the UI brief's visual direction, renamed --kr-* (D2).
 
    Three layers:
      1. Theme colours: light and dark sets of the same names (--kr-bg, --kr-ink, --kr-accent ...).

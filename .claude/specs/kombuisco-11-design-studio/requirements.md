@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-11-design-studio]
 
 # Kombuis K11: Design Studio: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K11. Sources: `../../steering/kombuisco-design-studio.md`; `../../steering/design/gap.md` §6 (D-01 to D-08); design artboards `D-WorkItem`, `D-BusinessReq`, `D-SolutionArch`, `D-SystemDesign`, `D-Contracts`, `D-ADRs`, `D-TechReqs`, `GateDesign`. Owner rule: screens read from the data folder.
+> **Status: spec written 2026-12-08, not started.** Roadmap K11. Sources: `../../steering/kombuisco-design-studio.md`; `../../steering/design-gap.md` §6 (D-01 to D-08); design artboards `D-WorkItem`, `D-BusinessReq`, `D-SolutionArch`, `D-SystemDesign`, `D-Contracts`, `D-ADRs`, `D-TechReqs`, `GateDesign`. Owner rule: screens read from the data folder.
 
 Goal: the design package is built in the factory, from an approved product package, with the architecture, contracts and decisions recorded as records that gate the build.
 

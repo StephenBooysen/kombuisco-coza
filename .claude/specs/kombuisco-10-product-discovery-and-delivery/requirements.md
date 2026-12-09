@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-10-product-discovery-and-delivery]
 
 # Kombuis K10: Product Studio, discovery and delivery: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K10. Sources: `../../steering/kombuisco-product-studio.md` (Feedback, Ideas portal, Prioritisation, Roadmaps, Release planning, Requirements); `../../steering/kombuisco-product-studio-ux.md`; `../../steering/design/gap.md` §5 (P-02 to P-13); design artboards `P-Feedback`, `P-Ideas`, `P-Prioritise`, `P-Roadmap`, `P-Releases`, `Epic`, `P-UXFlows`, `P-UXPrototypes`, `P-UXDesignSystem`, `P-UXAccessibility`, `GateProduct`. Decisions G10 (public portal in scope) and D8.
+> **Status: spec written 2026-12-08, not started.** Roadmap K10. Sources: `../../steering/kombuisco-product-studio.md` (Feedback, Ideas portal, Prioritisation, Roadmaps, Release planning, Requirements); `../../steering/kombuisco-product-studio-ux.md`; `../../steering/design-gap.md` §5 (P-02 to P-13); design artboards `P-Feedback`, `P-Ideas`, `P-Prioritise`, `P-Roadmap`, `P-Releases`, `Epic`, `P-UXFlows`, `P-UXPrototypes`, `P-UXDesignSystem`, `P-UXAccessibility`, `GateProduct`. Decisions G10 (public portal in scope) and D8.
 
 ## R1. Feedback
 

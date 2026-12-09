@@ -1,7 +1,7 @@
 {
   "version": 1,
   "prefix": "kr-",
-  "source": "KOMBUISCO-DESIGN-BRIEF.md §7 and screens/Components.html",
+  "source": "kombuisco-ui-brief.md (Shared components) and the design's Components artboard, .claude/steering/design/Components.dc.html",
   "groups": ["Brand and icons", "Primitives", "People and teammates", "Records", "Gates", "Lists", "Commons, sync and controls"],
   "components": [
     { "tag": "kr-mark", "file": "mark.js", "group": "Brand and icons", "brief": false, "attributes": ["size", "variant", "label"], "events": [], "states": ["mark", "lockup"] },

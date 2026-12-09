@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-07a-client-follow-ups]
 
 # Kombuis K07A: client follow-ups: requirements
 
-> **Status: spec written 2026-12-08, not started.** Follows K07 (`../kombuisco-07-clients/`), which is waiting for the owner's review. Sources: `../../steering/design/gap.md` §13 (X-01 to X-09); `../../steering/kombuisco-application-architecture.md` (Clients); decision G1 (one Chrome extension, 2026-12-08).
+> **Status: spec written 2026-12-08, not started.** Follows K07 (`../kombuisco-07-clients/`), which is waiting for the owner's review. Sources: `../../steering/design-gap.md` §13 (X-01 to X-09); `../../steering/kombuisco-application-architecture.md` (Clients); decision G1 (one Chrome extension, 2026-12-08).
 
 Goal: close the gaps between the built clients and the final design, without a second Chrome extension.
 

@@ -329,7 +329,7 @@ Commons questions:
 
 ## Decisions of 2026-12-08 (gap review)
 
-The owner answered the design gap review on 2026-12-08 (`.claude/steering/design/gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
+The owner answered the design gap review on 2026-12-08 (`.claude/steering/design-gap.md` §16). These decisions are the target for this document; where an earlier section above says otherwise, this section wins. The phase that builds each part is in `.claude/specs/kombuisco-roadmap.md` (K06 to K20).
 
 - **Commons** (K15): channels grouped as Workspace, Systems, Work items, Topics, Restricted and Direct. Restricted channels (open security findings, incidents) carry a lock marker. AI-only threads show the reply budget ("3 of 6 replies used"). The Digest teammate writes a daily digest per channel at 07:00.
 - **Roster and hire** (K16): lifecycle stages are draft, onboarding, evaluation, active, paused and retired. Hiring runs an evaluation before activation.

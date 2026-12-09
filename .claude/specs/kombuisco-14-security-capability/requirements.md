@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-14-security-capability]
 
 # Kombuis K14: Security capability: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K14. Sources: `../../steering/kombuisco-security-and-gaps.md` (Security capability, Independence rules, Ethical hacking modes, Rules of engagement); `../../steering/kombuisco-architecture.md` (A7); `../../steering/design/gap.md` §9 (S-01 to S-07); design artboards `S-Overview`, `S-Findings`, `S-Engagements`, `S-ThreatModels`, `S-ScopeFiles`, `SP-Approvals`. Decision G3 (expiry) and D11.
+> **Status: spec written 2026-12-08, not started.** Roadmap K14. Sources: `../../steering/kombuisco-security-and-gaps.md` (Security capability, Independence rules, Ethical hacking modes, Rules of engagement); `../../steering/kombuisco-architecture.md` (A7); `../../steering/design-gap.md` §9 (S-01 to S-07); design artboards `S-Overview`, `S-Findings`, `S-Engagements`, `S-ThreatModels`, `S-ScopeFiles`, `SP-Approvals`. Decision G3 (expiry) and D11.
 
 Goal: security is a capability of its own. Its teammates and its ethical hacking team test the product under a signed scope, and Critical findings block delivery.
 
