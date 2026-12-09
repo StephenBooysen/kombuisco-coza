@@ -2,11 +2,16 @@
 // file by hand, or an integration service writing through the store library. chokidar is already a dependency. Each
 // path's changes are handled one at a time, in order. Changes to the event log go to the event stream instead.
 import chokidar from 'chokidar';
+import path from 'node:path';
 import { relative, kindOf, isIgnored } from '../store/paths.js';
+import { layoutOf } from '../store/layout.js';
 
 const EVENT_FILE = /^events\/(\d{4}-\d{2}-\d{2})\.md$/;
 
+/** `root`: the factory folder, or its layout with areas (layout.js): each area's parts are watched too (K09). */
 export function createWatcher({ root, store, index, log = console }) {
+  const layout = layoutOf(root);
+  const tops = new Set(layout.dirs().map((d) => path.resolve(d)));
   const queues = new Map();
   let closed = false;
 
@@ -37,7 +42,7 @@ export function createWatcher({ root, store, index, log = console }) {
 
   function on(kind, full) {
     if (closed) return;
-    const rel = relative(root, full);
+    const rel = relative(layout, full);
     if (!rel || isIgnored(rel)) return;
     const day = EVENT_FILE.exec(rel);
     if (day) {
@@ -48,14 +53,17 @@ export function createWatcher({ root, store, index, log = console }) {
     enqueue(rel, () => (kind === 'unlink' ? removed(rel) : changed(rel)));
   }
 
-  const watcher = chokidar.watch(root, {
+  const watcher = chokidar.watch(layout.dirs(), {
     ignoreInitial: true,
     // An editor that truncates and then writes must not be caught half-way: a change counts once the file's size has
     // held for 120 ms. Well inside the one second R4.3 allows.
     awaitWriteFinish: { stabilityThreshold: 120, pollInterval: 30 },
     ignored: (full) => {
-      const rel = relative(root, full);
-      return Boolean(rel && isIgnored(rel));
+      if (tops.has(path.resolve(full))) return false;
+      const rel = relative(layout, full);
+      // Outside the core's parts of an area (the Product app's own files), or an area's default place in the factory folder.
+      if (rel === null) return true;
+      return isIgnored(rel);
     },
   });
   watcher.on('add', (p) => on('add', p));

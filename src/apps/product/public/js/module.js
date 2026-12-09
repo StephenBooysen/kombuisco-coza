@@ -7,14 +7,26 @@ const page = (load) => () => load();
 
 export const routes = [
   { path: '/', nav: 'overview', title: 'Product Factory', page: page(() => import('./pages/overview.js')) },
-  { path: '/portfolios', nav: 'portfolios', title: 'Portfolios', page: page(() => import('./pages/strategy.js')) },
-  { path: '/portfolios/:id', nav: 'portfolios', title: 'Portfolio', page: page(() => import('./pages/document.js')), meta: { kind: 'portfolio' } },
+  // Kombuis K09: the portfolio layer, on the Factory API (/v1). Strategy; the Portfolios page's five tabs (portfolios,
+  // strategic themes, value streams, portfolio epics, products) and each record's page. The catalogue's old Portfolios
+  // page is retired (owner decision, 2026-12-09): its records were imported once, and its old ids open what they became.
+  { path: '/strategy', nav: 'strategy', title: 'Strategy', page: page(() => import('./pages/portfolio-layer/strategy.js')) },
+  { path: '/portfolios', nav: 'portfolios', title: 'Portfolios', page: page(() => import('./pages/portfolio-layer/portfolios.js')) },
+  { path: '/portfolios/:id', nav: 'portfolios', title: 'Portfolio', page: page(() => import('./pages/portfolio-layer/portfolio.js')) },
+  { path: '/themes', nav: 'portfolios', title: 'Strategic themes', page: page(() => import('./pages/portfolio-layer/themes.js')) },
+  { path: '/themes/:id', nav: 'portfolios', title: 'Strategic theme', page: page(() => import('./pages/portfolio-layer/theme.js')) },
+  { path: '/value-streams', nav: 'portfolios', title: 'Value streams', page: page(() => import('./pages/portfolio-layer/value-streams.js')) },
+  { path: '/value-streams/:id', nav: 'portfolios', title: 'Value stream', page: page(() => import('./pages/portfolio-layer/value-stream.js')) },
+  { path: '/portfolio-epics', nav: 'portfolios', title: 'Portfolio epics', page: page(() => import('./pages/portfolio-layer/epics.js')) },
+  { path: '/portfolio-epics/new', nav: 'portfolios', title: 'New portfolio epic', page: page(() => import('./pages/portfolio-layer/epic-new.js')) },
+  { path: '/portfolio-epics/:id', nav: 'portfolios', title: 'Portfolio epic', page: page(() => import('./pages/portfolio-layer/epic.js')) },
+  { path: '/products', nav: 'portfolios', title: 'Products', page: page(() => import('./pages/portfolio-layer/products.js')) },
+  { path: '/products/new', nav: 'portfolios', title: 'New product', page: page(() => import('./pages/portfolio-layer/product.js')) },
+  { path: '/products/:id', nav: 'portfolios', title: 'Product', page: page(() => import('./pages/portfolio-layer/product.js')) },
   // NooblyJS Phase 25b: the roadmap (and a saved view, read-only). Objectives are in their portfolios' cards (CHG-018).
   { path: '/roadmap', nav: 'roadmap', title: 'Roadmap', page: page(() => import('./pages/roadmap.js')) },
   { path: '/roadmap/views/:id', nav: 'roadmap', title: 'Roadmap', page: page(() => import('./pages/roadmap.js')), meta: { readOnly: true } },
-  { path: '/value-streams/:id', nav: 'portfolios', title: 'Value stream', page: page(() => import('./pages/document.js')), meta: { kind: 'value-stream' } },
   // NooblyJS Phase 17: the work hierarchy's documents, and the business case of an idea or an epic.
-  { path: '/portfolio-epics/:id', nav: 'portfolios', title: 'Portfolio epic', page: page(() => import('./pages/document.js')), meta: { kind: 'portfolio-epic' } },
   { path: '/epics/:id', nav: 'portfolios', title: 'Epic', page: page(() => import('./pages/document.js')), meta: { kind: 'epic' } },
   { path: '/features/:id', nav: 'portfolios', title: 'Feature', page: page(() => import('./pages/document.js')), meta: { kind: 'feature' } },
   { path: '/business-cases/:id', nav: 'board', title: 'Business case', page: page(() => import('./pages/business-case.js')) },

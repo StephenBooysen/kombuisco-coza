@@ -1,0 +1,3 @@
+# Strategic themes' settings (Kombuis K09, R2). Each theme is a record in themes/<id>.md, served at /v1/themes.
+#   horizons  the horizons a theme can be set for (for example FY27): the company's own, added on the Strategic themes page
+horizons: []

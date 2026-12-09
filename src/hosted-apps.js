@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import yaml from 'js-yaml';
 import { isEmptyDir } from './seed/index.js';
+import { PRODUCT_PARTS } from './kombuisco/store/layout.js';
 import { SUITE_APPS } from './built-in-apps.js';
 
 const require = createRequire(import.meta.url);
@@ -240,7 +241,9 @@ export async function loadHostedApps({ app, serverManager, config, store, shell,
       if (typeof mod.register !== 'function') throw new Error('its index.js does not export register()');
       const appDir = path.join(config.dataDir, appFolder(entry.mountPath));
       await fs.mkdir(appDir, { recursive: true });
-      const firstStart = await isEmptyDir(appDir);
+      // K09: the factory core keeps the portfolio layer's records in the Product folder (src/kombuisco/store/layout.js),
+      // and may write them before the Product app first starts: they don't make its folder an old one.
+      const firstStart = await isEmptyDir(appDir, { ignore: appFolder(entry.mountPath) === 'product' ? PRODUCT_PARTS : [] });
       const hosted = await mod.register(app, serverManager, { mountPath: entry.mountPath, dataDir: appDir, host: hostFor(appDir) });
       checkHosted(hosted, entry);
       if (hosted.services) services.set(hosted.name, hosted.services);

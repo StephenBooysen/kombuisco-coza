@@ -12,7 +12,14 @@ import {
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const HOUR = 3600000;
 
-export function registerApprovalRoutes(router, { store, index, ids, clock, refuse, audit, helpers }) {
+/** The gate kinds: the four handovers (K05), and lean portfolio management's go/no-go on a portfolio epic (K09). */
+export const GATE_KINDS = Object.freeze(['product-package', 'design-package', 'build-package', 'go-live', 'go-no-go']);
+
+/**
+ * `follow`: what a decided gate of a kind does to its record, instead of the work item following its gate (K09: a
+ * go/no-go moves its portfolio epic). `(gateRecord, actor, reason) => Promise`.
+ */
+export function registerApprovalRoutes(router, { store, index, ids, clock, refuse, audit, helpers, follow = {} }) {
   const { page, listOf, filterOf, entryOf, readOne, oneOf, represent, stampNew, by, stamp, created } = helpers;
 
   const accessOf = () => index.get(settingsId('access'))?.data ?? {};
@@ -43,7 +50,7 @@ export function registerApprovalRoutes(router, { store, index, ids, clock, refus
 
   router.add('GET', '/approvals', async ({ query, actor }) => {
     const gate = query.get('gate');
-    if (gate) oneOf(gate, ['product-package', 'design-package', 'build-package', 'go-live'], 'gate');
+    if (gate) oneOf(gate, GATE_KINDS, 'gate');
     const record = query.get('record');
     const mine = query.get('mine') === 'true';
     const overTarget = query.get('over_target') === 'true';
@@ -90,10 +97,28 @@ export function registerApprovalRoutes(router, { store, index, ids, clock, refus
     const input = await readJson(req);
     const vote = oneOf(input.vote, ['approve', 'send-back'], 'vote');
     if (!vote) throw invalid('vote is approve or send-back.', { field: 'vote' });
+    return castVote({ entry, actor, vote, reason: typeof input.reason === 'string' ? input.reason.trim() : '', ifMatch: ifMatchOf(req), instance });
+  }, { permission: 'approve' });
+
+  /**
+   * K09, R6.3: lean portfolio management decides a go/no-go. The same vote as any gate's (go approves, no-go sends back
+   * with the reason), by the same rules: a named approver, or a delegate in force, holding the Approver role.
+   */
+  router.add('POST', '/decisions/{id}/decide', async ({ req, params, actor, instance }) => {
+    const entry = entryOf(params.id, ['gate'], 'go/no-go decision');
+    if (entry.data.gate !== 'go-no-go') throw new Problem('not-found', `${entry.id} is a ${entry.data.gate} gate, not a go/no-go decision: vote on it with POST /approvals/{id}/votes.`);
+    const input = await readJson(req);
+    const decision = oneOf(input.decision, ['go', 'no-go'], 'decision');
+    if (!decision) throw invalid('decision is go or no-go.', { field: 'decision' });
     const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
+    if (decision === 'no-go' && !reason) throw invalid('A no-go needs a reason: it is kept on the epic and posted to its thread.', { field: 'reason' });
+    return castVote({ entry, actor, vote: decision === 'go' ? 'approve' : 'send-back', reason, ifMatch: ifMatchOf(req), instance });
+  }, { permission: 'approve' });
+
+  /** One vote on a gate (R1 to R3, R6), shared by the votes route and the go/no-go decision. */
+  async function castVote({ entry, actor, vote, reason, ifMatch, instance }) {
     if (vote === 'send-back' && !reason) throw invalid('A send-back needs a reason, which is posted to the record\'s thread (R3.2).', { field: 'reason' });
     const target = index.get(String(entry.data.record ?? ''));
-    const ifMatch = ifMatchOf(req);
     const access = accessOf();
     const at = clock.iso();
     let voted = null;
@@ -128,8 +153,13 @@ export function registerApprovalRoutes(router, { store, index, ids, clock, refus
       return { data: { ...withVotes, status: approved ? 'approved' : 'waiting-for-approval', ...stamp(actor) } };
     }, { ifMatch, ...by(actor), source: 'api' });
 
-    // The work item follows its gate: approved, or sent back with the reason on its thread.
-    if (target) {
+    // A gate whose kind says what its decision does (K09's go/no-go); else the work item follows its gate: approved, or
+    // sent back with the reason on its thread.
+    const followKind = follow[record.data.gate];
+    if (followKind) {
+      await followKind(record, actor, reason);
+      if (record.data.status === 'sent-back' && target) await postToThread(target, actor, reason, record);
+    } else if (target) {
       const followed = { 'sent-back': 'sent-back', approved: 'approved' }[record.data.status];
       if (followed) {
         // The system's own follow-up: it reads the revision it changes, so the store's If-Match check still holds.
@@ -139,7 +169,7 @@ export function registerApprovalRoutes(router, { store, index, ids, clock, refus
       if (record.data.status === 'sent-back') await postToThread(target, actor, reason, record);
     }
     return { status: 200, body: { ...represent(record), vote: voted }, headers: { ETag: etag(record.revision) } };
-  }, { permission: 'approve' });
+  }
 
   /** A send-back's reason, posted to the work item's channel as a decision with send_back (K04, R2.4). */
   async function postToThread(target, actor, reason, gateRecord) {

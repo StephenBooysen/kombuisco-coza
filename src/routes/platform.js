@@ -160,10 +160,10 @@ export function platformRoutes({ express, platform, services = new Map(), devtoo
         active: activeModel(services.get('teammates')?.provider?.() ?? null),
       },
       budgets,
-      // Phase 17: a budget per portfolio (the Product section's portfolios), with this month's agent and cloud spend.
+      // Phase 17: a budget per portfolio (the portfolio layer's portfolios, K09), with this month's agent and cloud spend.
       portfolioBudgets: await (async () => {
         const [list, spent] = await Promise.all([
-          Promise.resolve(services.get('product')?.portfolios?.()).catch(() => null),
+          Promise.resolve(services.get('portfolios')?.list?.()).catch(() => null),
           Promise.resolve(services.get('metrics')?.spendByValueStream?.()).catch(() => null),
         ]);
         if (!list) return { available: false, portfolios: [] };
@@ -213,8 +213,8 @@ export function platformRoutes({ express, platform, services = new Map(), devtoo
   // A portfolio's monthly budget (Phase 17): { monthly } (null removes it). What Metrics sets its value streams' spend against.
   router.put('/api/v1/platform/settings/budgets/portfolios/:name', ...write('set-budgets'), wrap(async (req, res) => {
     res.locals.audit = { action: 'budget.changed', target: `portfolio ${req.params.name}`, reason: textOf(req.body?.reason) };
-    const known = await services.get('product')?.portfolios?.().catch(() => null);
-    if (known && !known.some((p) => p.name.toLowerCase() === String(req.params.name).toLowerCase())) throw new HttpError(404, 'portfolio_not_found', `There is no portfolio "${req.params.name}" in the Product section.`);
+    const known = await Promise.resolve(services.get('portfolios')?.list?.()).catch(() => null);
+    if (known && !known.some((p) => p.name.toLowerCase() === String(req.params.name).toLowerCase())) throw new HttpError(404, 'portfolio_not_found', `There is no portfolio "${req.params.name}" in Product Studio.`);
     const name = known?.find((p) => p.name.toLowerCase() === String(req.params.name).toLowerCase())?.name ?? req.params.name;
     const change = await platform.budgets.setPortfolio(name, req.body?.monthly ?? null);
     Object.assign(res.locals.audit, { from: change.before, to: change.after });

@@ -81,8 +81,14 @@ export function eventFields(record) {
 }
 
 /**
+ * A file in an area (layout.js) that names no record type: one the Product app wrote before K09, which the core leaves
+ * alone (never indexed, never given a revision).
+ */
+export const isForeign = (root, rel, record) => Boolean(root && typeof root === 'object' && root.areaOf(rel) && !record?.type);
+
+/**
  * @param {object} o
- * @param {string} o.root           the factory folder
+ * @param {string|object} o.root    the factory folder, or its layout with areas (layout.js)
  * @param {{ iso(): string }} o.clock business time
  * @param {(record: object|null, rel: string) => void} [o.onChange]  told after every write (the index)
  */
@@ -161,6 +167,20 @@ export function createStore({ root, clock, locks = createLocks(root), eventLog =
       if (text == null) return null;
       const k = known();
       if (k && k.hash === hashOf(text)) return null;
+      // An area's file that is no record of the core's (layout.js): left alone. One that stopped being a record leaves
+      // the index.
+      if (root && typeof root === 'object' && root.areaOf(rel)) {
+        let parsed = null;
+        try {
+          parsed = text.trim() ? decode(rel, text) : null;
+        } catch (err) {
+          if (k) throw err;
+        }
+        if (!parsed || isForeign(root, rel, parsed)) {
+          if (k) changed(null, rel);
+          return null;
+        }
+      }
       if (!text.trim()) throw invalid(`${rel} is empty.`);
       let record = decode(rel, text);
       const viaStore = k ? record.revision > k.revision : record.data.revision != null;

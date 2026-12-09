@@ -98,6 +98,23 @@ factory/
 > index takes about 16 s to build at start-up and about 400 MB of memory; lists answer in about 50 ms and a search in
 > about 170 ms.
 
+> **Built in K09 (2026-12-09, waiting for review): the Product folder is an area of the store** (owner decision,
+> 2026-12-09; roadmap CHG-033). The portfolio layer's records live in `DATA_DIR/product/`, beside the Product app's own
+> files, and the factory core serves them at `/v1` with its one index, event log and watcher. The store's *layout*
+> (`src/kombuisco/store/layout.js`) maps a path such as `product/portfolios/PF-001-digital.md` to that folder, for the
+> parts the core keeps there only (`products/`, `themes/`, `value-streams/`, `portfolios/`, `goals/`, `initiatives/`,
+> `portfolio-epics/`, `products.yaml`, `themes.yaml`, `portfolios.yaml`); everything else of the Product folder is the
+> app's. A file in those parts without `type` is the app's too, and is never indexed or changed. A product record is
+> `product/products/<id>.md`; its work stays under `products/<id>/` in the factory folder.
+>
+> ```text
+> DATA_DIR/product/              # the Product folder (the Product app's, and the core's parts below)
+>   products.yaml  themes.yaml  portfolios.yaml     # the portfolio layer's settings, from the Product app's seed
+>   products/delivery.md                            # a product in the register (type: product)
+>   portfolios/PF-001-digital.md                    # beside the app's own pfl_digital.md (no type: not indexed)
+>   themes/  value-streams/  goals/  initiatives/  portfolio-epics/
+> ```
+
 **Scale.** An in-memory index comfortably holds hundreds of thousands of records on one server. Beyond that, the folder can be split per product with one core instance per split. This is the main trade-off of having no database, and should be tested early with a realistic volume.
 
 ## The Factory API

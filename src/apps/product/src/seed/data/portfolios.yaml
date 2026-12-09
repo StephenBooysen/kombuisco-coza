@@ -1,0 +1,8 @@
+# Lean portfolio management's settings (Kombuis K09, R4, R6). Each portfolio is a record in portfolios/<id>.md, served
+# at /v1/portfolios; its portfolio epics are in portfolio-epics/<id>.md.
+#   wip_limit              epics a portfolio may have in Implementing, unless the portfolio sets its own (R6.4)
+#   scorecard              how portfolio epics are ranked (R8): wsjf. [PLACEHOLDER: the owner confirms the default]
+#   decision_target_hours  how soon lean portfolio management is asked to decide a go/no-go
+wip_limit: 3
+scorecard: wsjf
+decision_target_hours: 72

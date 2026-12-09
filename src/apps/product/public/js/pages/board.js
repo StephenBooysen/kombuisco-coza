@@ -1,5 +1,5 @@
 // The Product board (Stage 1, product.md §5.1): tabs Board / Roadmap / Insights, New idea, filters by
-// portfolio, value stream and product (labels, set up on the Portfolios page since CHG-010: pages/strategy.js), the kanban (Signals → Ideas → Spec drafting → In review → To architecture), Top signals this week
+// portfolio, value stream and product (labels from the catalogue until K10; the portfolio layer of K09 imported them once), the kanban (Signals → Ideas → Spec drafting → In review → To architecture), Top signals this week
 // and the quarter's roadmap. Since NooblyJS Phase 17 it also filters by the work hierarchy's epic and feature, an idea
 // says its feature and links to its business case, and a new idea can be filed under a feature.
 // Data: GET /board. Writes: POST /signals/:id/idea, POST /ideas,

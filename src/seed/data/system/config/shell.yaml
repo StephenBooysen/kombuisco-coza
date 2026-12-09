@@ -29,6 +29,7 @@ groups:
     items:
       - { label: Overview, route: /product }
       - { label: Portfolios, route: /product/portfolios, section: Strategy }
+      - { label: Strategy, route: /product/strategy, section: Strategy }
       - { label: Roadmap, route: /product/roadmap, section: Strategy }
       - { label: Feedback, route: /product/feedback, section: Customers }
       - { label: Ideas portal, route: /product/portal, section: Customers }

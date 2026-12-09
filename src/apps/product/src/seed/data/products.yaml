@@ -1,0 +1,10 @@
+# The products register's settings (Kombuis K09, R5). Each product is a record in products/<id>.md, served by the
+# factory core at /v1/products; this file holds what the register needs, never a product.
+#   defaults      what a new product starts with (stage, the teammates' default model, spend cap a day, yearly budget)
+#   restore_days  how long a retired product can be restored (R5.4)
+defaults:
+  stage: discovery
+  default_model: sonnet
+  spend_cap_day: 0
+  budget_year: 0
+restore_days: 30

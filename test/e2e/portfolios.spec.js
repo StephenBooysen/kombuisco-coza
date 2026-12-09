@@ -1,9 +1,8 @@
-// Portfolios and products, in a real browser: the board filters by portfolio, then value stream, then product; on the
-// Portfolios page (CHG-010) a portfolio and a product are labels a person types and adds (no drop-downs); a new idea is
-// filed on the board by pressing labels; an Approver renames a product and everything under it follows. The Portfolios page shows
-// the strategic themes, portfolios and value streams, and each one's document made from its template (Settings).
-// With axe and phone width. the Product section's product/test/routes/catalogue.test.js and strategy.test.js cover the rules
-// through the API.
+// Portfolios and products, in a real browser. The board filters by portfolio, then value stream, then product, and files
+// a new idea by pressing the catalogue's labels (it reads the catalogue until K10). Kombuis K09's portfolio layer: the
+// Portfolios page and its tabs (the catalogue imported once at the start), a portfolio, a product's gate approvers, a
+// portfolio epic through the four-step wizard into the Funnel, and the Strategy page with a new goal. With axe and phone
+// width. test/kombuisco/portfolio.test.js covers the rules through /v1; the Product section's catalogue tests the labels.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -40,28 +39,20 @@ test('the board filters by portfolio, then by value stream and product within it
   await expectNoAxeViolations(page, 'Board filtered to a product');
 });
 
-test('labels are typed and added: a portfolio, a product in it, and a new idea filed by pressing them', async ({ page }) => {
-  await signIn(page, 'priya-s');
-  // Portfolios is reached from the sidebar (the board's own button went: it repeated the sidebar's row).
-  await page.goto('/product/portfolios');
-  await expect(content(page).locator('h1')).toHaveText('Portfolios');
-  await content(page).locator('[data-new="portfolio"]').fill('Pharmacy');
-  await content(page).getByRole('button', { name: 'Add portfolio' }).click();
-  await expect(content(page).getByRole('status')).toContainText('Pharmacy is a portfolio now, with its document.');
-  const box = content(page).getByLabel('Add a product to Pharmacy');
-  await box.fill('Prescriptions');
-  await box.press('Enter');
-  await expect(content(page).getByRole('status')).toContainText('Prescriptions is a product in Pharmacy now.');
-  // A product added to a value stream sits in it.
-  await content(page).getByRole('group', { name: 'Value stream for the new product in Digital' }).getByRole('button', { name: 'Rewards', exact: true }).click();
-  await content(page).getByLabel('Add a product to Digital').fill('Vouchers');
-  await content(page).getByLabel('Add a product to Digital').press('Enter');
-  await expect(content(page).getByRole('status')).toContainText('Vouchers is a product in Rewards now.');
-  await expectNoAxeViolations(page, 'Portfolios with products');
+const csrf = async (page) => ({ 'x-csrf-token': (await page.context().cookies()).find((c) => c.name === 'noobly.csrf')?.value ?? '' });
+async function phoneWidth(page) {
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   await page.setViewportSize({ width: 1280, height: 720 });
+}
 
+test('the board files a new idea by pressing the catalogue\'s labels (until K10)', async ({ page }) => {
+  await signIn(page, 'priya-s');
+  // The catalogue's labels, through its API: the old Portfolios page that typed them is retired (K09).
+  for (const [path, data] of [['portfolios', { name: 'Pharmacy' }], ['products', { name: 'Prescriptions', portfolio: 'Pharmacy' }]]) {
+    const res = await page.request.post(`/product/api/v1/catalogue/${path}`, { data, headers: await csrf(page) });
+    expect(res.status()).toBe(201);
+  }
   await page.goto('/product/board');
   await content(page).getByRole('button', { name: 'New idea' }).click();
   const form = content(page).locator('[data-form="new-idea"]');
@@ -78,87 +69,110 @@ test('labels are typed and added: a portfolio, a product in it, and a new idea f
   await expect(content(page).getByRole('navigation', { name: 'Filter the board' }).getByRole('link', { name: /Pharmacy/ })).toContainText('1');
 });
 
-test('an Approver renames a product and its work follows; a Contributor cannot', async ({ page }) => {
+test('K09: the Portfolios page and its tabs show the imported catalogue; a portfolio\'s page; an old address opens what it became', async ({ page }) => {
   await signIn(page, 'lerato-m');
   await page.goto('/product/portfolios');
-  await content(page).getByRole('button', { name: /^Search/ }).click();
-  const edit = content(page).getByRole('form', { name: 'Change Search' });
-  await edit.getByLabel('Name').fill('Search & browse');
-  await edit.getByRole('button', { name: 'Save' }).click();
-  await expect(content(page).getByRole('status')).toContainText('Search & browse was saved.');
-  await page.goto('/product/board?product=Search%20%26%20browse');
-  await expect(content(page).locator('.kanban__card')).toHaveCount(2);
-});
-
-test('a Contributor says where a product is built: repositories from Platform and a Jira project, as labels; a new idea starts with them', async ({ page }) => {
-  await signIn(page, 'priya-s');
-  await page.goto('/product/portfolios');
-  const panel = content(page);
-  await panel.getByRole('button', { name: /^Checkout/ }).click();
-  const form = content(page).getByRole('form', { name: 'Change Checkout' });
-  // A Contributor cannot rename, move or remove, only say where it is built.
-  await expect(form.getByLabel('Name')).toHaveCount(0);
-  await expect(form.getByRole('button', { name: /^Remove/ })).toHaveCount(0);
-  await expect(form.locator('select')).toHaveCount(0);
-  await form.getByRole('button', { name: 'acme/web-storefront', exact: true }).click();
-  await form.getByRole('button', { name: 'acme/payments-gateway', exact: true }).click();
-  await form.getByRole('button', { name: 'DTE', exact: true }).click();
-  await expect(form.getByRole('button', { name: 'DTE', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expectNoAxeViolations(page, 'Where a product is built');
-  await form.getByRole('button', { name: 'Save' }).click();
-  await expect(content(page).getByRole('status')).toContainText('Checkout was saved.');
-  await expect(panel.getByRole('button', { name: /^Checkout/ })).toContainText('web-storefront · payments-gateway · Jira DTE');
-
-  const res = await page.request.post('/product/api/v1/ideas', {
-    data: { title: 'Saved cards at checkout', product: 'Checkout' },
-    headers: { 'x-csrf-token': (await page.context().cookies()).find((c) => c.name === 'noobly.csrf')?.value ?? '' },
-  });
-  expect(res.status()).toBe(201);
-  const opp = await res.json();
-  expect([opp.repositories, opp.jiraProject]).toEqual([['acme/web-storefront', 'acme/payments-gateway'], 'DTE']);
-});
-
-test('the Portfolios page: themes, portfolios and value streams; a document filled in from its template; the templates in Settings', async ({ page }) => {
-  await signIn(page, 'lerato-m');
-  await page.goto('/product/portfolios');
-  const themes = content(page).locator('section.card', { has: page.getByRole('heading', { name: 'Strategic themes' }) });
-  await expect(themes).toContainText('Solve the every day');
-  await expect(themes).toContainText('Leverage AI');
+  await expect(content(page).locator('h1')).toHaveText('Portfolios');
+  const tabs = content(page).getByRole('navigation', { name: 'The portfolio layer' });
+  await expect(tabs.getByRole('link')).toHaveText(['Portfolios', 'Strategic themes', 'Value streams', 'Epics', 'Products']);
+  await expect(content(page).locator('.pl-card__title a')).toHaveText(['Digital', 'Buying', 'Banking']);
   await expectNoAxeViolations(page, 'Portfolios');
-
-  // A portfolio's themes are pills an Approver presses to add or remove one, saved at once (2026-12-08).
-  await expect(content(page).getByRole('button', { name: /Change themes/ })).toHaveCount(0);
-  const digitalThemes = content(page).locator('[data-themes-of="Digital"]');
-  const ai = digitalThemes.getByRole('button', { name: 'Leverage AI', exact: true });
-  await expect(ai).toHaveAttribute('aria-pressed', 'true');
-  await ai.click();
-  await expect(content(page).getByRole('status')).toContainText('Digital no longer works towards Leverage AI.');
-  await expect(ai).toHaveAttribute('aria-pressed', 'false');
-  await ai.click();
-  await expect(content(page).getByRole('status')).toContainText('Digital works towards Leverage AI now.');
-  await expect(ai).toHaveAttribute('aria-pressed', 'true');
-
-  await content(page).getByLabel('Add a value stream to Banking').fill('Lending');
-  await content(page).getByLabel('Add a value stream to Banking').press('Enter');
-  await expect(content(page).getByRole('status')).toContainText('Lending is a value stream in Banking now, with its document.');
+  await phoneWidth(page);
 
   await content(page).getByRole('link', { name: 'Digital', exact: true }).click();
   await expect(content(page).locator('h1')).toHaveText('Digital');
-  await expect(content(page).locator('.pf-section__title')).toHaveText(['Key Partners', 'Key Activities', 'Key Resources', 'Cost Structure', 'Revenue Streams']);
-  await content(page).getByRole('button', { name: 'Edit' }).click();
-  await content(page).getByLabel(/Key Partners/).fill('Payment providers and delivery partners.');
-  await expectNoAxeViolations(page, 'Editing a portfolio document');
-  await content(page).getByRole('button', { name: 'Save', exact: true }).first().click();
-  await expect(content(page).getByRole('status')).toContainText('Digital is saved as version 2.');
-  await expect(content(page).locator('.lead')).toContainText('1 of 5 sections filled in');
+  await expect(content(page).getByRole('heading', { name: 'Products and the value streams they deliver' })).toBeVisible();
+  await expect(content(page).locator('.pl-stream h3')).toContainText(['Digital Commerce']);
+  await expectNoAxeViolations(page, 'A portfolio');
+  await phoneWidth(page);
 
-  await page.goto('/product/value-streams/vs_rewards');
-  await expect(content(page).locator('.pf-section__title')).toHaveCount(10);
-  await page.setViewportSize({ width: 375, height: 800 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/product/portfolios/pfl_digital');
+  await expect(content(page).locator('h1')).toHaveText('Digital');
+  await expect(page).toHaveURL(/\/product\/portfolios\/PF-\d+$/);
 
-  await page.goto('/product/settings');
-  await expect(content(page).getByRole('heading', { name: 'Value stream template' })).toBeVisible();
-  await expectNoAxeViolations(page, 'Settings');
+  await tabsTo(page, 'Strategic themes');
+  await expect(content(page).locator('h1')).toHaveText('Strategic themes');
+  await expect(content(page).getByRole('link', { name: 'Solve the every day', exact: true })).toBeVisible();
+  await expectNoAxeViolations(page, 'Strategic themes');
+  await tabsTo(page, 'Value streams');
+  await expect(content(page).getByRole('link', { name: 'Digital Commerce', exact: true })).toBeVisible();
+  await expectNoAxeViolations(page, 'Value streams');
+});
+
+async function tabsTo(page, name) {
+  await content(page).getByRole('navigation', { name: 'The portfolio layer' }).getByRole('link', { name, exact: true }).click();
+}
+
+test('K09: a product\'s gate approvers hold the Approver role; a Contributor\'s choice of a non-Approver is refused with the reason', async ({ page }) => {
+  await signIn(page, 'lerato-m');
+  await page.goto('/product/products');
+  await expect(content(page).locator('h1')).toHaveText('Products');
+  await expect(content(page).getByRole('link', { name: 'Delivery', exact: true })).toBeVisible();
+  await expectNoAxeViolations(page, 'Products');
+  await page.goto('/product/products/delivery');
+  await expect(content(page).locator('h1')).toHaveText('Delivery');
+  const build = content(page).getByLabel('Build package');
+  await build.fill('priya-s');
+  await content(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(content(page).locator('[data-say][data-tone="error"]').first()).toContainText('Approver role');
+  await build.fill('thabo-n');
+  await content(page).getByLabel('Jira project key').fill('DLV');
+  await content(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(content(page).locator('[data-say]').first()).toHaveText('Saved.');
+  await expect(content(page).getByLabel('Build package')).toHaveValue('thabo-n');
+  await expectNoAxeViolations(page, 'A product');
+  await phoneWidth(page);
+});
+
+test('K09: a portfolio epic through the four steps into the Funnel, on the board with its WSJF', async ({ page }) => {
+  await signIn(page, 'lerato-m');
+  await page.goto('/product/portfolio-epics');
+  await expect(content(page).locator('h1')).toHaveText('Portfolio epics');
+  await content(page).getByRole('link', { name: 'New portfolio epic' }).click();
+  await expect(content(page).locator('h1')).toHaveText('New portfolio epic');
+  const form = content(page).locator('[data-form="epic"]');
+  await form.getByLabel('Title').fill('Same-day delivery everywhere');
+  await form.getByLabel('Portfolio').selectOption({ label: 'Digital' });
+  await form.getByLabel('Solve the every day').check();
+  await expectNoAxeViolations(page, 'Epic create: basics');
+  await form.getByRole('button', { name: 'Next' }).click();
+  await form.getByLabel(/^For/).fill('shoppers');
+  await form.getByRole('button', { name: 'Next' }).click();
+  await form.getByLabel('Delivery').check();
+  await form.getByLabel('MVP').fill('One store, orders under 30 lines.');
+  await form.getByRole('button', { name: 'Next' }).click();
+  await form.getByLabel('Size').selectOption('L');
+  await form.getByLabel('Business value').selectOption('8');
+  await form.getByLabel('Time criticality').selectOption('13');
+  await form.getByLabel('Risk reduction and opportunity').selectOption('5');
+  await expect(form.locator('[data-wsjf]')).toHaveText('WSJF 8.7');
+  await expectNoAxeViolations(page, 'Epic create: size');
+  await form.getByRole('button', { name: 'Submit to the Funnel' }).click();
+  await expect(content(page).locator('h1')).toHaveText('Same-day delivery everywhere');
+  await expect(content(page).locator('.pl-props')).toContainText('8.7');
+  await expectNoAxeViolations(page, 'A portfolio epic');
+  await phoneWidth(page);
+  await page.goto('/product/portfolio-epics');
+  await expect(content(page).getByRole('link', { name: 'Same-day delivery everywhere', exact: true })).toBeVisible();
+  await expectNoAxeViolations(page, 'The portfolio epics board');
+});
+
+test('K09: the Strategy page of a portfolio, with a new goal and its key result', async ({ page }) => {
+  await signIn(page, 'lerato-m');
+  await page.goto('/product/strategy');
+  await expect(content(page).locator('h1')).toHaveText('Strategy');
+  await content(page).getByLabel('Show the strategy of').selectOption({ label: 'Portfolio: Digital' });
+  await expect(content(page).locator('h1')).toHaveText('Strategy: Digital');
+  await content(page).getByRole('button', { name: 'New goal' }).click();
+  const form = content(page).locator('[data-form="goal"]');
+  await form.getByLabel('Title').fill('More same-day orders');
+  await form.getByLabel('Measure 1').fill('Same-day share (%)');
+  await form.getByLabel('Baseline 1').fill('60');
+  await form.getByLabel('Target 1').fill('90');
+  await form.getByLabel('Now 1').fill('75');
+  await form.getByRole('button', { name: 'Add the goal' }).click();
+  const goal = content(page).locator('.pl-goal', { hasText: 'More same-day orders' });
+  await expect(goal.getByRole('meter', { name: 'Same-day share (%)' })).toHaveAttribute('aria-valuenow', '50');
+  await expectNoAxeViolations(page, 'Strategy');
+  await phoneWidth(page);
 });

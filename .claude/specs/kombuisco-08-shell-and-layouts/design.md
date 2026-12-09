@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-08-shell-and-layouts]
 
 # Kombuis K08: shell, navigation and layouts: design
 
-> **Status: built 2026-12-08, waiting for the owner's review.** Requirements in `requirements.md`; tasks in `tasks.md`; what was built in `.claude/phases/kombuisco-08-summary.md`.
+> **Status: built 2026-12-08, verified by the owner 2026-12-09.** Requirements in `requirements.md`; tasks in `tasks.md`; what was built in `.claude/phases/kombuisco-08-summary.md`.
 
 ## The frame
 

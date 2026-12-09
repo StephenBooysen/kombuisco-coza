@@ -110,31 +110,24 @@ test('the ideas portal: put an idea forward, vote, vote on behalf of a colleague
   await phoneWidth(page, 'Ideas portal');
 });
 
-test('Objectives (in the portfolio, CHG-018): Lerato sets OBJ-04 in Digital with a typed key result, and PRD-031 serves it', async ({ page }) => {
+test('Objectives (CHG-018) and Strategy (K09): OBJ-04 for Digital with a typed key result, which PRD-031 serves; the goals on the Strategy page', async ({ page }) => {
   await signIn(page, 'lerato-m');
-  await page.goto('/product/portfolios');
-  await expect(content(page).locator('h1')).toHaveText('Portfolios');
-  const digital = content(page).getByRole('region', { name: 'Digital', exact: true });
-  await digital.getByText('Set an objective for Digital').click();
-  const form = content(page).getByRole('form', { name: 'Set an objective for Digital' });
-  await form.getByLabel('Objective').fill('More same-day orders');
-  await form.getByLabel('Solve the every day').check();
-  await form.getByRole('button', { name: 'Set it' }).click();
-  await expect(status(page)).toHaveText('OBJ-04 is set for Digital, in Now. Add its key results.');
-  const card = content(page).locator('#OBJ-04');
-  await card.getByText('Add a key result').click();
-  await card.getByLabel('Measure').fill('Same-day slots still open at 12:00');
-  await card.getByLabel('Starts at').fill('18%');
-  await card.getByLabel('Target').fill('45%');
-  await card.getByLabel('Read from').selectOption('typed');
-  await card.getByRole('button', { name: 'Add the key result' }).click();
-  await expect(status(page)).toHaveText('The key result is added to OBJ-04.');
-  await content(page).locator('#OBJ-04 [data-obj-form="link"] select').selectOption('PRD-031');
-  await content(page).locator('#OBJ-04 [data-obj-form="link"]').getByRole('button', { name: 'Link' }).click();
-  await expect(status(page)).toHaveText('PRD-031 serves OBJ-04.');
-  await expect(content(page).locator('#OBJ-04')).toContainText('PRD-031 Same-day delivery slots');
-  await axe(page, 'Portfolios with objectives');
-  await phoneWidth(page, 'Portfolios with objectives');
+  // The old Portfolios page that set objectives is retired (K09); the board and Metrics read objectives until K10, so the
+  // story sets OBJ-04 through the Product API, as that page did.
+  const headers = { 'x-csrf-token': (await page.context().cookies()).find((c) => c.name === 'noobly.csrf')?.value ?? '' };
+  const made = await page.request.post('/product/api/v1/objectives', { data: { title: 'More same-day orders', horizon: 'now', themes: ['Solve the every day'], portfolio: 'Digital' }, headers });
+  expect(made.status()).toBe(201);
+  expect((await made.json()).id).toBe('OBJ-04');
+  expect((await page.request.post('/product/api/v1/objectives/OBJ-04/key-results', { data: { measure: 'Same-day slots still open at 12:00', start: '18%', target: '45%', source: 'typed' }, headers })).status()).toBe(201);
+  const links = (await (await page.request.get('/product/api/v1/objectives/OBJ-04')).json()).links.map((l) => l.id);
+  expect((await page.request.patch('/product/api/v1/objectives/OBJ-04', { data: { links: [...links, 'PRD-031'] }, headers })).status()).toBe(200);
+  // The objectives of the catalogue were imported once as Digital's goals (K09).
+  await page.goto('/product/strategy');
+  await content(page).getByLabel('Show the strategy of').selectOption({ label: 'Portfolio: Digital' });
+  await expect(content(page).locator('h1')).toHaveText('Strategy: Digital');
+  await expect(content(page).locator('.pl-goal').first()).toBeVisible();
+  await axe(page, 'Strategy of Digital');
+  await phoneWidth(page, 'Strategy of Digital');
 });
 
 test('the board: PRD-031\'s card says why it is there', async ({ page }) => {
@@ -168,30 +161,22 @@ test('the Roadmap: capacity in Now, moving PRD-027 to Next, and a saved view\'s 
   await axe(page, 'a saved roadmap view');
 });
 
-test('Portfolios: a product added to a value stream; no standalone product strategy (CHG-017)', async ({ page }) => {
+test('Portfolios (K09): a value stream gets a step that Delivery delivers; no standalone product strategy (CHG-017)', async ({ page }) => {
   await signIn(page, 'lerato-m');
-  await page.goto('/product/portfolios');
-  // Products are rows, like epics (2026-12-08): one box per portfolio, whose value stream pills choose where it goes.
-  await content(page).getByRole('group', { name: 'Value stream for the new product in Digital' }).getByRole('button', { name: 'Rewards', exact: true }).click();
-  await content(page).getByLabel('Add a product to Digital').fill('Vouchers');
-  await content(page).getByLabel('Add a product to Digital').press('Enter');
-  await expect(status(page)).toContainText('Vouchers is a product in Rewards now.');
-  // An Approver moves it to another value stream by pressing its pill, and takes it out by pressing it again.
-  const pills = () => content(page).getByRole('group', { name: 'Value stream for Vouchers' });
-  await expect(pills().getByRole('button', { name: 'Rewards', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await content(page).getByLabel('Add a value stream to Digital').fill('Gift cards');
-  await content(page).getByLabel('Add a value stream to Digital').press('Enter');
-  await expect(status(page)).toContainText('Gift cards is a value stream in Digital now, with its document.');
-  await pills().getByRole('button', { name: 'Gift cards', exact: true }).click();
-  await expect(status(page)).toContainText('Vouchers is in Gift cards now.');
-  await expect(pills().getByRole('button', { name: 'Gift cards', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(pills().getByRole('button', { name: 'Rewards', exact: true })).toHaveAttribute('aria-pressed', 'false');
-  await pills().getByRole('button', { name: 'Gift cards', exact: true }).click();
-  await expect(status(page)).toContainText('Vouchers is in no value stream now.');
-  await expect(pills().locator('[aria-pressed="true"]')).toHaveCount(0);
+  await page.goto('/product/value-streams');
+  await content(page).getByRole('link', { name: 'Rewards', exact: true }).click();
+  await expect(content(page).locator('h1')).toHaveText('Rewards');
+  await content(page).getByRole('button', { name: 'Add a step' }).click();
+  const step = content(page).locator('[data-step]').last();
+  await step.getByRole('textbox').fill('Points earned');
+  await step.getByLabel('Delivery').check();
+  await content(page).getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(content(page).locator('[data-say]').first()).toHaveText('Saved.');
+  await page.goto('/product/products/delivery');
+  await expect(content(page).locator('.pl-section', { hasText: 'Value streams' })).toContainText('Rewards');
   await expect(content(page).locator('section.card', { hasText: 'Product strategy' })).toHaveCount(0);
-  await axe(page, 'Portfolios with products');
-  await phoneWidth(page, 'Portfolios');
+  await axe(page, 'A product with its value streams');
+  await phoneWidth(page, 'A product');
 });
 
 test('Teams & roles: Stevie sets the Platform team\'s people-days; Metrics has the Product card', async ({ page }) => {

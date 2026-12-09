@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-09-product-portfolio-layer]
 
 # Kombuis K09: Product Studio, the portfolio layer: design
 
-> **Status: spec written 2026-12-08, not started.** Requirements in `requirements.md`; tasks in `tasks.md`.
+> **Status: built 2026-12-09, waiting for the owner's review.** Requirements in `requirements.md`; tasks in `tasks.md`; what was built in `../../phases/kombuisco-09-summary.md`. Where the build differs from this design, "As built" at the end says so.
 
 ## Record types and folders
 
@@ -48,3 +48,19 @@ A product's vision and positioning are fields on the product record. The Strateg
 - A unit test for the WSJF calculation and for the WIP refusal.
 - A test that a Ready to Implementing move without a go decision is refused.
 - The static sample-name scan (K08) covers the screens.
+- As built: `test/kombuisco/portfolio.test.js` (the rules; the test script end to end; retire and restore; themes; moving a value stream; the Product folder; moving K02 products; the import) and the contract test's plan for every new operation.
+
+## As built (2026-12-09)
+
+Owner decisions of 2026-12-09 (roadmap CHG-033), and the choices the build made:
+
+- **Where the records live.** In the Product folder, `DATA_DIR/product/`, as R9.1 says, through the factory core: the core's store has an *area* for the Product folder (`src/kombuisco/store/layout.js`) holding only the parts in the table above, with the one index, event log and watcher. A file in those folders without `type` is the Product app's own (its portfolio and value-stream documents) and is never indexed or changed. The Product app's first start ignores the core's parts, so it still writes its defaults.
+- **A product is `products/<id>.md`**, not `<key>.md`: the id is the stable name other records link to (work items name `product: delivery`); the key (`DLV`) is a field that is fixed once made. `products.yaml`, `themes.yaml` and the added `portfolios.yaml` are the folder's settings (defaults, restore days, horizons, the default WIP limit, the scorecard, the decision target), written by the Product app's seed with no records (R9.2). Empty folders are made when their first record is written.
+- **Ids.** Portfolios `PF-NNN`, themes `TH-NNN`, value streams `VS-NNN`, goals `GOAL-NNN`, initiatives `INIT-NNN`, portfolio epics `PEPIC-NNN`; a record's file is `<ID>-<slug>.md`. Links are kept once: a product names its portfolio, a value stream its portfolio and each step's products, a theme the portfolios that support it (`supports`); a portfolio's products, value streams and themes are worked out when it is read.
+- **A goal** names its product or its portfolio (`product:` or `portfolio:`), not a `scope` field.
+- **Go/no-go.** A K05 gate of kind `go-no-go` in `approvals/go-no-go/GNG-NNN.md`, voted by the portfolio's `approvers` (lean portfolio management, each holding the Approver role). `POST /v1/decisions/{id}/decide` is that vote (go approves; no-go sends back with its reason); `POST /v1/approvals/{id}/votes` works on it too. A go moves the epic at once if it still can; a go held back by the WIP limit is used by the next move.
+- **Drafting** is a run of kind `draft-product-epics` (`src/kombuisco/portfolio/drafting.js`), started by the move into Implementing: one step a product, by an active teammate assigned to it (Product Studio's first), as a teammate task through the host's teammates service. The draft is an epic work item, status draft, with `portfolio_epic` and the product's product-package approvers. A product with no teammate, or sunset or retired, is skipped with the reason on the run.
+- **Retire.** `POST /v1/products/{id}/retire` needs the product's name in `confirm`; its records become read-only (writes refused with `product-retired`) and its teammates unassigned, and `POST …/restore` within the restore days puts both back.
+- **The catalogue** (`product/catalogue.yaml`) and the objectives (CHG-018) are imported once at the first start after K09 (`src/kombuisco/portfolio/import-catalogue.js`, marker `.kombuisco/imports/catalogue`). An imported portfolio or value stream keeps its old id in `legacy_id`, and the old addresses (`/product/portfolios/pfl_digital`) open the record it became. The old Portfolios page and its objectives panel are removed; the board, ideas and specs keep the catalogue's labels until K10.
+- **Screens** are in the Product app, `public/js/pages/portfolio-layer/`, on the K08 list layout and the `kr-` elements, their words in `system/config/copy.yaml` under `portfolio`. The sidebar has Portfolios (with the tabs Portfolios, Strategic themes, Value streams, Epics, Products) and Strategy, as the design's Product Studio shows. People are typed as ids (the server checks each is a person with the Approver role where it must be): no list of people is open to every role yet.
+- **Flow measures** of a value stream (actual flow time, throughput) are returned as not measured until the factory reads them from delivery (K13 metrics).

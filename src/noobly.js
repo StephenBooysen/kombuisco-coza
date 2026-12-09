@@ -240,6 +240,19 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
         .map((p) => ({ id: p.id, name: p.name, workRole: p.workRole ?? null }));
     },
     audit: (entry) => { auditLog.record({ ...entry, system: 'kombuisco' }).catch((err) => log.warn(`kombuisco audit: ${err.message}`)); },
+    // K09: the portfolio layer's records live in the Product folder (owner decision, 2026-12-09), served by /v1.
+    areas: { product: path.join(config.dataDir, 'product') },
+    // K09, R6.5: a teammate drafts a product epic as a teammate task, checked, billed and attributed like any agent work.
+    // A teammate Teammates doesn't know (not hired there) can't draft: the drafting run says so on the epic.
+    teammateTask: async ({ teammate, workType, record, caller, task, context, scripted }) => {
+      const teammates = services.get('teammates');
+      if (typeof teammates?.runTask !== 'function') throw new Error('Teammates is not running.');
+      if (typeof teammates.get === 'function' && !(await teammates.get(teammate))) throw new Error(`${teammate} is not hired in Teammates.`);
+      return teammates.runTask({
+        slug: teammate, workType, itemId: record, system: 'product', caller: caller ? { type: 'user', id: caller } : null,
+        input: { task, context }, scripted: async () => ({ output: scripted }),
+      });
+    },
   });
   // BUG-006: someone who becomes an Owner (the first sign-in, an invitation, a change of access role) is made the
   // factory's Admin while it has none.
@@ -343,6 +356,10 @@ export async function mountNoobly({ app, express, config, store, serverManager, 
   // (Infrastructure, CHG-007). A failure is logged; the app then starts on an empty folder and the old one is left.
   await foldData(config.dataDir, log).catch((err) => log.error(`moving the data of folded apps failed: ${err.message}`));
   const hosted = await loadHostedApps({ app, serverManager, config, store, shell, hostFor, services, log });
+  // K09 (owner decision, 2026-12-09): the Product app's catalogue goes into the portfolio layer once, after the app has
+  // brought it up to date. The frame's switcher and Platform read the portfolios from the factory core from then on.
+  await kombuisco.importCatalogue().catch((err) => log.warn(`kombuisco: the Product catalogue was not imported (${err.message})`));
+  services.set('portfolios', { list: async () => kombuisco.portfolios() });
   // Each app's pages checked against the rail's file (K08, R1.5): an item no app serves is named in the log.
   await shell.logCheck().catch((err) => log.warn(`shell.yaml: not checked (${err.message})`));
 

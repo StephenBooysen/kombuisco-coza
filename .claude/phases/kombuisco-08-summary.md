@@ -7,7 +7,7 @@ tags: [kombuisco, phases, kombuisco-08-shell-and-layouts]
 
 # Kombuis K08: shell, navigation and layouts: summary
 
-> **Status: built 2026-12-08, waiting for the owner's review.** Spec: `.claude/specs/kombuisco-08-shell-and-layouts/`
+> **Status: built 2026-12-08, verified by the owner 2026-12-09.** Spec: `.claude/specs/kombuisco-08-shell-and-layouts/`
 > (the design's "As built" section has the details). Only the owner marks it verified.
 
 ## What a person sees

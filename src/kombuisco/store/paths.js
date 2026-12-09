@@ -19,8 +19,9 @@ export function segments(rel, { internal = false } = {}) {
   return parts;
 }
 
-/** The absolute path of `rel` under `root`. */
+/** The absolute path of `rel` under `root` (a folder, or a layout with areas: layout.js). */
 export function resolve(root, rel, options) {
+  if (root && typeof root === 'object') return root.full(rel, options);
   const full = path.resolve(root, ...segments(rel, options));
   if (!full.startsWith(path.resolve(root) + path.sep)) throw invalid('That path is outside the factory folder.');
   return full;
@@ -28,6 +29,7 @@ export function resolve(root, rel, options) {
 
 /** The relative, forward-slash path of an absolute path under `root`, or null when it is outside. */
 export function relative(root, full) {
+  if (root && typeof root === 'object') return root.rel(full);
   const rel = path.relative(path.resolve(root), full);
   if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
   return rel.split(path.sep).join('/');

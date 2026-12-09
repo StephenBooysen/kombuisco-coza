@@ -115,7 +115,7 @@ function insertPermissions(text, lines) {
 }
 
 /** True when the folder has nothing in it yet (or is not there). */
-export async function isEmptyDir(dir) {
+export async function isEmptyDir(dir, { ignore = [] } = {}) {
   const names = await fs.readdir(dir).catch((err) => (err.code === 'ENOENT' ? [] : Promise.reject(err)));
-  return names.length === 0;
+  return names.filter((n) => !ignore.includes(n)).length === 0;
 }

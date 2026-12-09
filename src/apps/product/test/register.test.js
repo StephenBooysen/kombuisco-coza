@@ -124,9 +124,12 @@ test('CHG-019: seed() writes the default files only, with no sample content', as
   try {
     const result = await seed(new FsStore(dir));
     assert.equal(result.seeded, true);
-    assert.deepEqual(await filesUnder(dir), ['accessibility.yaml', 'budget.yaml', 'catalogue.yaml', 'seed.yaml', 'standards.yaml', 'templates/portfolio.md', 'templates/value-stream.md']);
+    // K09 (R9.2): the portfolio layer's settings files, with no records in them.
+    assert.deepEqual(await filesUnder(dir), ['accessibility.yaml', 'budget.yaml', 'catalogue.yaml', 'portfolios.yaml', 'products.yaml', 'seed.yaml', 'standards.yaml', 'templates/portfolio.md', 'templates/value-stream.md', 'themes.yaml']);
     const catalogue = await fs.readFile(path.join(dir, 'catalogue.yaml'), 'utf8');
     assert.match(catalogue, /portfolios: \[\]/);
+    assert.match(await fs.readFile(path.join(dir, 'themes.yaml'), 'utf8'), /horizons: \[\]/);
+    assert.match(await fs.readFile(path.join(dir, 'portfolios.yaml'), 'utf8'), /wip_limit: 3/);
     assert.doesNotMatch(await fs.readFile(path.join(dir, 'standards.yaml'), 'utf8'), /Node 22|af-south-1/);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });

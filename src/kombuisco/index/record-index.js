@@ -3,8 +3,9 @@
 // postings. It is never the source of truth: build() makes it again from the files, and a GET reads the file.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { decode } from '../store/store.js';
-import { relative, kindOf, isIgnored } from '../store/paths.js';
+import { decode, isForeign } from '../store/store.js';
+import { relative, resolve, kindOf, isIgnored } from '../store/paths.js';
+import { layoutOf } from '../store/layout.js';
 import { createSearch } from './search.js';
 
 const SKIP_TOP = new Set(['events']); // the event log is read by the event stream, not indexed
@@ -28,7 +29,9 @@ function searchText(record) {
   return [record.id, record.id, d.title, d.title, d.name, ...fields, record.body ?? ''].filter(Boolean).join(' ');
 }
 
+/** `root`: the factory folder, or its layout with areas (layout.js): every folder of the layout is walked. */
 export function createIndex({ root }) {
+  const layout = layoutOf(root);
   const byPath = new Map(); // rel -> entry
   const byId = new Map(); // id -> rel
   const problems = new Map(); // rel -> reason
@@ -78,8 +81,13 @@ export function createIndex({ root }) {
     return old;
   }
 
-  /** Adds or replaces the record at its path. Returns the entry. */
+  /** Adds or replaces the record at its path. Returns the entry, or null for an area's file that is no record (K09). */
   function upsert(record) {
+    if (isForeign(layout, record.path, record)) {
+      remove(record.path);
+      gone.delete(record.path);
+      return null;
+    }
     remove(record.path);
     gone.delete(record.path);
     const entry = entryOf(record);
@@ -111,10 +119,10 @@ export function createIndex({ root }) {
     }
     for (const d of names) {
       const full = path.join(dir, d.name);
-      const rel = relative(root, full);
+      const rel = relative(layout, full);
       if (!rel || isIgnored(rel)) continue;
       if (d.isDirectory()) {
-        if (!(dir === path.resolve(root) && SKIP_TOP.has(d.name))) await walk(full, out);
+        if (!(dir === layout.root && (SKIP_TOP.has(d.name) || layout.isAreaName(d.name)))) await walk(full, out);
       } else if (d.isFile() && kindOf(rel)) out.push(rel);
     }
     return out;
@@ -124,15 +132,17 @@ export function createIndex({ root }) {
   async function build() {
     if (building) return building;
     building = (async () => {
-      const files = await walk(path.resolve(root), []);
+      const files = [];
+      for (const dir of layout.dirs()) await walk(dir, files);
       const records = [];
       const failed = [];
       for (let i = 0; i < files.length; i += BATCH) {
         await Promise.all(files.slice(i, i + BATCH).map(async (rel) => {
           try {
-            records.push(decode(rel, await fs.readFile(path.join(root, ...rel.split('/')), 'utf8')));
+            records.push(decode(rel, await fs.readFile(resolve(layout, rel), 'utf8')));
           } catch (err) {
-            if (err.code !== 'ENOENT') failed.push([rel, err.message]);
+            // An area's file the core can't read is the Product app's, not a damaged record (layout.js).
+            if (err.code !== 'ENOENT' && !layout.areaOf(rel)) failed.push([rel, err.message]);
           }
         }));
       }

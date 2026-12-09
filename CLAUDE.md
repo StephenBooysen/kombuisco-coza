@@ -59,8 +59,13 @@ web components in `public/kombuisco/`.
 - **Kombuis K01 to K05 are built and verified** (brand and components, the Factory API and files store, identity, the
   Commons and teammates, approvals and gates). **K06 (git sync) is deferred** by the owner. **K07 (the Chrome and VS Code
   clients, `apps/`) is built, waiting for the owner's review**. **K08 (the
-  shell, navigation and layouts) is built, waiting for the owner's review**: `.claude/phases/kombuisco-08-summary.md`.
-  K09 (Product Studio's portfolio layer) is next.
+  shell, navigation and layouts) is verified** (2026-12-09). **K09 (Product Studio's portfolio layer) is built, waiting
+  for the owner's review**: `.claude/phases/kombuisco-09-summary.md`. K10 (discovery and delivery) is next.
+- **The portfolio layer lives in the Product folder** (K09, owner decision 2026-12-09): products, strategic themes,
+  value streams, portfolios, goals, initiatives and portfolio epics are factory-core records in `DATA_DIR/product/`
+  (an *area* of the core's store, `src/kombuisco/store/layout.js`), served at `/v1`. Files there without `type` are
+  the Product app's own and are never indexed. The catalogue (`product/catalogue.yaml`) was imported once; the board,
+  ideas and specs read it until K10.
 - **The frame reads its rail and words from the data folder** (K08): `system/config/shell.yaml` (the nine studio groups,
   each listing pages by full path) and `system/config/copy.yaml` (the frame's and the layouts' words), read at each
   request. A page that should be on a studio's sidebar goes in `shell.yaml`; the start logs pages no app serves and app

@@ -149,3 +149,378 @@ home:
     access_role: Access role
     teams: Teams
     not_set: Not set
+# Product Studio's portfolio layer (K09): Strategy, and the Portfolios page with its five tabs (portfolios, strategic
+# themes, value streams, portfolio epics, products) and each record's page.
+portfolio:
+  loading: Loading
+  error_heading: "This page couldn't load"
+  none: None yet
+  choose: Choose
+  save: Save
+  saved: Saved.
+  cancel: Cancel
+  edit: Edit
+  remove: Remove
+  back: Back
+  next: Next
+  add_measure: Add a measure
+  hours: "{n} h"
+  tabs:
+    label: The portfolio layer
+    portfolios: Portfolios
+    themes: Strategic themes
+    value-streams: Value streams
+    epics: Epics
+    products: Products
+  columns:
+    id: ID
+    theme: Theme
+    status: Status
+    horizon: Horizon
+    progress: Progress
+    supported_by: Supported by
+    value_stream: Value stream
+    value_streams: Value streams
+    portfolio: Portfolio
+    serves: Serves
+    steps: Steps
+    products: Products
+    target_flow: Target flow
+    epic: Epic
+    epics: Epics
+    stage: Stage
+    wsjf: WSJF
+    size: Size
+    product: Product
+    key: Key
+    owner: Owner
+    syncs_with: Syncs with
+    teammates: Teammates
+    budget: Budget
+    initiative: Initiative
+    goal: Goal
+  fields:
+    name: Name
+    title: Title
+    description: What it is for
+    owner: Owner
+    budget_year: Budget a year (USD)
+    wip_limit: Epics in Implementing at most
+    lpm_approvers: Lean portfolio management (approvers)
+    horizon: Horizon
+    executive_owner: Executive owner
+    success: What success looks like
+    supported_by: Portfolios that support it
+    status: Status
+    measures: Measures
+    measure: Measure
+    baseline: Baseline
+    target: Target
+    current: Now
+    unit: Unit
+    portfolio: Portfolio
+    serves: Who it serves
+    starts_when: It starts when
+    ends_when: It ends when
+    target_flow_h: Target flow time (hours)
+    step: "Step {n}"
+    step_products: Products that deliver this step
+    epic_owner: Epic owner
+    themes: Strategic themes
+    value_streams: Value streams
+    products_touched: Products it touches
+    outcomes: Business outcomes
+    leading_indicators: Leading indicators
+    mvp: MVP
+    out_of_scope: Out of scope
+    size: Size
+    cost: Estimated cost (USD)
+    key: Key
+    vision: Vision
+    positioning: Positioning
+    target_market: Target market
+    stage: Stage
+    spend_cap_day: Teammates' spend cap a day (USD)
+    default_model: Teammates' default model
+    period: Period
+    key_results: Key results
+    goal: Goal
+    epics: Epics
+  hints:
+    person: A person's id, as their page shows it.
+    approvers: Person ids, separated by commas. Each holds the Approver role; teammates never approve.
+    wip_limit: Leave it empty for the factory's default.
+    wip_default: "Empty: the factory's default, {n}."
+    horizon: For example FY27.
+    no_portfolios: No portfolios yet. Add one on the Portfolios tab.
+    no_products: No products in this portfolio yet.
+    no_streams: No value streams in this portfolio yet.
+    no_teammates: No teammates are hired yet.
+    themes: An epic supports at least one theme before it leaves the Funnel. Retired themes are not offered.
+    one_a_line: One a line.
+    mvp: The smallest thing that tests the hypothesis.
+    theme_status: A theme is Active once it has a measure. Retiring it takes it off its portfolios.
+    key: The prefix for its records and branches, such as its Jira key. Made from the name when left empty.
+    key_fixed: The key stays as it was made.
+    stage: A product leaves Discovery once every gate names an approver. A sunset product takes no new epics.
+    period: For example FY27 H1.
+    epic_ids: Epic ids, separated by commas.
+  stages:
+    captured: Funnel
+    reviewing: Reviewing
+    analysing: Analysing
+    ready: Ready
+    implementing: Implementing
+    done: Done
+  stage_help:
+    captured: Ideas for big pieces of work, written down. An epic needs a strategic theme to leave the Funnel.
+    reviewing: The epic owner writes the hypothesis and a first sizing.
+    analysing: The lean business case, the outcomes and the MVP. Moving on asks lean portfolio management for a go/no-go.
+    ready: Approved and ranked by WSJF. Moving on asks for a go/no-go and keeps to the portfolio's WIP limit.
+    implementing: Teammates draft a product epic for each product it touches; the product teams build them.
+    done: Delivered, or stopped. It moves no further.
+  theme_status:
+    proposed: Proposed
+    active: Active
+    achieved: Achieved
+    retired: Retired
+  product_stages:
+    discovery: Discovery
+    in-build: In build
+    live: Live
+    sunset: Sunset
+    retired: Retired
+  sizes:
+    S: S (weeks)
+    M: M (a quarter)
+    L: L (two quarters)
+    XL: XL (a year or more)
+  models:
+    haiku: Haiku (quick, low cost)
+    sonnet: Sonnet (balanced)
+    opus: Opus (most capable)
+  gates:
+    product-package: Product package
+    design-package: Design package
+    build-package: Build package
+    go-live: Go-live
+  integrations:
+    jira: Jira
+    bitbucket: Bitbucket
+    target-process: Target Process
+    figma: Figma
+  integration_fields:
+    jira: Jira project key
+    bitbucket: Bitbucket repositories
+    target-process: Target Process project
+    figma: Figma file
+  integration_hints:
+    jira: The project's key in Jira.
+    bitbucket: workspace/repository, separated by commas.
+    target-process: The project's name or id.
+    figma: The file's link or key.
+  hypothesis:
+    for: For
+    who: who
+    the: the
+    is_a: is a
+    that: that
+    unlike: unlike
+    our_solution: our solution
+  hypothesis_hint:
+    for: The customers.
+    who: What they need.
+    the: The solution's name.
+    is_a: What kind of thing it is.
+    that: What it does for them.
+    unlike: What they have today.
+    our_solution: How ours is better.
+  wsjf:
+    business_value: Business value
+    time_criticality: Time criticality
+    risk_reduction: Risk reduction and opportunity
+    job_size: Job size
+    incomplete: WSJF is worked out once the three values and the size are chosen.
+    score: "WSJF {n}"
+  wsjf_hint:
+    business_value: 1, 2, 3, 5, 8, 13 or 20.
+    time_criticality: How much value is lost by waiting.
+    risk_reduction: Risk it takes away, or what it opens up.
+    job_size: Leave it empty to use the size.
+  portfolios:
+    title: Portfolios
+    lead: Each portfolio holds its products, value streams and epics, and supports the company's strategic themes.
+    new: New portfolio
+    create: Add the portfolio
+    owner: Owner
+    budget: Budget a year
+    products: Products
+    value_streams: Value streams
+    themes: Strategic themes
+    implementing: In Implementing
+    wip: "{n} of {limit}"
+    empty_heading: No portfolios yet
+    empty_body: A person adds the first one here. Products, value streams and epics then sit in it.
+  portfolio:
+    edit: Change the portfolio
+    matrix: Products and the value streams they deliver
+    matrix_empty: Once the portfolio has products and value streams, which product delivers which stream shows here.
+    product: Product
+    delivers: delivers a step
+    no_themes: No strategic theme names this portfolio yet. Choose it on a theme.
+    no_streams: No value streams yet. Add one on the Value streams tab.
+    open_board: Open the portfolio epics board
+  themes:
+    title: Strategic themes
+    lead: What the whole company is aiming for, how it is measured, and the portfolios that support it.
+    new: New strategic theme
+    create: Add the theme
+    edit: Change the strategic theme
+    progress: How far its measures have come
+    work: Portfolio epics working towards it
+    no_work: No portfolio epic supports this theme yet.
+    retired_note: This theme is retired. It stays for the record and is never assigned to new work.
+    empty_heading: No strategic themes yet
+    empty_body: A person adds the first one here. Portfolios then choose the themes they support.
+  value_streams:
+    title: Value streams
+    lead: The steps that deliver value to a customer, and the products that deliver each step.
+    new: New value stream
+    create: Add the value stream
+    edit: Change the value stream
+    serves: "Serves {who}"
+    steps: Steps
+    no_steps: No steps yet.
+    add_step: Add a step
+    actual_flow: Actual flow time, last 30 days
+    throughput: Throughput, last 30 days
+    not_measured: Not measured yet
+    move: Move to another portfolio
+    move_lead: The products of the portfolio it leaves lose their link to its steps.
+    move_anyway: Move it and remove those links
+    moved: Moved.
+    confirm_unlink: "These products are in another portfolio and lose their link to its steps: {products}."
+    empty_heading: No value streams yet
+    empty_body: A person adds the first one here, in a portfolio.
+    no_portfolio: Add a portfolio first. A value stream belongs to one.
+  epics:
+    title: Portfolio epics
+    lead: Big pieces of work, from the Funnel to Done, ranked by WSJF.
+    new: New portfolio epic
+    board: The portfolio epics board
+    what_stages_mean: What each stage means
+    wip: "Implementing is limited to {limit} epics for {portfolio}. {n} are in progress."
+    wip_all: Choose a portfolio in the switcher to see its WIP limit.
+    wsjf: "WSJF {n}"
+    decision_open: Waiting for a go/no-go
+    empty_heading: No portfolio epics yet
+    empty_body: Add the first one with New portfolio epic. It starts in the Funnel.
+    no_portfolio: Add a portfolio first. An epic belongs to one.
+  epic_new:
+    title: New portfolio epic
+    lead: Four steps, then it enters the Funnel.
+    steps: Steps
+    step:
+      basics: Basics
+      hypothesis: Hypothesis
+      scope: Scope
+      size: Size and submit
+    hypothesis_lead: The epic hypothesis statement. It can be finished in Reviewing; the whole of it is needed to move on to Analysing.
+    title_needed: The epic needs a title.
+    submit: Submit to the Funnel
+    read_only: Your role in this factory can read portfolio epics but not add them.
+  epic:
+    edit: Change the portfolio epic
+    hypothesis: Hypothesis
+    no_hypothesis: No hypothesis yet. The epic owner writes it in Reviewing.
+    out_of_scope: "Out of scope: {text}"
+    product_epics: Product epics
+    no_product_epics: Teammates draft a product epic for each product once this epic is Implementing.
+    drafting: Teammates are drafting the product epics. They show here when they are made.
+    drafted_by: "drafted by {who}"
+    properties: Properties
+    decisions: Go/no-go decisions
+    decisions_lead: "Lean portfolio management decides: {people}."
+    no_decisions: None yet. Moving from Analysing to Ready, and from Ready to Implementing, asks for one.
+    decision_move: "{from} to {to}"
+    decision_status:
+      open: Waiting
+      go: Go
+      no-go: No-go
+    reason: "Reason: {reason}"
+    decided_by: "Waiting for: {people}"
+    decide: Decide
+    reason_label: Reason
+    reason_hint: Needed for a no-go. It is kept on the epic and posted to its thread.
+    go: Go
+    no_go: No-go
+    decided_go: Your go is recorded.
+    decided_no_go: Your no-go is recorded with its reason.
+    move: "Move to {to}"
+    ask_move: "Ask to move to {to}"
+    stop: Stop (move to Done)
+    moved: "Moved to {to}."
+    decision_opened: "The go/no-go decision {id} is open. Lean portfolio management decides it."
+  products:
+    title: Products
+    lead: The products register. Each product sits in one portfolio and delivers steps of its value streams.
+    new: New product
+    sunset_note: A sunset product takes no new epics. A retired product is read-only, and can be restored for 30 days.
+    empty_heading: No products yet
+    empty_body: A person adds the first one with New product.
+  product:
+    new: New product
+    new_lead: It starts in Discovery. Name an approver for each gate before it leaves Discovery.
+    edit: Change the product
+    create: Add the product
+    general: General
+    lifecycle: Lifecycle
+    value_streams: Value streams
+    no_streams: It delivers no step of a value stream yet. Choose it on a value stream's step.
+    integrations: Integrations
+    gates: Gate approvers
+    gates_lead: Who approves each gate of this product's work. Each holds the Approver role; teammates never approve.
+    teammates: Teammates
+    teammates_label: Teammates assigned to it
+    move_or_retire: Move or retire
+    move_lead: "It is in {portfolio}. Moving it takes its epics and history with it; its links to value streams in other portfolios are removed."
+    move: Move the product
+    moved: Moved.
+    retire_lead: Retiring makes its records read-only and unassigns its teammates. It can be restored for 30 days.
+    retire_confirm: "Type its name, {name}, to retire it"
+    retire_reason: Why
+    retire: Retire the product
+    retired: Retired.
+    retired_note: "This product is retired: its records are read-only. It can be restored for {days} more days."
+    restore_lead: "Restore it with its stage and teammates as they were. {days} days left."
+    restore: Restore the product
+    restored: Restored.
+    sunset_note: This product is in Sunset. It takes no new epics.
+  strategy:
+    title: Strategy
+    title_of: "Strategy: {name}"
+    lead: Why a product exists, what it aims for, and the epics that roll up to each goal.
+    lead_product: "Why {name} exists, what it aims for, and the epics that roll up to each goal."
+    lead_portfolio: "What {name} and its products aim for, and the epics that roll up to each goal."
+    choose: Show the strategy of
+    choose_heading: Choose a portfolio or a product
+    choose_body: Choose one above, or a portfolio in the switcher.
+    nothing_yet: There are no portfolios or products yet. Add them on the Portfolios page.
+    portfolio_option: "Portfolio: {name}"
+    product_option: "Product: {name}"
+    edit_vision: Change the vision
+    no_vision: No vision yet. Write it on the product.
+    products_in: "Products: {products}"
+    goals: Goals
+    no_goals: No goals yet.
+    no_key_results: No key results yet.
+    epics_rolling_up: Epics rolling up
+    no_epics: No epics roll up to this goal yet. Link them through an initiative.
+    initiatives: Initiatives
+    no_initiatives: No initiatives yet.
+    new_goal: New goal
+    add_goal: Add the goal
+    new_initiative: New initiative
+    add_initiative: Add the initiative
+    progress_stories: "{done} of {total} stories"
+    progress_epics: "{done} of {total} epics"

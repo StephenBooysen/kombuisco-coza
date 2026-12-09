@@ -56,7 +56,9 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
  */
 export const NAV = [
   { key: 'overview', label: 'Overview', path: '/', icon: 'grid' },
+  // Kombuis K09: the portfolio layer (Portfolios, with its tabs, and Strategy), on the Factory API.
   { key: 'portfolios', label: 'Portfolios', path: '/portfolios', icon: 'layers', group: 'Strategy' },
+  { key: 'strategy', label: 'Strategy', path: '/strategy', icon: 'chart', group: 'Strategy' },
   // NooblyJS Phase 25b: the roadmap made from the items (Now · Next · Later). Objectives sit in Portfolios (CHG-018).
   { key: 'roadmap', label: 'Roadmap', path: '/roadmap', icon: 'flow', group: 'Strategy' },
   // NooblyJS Phase 25a: what colleagues say (and the feedback form's links), and the ideas they put forward.

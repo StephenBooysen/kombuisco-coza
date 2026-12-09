@@ -18,6 +18,7 @@ import { secretProblems } from '../identity/secrets.js';
 import { registerApprovalRoutes } from '../approvals/routes.js';
 import { STAGES, HIRE_STEPS, DEFAULT_REPLY_BUDGET, mayPost, nextHireStep, definitionProblems, isOwnerOrSelf } from '../teammates/rules.js';
 import { TEMPLATES, templateOf } from '../teammates/catalogue.js';
+import { registerPortfolioRoutes, writableProduct } from '../portfolio/routes.js';
 
 export const WORK_TYPES = ['idea', 'epic', 'feature', 'story', 'task', 'defect'];
 export const WORK_STATUSES = ['draft', 'in-progress', 'waiting-for-approval', 'approved', 'sent-back', 'done'];
@@ -133,7 +134,8 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
   const productOf = (id) => {
     const p = index.get(String(id ?? ''));
     if (!p || p.type !== 'product') throw invalid(`product must name a product in the folder${id ? ` (there is no ${id})` : ''}.`, { field: 'product' });
-    return p;
+    // K09, R5.4: a retired product's records are read-only.
+    return writableProduct(index, p.id);
   };
 
   /** The folder an epic's children go in: the epic file's folder. */
@@ -158,20 +160,12 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     return { status: 200, body: { type: `/v1/problems/${params.code}`, code: params.code, status: p.status, title: p.title, help: p.help } };
   }, { public: true });
 
-  // ---------- products ----------
+  // ---------- products: the register is the portfolio layer's (K09, ../portfolio/routes.js) ----------
 
-  router.add('GET', '/products', async ({ query }) => page(query, listOf(query, { types: ['product'], status: query.get('status') || null })), { permission: 'read' });
-  router.add('POST', '/products', async ({ req, actor }) => {
-    const input = await readJson(req);
-    const title = requireText(input, 'title');
-    const id = input.id ?? slug(title, 32);
-    if (!NAME.test(id)) throw invalid('id must be lower case letters, digits and dashes.', { field: 'id' });
-    if (index.get(id)) throw new Problem('already-exists', `There is already a record ${id}.`);
-    const record = await store.create(`products/${id}/product.md`, { id, type: 'product', title, status: input.status ?? 'active', ...fieldsOf(input, ['title', 'status']), ...stampNew(actor) }, input.body ?? '', by(actor));
-    return created(record, `/v1/products/${id}`);
-  }, { permission: 'write' });
-  router.add('GET', '/products/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['product'], 'product')), { permission: 'read' });
-  router.add('PATCH', '/products/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: entryOf(params.id, ['product'], 'product') }), { permission: 'write' });
+  const portfolio = registerPortfolioRoutes(router, {
+    store, index, ids, clock, runs, audit,
+    helpers: { page, listOf, entryOf, readOne, patchOne, requireText, oneOf, stampNew, stamp, by, created, approversOf },
+  });
 
   // ---------- work items: ideas, epics, features, stories, tasks, defects ----------
 
@@ -194,6 +188,15 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const title = requireText(input, 'title');
     oneOf(input.status, WORK_STATUSES, 'status');
     const product = productOf(input.product);
+    if (type === 'epic' && product.data.stage === 'sunset') throw invalid(`${product.data.title ?? product.id} is in Sunset: no new epics are made for it (K09).`, { field: 'product' });
+    if (input.portfolio_epic != null) {
+      // K09, R6.5: a product epic comes from a portfolio epic only once it is Implementing, and only for a product it touches.
+      const pe = index.get(String(input.portfolio_epic));
+      if (!pe || pe.type !== 'portfolio-epic') throw invalid(`portfolio_epic must name a portfolio epic (there is no ${input.portfolio_epic}).`, { field: 'portfolio_epic' });
+      if (type !== 'epic') throw invalid('Only an epic comes from a portfolio epic.', { field: 'portfolio_epic' });
+      if (!['implementing', 'done'].includes(pe.data.stage)) throw invalid(`${pe.id} is ${pe.data.stage}: its product epics are made once it is Implementing.`, { field: 'portfolio_epic' });
+      if (!(pe.data.products ?? []).includes(product.id)) throw invalid(`${pe.id} does not touch ${product.data.title ?? product.id}.`, { field: 'portfolio_epic' });
+    }
     let epic = null;
     if (UNDER_EPIC[type]) {
       epic = index.get(String(input.epic ?? ''));
@@ -217,8 +220,14 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     return created(record, `/v1/work-items/${id}`);
   }, { permission: 'write' });
   router.add('GET', '/work-items/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, WORK_TYPES, 'work item')), { permission: 'read' });
+  /** The record's entry, after K09's rule that a retired product's records are read-only (R5.4). */
+  const writableEntry = (id, types, what) => {
+    const entry = entryOf(id, types, what);
+    if (entry.product) writableProduct(index, entry.product);
+    return entry;
+  };
   router.add('PATCH', '/work-items/{id}', async ({ req, params, actor }) => patchOne({
-    req, actor, entry: entryOf(params.id, WORK_TYPES, 'work item'),
+    req, actor, entry: writableEntry(params.id, WORK_TYPES, 'work item'),
     check: (data) => oneOf(data.status, WORK_STATUSES, 'status'),
   }), { permission: 'write' });
 
@@ -245,7 +254,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     return created(record, `/v1/artifacts/${id}`);
   }, { permission: 'write' });
   router.add('GET', '/artifacts/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['artifact'], 'artifact')), { permission: 'read' });
-  router.add('PATCH', '/artifacts/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: entryOf(params.id, ['artifact'], 'artifact'), locked: { kind: 'kind cannot be changed: make a new artifact.' } }), { permission: 'write' });
+  router.add('PATCH', '/artifacts/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: writableEntry(params.id, ['artifact'], 'artifact'), locked: { kind: 'kind cannot be changed: make a new artifact.' } }), { permission: 'write' });
 
   // ---------- approvals: the four gates ----------
 
@@ -255,10 +264,13 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     if (!gate) throw invalid(`gate is required: one of ${Object.keys(GATES).join(', ')}.`, { field: 'gate' });
     const target = index.get(String(input.record ?? ''));
     if (!target || !target.product) throw invalid('record must name the work item the gate is for.', { field: 'record' });
+    writableProduct(index, target.product);
     const n = numberOf(target.id);
     const id = n ? `${GATES[gate].prefix}-${n}` : await ids.next(GATES[gate].prefix);
     if (index.get(id)) throw new Problem('already-exists', `${target.id} already has its ${gate} gate, ${id}.`);
-    const approvers = Array.isArray(target.data.approvers) ? target.data.approvers : [];
+    // K09, R5.2: a work item that names no approvers is approved by its product's approvers for this gate.
+    const named = Array.isArray(target.data.approvers) ? target.data.approvers : [];
+    const approvers = named.length ? named : (portfolio.productGates(target.product)[gate] ?? []);
     const record = await store.create(`products/${target.product}/gates/${id}.md`, {
       id, type: 'gate', gate, title: input.title ?? `${gate} for ${target.id} ${target.title ?? ''}`.trim(), status: 'waiting-for-approval',
       record: target.id, product: target.product, epic: target.epic ?? undefined,
@@ -290,6 +302,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     const input = await readJson(req);
     const target = index.get(String(input.record ?? ''));
     if (!target || !target.product) throw invalid('record must name the work item being handed over.', { field: 'record' });
+    writableProduct(index, target.product);
     const from = requireText(input, 'from');
     const to = requireText(input, 'to');
     const id = await ids.next('HO');
@@ -301,7 +314,7 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
     return created(record, `/v1/handovers/${id}`);
   }, { permission: 'write' });
   router.add('GET', '/handovers/{id}', async ({ req, params }) => readOne(req, entryOf(params.id, ['handover'], 'handover')), { permission: 'read' });
-  router.add('PATCH', '/handovers/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: entryOf(params.id, ['handover'], 'handover') }), { permission: 'write' });
+  router.add('PATCH', '/handovers/{id}', async ({ req, params, actor }) => patchOne({ req, actor, entry: writableEntry(params.id, ['handover'], 'handover') }), { permission: 'write' });
 
   // ---------- teammates: definitions in settings/teammates/<id>.yaml (K04.5, K04.7 to K04.9) ----------
 
@@ -713,6 +726,8 @@ export function registerRoutes(router, { store, index, ids, runs, clock, events,
 
   registerApprovalRoutes(router, {
     store, index, ids, clock, refuse, audit,
+    // K09: a decided go/no-go moves its portfolio epic (or keeps it where it is, with the reason).
+    follow: { 'go-no-go': portfolio.followDecision },
     helpers: { page, listOf, filterOf, entryOf, readOne, oneOf, represent, stampNew, by, stamp, created },
   });
 

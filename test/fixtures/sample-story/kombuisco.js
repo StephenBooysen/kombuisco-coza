@@ -93,7 +93,15 @@ function sample(now) {
     { id, type: 'story', title, status: 'draft', product: 'delivery', epic: 'EP-031', feature: 'FT-118', ...by('ada') },
     `## Acceptance criteria\n\n${ac.map((a) => `- ${a}`).join('\n')}\n`];
   return [
-    [`${P}/product.md`, { id: 'delivery', type: 'product', title: 'Delivery', status: 'active', owner: 'lerato-m', ...by('lerato-m') },
+    // K09: the product is in the products register (the Product folder's `products/`); its work stays here.
+    ['product/products/delivery.md', {
+      id: 'delivery', type: 'product', title: 'Delivery', key: 'DLV', status: 'active', stage: 'live', owner: 'lerato-m',
+      budget_year: 450000, spend_cap_day: 20, default_model: 'sonnet',
+      gates: { 'product-package': ['lerato-m'], 'design-package': ['thabo-n'], 'build-package': ['thabo-n'], 'go-live': ['stevie', 'lerato-m'] },
+      teammates: ['ada', 'juno', 'bo', 'tess'],
+      vision: 'Every shopper picks the hour their order arrives, and it arrives in it.',
+      ...by('lerato-m'),
+    },
       '# Delivery\n\nHow Acme Retail gets orders to shoppers: delivery options at checkout, slots, drivers and tracking.\n'],
     [`${P}/ideas/ID-077-let-shoppers-pick-a-delivery-slot.md`, { id: 'ID-077', type: 'idea', title: 'Let shoppers pick a delivery slot at checkout', status: 'approved', product: 'delivery', promoted_to: 'EP-031', ...by('naledi-k') },
       'Shoppers ask for a time, not a day. 41 feedback notes this quarter mention "slot" or "time window".\n'],

@@ -22,6 +22,8 @@ before(async () => {
     env: { KOMBUISCO_SERVICE_BITBUCKET_SECRET: SERVICE_SECRET },
     verifyLocal: async (email, password) => (email === 'stevie@noobly.local' && password === 'correct horse' ? { id: 'stevie', name: 'Stevie' } : null),
   });
+  // K09: a first portfolio, so the plan's value stream has somewhere to move to (PF-001).
+  assert.equal((await k.request('/v1/portfolios', { method: 'POST', json: { title: 'Stores' } })).status, 201);
 });
 const signedIn = {}; // the refresh token the sign-in steps pass along
 after(async () => { await k?.stop(); });
@@ -89,6 +91,53 @@ const PLAN = [
   ['GET /products', () => ({ url: '/v1/products' })],
   ['GET /products/{id}', () => ({ url: '/v1/products/returns' })],
   ['PATCH /products/{id}', () => ({ url: '/v1/products/returns', etag: '"1"', json: { owner: 'lerato-m' } })],
+  // K09: the portfolio layer.
+  ['POST /portfolios', () => ({ url: '/v1/portfolios', json: { title: 'Customer journeys', owner: 'lerato-m', approvers: ['stevie'], wip_limit: 2 } })],
+  ['GET /portfolios', () => ({ url: '/v1/portfolios' })],
+  ['GET /portfolios/{id}', () => ({ url: '/v1/portfolios/PF-002' })],
+  ['PATCH /portfolios/{id}', () => ({ url: '/v1/portfolios/PF-002', etag: '"1"', json: { budget_year: 1200000 } })],
+  ['POST /products/{id}/move', () => ({ url: '/v1/products/returns/move', etag: '"2"', json: { portfolio: 'PF-002' } })],
+  ['POST /themes', () => ({ url: '/v1/themes', json: { title: 'Same-day for every order', status: 'active', supports: ['PF-002'], measures: [{ measure: 'Orders delivered the same day (%)', baseline: 60, target: 95, current: 72 }] } })],
+  ['GET /themes', () => ({ url: '/v1/themes?portfolio=PF-002' })],
+  ['GET /themes/{id}', () => ({ url: '/v1/themes/TH-001' })],
+  ['PATCH /themes/{id}', () => ({ url: '/v1/themes/TH-001', etag: '"1"', json: { horizon: 'FY27' } })],
+  ['POST /value-streams', () => ({ url: '/v1/value-streams', json: { title: 'Order to delivery', portfolio: 'PF-002', serves: 'Shoppers', steps: [{ name: 'Order placed', products: ['returns'] }, { name: 'Delivered', products: [] }] } })],
+  ['GET /value-streams', () => ({ url: '/v1/value-streams?portfolio=PF-002' })],
+  ['GET /value-streams/{id}', () => ({ url: '/v1/value-streams/VS-001' })],
+  ['PATCH /value-streams/{id}', () => ({ url: '/v1/value-streams/VS-001', etag: '"1"', json: { target_flow_h: 24 } })],
+  ['POST /value-streams/{id}/move', () => ({ url: '/v1/value-streams/VS-001/move', etag: '"2"', json: { portfolio: 'PF-001', confirm: true } })],
+  ['POST /products/{id}/retire', () => ({ url: '/v1/products/returns/retire', etag: '"3"', json: { confirm: 'Returns', reason: 'Folded into Delivery' } })],
+  ['POST /products/{id}/restore', () => ({ url: '/v1/products/returns/restore', etag: '"4"' })],
+  ['POST /goals', () => ({ url: '/v1/goals', json: { title: 'Same-day dispatch for most orders', product: 'delivery', period: 'FY27', key_results: [{ measure: 'Orders dispatched the same day (%)', baseline: 81, target: 95, current: 88 }] } })],
+  ['GET /goals', () => ({ url: '/v1/goals?product=delivery' })],
+  ['GET /goals/{id}', () => ({ url: '/v1/goals/GOAL-001' })],
+  ['PATCH /goals/{id}', () => ({ url: '/v1/goals/GOAL-001', etag: '"1"', json: { period: 'FY27 H1' } })],
+  ['POST /initiatives', () => ({ url: '/v1/initiatives', json: { title: 'Slots at checkout', goal: 'GOAL-001', owner: 'lerato-m', epics: ['EP-031'] } })],
+  ['GET /initiatives', () => ({ url: '/v1/initiatives?goal=GOAL-001' })],
+  ['GET /initiatives/{id}', () => ({ url: '/v1/initiatives/INIT-001' })],
+  ['PATCH /initiatives/{id}', () => ({ url: '/v1/initiatives/INIT-001', etag: '"1"', json: { owner: 'thabo-n' } })],
+  ['GET /strategy', () => ({ url: '/v1/strategy?product=delivery' })],
+  ['POST /portfolio-epics', () => ({
+    url: '/v1/portfolio-epics',
+    json: {
+      title: 'Same-day delivery everywhere', portfolio: 'PF-002', owner: 'lerato-m', themes: ['TH-001'], products: ['delivery'],
+      hypothesis: { for: 'shoppers', who: 'want their order today', the: 'same-day delivery', is_a: 'fulfilment change', that: 'delivers orders placed by 14:00 the same day', unlike: 'next-day delivery', our_solution: 'books slots and routes drivers ahead' },
+      outcomes: ['Same-day share up to 90%'], leading_indicators: ['Slots booked a day ahead'], mvp: 'One store, orders under 30 lines.', size: 'L',
+      wsjf_inputs: { business_value: 8, time_criticality: 13, risk_reduction: 5 },
+    },
+  })],
+  ['GET /portfolio-epics', () => ({ url: '/v1/portfolio-epics?portfolio=PF-002' })],
+  ['GET /portfolio-epics/{id}', () => ({ url: '/v1/portfolio-epics/PEPIC-001' })],
+  ['PATCH /portfolio-epics/{id}', () => ({ url: '/v1/portfolio-epics/PEPIC-001', etag: '"1"', json: { cost_usd: 1800000 } })],
+  ['POST /portfolio-epics/{id}/move', () => ({ url: '/v1/portfolio-epics/PEPIC-001/move', etag: '"2"', json: { to: 'reviewing' } })],
+  ['POST /decisions/{id}/decide', async () => {
+    // On to Analysing, then Ready, which opens the go/no-go decision this decides.
+    const a = await k.request('/v1/portfolio-epics/PEPIC-001/move', { method: 'POST', json: { to: 'analysing' }, headers: { 'if-match': '"3"' } });
+    assert.equal(a.status, 200, JSON.stringify(a.body));
+    const b = await k.request('/v1/portfolio-epics/PEPIC-001/move', { method: 'POST', json: { to: 'ready' }, headers: { 'if-match': a.headers.get('etag') } });
+    assert.equal(b.status, 202, JSON.stringify(b.body));
+    return { url: `/v1/decisions/${b.body.decision.id}/decide`, etag: '"1"', json: { decision: 'go' } };
+  }],
   ['POST /work-items', () => ({ url: '/v1/work-items', json: { type: 'task', product: 'delivery', epic: 'EP-031', story: 'ST-311', title: 'Slot picker keyboard support' } })],
   ['GET /work-items', () => ({ url: '/v1/work-items?type=task&epic=EP-031' })],
   ['GET /work-items/{id}', () => ({ url: '/v1/work-items/ST-311' })],
@@ -141,7 +190,7 @@ test('every operation answers its success with the documented status, headers an
   const byKey = new Map(operations.map((o) => [o.key, o]));
   for (const [key, make] of PLAN) {
     const o = byKey.get(key);
-    const { url, json, etag, as } = make();
+    const { url, json, etag, as } = await make();
     const res = await k.request(url, { method: o.method, json, as, headers: etag ? { 'if-match': etag } : {} });
     assert.ok(res.status < 300, `${key}: ${res.status} ${JSON.stringify(res.body).slice(0, 300)}`);
     conforms(o, res);
@@ -166,7 +215,10 @@ test('the documented errors come back in their documented shape: 404 for each si
     assert.equal(res.status, 404, o.key);
     conforms(o, res);
   }
-  const existing = { '/products/{id}': 'delivery', '/work-items/{id}': 'ST-309', '/artifacts/{id}': 'AR-001', '/approvals/{id}': 'PP-031', '/handovers/{id}': 'HO-001', '/teammates/{id}': 'bo', '/settings/{name}': 'auth' };
+  const existing = {
+    '/products/{id}': 'delivery', '/work-items/{id}': 'ST-309', '/artifacts/{id}': 'AR-001', '/approvals/{id}': 'PP-031', '/handovers/{id}': 'HO-001', '/teammates/{id}': 'bo', '/settings/{name}': 'auth',
+    '/themes/{id}': 'TH-001', '/value-streams/{id}': 'VS-001', '/portfolios/{id}': 'PF-002', '/goals/{id}': 'GOAL-001', '/initiatives/{id}': 'INIT-001', '/portfolio-epics/{id}': 'PEPIC-001',
+  };
   for (const o of operations.filter((x) => x.method === 'PATCH')) {
     const url = `/v1${o.path.replace(/\{\w+\}/, existing[o.path])}`;
     const missing = await k.request(url, { method: 'PATCH', json: { note: 'x' } });

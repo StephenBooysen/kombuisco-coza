@@ -146,12 +146,12 @@ export function createKombuisShell({ express, auth, can, permissionsFor = async 
       next(err);
     }
   });
-  // The portfolio switcher (R2.3; a portfolio holds the products, objectives and epics, owner decision 2026-12-08): Product
-  // Studio's portfolios, from its catalogue. With no Product app there are none to choose.
+  // The portfolio switcher (R2.3; a portfolio holds the products, objectives and epics, owner decision 2026-12-08): the
+  // portfolio layer's portfolios (K09, R4.3), from the factory core. Before it has any there are none to choose.
   router.get('/api/v1/shell/portfolios', auth, async (req, res, next) => {
     try {
-      const list = (await Promise.resolve(service('product')?.portfolios?.()).catch((err) => { log.warn(`portfolios for the switcher: ${err.message}`); return null; })) ?? [];
-      res.json({ items: list.map((p) => ({ id: p.id, name: p.name, products: p.products ?? [], valueStreams: p.valueStreams ?? [] })) });
+      const list = (await Promise.resolve(service('portfolios')?.list?.()).catch((err) => { log.warn(`portfolios for the switcher: ${err.message}`); return null; })) ?? [];
+      res.json({ items: list.map((p) => ({ id: p.id, name: p.name, products: p.products ?? [], valueStreams: p.valueStreams ?? [], goals: p.goals ?? 0, epics: p.epics ?? 0 })) });
     } catch (err) {
       next(err);
     }

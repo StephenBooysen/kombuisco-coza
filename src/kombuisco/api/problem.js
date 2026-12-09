@@ -18,6 +18,10 @@ export const PROBLEMS = {
   'provider-unavailable': { status: 503, title: 'The identity provider is not available', help: 'The provider could not be reached, or sign-in with it is not set up (its client id or tenant is not in the environment). Nothing was signed in; try again or ask an Admin.' },
   'budget-spent': { status: 403, title: 'This thread has no AI replies left', help: 'Each thread has an AI reply budget (six by default, set on its first post). Once it is spent, only a person can reply. The refusal is in the audit log.' },
   'approval-blocked': { status: 409, title: 'Approval is blocked', help: 'A must-pass check has not passed, or an upstream record is not accepted (for example an ADR). The detail says what to do first; the refusal is in the audit log (K05, R3.1).' },
+  'product-retired': { status: 409, title: 'The product is retired', help: 'A retired product\'s records are read-only, and it gets no new work (K09, R5.4). It can be restored for 30 days after it was retired (POST /products/{id}/restore).' },
+  'confirm-needed': { status: 409, title: 'Confirm the change', help: 'The change would remove links other records depend on; the detail names them. Send it again with confirm: true to make it (K09, R3.4).' },
+  'wip-limit': { status: 409, title: 'The WIP limit is reached', help: 'A portfolio caps the portfolio epics in Implementing (K09, R6.4). The epic waits in Ready until one is done; the detail says how many are in progress.' },
+  'decision-pending': { status: 409, title: 'A go/no-go decision is open', help: 'This move waits for lean portfolio management\'s go/no-go decision (K09, R6.3). Its approvers decide it with POST /decisions/{id}/decide.' },
   'store-busy': { status: 503, title: 'The factory folder is busy', help: 'Another change to the same record held its lock for more than 10 seconds. Nothing was written; try again.' },
   'store-error': { status: 500, title: 'Something went wrong', help: 'The factory could not finish the request. Nothing half-written is left behind: every write is a temporary file renamed into place.' },
 };

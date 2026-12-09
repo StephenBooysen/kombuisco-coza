@@ -27,7 +27,7 @@ test('the rail has Product, then Design, then the Factory after Home and the Com
   for (const name of ['product', 'design', 'factory']) assert.equal(by[name].state, 'ready', name);
   assert.deepEqual([by.product.label, by.product.mountPath, by.product.ui.styles], ['Product', '/product', ['css/product.css']]);
   // Phase 25a: Feedback and the ideas portal, under Customers; Phase 25b: Objectives and the Roadmap, under Strategy.
-  assert.deepEqual(by.product.nav.map((n) => n.key), ['overview', 'portfolios', 'roadmap', 'feedback', 'portal', 'board', 'specs', 'ux', 'ui', 'reviews', 'handoffs', 'settings']);
+  assert.deepEqual(by.product.nav.map((n) => n.key), ['overview', 'portfolios', 'strategy', 'roadmap', 'feedback', 'portal', 'board', 'specs', 'ux', 'ui', 'reviews', 'handoffs', 'settings']);
   // Architecture is Design's row (Phase 16b): Product's pages, drawn with Product's stylesheet, before Design's own five.
   assert.deepEqual(by.design.nav.map((n) => [n.key, n.path]), [
     ['architecture', '/architecture'], ['requirements', '/requirements'], ['solution', '/solution'],
@@ -41,14 +41,17 @@ test('the rail has Product, then Design, then the Factory after Home and the Com
   for (const name of [by.product.icon, by.design.icon, ...by.product.nav.map((n) => n.icon), ...by.design.nav.map((n) => n.icon)]) assert.match(kitIcons, new RegExp(`\\b${name}:`), `kit icon ${name}`);
 });
 
-test('the frame\'s portfolio switcher lists Product Studio\'s portfolios with their products and value streams (K08, owner decision 2026-12-08)', async () => {
+test('the frame\'s portfolio switcher lists the portfolio layer\'s portfolios with their products and value streams (K08, K09 R4.3)', async () => {
   const c = env.client();
   await c.signIn('priya-s');
   const { items } = (await c.json('/api/v1/shell/portfolios')).body;
-  // The test run's sample catalogue (CHG-019: in a test run only).
+  // The test run's sample catalogue (CHG-019: in a test run only), imported once into the portfolio layer at the start
+  // (owner decision, 2026-12-09).
   assert.deepEqual(items.map((p) => p.name), ['Digital', 'Buying', 'Banking']);
   const digital = items.find((p) => p.name === 'Digital');
-  assert.equal(digital.id, 'pfl_digital');
+  assert.match(digital.id, /^PF-\d+$/);
+  assert.equal(typeof digital.goals, 'number');
+  assert.equal(typeof digital.epics, 'number');
   assert.ok(digital.products.includes('Delivery') && digital.products.includes('Checkout'), JSON.stringify(digital.products));
   assert.deepEqual(digital.valueStreams, ['Digital Commerce', 'Media and Advertising', 'Rewards', 'Data Monetisation']);
 });

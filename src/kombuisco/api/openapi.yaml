@@ -29,6 +29,8 @@ tags:
   - name: Contract
   - name: Sign-in
   - name: Products
+  - name: Portfolio
+  - name: Strategy
   - name: Work items
   - name: Artifacts
   - name: Approvals
@@ -201,9 +203,11 @@ paths:
     get:
       tags: [Products]
       operationId: listProducts
-      summary: Products in the folder (`products/<id>/product.md`).
+      summary: The products register (K09, R5), `product/products/<id>.md`, each with the value streams it delivers a step of.
       x-permission: read
       parameters:
+        - $ref: '#/components/parameters/portfolio'
+        - $ref: '#/components/parameters/stage'
         - $ref: '#/components/parameters/status'
         - $ref: '#/components/parameters/q'
         - $ref: '#/components/parameters/limit'
@@ -213,6 +217,7 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
     post:
       tags: [Products]
       operationId: createProduct
@@ -253,7 +258,558 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /products/{id}/move:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Products]
+      operationId: moveProduct
+      summary: Moves the product to another portfolio (K09, R5.4). Its value-stream links in other portfolios are removed; its epics and history move with it.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortfolioMove' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /products/{id}/retire:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Products]
+      operationId: retireProduct
+      summary: Retires the product (K09, R5.4). Its records become read-only and its teammates are unassigned; it can be restored for 30 days. `confirm` must be the product's name.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductRetire' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /products/{id}/restore:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Products]
+      operationId: restoreProduct
+      summary: Restores a retired product within 30 days (K09, R5.4), with its stage and teammates as they were.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /themes:
+    get:
+      tags: [Portfolio]
+      operationId: listThemes
+      summary: Strategic themes (K09, R2), in `product/themes/`. `portfolio` lists the themes a portfolio supports.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/portfolio'
+        - $ref: '#/components/parameters/status'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    post:
+      tags: [Portfolio]
+      operationId: createTheme
+      summary: Adds a strategic theme. It starts Proposed; it is Active once it has a measure.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThemeCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /themes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Portfolio]
+      operationId: getTheme
+      summary: A strategic theme, with `work`, the portfolio epics that support it.
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Portfolio]
+      operationId: updateTheme
+      summary: Changes a theme. Retiring it (status retired) takes it off its portfolios; a retired theme stays retired and is never assigned to new work.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /value-streams:
+    get:
+      tags: [Portfolio]
+      operationId: listValueStreams
+      summary: Value streams (K09, R3), in `product/value-streams/`. `product` lists the streams a product delivers a step of.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/portfolio'
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Portfolio]
+      operationId: createValueStream
+      summary: Adds a value stream to a portfolio. The products of each step must be in that portfolio.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ValueStreamCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /value-streams/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Portfolio]
+      operationId: getValueStream
+      summary: A value stream, with `flow` (the actual flow time and throughput over the last 30 days, null until the factory can read them).
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Portfolio]
+      operationId: updateValueStream
+      summary: Changes a value stream (its steps and their products, who it serves, its target flow time). It moves to another portfolio with POST /value-streams/{id}/move.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /value-streams/{id}/move:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Portfolio]
+      operationId: moveValueStream
+      summary: Moves the stream to another portfolio (K09, R3.4). Products of other portfolios lose their link to its steps; without `confirm` the answer is a confirm-needed problem naming them.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortfolioMove' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /portfolios:
+    get:
+      tags: [Portfolio]
+      operationId: listPortfolios
+      summary: Portfolios (K09, R4), in `product/portfolios/`, each with its products, value streams and themes (worked out from the records that name it) and its epics in Implementing.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Portfolio]
+      operationId: createPortfolio
+      summary: Adds a portfolio. `approvers` are lean portfolio management's, who decide its go/no-go decisions; each holds the Approver role.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortfolioCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /portfolios/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Portfolio]
+      operationId: getPortfolio
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Portfolio]
+      operationId: updatePortfolio
+      summary: Changes a portfolio (owner, budget, WIP limit, approvers). Its products, value streams and themes change on those records.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /goals:
+    get:
+      tags: [Strategy]
+      operationId: listGoals
+      summary: Goals with key results (K09, R1.2), set per product or per portfolio. `portfolio` also lists its products' goals.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/portfolio'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Strategy]
+      operationId: createGoal
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GoalCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /goals/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Strategy]
+      operationId: getGoal
+      summary: A goal, with each key result's progress, its initiatives and the epics rolling up to it.
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Strategy]
+      operationId: updateGoal
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /initiatives:
+    get:
+      tags: [Strategy]
+      operationId: listInitiatives
+      summary: Initiatives (K09, R1.3), each linked to a goal, with its progress rolled up from its epics.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/goal'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Strategy]
+      operationId: createInitiative
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InitiativeCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /initiatives/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Strategy]
+      operationId: getInitiative
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Strategy]
+      operationId: updateInitiative
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /strategy:
+    get:
+      tags: [Strategy]
+      operationId: getStrategy
+      summary: The Strategy view (K09, R1.4) of a product (its vision, positioning and target market, and its goals) or a portfolio (a roll-up of its goals and its products'), with initiatives and progress. Name one with `product` or `portfolio`.
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/portfolio'
+      responses:
+        '200':
+          description: The strategy on one page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Strategy' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /portfolio-epics:
+    get:
+      tags: [Portfolio]
+      operationId: listPortfolioEpics
+      summary: Portfolio epics (K09, R6), in `product/portfolio-epics/`, by stage and then WSJF. Asked for by `product`, only the ones Implementing or done (product teams see an epic once it is Implementing).
+      x-permission: read
+      parameters:
+        - $ref: '#/components/parameters/portfolio'
+        - $ref: '#/components/parameters/stage'
+        - $ref: '#/components/parameters/product'
+        - $ref: '#/components/parameters/theme'
+        - $ref: '#/components/parameters/q'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/cursor'
+      responses:
+        '200': { $ref: '#/components/responses/RecordList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+    post:
+      tags: [Portfolio]
+      operationId: createPortfolioEpic
+      summary: Adds a portfolio epic to the Funnel (captured), from the four steps of the wizard (R7). WSJF is worked out from its inputs and size.
+      x-permission: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PortfolioEpicCreate' }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/Invalid' }
+
+  /portfolio-epics/{id}:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    get:
+      tags: [Portfolio]
+      operationId: getPortfolioEpic
+      x-permission: read
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Portfolio]
+      operationId: updatePortfolioEpic
+      summary: Changes a portfolio epic (hypothesis, outcomes, MVP, size, WSJF inputs …). Its stage changes only with POST /portfolio-epics/{id}/move.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody: { $ref: '#/components/requestBodies/MergePatch' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/StaleRevision' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /portfolio-epics/{id}/move:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Portfolio]
+      operationId: movePortfolioEpic
+      summary: Moves the epic one stage on, or to done (K09, R6.2 to R6.5). Analysing to Ready and Ready to Implementing open a go/no-go decision (202, with the decision) unless one already said go; a move into Implementing beyond the portfolio's WIP limit is refused (wip-limit). Into Implementing, teammates start drafting its product epics.
+      x-permission: write
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EpicMove' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '202':
+          description: The move waits for lean portfolio management's go/no-go decision, opened now (`decision`).
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/Record' }
+                  - type: object
+                    required: [decision]
+                    properties:
+                      decision: { $ref: '#/components/schemas/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Refused' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '428': { $ref: '#/components/responses/RevisionRequired' }
+        '503': { $ref: '#/components/responses/Busy' }
+
+  /decisions/{id}/decide:
+    parameters:
+      - $ref: '#/components/parameters/id'
+    post:
+      tags: [Approvals]
+      operationId: decideGoNoGo
+      summary: Lean portfolio management decides a go/no-go (K09, R6.3). It is a vote on the go-no-go gate, by the same rules as any (K05); go moves the epic on, no-go keeps it where it is with the reason.
+      x-permission: approve
+      parameters:
+        - $ref: '#/components/parameters/ifMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Decision' }
+      responses:
+        '200': { $ref: '#/components/responses/Record' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/Invalid' }
         '428': { $ref: '#/components/responses/RevisionRequired' }
         '503': { $ref: '#/components/responses/Busy' }
@@ -333,7 +889,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/StaleRevision' }
+        '409': { $ref: '#/components/responses/Refused' }
         '422': { $ref: '#/components/responses/Invalid' }
         '428': { $ref: '#/components/responses/RevisionRequired' }
         '503': { $ref: '#/components/responses/Busy' }
@@ -397,7 +953,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/StaleRevision' }
+        '409': { $ref: '#/components/responses/Refused' }
         '422': { $ref: '#/components/responses/Invalid' }
         '428': { $ref: '#/components/responses/RevisionRequired' }
         '503': { $ref: '#/components/responses/Busy' }
@@ -536,7 +1092,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
-        '409': { $ref: '#/components/responses/StaleRevision' }
+        '409': { $ref: '#/components/responses/Refused' }
         '422': { $ref: '#/components/responses/Invalid' }
         '428': { $ref: '#/components/responses/RevisionRequired' }
         '503': { $ref: '#/components/responses/Busy' }
@@ -1194,6 +1750,22 @@ components:
       name: status
       in: query
       schema: { type: string }
+    portfolio:
+      name: portfolio
+      in: query
+      schema: { type: string }
+    stage:
+      name: stage
+      in: query
+      schema: { type: string }
+    theme:
+      name: theme
+      in: query
+      schema: { type: string }
+    goal:
+      name: goal
+      in: query
+      schema: { type: string }
     q:
       name: q
       in: query
@@ -1287,6 +1859,11 @@ components:
           schema: { $ref: '#/components/schemas/Problem' }
     Conflict:
       description: Something with that id is already there.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Refused:
+      description: 'Refused for a rule of the portfolio layer (K09): the WIP limit (wip-limit), an open go/no-go decision (decision-pending), a retired product (product-retired), a change that needs confirming (confirm-needed), or a stale revision (stale-revision, with `current`).'
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -1408,7 +1985,7 @@ components:
       enum: [draft, in-progress, waiting-for-approval, approved, sent-back, done]
     GateKind:
       type: string
-      enum: [product-package, design-package, build-package, go-live]
+      enum: [product-package, design-package, build-package, go-live, go-no-go]
     TeammateStage:
       type: string
       enum: [draft, onboarding, evaluation, active, paused, retired]
@@ -1448,12 +2025,185 @@ components:
     ProductCreate:
       type: object
       required: [title]
+      description: 'A product in the register (K09, R5): `product/products/<id>.md`.'
       properties:
         id: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,63}$' }
         title: { type: string }
-        status: { type: string }
+        key: { type: string, pattern: '^[A-Z][A-Z0-9]{1,9}$', description: The prefix for records and branches (the Jira or Target Process key). }
+        portfolio: { type: string }
+        owner: { type: string }
+        stage: { type: string, enum: [discovery, in-build, live, sunset] }
+        budget_year: { type: number, minimum: 0 }
+        spend_cap_day: { type: number, minimum: 0, description: The teammates' spend cap per day. }
+        default_model: { type: string, enum: [haiku, sonnet, opus] }
+        gates:
+          type: object
+          description: The approvers of each gate. A product leaves Discovery only when every gate names one; each holds the Approver role.
+          properties:
+            product-package: { type: array, items: { type: string } }
+            design-package: { type: array, items: { type: string } }
+            build-package: { type: array, items: { type: string } }
+            go-live: { type: array, items: { type: string } }
+        teammates: { type: array, items: { type: string } }
+        integrations: { type: object }
+        environments: { type: array, items: { type: object } }
+        vision: { type: string }
+        positioning: { type: string }
+        target_market: { type: string }
         body: { type: string }
       additionalProperties: true
+    ProductRetire:
+      type: object
+      required: [confirm]
+      properties:
+        confirm: { type: string, description: The product's name. }
+        reason: { type: string }
+    PortfolioMove:
+      type: object
+      required: [portfolio]
+      properties:
+        portfolio: { type: string }
+        confirm: { type: boolean, description: For a value stream, true moves it even when products lose their link. }
+    ThemeCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        success: { type: string, description: What success looks like. }
+        horizon: { type: string }
+        executive_owner: { type: string }
+        status: { type: string, enum: [proposed, active, achieved] }
+        measures: { $ref: '#/components/schemas/Measures' }
+        supports: { type: array, items: { type: string }, description: The portfolios that support it. }
+        body: { type: string }
+      additionalProperties: true
+    Measures:
+      type: array
+      items:
+        type: object
+        required: [measure]
+        properties:
+          measure: { type: string }
+          baseline: { type: number }
+          target: { type: number }
+          current: { type: [number, 'null'] }
+          unit: { type: string }
+    ValueStreamCreate:
+      type: object
+      required: [title, portfolio]
+      properties:
+        title: { type: string }
+        portfolio: { type: string }
+        serves: { type: string }
+        starts_when: { type: string }
+        ends_when: { type: string }
+        target_flow_h: { type: number, minimum: 0 }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [name]
+            properties:
+              name: { type: string }
+              products: { type: array, items: { type: string } }
+        body: { type: string }
+      additionalProperties: true
+    PortfolioCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        description: { type: string }
+        owner: { type: string }
+        budget_year: { type: number, minimum: 0 }
+        wip_limit: { type: integer, minimum: 1 }
+        approvers: { type: array, items: { type: string } }
+        body: { type: string }
+      additionalProperties: true
+    GoalCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        product: { type: string }
+        portfolio: { type: string }
+        period: { type: string }
+        key_results: { $ref: '#/components/schemas/Measures' }
+        body: { type: string }
+      additionalProperties: true
+    InitiativeCreate:
+      type: object
+      required: [title, goal]
+      properties:
+        title: { type: string }
+        goal: { type: string }
+        owner: { type: string }
+        epics: { type: array, items: { type: string } }
+        body: { type: string }
+      additionalProperties: true
+    PortfolioEpicCreate:
+      type: object
+      required: [title, portfolio]
+      properties:
+        title: { type: string }
+        portfolio: { type: string }
+        owner: { type: string }
+        themes: { type: array, items: { type: string } }
+        value_streams: { type: array, items: { type: string } }
+        products: { type: array, items: { type: string } }
+        hypothesis:
+          type: object
+          properties:
+            for: { type: string }
+            who: { type: string }
+            the: { type: string }
+            is_a: { type: string }
+            that: { type: string }
+            unlike: { type: string }
+            our_solution: { type: string }
+        outcomes: { type: array, items: { type: string } }
+        leading_indicators: { type: array, items: { type: string } }
+        mvp: { type: string }
+        out_of_scope: { type: string }
+        size: { type: string, enum: [S, M, L, XL] }
+        cost_usd: { type: number, minimum: 0 }
+        wsjf_inputs:
+          type: object
+          properties:
+            business_value: { type: integer, enum: [1, 2, 3, 5, 8, 13, 20] }
+            time_criticality: { type: integer, enum: [1, 2, 3, 5, 8, 13, 20] }
+            risk_reduction: { type: integer, enum: [1, 2, 3, 5, 8, 13, 20] }
+            job_size: { type: number, exclusiveMinimum: 0 }
+        body: { type: string }
+      additionalProperties: true
+    EpicMove:
+      type: object
+      required: [to]
+      properties:
+        to: { type: string, enum: [captured, reviewing, analysing, ready, implementing, done] }
+    Decision:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [go, no-go] }
+        reason: { type: string, description: Required for a no-go. }
+    Strategy:
+      type: object
+      required: [scope, goals, initiatives, products]
+      properties:
+        scope:
+          type: object
+          required: [type, id]
+          properties:
+            type: { type: string, enum: [product, portfolio] }
+            id: { type: string }
+            title: { type: string }
+        vision: { type: [string, 'null'] }
+        positioning: { type: [string, 'null'] }
+        target_market: { type: [string, 'null'] }
+        products: { type: array, items: { type: object } }
+        goals: { type: array, items: { type: object } }
+        initiatives: { type: array, items: { type: object } }
     WorkItemCreate:
       type: object
       required: [type, title, product]

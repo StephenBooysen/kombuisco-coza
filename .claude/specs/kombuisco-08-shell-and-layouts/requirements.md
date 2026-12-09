@@ -7,7 +7,7 @@ tags: [kombuisco, specs, kombuisco-08-shell-and-layouts]
 
 # Kombuis K08: shell, navigation and layouts: requirements
 
-> **Status: spec written 2026-12-08, not started.** Roadmap K08 in `../kombuisco-roadmap.md`. Sources: `../../steering/kombuisco-ui-brief.md` (Navigation, Shared components, Screens); `../../steering/design/gap.md` §3 (F-18 to F-30); `../../steering/design/Main.dc.html`, `Components.dc.html`, `Tokens.dc.html` (the design). Decisions G9 (Home, Platform, no Campaigns) and the data rule (2026-12-08).
+> **Status: built 2026-12-08, verified by the owner 2026-12-09.** Roadmap K08 in `../kombuisco-roadmap.md`. Sources: `../../steering/kombuisco-ui-brief.md` (Navigation, Shared components, Screens); `../../steering/design/gap.md` §3 (F-18 to F-30); `../../steering/design/Main.dc.html`, `Components.dc.html`, `Tokens.dc.html` (the design). Decisions G9 (Home, Platform, no Campaigns) and the data rule (2026-12-08).
 
 Goal: every screen in Kombuis is built on one structure and one set of layouts, matched to the new design, and every value on it comes from the data folder. This is the foundation for K09 to K17.
 
